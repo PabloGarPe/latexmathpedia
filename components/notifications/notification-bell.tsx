@@ -19,13 +19,14 @@ import {
   useNotifications,
   useUnreadCount,
 } from "@/hooks/api/use-notifications"
+import { sortNotifications } from "@/lib/notifications/order"
 import { cn } from "@/lib/utils"
 
 function BellPanel({ unreadCount, onClose }: { unreadCount: number; onClose: () => void }) {
   const [unreadOnly, setUnreadOnly] = useState(false)
   const { data, isLoading, isError, refetch } = useNotifications(unreadOnly, NOTIFICATIONS_POPOVER_SIZE)
   const markAllRead = useMarkAllRead()
-  const items = data?.content ?? []
+  const items = sortNotifications(data?.content ?? [])
 
   return (
     <>
