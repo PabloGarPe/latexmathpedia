@@ -218,8 +218,9 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
   const [searching, setSearching] = useState(false);
   const [activeMatch, setActiveMatch] = useState(0);
   const textCache = useRef<PageTextCache>(new Map());
-  // Posición relativa de scroll a restaurar tras cambiar el zoom (la altura total cambia).
-  const scrollAnchor = useRef<number | null>(null);
+  // Posición de lectura (página + fracción dentro de ella). Se restaura cuando cambia el ancho de
+  // las páginas (zoom, pantalla completa, redimensionar), porque con él cambia la altura total.
+  const readingPos = useRef<{ page: number; offset: number } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -335,17 +336,12 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
   }, [sizes, pageWidth]);
 
   useLayoutEffect(() => {
-    if (!scroller || scrollAnchor.current == null) return;
-    scroller.scrollTop = scrollAnchor.current * scroller.scrollHeight;
-    scrollAnchor.current = null;
-  }, [scroller, pageWidth]);
-
-  const changeZoom = (next: number) => {
-    if (scroller && scroller.scrollHeight > 0) {
-      scrollAnchor.current = scroller.scrollTop / scroller.scrollHeight;
-    }
-    setZoom(next);
-  };
+    const pos = readingPos.current;
+    if (!scroller || !pos) return;
+    const top = layout.tops[pos.page];
+    if (top == null) return;
+    scroller.scrollTop = top + pos.offset * layout.heights[pos.page];
+  }, [scroller, layout]);
 
   const scrollToY = useCallback(
     (top: number) => scroller?.scrollTo({ top: Math.max(0, top), behavior: "auto" }),
@@ -372,9 +368,14 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
       if (layout.tops[mid] <= probe) lo = mid;
       else hi = mid - 1;
     }
+    const height = layout.heights[lo];
+    readingPos.current = {
+      page: lo,
+      offset: height > 0 ? (scroller.scrollTop - layout.tops[lo]) / height : 0,
+    };
     setCurrentPage(lo + 1);
     setPageInput(String(lo + 1));
-  }, [scroller, layout.tops]);
+  }, [scroller, layout]);
 
   // Búsqueda con debounce; cada cambio de texto cancela la anterior.
   useEffect(() => {
@@ -539,7 +540,7 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
             aria-label="Alejar"
             className="cursor-pointer"
             disabled={zoom <= MIN_ZOOM}
-            onClick={() => changeZoom(Math.max(MIN_ZOOM, zoom - ZOOM_STEP))}
+            onClick={() => setZoom(Math.max(MIN_ZOOM, zoom - ZOOM_STEP))}
           >
             <Minus className="h-4 w-4" />
           </Button>
@@ -550,7 +551,7 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
             aria-label="Acercar"
             className="cursor-pointer"
             disabled={zoom >= MAX_ZOOM}
-            onClick={() => changeZoom(Math.min(MAX_ZOOM, zoom + ZOOM_STEP))}
+            onClick={() => setZoom(Math.min(MAX_ZOOM, zoom + ZOOM_STEP))}
           >
             <Plus className="h-4 w-4" />
           </Button>
