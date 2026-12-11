@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useInfiniteNotifications, useMarkAllRead, useUnreadCount } from "@/hooks/api/use-notifications"
 import { useProtectedRoute } from "@/hooks/use-protected-route"
+import { sortNotifications } from "@/lib/notifications/order"
 
 export default function NotificationsPage() {
   const { isAuthenticated, loading: authLoading } = useProtectedRoute()
@@ -24,7 +25,7 @@ export default function NotificationsPage() {
   const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } =
     useInfiniteNotifications(unreadOnly, isAuthenticated)
   const markAllRead = useMarkAllRead()
-  const items = data?.pages.flatMap((page) => page.content ?? []) ?? []
+  const items = sortNotifications(data?.pages.flatMap((page) => page.content ?? []) ?? [])
 
   // Scroll infinito: al acercarse el final de la lista se pide la página siguiente. El botón
   // "Cargar más" sigue ahí para teclado y por si el observador no dispara.
