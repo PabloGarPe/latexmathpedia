@@ -28,7 +28,7 @@ const GENERAL_UNIT_VALUE = "__general__"
 const normalize = (text: string) =>
   text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
 
-function searchByName(_value: string, search: string, keywords?: string[]): number {
+export function searchByName(_value: string, search: string, keywords?: string[]): number {
   const haystack = normalize((keywords ?? []).join(" "))
   return normalize(search)
     .split(/\s+/)

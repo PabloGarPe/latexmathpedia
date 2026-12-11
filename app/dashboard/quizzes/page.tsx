@@ -3,29 +3,28 @@
 import { useMemo, useState } from "react"
 import { PageContainer, PageHeader } from "@/components/page-shell"
 import { QuizCard } from "@/components/quiz-card"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { ALL_SUBJECTS, MY_SUBJECTS, QuizSubjectFilter } from "@/components/quizzes/quiz-subject-filter"
+import { useAuth } from "@/contexts/auth-context"
 import { usePublicQuizzes } from "@/hooks/api/use-quizzes"
 import { useSubjects } from "@/hooks/api/use-subjects"
-
-const ALL_SUBJECTS = "__all__"
+import { useMySubscriptions, useSubscribedSubjectIds } from "@/hooks/api/use-subscriptions"
 
 export default function QuizzesPage() {
   const [subjectFilter, setSubjectFilter] = useState<string>(ALL_SUBJECTS)
   const { data: quizzes, isLoading } = usePublicQuizzes()
   const { data: subjects } = useSubjects()
+  const { isAuthenticated } = useAuth()
+  const { isPending: subscriptionsPending } = useMySubscriptions()
+  const subscribedIds = useSubscribedSubjectIds()
+  const onlyMine = subjectFilter === MY_SUBJECTS
 
   const filteredQuizzes = useMemo(() => {
     if (!quizzes) return []
     if (subjectFilter === ALL_SUBJECTS) return quizzes
+    if (onlyMine) return quizzes.filter((quiz) => quiz.subject?.id != null && subscribedIds.has(quiz.subject.id))
     const subjectId = Number(subjectFilter)
     return quizzes.filter((quiz) => quiz.subject?.id === subjectId)
-  }, [quizzes, subjectFilter])
+  }, [quizzes, subjectFilter, onlyMine, subscribedIds])
 
   return (
     <PageContainer>
@@ -33,23 +32,16 @@ export default function QuizzesPage() {
         title="Cuestionarios"
         description="Practica, mide tu nivel y compite en la tabla de líderes."
         actions={
-          <Select value={subjectFilter} onValueChange={setSubjectFilter}>
-            <SelectTrigger className="w-[240px]">
-              <SelectValue placeholder="Filtrar por asignatura" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_SUBJECTS}>Todas las asignaturas</SelectItem>
-              {subjects?.map((subject) => (
-                <SelectItem key={subject.id} value={String(subject.id)}>
-                  {subject.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <QuizSubjectFilter
+            value={subjectFilter}
+            onChange={setSubjectFilter}
+            subjects={subjects}
+            showMine={isAuthenticated}
+          />
         }
       />
 
-      {isLoading ? (
+      {isLoading || (onlyMine && subscriptionsPending) ? (
         <p className="text-muted-foreground">Cargando cuestionarios...</p>
       ) : filteredQuizzes.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
@@ -58,7 +50,11 @@ export default function QuizzesPage() {
           ))}
         </div>
       ) : (
-        <p className="text-muted-foreground">No hay cuestionarios disponibles todavía.</p>
+        <p className="text-muted-foreground">
+          {onlyMine
+            ? "No hay cuestionarios en tus asignaturas todavía."
+            : "No hay cuestionarios disponibles todavía."}
+        </p>
       )}
     </PageContainer>
   )
