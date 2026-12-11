@@ -165,6 +165,7 @@ export function useCreateQuiz() {
     mutationFn: (body: CreateQuizDto) => createQuiz(body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.all() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subjects.all() });
     },
   });
 }
@@ -175,6 +176,7 @@ export function useUpdateQuiz() {
     mutationFn: ({ id, body }: { id: number; body: UpdateQuizDto }) => updateQuiz(id, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.all() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subjects.all() });
     },
   });
 }
@@ -185,6 +187,7 @@ export function useDeleteQuiz() {
     mutationFn: (id: number) => deleteQuiz(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.all() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.subjects.all() });
     },
   });
 }
