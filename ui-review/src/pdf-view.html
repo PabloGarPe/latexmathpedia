@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { padding: 28px; width: 1500px; }
+  .block { margin-bottom: 40px; }
+  /* Shell */
+  .app { display: grid; grid-template-columns: 230px 1fr; height: 900px; }
+  .side { background: #fafafa; border-right: 1px solid var(--border); padding: 16px 12px; font-size: 13.5px; }
+  .side .g { font-size: 11.5px; color: var(--muted-fg); margin: 16px 8px 6px; }
+  .side .it { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 7px; }
+  .side .it.on { background: var(--muted); font-weight: 500; }
+  .dot { width: 8px; height: 8px; border-radius: 99px; flex: none; }
+  .top { display: flex; align-items: center; gap: 10px; height: 52px; border-bottom: 1px solid var(--border); padding: 0 20px; font-size: 13.5px; }
+  .crumb { display: flex; gap: 8px; align-items: center; color: var(--muted-fg); }
+  .crumb b { color: var(--fg); font-weight: 500; }
+  .search { display: flex; align-items: center; gap: 8px; height: 34px; width: 300px; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; color: var(--muted-fg); background: var(--card); }
+  .main { display: flex; flex-direction: column; height: 900px; }
+  /* Cabecera compacta */
+  .phead { padding: 14px 22px 12px; display: flex; align-items: flex-end; gap: 16px; }
+  .back { display: inline-flex; gap: 4px; align-items: center; font-size: 12.5px; color: var(--violet-text); font-weight: 500; }
+  .ptitle { font-size: 21px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; }
+  .meta { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted-fg); margin-top: 4px; flex-wrap: wrap; }
+  .meta .sepd::before { content: "·"; margin: 0 2px; }
+  .av { width: 28px; height: 28px; border-radius: 99px; display: grid; place-items: center; font-size: 12px; font-weight: 600; flex: none; }
+  .av.s20 { width: 20px; height: 20px; font-size: 10px; }
+  .av.s24 { width: 24px; height: 24px; font-size: 11px; }
+  .av.s32 { width: 32px; height: 32px; font-size: 13px; }
+  .a1 { background: #fce7f3; color: #be185d; } .a2 { background: #ffedd5; color: #c2410c; } .a3 { background: #d1fae5; color: #047857; } .a4 { background: #ede9fe; color: #6d28d9; } .a5 { background: #e0f2fe; color: #0369a1; } .a6 { background: #fef9c3; color: #a16207; }
+  /* Visor + panel */
+  .work { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 384px; border-top: 1px solid var(--border); }
+  .viewer { position: relative; display: flex; flex-direction: column; min-width: 0; background: #f4f4f5; }
+  .vbar { display: flex; align-items: center; gap: 6px; height: 46px; padding: 0 10px; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .ib { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; color: #3f3f46; flex: none; }
+  .ib.on { background: var(--muted); color: var(--fg); }
+  .vsearch { display: flex; align-items: center; gap: 8px; height: 30px; width: 250px; border: 1px solid var(--border); border-radius: 7px; padding: 0 9px; color: var(--muted-fg); font-size: 13px; }
+  .pgin { width: 38px; height: 30px; border: 1px solid var(--border); border-radius: 7px; display: grid; place-items: center; font-size: 13px; }
+  .vsep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+  .tgl { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 7px; font-size: 13px; font-weight: 500; border: 1px solid var(--border); }
+  .tgl.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .tgl .n { font-variant-numeric: tabular-nums; opacity: .85; }
+  .pages { flex: 1; overflow: hidden; padding: 18px 26px 0; }
+  .page { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); padding: 44px 56px; font-family: "Times New Roman", Times, serif; font-size: 15.5px; line-height: 1.5; color: #111; max-width: 760px; margin: 0 auto 18px; }
+  .page h4 { font-size: 23px; margin-bottom: 16px; }
+  .page p { margin-bottom: 12px; }
+  .nudge { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 8px 28px rgba(0,0,0,.14); font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+  .vote { display: inline-flex; gap: 6px; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; background: var(--card); }
+  .vote.up.on { background: var(--green-soft); border-color: rgba(22,163,74,.4); color: var(--green); }
+  .vote.down.on { background: var(--rose-soft); border-color: rgba(244,63,94,.4); color: var(--rose-text); }
+  /* Panel */
+  .panel { border-left: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; min-height: 0; }
+  .ptabs { display: flex; align-items: center; gap: 4px; padding: 0 8px 0 12px; height: 46px; border-bottom: 1px solid var(--border); }
+  .ptab { height: 46px; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 13.5px; font-weight: 500; color: var(--muted-fg); border-bottom: 2px solid transparent; }
+  .ptab.on { color: var(--fg); border-bottom-color: var(--fg); }
+  .cnt { font-size: 11.5px; background: var(--muted); color: var(--muted-fg); border-radius: 99px; padding: 1px 7px; font-weight: 600; }
+  .ptab.on .cnt { background: var(--fg); color: var(--bg); }
+  .pbody { flex: 1; overflow: hidden; padding: 14px 16px; }
+  .sortrow { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .seg { display: inline-flex; background: var(--muted); border-radius: 8px; padding: 3px; gap: 2px; }
+  .seg span { padding: 3px 10px; border-radius: 6px; font-size: 12.5px; color: var(--muted-fg); font-weight: 500; }
+  .seg .on { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  /* Comentario */
+  .cm { display: grid; grid-template-columns: 28px 1fr; column-gap: 10px; position: relative; }
+  .cm + .cm, .thread + .thread, .thread + .cm, .cm + .thread { margin-top: 18px; }
+  .ch { display: flex; align-items: center; gap: 6px; font-size: 13px; min-height: 22px; }
+  .ch .u { font-weight: 600; }
+  .ch .t { color: var(--muted-fg); font-size: 12px; }
+  .ch .more { margin-left: auto; color: var(--muted-fg); }
+  .cb { font-size: 13.5px; line-height: 1.55; margin-top: 1px; }
+  .cb .math { font-family: "Times New Roman", serif; font-style: italic; font-size: 15px; }
+  .ca { display: flex; align-items: center; gap: 14px; margin-top: 6px; font-size: 12.5px; color: var(--muted-fg); font-weight: 500; }
+  .ca span { display: inline-flex; align-items: center; gap: 5px; }
+  .ca .liked { color: #e11d48; }
+  .icon.s11 { width: 11px; height: 11px; }
+  .pref { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 6px; background: var(--sky-soft); color: var(--sky-text); font-weight: 600; font-size: 12.5px; line-height: 20px; vertical-align: 1px; }
+  .badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; }
+  .badge.author { background: var(--violet-soft); color: var(--violet-text); }
+  .badge.pending { background: var(--amber-soft); color: var(--amber-text); display: inline-flex; gap: 4px; align-items: center; }
+  .thread { position: relative; }
+  .thread > .replies { margin: 10px 0 0 38px; display: flex; flex-direction: column; gap: 12px; }
+  .thread::before { content: ""; position: absolute; left: 13px; top: 34px; bottom: 12px; width: 2px; border-radius: 2px; background: var(--border); }
+  .replies .cm { grid-template-columns: 24px 1fr; }
+  .replies .cm + .cm { margin-top: 0; }
+  .cm.authorbg { background: rgba(139,92,246,.06); border-radius: 10px; padding: 8px 10px; margin-left: -10px; }
+  .morer { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--fg); }
+  .cm.mine .cb { color: var(--muted-fg); }
+  .cm.hl { background: rgba(14,165,233,.07); box-shadow: 0 0 0 1px rgba(14,165,233,.45); border-radius: 10px; padding: 8px 10px; margin-left: -10px; }
+  .gone { font-size: 13px; font-style: italic; color: var(--muted-fg); display: flex; align-items: center; gap: 8px; }
+  .composer { border-top: 1px solid var(--border); padding: 12px 16px; display: flex; gap: 10px; align-items: center; background: var(--bg); }
+  .cinput { flex: 1; height: 36px; border: 1px solid var(--border); border-radius: 18px; padding: 0 14px; display: flex; align-items: center; color: var(--muted-fg); font-size: 13.5px; }
+  .ccard { border: 1px solid var(--ring); border-radius: 12px; box-shadow: 0 0 0 3px rgba(161,161,170,.18); overflow: hidden; background: var(--card); }
+  .ctext { padding: 10px 12px; font-size: 13.5px; line-height: 1.55; min-height: 70px; }
+  .ctool { display: flex; align-items: center; gap: 2px; padding: 6px 8px; border-top: 1px solid var(--border); }
+  .ctool .ib { width: 28px; height: 28px; }
+  .chint { font-size: 11.5px; color: var(--muted-fg); padding: 6px 2px 0; }
+  .note.side { position: absolute; }
+  .lbl2 { font-size: 12px; font-weight: 600; color: var(--muted-fg); margin: 0 0 8px; }
+  .panelcard { border: 1px solid var(--border); border-radius: 14px; background: var(--bg); overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: start; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  .stat { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .stat:last-child { border-bottom: 0; }
+  .bar { height: 6px; border-radius: 99px; background: var(--rose-soft); overflow: hidden; } .bar > div { height: 100%; background: var(--green); }
+  .bigvote { flex: 1; height: 40px; border-radius: 10px; border: 1px solid var(--border); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 500; font-size: 13.5px; }
+  .bigvote.down.on { background: var(--rose-soft); border-color: rgba(244,63,94,.4); color: var(--rose-text); }
+  /* Móvil */
+  .phones { display: flex; gap: 26px; align-items: flex-start; }
+  .phone { width: 390px; height: 800px; border-radius: 36px; border: 10px solid #18181b; overflow: hidden; position: relative; background: var(--bg); display: flex; flex-direction: column; }
+  .mtop { height: 50px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .mbar { height: 56px; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); background: var(--bg); }
+  .mbar div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 500; color: var(--muted-fg); }
+  .mbar div.on { color: var(--fg); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 120px; background: var(--bg); border-radius: 18px 18px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.22); display: flex; flex-direction: column; }
+  .grab { width: 40px; height: 5px; border-radius: 99px; background: #d4d4d8; margin: 8px auto 2px; }
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+  .homecard { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 16px; }
+  .hrow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+  .vsm { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); display: grid; place-items: center; color: #3f3f46; }
+</style></head><body>
+
+<!-- 1. Escritorio -->
+<div class="block">
+<div class="label">1 · Escritorio: el visor ocupa la pantalla y los comentarios van en un panel lateral plegable</div>
+<div class="frame app">
+  <aside class="side">
+    <div class="row gap8" style="padding:4px 6px 8px"><div class="tile" style="background:#18181b;color:#fff;width:32px;height:32px">✕</div><b style="font-size:15px">MathTexpedia</b></div>
+    <div class="it"><i data-i="grid" class="icon"></i>Inicio</div>
+    <div class="g">Catálogo</div>
+    <div class="it on"><i data-i="book" class="icon"></i>Asignaturas</div>
+    <div class="it"><i data-i="cap" class="icon"></i>Grados</div>
+    <div class="it"><i data-i="quiz" class="icon"></i>Cuestionarios</div>
+    <div class="it"><i data-i="news" class="icon"></i>Blog</div>
+    <div class="g">Mis asignaturas</div>
+    <div class="it"><span class="dot" style="background:var(--violet)"></span>Álgebra 1</div>
+    <div class="it"><span class="dot" style="background:var(--sky)"></span>Análisis Matemático I</div>
+    <div class="it"><span class="dot" style="background:var(--amber)"></span>Probabilidad y Estadística</div>
+  </aside>
+  <div class="main">
+    <div class="top"><i data-i="sidebar" class="icon muted"></i><div class="crumb">Asignaturas <i data-i="right" class="icon s14"></i> Álgebra 1 <i data-i="right" class="icon s14"></i> <b>Teoría de Anillos</b></div><span class="grow"></span><div class="search"><i data-i="search" class="icon s14"></i><span class="grow trunc">Buscar en MathTexpedia…</span><span class="kbd">Ctrl K</span></div><i data-i="bell" class="icon"></i><i data-i="sun" class="icon"></i></div>
+
+    <div class="phead">
+      <div class="grow">
+        <span class="back"><i data-i="left" class="icon s14"></i>Álgebra 1 · Tema 1</span>
+        <div class="ptitle">Teoría de Anillos</div>
+        <div class="meta"><span class="av s20 a4">M</span><span style="color:var(--fg);font-weight:500">mendana</span><span class="sepd"></span><span>Actualizado el 3 dic</span><span class="sepd"></span><span>1.240 vistas</span><span class="sepd"></span><span class="row gap4" style="color:var(--green);font-weight:500"><i data-i="thumb" class="icon s14"></i>92 % útil</span></div>
+      </div>
+    </div>
+
+    <div class="work">
+      <div class="viewer">
+        <div class="vbar">
+          <span class="ib"><i data-i="list" class="icon"></i></span>
+          <div class="vsearch"><i data-i="search" class="icon s14"></i>Buscar en el documento</div>
+          <span class="grow"></span>
+          <span class="pgin">3</span><span class="muted" style="font-size:13px">/ 48</span>
+          <span class="vsep"></span>
+          <span class="ib"><i data-j="minus" class="icon"></i></span><span style="font-size:13px;width:40px;text-align:center">100%</span><span class="ib"><i data-j="plus" class="icon"></i></span>
+          <span class="ib"><i data-j="max" class="icon"></i></span>
+          <span class="vsep"></span>
+          <span class="tgl on"><i data-j="msg" class="icon s14"></i>Comentarios <span class="n">3</span></span>
+        </div>
+        <div class="pages">
+          <div class="page">
+            <h4>1.3 Ideales y anillos cociente</h4>
+            <p><b>Definición 1.7.</b> Sea <i>A</i> un anillo. Un subconjunto <i>I</i> ⊆ <i>A</i> es un <i>ideal</i> si es un subgrupo aditivo de <i>A</i> y para todo <i>a</i> ∈ <i>A</i> y todo <i>x</i> ∈ <i>I</i> se tiene <i>ax</i> ∈ <i>I</i> y <i>xa</i> ∈ <i>I</i>.</p>
+            <p><b>Proposición 1.8.</b> Si <i>I</i> es un ideal de <i>A</i>, el grupo cociente <i>A</i>/<i>I</i> es un anillo con el producto (<i>a</i> + <i>I</i>)(<i>b</i> + <i>I</i>) = <i>ab</i> + <i>I</i>.</p>
+            <p><i>Demostración.</i> Basta ver que el producto está bien definido. Si <i>a</i> − <i>a′</i> ∈ <i>I</i> y <i>b</i> − <i>b′</i> ∈ <i>I</i>, entonces <i>ab</i> − <i>a′b′</i> = <i>a</i>(<i>b</i> − <i>b′</i>) + (<i>a</i> − <i>a′</i>)<i>b′</i> ∈ <i>I</i>, porque <i>I</i> absorbe productos por ambos lados. ∎</p>
+            <p><b>Ejemplo 1.9.</b> En ℤ, los ideales son exactamente los <i>n</i>ℤ, y ℤ/<i>n</i>ℤ es el anillo de los enteros módulo <i>n</i>.</p>
+            <p><b>Teorema 1.10 (primer teorema de isomorfía).</b> Si <i>f</i> : <i>A</i> → <i>B</i> es un homomorfismo de anillos, entonces ker <i>f</i> es un ideal de <i>A</i> y <i>A</i>/ker <i>f</i> ≅ im <i>f</i>.</p>
+          </div>
+        </div>
+        <div class="nudge">¿Te están sirviendo estos apuntes?<span class="vote up"><i data-i="thumb" class="icon s14"></i>Sí</span><span class="vote down"><i data-j="thumbdown" class="icon s14"></i>No mucho</span><span class="ib" style="width:26px;height:26px"><i data-j="x" class="icon s14"></i></span></div>
+        <div class="note" style="position:absolute;left:50%;bottom:72px;transform:translateX(-50%);white-space:nowrap">Aparece una sola vez por PDF, tras ~3 min de lectura con la pestaña visible y habiendo pasado de página</div>
+      </div>
+
+      <aside class="panel">
+        <div class="ptabs"><span class="ptab on">Comentarios <span class="cnt">3</span></span><span class="ptab">Detalles</span><span class="grow"></span><span class="ib"><i data-j="x" class="icon"></i></span></div>
+        <div class="pbody">
+          <div class="sortrow"><div class="seg"><span class="on">Más útiles</span><span>Recientes</span></div><span class="note" style="font-size:11px">backend#156</span></div>
+
+          <div class="thread">
+            <div class="cm"><span class="av a1">L</span><div>
+              <div class="ch"><span class="u">lucia_m</span><span class="t">hace 2 días</span></div>
+              <div class="cb">¿En la demostración de la <span class="pref"><i data-i="file" class="icon s11"></i>p. 3</span> no falta comprobar que <span class="math">I</span> es un ideal propio?</div>
+              <div class="ca"><span class="liked"><i data-j="heart" class="icon s14" style="fill:currentColor"></i>5</span><span>Responder</span></div>
+            </div></div>
+            <div class="replies">
+              <div class="cm authorbg"><span class="av s24 a4">M</span><div>
+                <div class="ch"><span class="u">mendana</span><span class="badge author">Autor</span><span class="t">hace 1 día</span></div>
+                <div class="cb">Sí, falta. Lo añado en la próxima versión, gracias 🙏</div>
+                <div class="ca"><span><i data-j="heart" class="icon s14"></i>3</span><span>Responder</span></div>
+              </div></div>
+              <span class="morer"><i data-i="down" class="icon s14"></i>Ver 1 respuesta más</span>
+            </div>
+          </div>
+
+          <div class="cm" style="margin-top:18px"><span class="av a2">P</span><div>
+            <div class="ch"><span class="u">pablo_r</span><span class="t">hace 3 días</span><span class="more"><i data-j="dots" class="icon"></i></span></div>
+            <div class="cb">Muy claros, me han salvado el parcial.</div>
+            <div class="ca"><span><i data-j="heart" class="icon s14"></i>2</span><span>Responder</span></div>
+          </div></div>
+
+          <div class="thread" style="margin-top:18px">
+            <div class="cm"><span class="av a3">A</span><div>
+              <div class="ch"><span class="u">andrea</span><span class="t">hace 5 días</span></div>
+              <div class="cb">Errata en el ejemplo 4.3 de la <span class="pref"><i data-i="file" class="icon s11"></i>p. 12</span>: debería ser <span class="math">ℤ/6ℤ</span>.</div>
+              <div class="ca"><span><i data-j="heart" class="icon s14"></i>1</span><span>Responder</span></div>
+            </div></div>
+            <div class="replies"><span class="morer"><i data-i="down" class="icon s14"></i>Ver 1 respuesta</span></div>
+          </div>
+        </div>
+        <div class="composer"><span class="av s32 a5">E</span><div class="cinput">Añade un comentario…</div></div>
+      </aside>
+    </div>
+  </div>
+</div>
+<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+  <span class="note">Cabecera en dos líneas: sin descripción ni botones (pasan a «Detalles»). El % útil solo a partir de 3 votos, como en las tarjetas</span>
+  <span class="note">«Comentarios 3» vive en la barra del visor: funciona también en pantalla completa. Si cierras el panel, se recuerda</span>
+  <span class="note">Llegar con ?comment=ID (notificación) abre el panel en ese comentario</span>
+</div>
+</div>
+
+<!-- 2. Comentarios en detalle -->
+<div class="block">
+<div class="label">2 · Comentarios rediseñados: estados</div>
+<div class="grid3">
+  <div>
+    <div class="lbl2">Hilo abierto · respuesta del autor destacada</div>
+    <div class="panelcard"><div class="pbody">
+      <div class="thread">
+        <div class="cm"><span class="av a1">L</span><div>
+          <div class="ch"><span class="u">lucia_m</span><span class="t">hace 2 días</span><span class="more"><i data-j="dots" class="icon"></i></span></div>
+          <div class="cb">¿En la demostración de la <span class="pref"><i data-i="file" class="icon s11"></i>p. 3</span> no falta comprobar que <span class="math">I</span> es un ideal propio?</div>
+          <div class="ca"><span class="liked"><i data-j="heart" class="icon s14" style="fill:currentColor"></i>5</span><span>Responder</span></div>
+        </div></div>
+        <div class="replies">
+          <div class="cm authorbg"><span class="av s24 a4">M</span><div>
+            <div class="ch"><span class="u">mendana</span><span class="badge author">Autor</span><span class="t">hace 1 día</span></div>
+            <div class="cb">Sí, falta. Lo añado en la próxima versión, gracias 🙏</div>
+            <div class="ca"><span><i data-j="heart" class="icon s14"></i>3</span><span>Responder</span></div>
+          </div></div>
+          <div class="cm"><span class="av s24 a6">J</span><div>
+            <div class="ch"><span class="u">jorge</span><span class="t">hace 20 h</span></div>
+            <div class="cb"><span style="color:var(--sky-text);font-weight:500">@lucia_m</span> en la versión de 2024 sí estaba, por si te sirve.</div>
+            <div class="ca"><span><i data-j="heart" class="icon s14"></i>0</span><span>Responder</span></div>
+          </div></div>
+          <span class="morer muted" style="color:var(--muted-fg)"><i data-i="up" class="icon s14"></i>Ocultar respuestas</span>
+        </div>
+      </div>
+    </div></div>
+    <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+      <span class="note">Sin «@» delante del nombre ni fecha absoluta: nombre, «hace 2 días» y el ⋯ solo al pasar el ratón</span>
+      <span class="note">«p. 3» escrito en el texto se convierte en enlace que lleva el visor a esa página (no se guarda nada)</span>
+      <span class="note">Una línea une la raíz con sus respuestas, y la del autor de los apuntes se distingue</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="lbl2">Tu comentario en revisión · comentario desde una notificación</div>
+    <div class="panelcard"><div class="pbody">
+      <div class="cm mine"><span class="av a5">E</span><div>
+        <div class="ch"><span class="u">Tú</span><span class="badge pending"><i data-i="clock" class="icon s11"></i>En revisión</span><span class="t">ahora</span></div>
+        <div class="cb">¿Alguien tiene resueltos los ejercicios del tema 2?</div>
+        <div class="ca"><span>Eliminar</span></div>
+      </div></div>
+      <div class="cm hl" style="margin-top:18px"><span class="av a2">P</span><div>
+        <div class="ch"><span class="u">pablo_r</span><span class="t">hace 1 h</span></div>
+        <div class="cb">Te respondo por aquí: están en el PDF de ejercicios del tema 2.</div>
+        <div class="ca"><span><i data-j="heart" class="icon s14"></i>0</span><span>Responder</span></div>
+      </div></div>
+      <div class="thread" style="margin-top:18px">
+        <div class="gone"><span class="av" style="background:var(--muted)"><i data-j="x" class="icon s14 muted"></i></span>Comentario eliminado</div>
+        <div class="replies"><span class="morer"><i data-i="down" class="icon s14"></i>Ver 2 respuestas</span></div>
+      </div>
+    </div></div>
+    <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+      <span class="note">Los tuyos pendientes salen arriba de la lista, como si ya estuvieran, con «En revisión» (sustituye al bloque «Tus comentarios»)</span>
+      <span class="note">El que abres desde una notificación se marca y el panel se abre solo</span>
+    </div>
+  </div>
+
+  <div>
+    <div class="lbl2">Escribir: una línea que se despliega al pulsarla</div>
+    <div class="panelcard"><div class="pbody">
+      <div class="cm"><span class="av s32 a5" style="width:28px;height:28px">E</span><div>
+        <div class="ccard">
+          <div class="ctext">Creo que en la <span class="pref"><i data-i="file" class="icon s11"></i>p. 12</span> el generador debería ser <span class="math">x² + 1</span>, no <span class="math">x² − 1</span>.</div>
+          <div class="ctool"><span class="ib"><b>B</b></span><span class="ib"><i style="font-family:serif">I</i></span><span class="ib" style="font-family:serif">Σ</span><span class="ib"><i data-i="list" class="icon s14"></i></span><span class="ib"><i data-i="eye" class="icon s14"></i></span><span class="grow"></span><span class="btn sm" style="border:0">Cancelar</span><span class="btn sm primary">Publicar</span></div>
+        </div>
+        <div class="chint">Se revisa antes de publicarse · Escribe «p. 12» para enlazar una página</div>
+      </div></div>
+    </div></div>
+    <div class="lbl2" style="margin-top:18px">Sin comentarios todavía</div>
+    <div class="panelcard"><div class="pbody" style="text-align:center;padding:28px 22px">
+      <div class="tile sky" style="margin:0 auto 10px;width:40px;height:40px;border-radius:99px"><i data-j="msg" class="icon s18"></i></div>
+      <div style="font-weight:600">¿Algo no se entiende?</div>
+      <div class="muted" style="font-size:13px;margin-top:4px">Pregunta aquí: te puede contestar el autor u otra persona que ya los haya estudiado. También sirve para avisar de erratas.</div>
+    </div><div class="composer"><span class="av s32 a5">E</span><div class="cinput">Añade un comentario…</div></div></div>
+  </div>
+</div>
+</div>
+
+<!-- 3. Detalles y valoración -->
+<div class="block">
+<div class="label">3 · Pestaña «Detalles» y los otros momentos para valorar</div>
+<div class="grid3">
+  <div>
+    <div class="lbl2">Panel · Detalles (sustituye a los botones 👍 4 · 👎 1 de la cabecera)</div>
+    <div class="panelcard">
+      <div class="ptabs"><span class="ptab">Comentarios <span class="cnt">3</span></span><span class="ptab on">Detalles</span></div>
+      <div class="pbody">
+        <div style="font-weight:600;font-size:14px">¿Te están sirviendo estos apuntes?</div>
+        <div class="row gap8" style="margin-top:10px"><span class="bigvote"><i data-i="thumb" class="icon"></i>Sí</span><span class="bigvote"><i data-j="thumbdown" class="icon"></i>No mucho</span></div>
+        <div style="margin-top:14px"><div class="row" style="justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span style="font-weight:600;color:var(--green)">92 % útil</span><span class="muted">13 votos</span></div><div class="bar"><div style="width:92%"></div></div></div>
+        <div class="sep" style="margin:16px 0 6px"></div>
+        <div class="stat"><span class="muted">Asignatura</span><span style="color:var(--violet-text);font-weight:500">Álgebra 1 · Tema 1</span></div>
+        <div class="stat"><span class="muted">Actualizado</span><span>3 dic 2026</span></div>
+        <div class="stat"><span class="muted">Vistas</span><span>1.240</span></div>
+        <div class="stat"><span class="muted">Autores</span><span class="row gap6"><span class="av s20 a4">M</span>mendana</span></div>
+        <div style="font-size:13px;margin-top:10px;color:#3f3f46">Anillos, ideales, cocientes y teoremas de isomorfía. Incluye ejercicios resueltos al final de cada sección.</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="lbl2">Después de votar «No mucho»</div>
+    <div class="panelcard"><div class="pbody">
+      <div style="font-weight:600;font-size:14px">¿Te están sirviendo estos apuntes?</div>
+      <div class="row gap8" style="margin-top:10px"><span class="bigvote"><i data-i="thumb" class="icon"></i>Sí</span><span class="bigvote down on"><i data-j="thumbdown" class="icon" style="fill:currentColor"></i>No mucho</span></div>
+      <div style="margin-top:14px;padding:12px;border-radius:10px;background:var(--muted)">
+        <div style="font-weight:600;font-size:13.5px">Gracias. ¿Qué les falta?</div>
+        <div class="muted" style="font-size:12.5px;margin-top:3px">Una errata, algo que no se entiende, un tema que no está… Si lo cuentas, el autor lo puede arreglar.</div>
+        <span class="btn sm" style="margin-top:10px"><i data-j="msg" class="icon s14"></i>Escribir un comentario</span>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:10px">Pulsar otra vez el voto lo quita.</div>
+    </div></div>
+    <div style="margin-top:10px"><span class="note">El botón abre la pestaña Comentarios con la caja ya desplegada. El voto es anónimo y el comentario no, y así se dice</span></div>
+
+    <div class="lbl2" style="margin-top:22px">Al llegar a la última página (complemento)</div>
+    <div style="background:#f4f4f5;border-radius:14px;padding:18px">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center">
+        <div style="font-weight:600">Has llegado al final</div>
+        <div class="muted" style="font-size:13px;margin-top:2px">¿Te han servido estos apuntes?</div>
+        <div class="row gap8" style="justify-content:center;margin-top:10px"><span class="vote up"><i data-i="thumb" class="icon s14"></i>Sí</span><span class="vote down"><i data-j="thumbdown" class="icon s14"></i>No mucho</span><span class="vote"><i data-j="msg" class="icon s14"></i>Comentar</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="lbl2">Inicio: al volver otro día</div>
+    <div class="homecard">
+      <div class="row gap8"><i data-i="thumb" class="icon s18"></i><h2 style="font-size:15px">¿Te sirvieron estos apuntes?</h2><span class="grow"></span><span class="muted" style="font-size:12.5px">Ahora no</span></div>
+      <div class="muted" style="font-size:12.5px;margin:4px 0 6px">Los abriste hace poco y aún no los has valorado.</div>
+      <div class="hrow"><div class="tile sm violet"><i data-i="file" class="icon"></i></div><div class="grow"><div style="font-weight:600;font-size:13.5px" class="trunc">Teoría de Anillos</div><div class="muted" style="font-size:12px">Álgebra 1 · hace 3 días</div></div><span class="vsm"><i data-i="thumb" class="icon s14"></i></span><span class="vsm"><i data-j="thumbdown" class="icon s14"></i></span></div>
+      <div class="hrow"><div class="tile sm amber"><i data-i="file" class="icon"></i></div><div class="grow"><div style="font-weight:600;font-size:13.5px" class="trunc">Contrastes de hipótesis</div><div class="muted" style="font-size:12px">Probabilidad y Estadística · hace 5 días</div></div><span class="vsm"><i data-i="thumb" class="icon s14"></i></span><span class="vsm"><i data-j="thumbdown" class="icon s14"></i></span></div>
+      <div class="hrow"><div class="tile sm sky"><i data-i="file" class="icon"></i></div><div class="grow"><div style="font-weight:600;font-size:13.5px" class="trunc">Series de Fourier</div><div class="muted" style="font-size:12px">Análisis Matemático I · hace 1 semana</div></div><span class="vsm"><i data-i="thumb" class="icon s14"></i></span><span class="vsm"><i data-j="thumbdown" class="icon s14"></i></span></div>
+    </div>
+    <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+      <span class="note">Solo PDFs abiertos de verdad en los últimos 30 días y sin voto (GET /me/pdf-ratings). Votar quita la fila; «Ahora no» la esconde una semana</span>
+      <span class="note">Con backend#155 (PDFs abiertos recientemente) funciona en todos tus dispositivos; mientras, lo recuerda el navegador</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 4. Móvil -->
+<div class="block">
+<div class="label">4 · Móvil: visor a pantalla completa y comentarios en una hoja que sube desde abajo</div>
+<div class="phones">
+  <div class="phone">
+    <div class="mtop"><i data-i="left" class="icon"></i><div class="grow"><div style="font-weight:600;font-size:14px" class="trunc">Teoría de Anillos</div><div class="muted" style="font-size:11.5px">Álgebra 1 · Tema 1</div></div><i data-i="search" class="icon"></i></div>
+    <div style="flex:1;background:#f4f4f5;padding:12px 10px;overflow:hidden;position:relative">
+      <div class="page" style="padding:22px 20px;font-size:12px">
+        <h4 style="font-size:16px">1.3 Ideales y anillos cociente</h4>
+        <p><b>Definición 1.7.</b> Sea <i>A</i> un anillo. Un subconjunto <i>I</i> ⊆ <i>A</i> es un <i>ideal</i> si es un subgrupo aditivo de <i>A</i> y para todo <i>a</i> ∈ <i>A</i> y <i>x</i> ∈ <i>I</i> se tiene <i>ax</i>, <i>xa</i> ∈ <i>I</i>.</p>
+        <p><b>Proposición 1.8.</b> Si <i>I</i> es un ideal de <i>A</i>, el grupo cociente <i>A</i>/<i>I</i> es un anillo con el producto (<i>a</i> + <i>I</i>)(<i>b</i> + <i>I</i>) = <i>ab</i> + <i>I</i>.</p>
+        <p><i>Demostración.</i> Basta ver que el producto está bien definido. Si <i>a</i> − <i>a′</i> ∈ <i>I</i> y <i>b</i> − <i>b′</i> ∈ <i>I</i>, entonces <i>ab</i> − <i>a′b′</i> ∈ <i>I</i>. ∎</p>
+        <p><b>Ejemplo 1.9.</b> En ℤ, los ideales son los <i>n</i>ℤ.</p>
+        <p><b>Teorema 1.10.</b> Si <i>f</i> : <i>A</i> → <i>B</i> es un homomorfismo, <i>A</i>/ker <i>f</i> ≅ im <i>f</i>.</p>
+      </div>
+      <div class="nudge" style="bottom:12px;font-size:12.5px;padding:6px 6px 6px 12px;gap:6px">¿Te están sirviendo?<span class="vote up" style="height:28px;padding:0 9px"><i data-i="thumb" class="icon s14"></i></span><span class="vote down" style="height:28px;padding:0 9px"><i data-j="thumbdown" class="icon s14"></i></span><i data-j="x" class="icon s14 muted"></i></div>
+    </div>
+    <div class="mbar"><div class="on"><span style="font-size:13px;font-weight:600;color:var(--fg)">3 / 48</span>Página</div><div><i data-j="msg" class="icon s18"></i>Comentarios · 3</div><div><i data-j="info" class="icon s18"></i>Detalles</div></div>
+  </div>
+
+  <div class="phone">
+    <div class="mtop"><i data-i="left" class="icon"></i><div class="grow"><div style="font-weight:600;font-size:14px" class="trunc">Teoría de Anillos</div><div class="muted" style="font-size:11.5px">Álgebra 1 · Tema 1</div></div><i data-i="search" class="icon"></i></div>
+    <div style="flex:1;background:#f4f4f5"></div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <div class="ptabs" style="height:42px"><span class="ptab on" style="height:42px">Comentarios <span class="cnt">3</span></span><span class="ptab" style="height:42px">Detalles</span><span class="grow"></span><div class="seg" style="transform:scale(.92)"><span class="on">Útiles</span><span>Recientes</span></div></div>
+      <div class="pbody">
+        <div class="thread">
+          <div class="cm"><span class="av a1">L</span><div>
+            <div class="ch"><span class="u">lucia_m</span><span class="t">hace 2 días</span><span class="more"><i data-j="dots" class="icon"></i></span></div>
+            <div class="cb">¿En la demostración de la <span class="pref"><i data-i="file" class="icon s11"></i>p. 3</span> no falta comprobar que <span class="math">I</span> es un ideal propio?</div>
+            <div class="ca"><span class="liked"><i data-j="heart" class="icon s14" style="fill:currentColor"></i>5</span><span>Responder</span></div>
+          </div></div>
+          <div class="replies"><span class="morer"><i data-i="down" class="icon s14"></i>Ver 2 respuestas</span></div>
+        </div>
+        <div class="cm" style="margin-top:18px"><span class="av a2">P</span><div>
+          <div class="ch"><span class="u">pablo_r</span><span class="t">hace 3 días</span><span class="more"><i data-j="dots" class="icon"></i></span></div>
+          <div class="cb">Muy claros, me han salvado el parcial.</div>
+          <div class="ca"><span><i data-j="heart" class="icon s14"></i>2</span><span>Responder</span></div>
+        </div></div>
+        <div class="thread" style="margin-top:18px">
+          <div class="cm"><span class="av a3">A</span><div>
+            <div class="ch"><span class="u">andrea</span><span class="t">hace 5 días</span><span class="more"><i data-j="dots" class="icon"></i></span></div>
+            <div class="cb">Errata en el ejemplo 4.3 de la <span class="pref"><i data-i="file" class="icon s11"></i>p. 12</span>: debería ser <span class="math">ℤ/6ℤ</span>.</div>
+            <div class="ca"><span><i data-j="heart" class="icon s14"></i>1</span><span>Responder</span></div>
+          </div></div>
+          <div class="replies"><span class="morer"><i data-i="down" class="icon s14"></i>Ver 1 respuesta</span></div>
+        </div>
+      </div>
+      <div class="composer"><span class="av s32 a5">E</span><div class="cinput">Añade un comentario…</div></div>
+    </div>
+  </div>
+
+  <div style="width:420px;display:flex;flex-direction:column;gap:8px;padding-top:6px">
+    <span class="note">En móvil la cabecera de la página desaparece: título y asignatura van en la barra de arriba, y el visor ocupa el resto</span>
+    <span class="note">Barra inferior: página actual (pulsar = ir a página), Comentarios y Detalles. Las dos últimas abren la hoja en su pestaña</span>
+    <span class="note">La hoja se arrastra hasta media altura (lees y comentas a la vez) o hasta arriba. Pulsar «p. 3» la baja y lleva el visor a la página</span>
+    <span class="note">El aviso «¿Te están sirviendo?» es el mismo que en escritorio, más compacto y por encima de la barra</span>
+  </div>
+</div>
+</div>
+
+<script>
+const J = {
+  msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  thumbdown: '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>',
+  heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  dots: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  minus: '<path d="M5 12h14"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  max: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+};
+document.querySelectorAll('i[data-j]').forEach((el) => {
+  el.outerHTML = `<svg viewBox="0 0 24 24" class="${el.className}" style="${el.getAttribute('style') ?? ''}" aria-hidden="true">${J[el.dataset.j] ?? ''}</svg>`;
+});
+</script>
+<script src="icons.js"></script>
+</body></html>
