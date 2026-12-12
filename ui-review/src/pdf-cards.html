@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { padding: 28px; width: 1340px; }
+  .panel { padding: 26px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .pc { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); min-height: 150px; }
+  .pc::before { content: ""; position: absolute; left: 14px; right: 14px; top: -1px; height: 3px; border-radius: 0 0 3px 3px; background: var(--c); }
+  .pc .kicker { font-size: 11.5px; font-weight: 600; color: var(--ct); letter-spacing: .01em; }
+  .pc .t { font-size: 15px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pc .foot { margin-top: auto; display: flex; gap: 12px; align-items: center; font-size: 12px; color: var(--muted-fg); white-space: nowrap; }
+  .pc.hover { box-shadow: 0 6px 20px rgba(0,0,0,.08); transform: translateY(-2px); border-color: #d4d4d8; }
+  .amber { --c: var(--amber); --ct: var(--amber-text); }
+  .violet { --c: var(--violet); --ct: var(--violet-text); }
+  .sky { --c: var(--sky); --ct: var(--sky-text); }
+  .emerald { --c: var(--emerald); --ct: var(--emerald-text); }
+  .rose { --c: var(--rose); --ct: var(--rose-text); }
+  .cyan { --c: var(--cyan); --ct: var(--cyan-text); }
+  .new { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--primary); color: var(--primary-fg); }
+  .sec { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .sec h2 { font-size: 16px; }
+  .cmp { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+</style></head><body>
+
+<div class="label">Antes → después (~150 px de alto en vez de ~400 px)</div>
+<div class="frame panel cmp" style="margin-bottom:26px">
+  <img src="../pdf-before.png" style="width:300px;border-radius:10px;border:1px solid var(--border)">
+  <div>
+    <div class="grid4" style="grid-template-columns:repeat(3,1fr)">
+      <div class="pc amber hover">
+        <div class="row gap8"><div class="tile sm amber"><i data-i="file" class="icon"></i></div><div class="kicker grow trunc">Diseño del Software · Tema 3</div></div>
+        <div class="t">Patrones de Diseño</div>
+        <div class="foot"><span>mendana</span><span>03/12/2026</span><span class="row gap4"><i data-i="eye" class="icon s14"></i>56</span></div>
+      </div>
+      <div class="pc rose">
+        <div class="row gap8"><div class="tile sm rose"><i data-i="file" class="icon"></i></div><div class="kicker grow trunc">Álgebra 1 · Tema 1</div></div>
+        <div class="t">Teoría de Anillos</div>
+        <div class="foot"><span>mendana</span><span>17/11/2026</span><span class="row gap4"><i data-i="eye" class="icon s14"></i>350</span><span class="row gap4"><i data-i="thumb" class="icon s14"></i>100 %</span></div>
+      </div>
+      <div class="pc cyan">
+        <div class="row gap8"><div class="tile sm cyan"><i data-i="file" class="icon"></i></div><div class="kicker grow trunc">Resolución Numérica de EDOs · Tema 1</div></div>
+        <div class="t">Fórmulas de Gauss de Integración Numérica</div>
+        <div class="foot"><span class="trunc" style="max-width:110px">maateorg, con mendana</span><span>06/12/2026</span><span class="row gap4"><i data-i="eye" class="icon s14"></i>76</span></div>
+      </div>
+    </div>
+    <div class="row gap8" style="margin-top:14px;flex-wrap:wrap">
+      <span class="note">Toda la tarjeta es el enlace: sin botón negro "Ver PDF" repetido</span>
+      <span class="note">Color = el de la asignatura (lib/subject-theme.ts), igual que en su ficha</span>
+      <span class="note">Título una sola vez; asignatura · tema como antetítulo</span>
+    </div>
+  </div>
+</div>
+
+<div class="label">Claro y oscuro</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+  <div class="frame panel">
+    <div class="sec"><i data-i="sparkles" class="icon s18"></i><h2>Novedades</h2></div>
+    <div class="grid4" style="grid-template-columns:1fr 1fr">
+      <div class="pc amber"><div class="row gap8"><div class="tile sm amber"><i data-i="file" class="icon"></i></div><div class="kicker grow trunc">Diseño del Software</div><span class="new">Nuevo</span></div><div class="t">Chuleta de Patrones para Prácticas</div><div class="foot"><span>mendana</span><span>10/12/2026</span><span class="row gap4"><i data-i="eye" class="icon s14"></i>24</span></div></div>
+      <div class="pc sky"><div class="row gap8"><div class="tile sm sky"><i data-i="file" class="icon"></i></div><div class="kicker grow trunc">Repositorios de la Información · Tema 10</div></div><div class="t">NoSQL: Neo4j</div><div class="foot"><span>maateorg</span><span>20/11/2026</span><span class="row gap4"><i data-i="eye" class="icon s14"></i>12</span></div></div>
+    </div>
+  </div>
+  <div class="frame panel dark">
+    <div class="sec"><i data-i="sparkles" class="icon s18"></i><h2>Novedades</h2></div>
+    <div class="grid4" style="grid-template-columns:1fr 1fr">
+      <div class="pc amber"><div class="row gap8"><div class="tile sm amber"><i data-i="file" class="icon"></i></div><div class="kicker grow trunc">Diseño del Software</div><span class="new">Nuevo</span></div><div class="t">Chuleta de Patrones para Prácticas</div><div class="foot"><span>mendana</span><span>10/12/2026</span><span class="row gap4"><i data-i="eye" class="icon s14"></i>24</span></div></div>
+      <div class="pc sky"><div class="row gap8"><div class="tile sm sky"><i data-i="file" class="icon"></i></div><div class="kicker grow trunc">Repositorios de la Información · Tema 10</div></div><div class="t">NoSQL: Neo4j</div><div class="foot"><span>maateorg</span><span>20/11/2026</span><span class="row gap4"><i data-i="eye" class="icon s14"></i>12</span></div></div>
+    </div>
+    <div style="margin-top:12px"><span class="note">Oscuro: tintes al 15 % en vez de bloques bg-*-900 y botones blancos</span></div>
+  </div>
+</div>
+<script src="icons.js"></script>
+</body></html>

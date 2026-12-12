@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { padding: 28px; width: 1340px; }
+  .screen { position: relative; height: 640px; background: var(--bg); }
+  .ghost { position: absolute; inset: 0; padding: 30px; opacity: .35; }
+  .ghost .b { background: var(--muted); border-radius: 10px; }
+  .overlay { position: absolute; inset: 0; background: rgba(9,9,11,.45); }
+  .pal { position: absolute; left: 50%; top: 70px; width: 640px; transform: translateX(-50%); background: var(--card); border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.3); overflow: hidden; border: 1px solid var(--border); }
+  .inp { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 16px; }
+  .grp { padding: 8px 8px 4px; }
+  .grp .h { font-size: 11.5px; font-weight: 600; color: var(--muted-fg); padding: 6px 10px; }
+  .res { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; }
+  .res.on { background: var(--muted); }
+  .res .t { font-weight: 500; }
+  .res .s { font-size: 12px; color: var(--muted-fg); }
+  mark { background: rgba(245,158,11,.25); color: inherit; border-radius: 3px; padding: 0 1px; }
+  .foot { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-fg); background: #fafafa; }
+</style></head><body>
+<div class="label">Búsqueda global (Ctrl K o clic en el buscador del header), desde cualquier página</div>
+<div class="frame screen">
+  <div class="ghost"><div class="b" style="height:40px;width:40%"></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:24px"><div class="b" style="height:150px"></div><div class="b" style="height:150px"></div><div class="b" style="height:150px"></div><div class="b" style="height:150px"></div></div></div>
+  <div class="overlay"></div>
+  <div class="pal">
+    <div class="inp"><i data-i="search" class="icon s18 muted"></i><span class="grow">patrones<span style="border-left:2px solid var(--fg);margin-left:1px"></span></span><span class="kbd">Esc</span></div>
+    <div class="grp"><div class="h">Apuntes</div>
+      <div class="res on"><div class="tile sm amber"><i data-i="file" class="icon"></i></div><div class="grow"><div class="t"><mark>Patrones</mark> de Diseño</div><div class="s">Diseño del Software · Tema 3 · mendana</div></div></div>
+      <div class="res"><div class="tile sm amber"><i data-i="file" class="icon"></i></div><div class="grow"><div class="t">Chuleta de <mark>Patrones</mark> para Prácticas</div><div class="s">Diseño del Software · General · mendana</div></div></div>
+      <div class="res"><div class="tile sm sky"><i data-i="file" class="icon"></i></div><div class="grow"><div class="t"><mark>Patrones</mark> y estándares de acceso a datos</div><div class="s">Repositorios de la Información · Tema 3 · maateorg</div></div></div>
+    </div>
+    <div class="grp"><div class="h">Cuestionarios</div>
+      <div class="res"><div class="tile sm amber"><i data-i="quiz" class="icon"></i></div><div class="grow"><div class="t">Teoría general</div><div class="s">Diseño del Software · conceptos de <mark>patrones</mark>, catálogo del GoF…</div></div><span class="pill green">Fácil</span></div>
+    </div>
+    <div class="foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> moverse</span><span><span class="kbd">↵</span> abrir</span><span class="grow"></span><span>Ver todos los resultados →</span></div>
+  </div>
+</div>
+<div class="row gap8" style="margin-top:12px"><span class="note">Hoy el buscador del header solo filtra el feed de la portada: en el resto de páginas escribir no hace nada</span><span class="note">Mismo normalizado sin tildes que ya usa searchByName / dashboard-feed</span></div>
+<script src="icons.js"></script>
+</body></html>

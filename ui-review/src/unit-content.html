@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { padding: 28px; width: 1720px; }
+  .wrap { display: flex; gap: 28px; align-items: flex-start; }
+  .desk { width: 1240px; padding: 28px 32px 32px; }
+  .mob { width: 390px; padding: 18px 16px 24px; }
+  .subj-head { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: 12px; background: linear-gradient(100deg, rgba(245,158,11,.16), rgba(245,158,11,.05) 55%, transparent); border: 1px solid var(--border); }
+  .acc { margin-top: 18px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .acc-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .acc-row:last-child { border-bottom: 0; }
+  .num { width: 30px; height: 30px; border-radius: 8px; background: var(--amber-soft); color: var(--amber-text); display: grid; place-items: center; font-weight: 600; font-size: 12px; }
+  .open { background: #fafafa; position: relative; }
+  .open::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--amber); }
+  .unit-body { padding: 6px 20px 20px 58px; background: #fafafa; border-bottom: 1px solid var(--border); position: relative; }
+  .unit-body::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--amber); }
+  .sec-h { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; }
+  .sec-h h3 { font-size: 13px; }
+  .count { font-size: 12px; color: var(--muted-fg); font-weight: 500; }
+  .seg { display: inline-flex; background: var(--muted); border-radius: 8px; padding: 3px; gap: 2px; }
+  .seg span { padding: 3px 10px; border-radius: 6px; font-size: 12px; color: var(--muted-fg); font-weight: 500; }
+  .seg .on { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
+  .item:hover { border-color: #d4d4d8; }
+  .item .title { font-weight: 600; font-size: 14px; }
+  .item .desc { font-size: 12.5px; color: var(--muted-fg); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stack { display: grid; gap: 8px; }
+  .status-done { color: var(--green); }
+  .status-todo { color: #d4d4d8; }
+  .score { font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px; }
+  .bar { height: 6px; width: 120px; border-radius: 99px; background: var(--muted); overflow: hidden; }
+  .bar > div { height: 100%; background: var(--green); }
+  .meta { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--muted-fg); white-space: nowrap; }
+  .more { text-align: center; padding: 8px; font-size: 13px; font-weight: 500; color: var(--muted-fg); border: 1px dashed var(--border); border-radius: 10px; background: var(--card); }
+  .callout { position: absolute; }
+</style></head><body>
+<div class="wrap">
+<div>
+<div class="label">Escritorio · Diseño del Software › Tema 3 desplegado</div>
+<div class="frame desk">
+  <div class="subj-head">
+    <div class="tile solid-amber" style="width:44px;height:44px;border-radius:11px"><i data-i="book" class="icon s20"></i></div>
+    <div class="grow">
+      <div class="row gap12"><h1 style="font-size:22px">Diseño del Software</h1><span class="btn sm primary"><i data-i="bell" class="icon s14"></i>Suscribirme</span></div>
+      <div class="row gap8 muted" style="margin-top:4px;font-size:13px">Grado en Informática · 3.º · 1C <span>·</span> 3 temas · 5 PDFs · 19 cuestionarios</div>
+    </div>
+  </div>
+
+  <div class="acc">
+    <div class="acc-row"><div class="num"><i data-i="layers" class="icon s14"></i></div><h3 class="grow" style="font-size:15px">General</h3><span class="meta"><i data-i="file" class="icon s14"></i>2 <i data-i="quiz" class="icon s14"></i>1</span><i data-i="down" class="icon muted"></i></div>
+    <div class="acc-row"><div class="num">01</div><h3 class="grow" style="font-size:15px">Tema 1</h3><span class="meta"><i data-i="file" class="icon s14"></i>1 <i data-i="quiz" class="icon s14"></i>1</span><i data-i="down" class="icon muted"></i></div>
+    <div class="acc-row"><div class="num">02</div><h3 class="grow" style="font-size:15px">Tema 2</h3><span class="meta"><i data-i="file" class="icon s14"></i>1 <i data-i="quiz" class="icon s14"></i>1</span><i data-i="down" class="icon muted"></i></div>
+    <div class="acc-row open" style="border-bottom:0"><div class="num">03</div><h3 class="grow" style="font-size:15px">Tema 3</h3>
+      <span class="meta"><span class="bar"><div style="width:12.5%"></div></span>2/16 hechos</span><i data-i="up" class="icon muted"></i></div>
+    <div class="unit-body">
+      <div class="sec-h"><i data-i="file" class="icon s14 muted"></i><h3>Apuntes</h3><span class="count">1</span></div>
+      <div class="item" style="max-width:610px">
+        <div class="tile sm amber"><i data-i="file" class="icon"></i></div>
+        <div class="grow"><div class="title">Patrones de Diseño</div><div class="desc">mendana · 03/12/2026</div></div>
+        <span class="meta"><i data-i="eye" class="icon s14"></i>56</span><i data-i="right" class="icon muted"></i>
+      </div>
+
+      <div class="sec-h" style="margin-top:18px"><i data-i="quiz" class="icon s14 muted"></i><h3>Cuestionarios</h3><span class="count">16</span>
+        <span class="grow"></span>
+        <span class="seg"><span class="on">Todos · 16</span><span>Pendientes · 14</span><span>Hechos · 2</span></span>
+        <span class="btn sm"><i data-i="search" class="icon s14"></i>Filtrar…</span>
+      </div>
+      <div class="grid2">
+        <div class="item"><i data-i="check" class="icon s18 status-done"></i><div class="grow"><div class="title">Abstract Factory</div><div class="desc trunc">Intención, clasificación, participantes, consecuencias…</div></div><span class="score">8,5</span><i data-i="right" class="icon muted"></i></div>
+        <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Adapter</div><div class="desc trunc">Versiones de clases y de objetos, antipatrones previos…</div></div><span class="pill green">Fácil</span><i data-i="right" class="icon muted"></i></div>
+        <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Command</div><div class="desc trunc">Deshacer y rehacer, desacoplamiento temporal, Swing…</div></div><span class="pill green">Fácil</span><i data-i="right" class="icon muted"></i></div>
+        <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Comparativa de factorías</div><div class="desc trunc">Factoría simple, Factory Method y Abstract Factory…</div></div><span class="pill green">Fácil</span><i data-i="right" class="icon muted"></i></div>
+        <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Composite</div><div class="desc trunc">Colaboraciones, transparencia y seguridad…</div></div><span class="pill green">Fácil</span><i data-i="right" class="icon muted"></i></div>
+        <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Decorator</div><div class="desc trunc">Transparencia, anidamiento, explosión de subclases, java.io…</div></div><span class="pill green">Fácil</span><i data-i="right" class="icon muted"></i></div>
+        <div class="item"><i data-i="check" class="icon s18 status-done"></i><div class="grow"><div class="title">Factorías simples</div><div class="desc trunc">El operador new y el DIP, variantes de factoría simple…</div></div><span class="score">6,0</span><i data-i="right" class="icon muted"></i></div>
+        <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Factory Method</div><div class="desc trunc">Anatomía del método de fabricación, usos conocidos…</div></div><span class="pill green">Fácil</span><i data-i="right" class="icon muted"></i></div>
+        <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Observer</div><div class="desc trunc">Modelos push y pull, MVC, broadcast, eventos de Java…</div></div><span class="pill green">Fácil</span><i data-i="right" class="icon muted"></i></div>
+        <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Prototype</div><div class="desc trunc">Copia superficial y profunda, gestor de prototipos…</div></div><span class="pill green">Fácil</span><i data-i="right" class="icon muted"></i></div>
+      </div>
+      <div class="more" style="margin-top:8px">Ver los 6 restantes</div>
+      <div style="margin-top:10px" class="row gap8"><span class="note">Antes: 16 tarjetas de ~340 px de alto = ~1.800 px. Ahora: filas de 56 px, 2 columnas ≈ 350 px.</span><span class="note">✓ / nota: mejor intento, sale de GET /attempts</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div>
+<div class="label">Móvil · mismo tema</div>
+<div class="frame mob">
+  <div class="row gap8" style="margin-bottom:12px"><div class="num">03</div><h3 class="grow" style="font-size:15px">Tema 3</h3><i data-i="up" class="icon muted"></i></div>
+  <div class="row gap8 meta" style="margin-bottom:6px"><span class="bar" style="width:100%"><div style="width:12.5%"></div></span>2/16</div>
+  <div class="sec-h"><i data-i="file" class="icon s14 muted"></i><h3>Apuntes</h3><span class="count">1</span></div>
+  <div class="item"><div class="tile sm amber"><i data-i="file" class="icon"></i></div><div class="grow"><div class="title">Patrones de Diseño</div><div class="desc">mendana · 03/12/2026</div></div><i data-i="right" class="icon muted"></i></div>
+  <div class="sec-h" style="margin-top:16px"><i data-i="quiz" class="icon s14 muted"></i><h3>Cuestionarios</h3><span class="count">16</span></div>
+  <div class="seg" style="width:100%;margin-bottom:8px"><span class="on" style="flex:1;text-align:center">Todos</span><span style="flex:1;text-align:center">Pendientes</span><span style="flex:1;text-align:center">Hechos</span></div>
+  <div class="stack">
+    <div class="item"><i data-i="check" class="icon s18 status-done"></i><div class="grow"><div class="title">Abstract Factory</div><div class="desc trunc">Intención, clasificación, participantes…</div></div><span class="score">8,5</span></div>
+    <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Adapter</div><div class="desc trunc">Versiones de clases y de objetos…</div></div><i data-i="right" class="icon muted"></i></div>
+    <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Command</div><div class="desc trunc">Deshacer y rehacer, Swing…</div></div><i data-i="right" class="icon muted"></i></div>
+    <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Comparativa de factorías</div><div class="desc trunc">Factoría simple, Factory Method…</div></div><i data-i="right" class="icon muted"></i></div>
+    <div class="item"><i data-i="circle" class="icon s18 status-todo"></i><div class="grow"><div class="title">Composite</div><div class="desc trunc">Transparencia y seguridad…</div></div><i data-i="right" class="icon muted"></i></div>
+    <div class="item"><i data-i="check" class="icon s18 status-done"></i><div class="grow"><div class="title">Factorías simples</div><div class="desc trunc">El operador new y el DIP…</div></div><span class="score">6,0</span></div>
+  </div>
+  <div class="more" style="margin-top:8px">Ver los 10 restantes</div>
+</div>
+</div>
+</div>
+<script src="icons.js"></script>
+</body></html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+  body { padding: 28px; width: 1340px; }
+  .app { display: grid; grid-template-columns: 230px 1fr; }
+  .side { background: #fafafa; border-right: 1px solid var(--border); padding: 16px 12px; font-size: 13.5px; }
+  .side .g { font-size: 11.5px; color: var(--muted-fg); margin: 16px 8px 6px; }
+  .side .it { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 7px; }
+  .side .it.on { background: var(--muted); font-weight: 500; }
+  .dot { width: 8px; height: 8px; border-radius: 99px; flex: none; }
+  .top { display: flex; align-items: center; gap: 10px; height: 52px; border-bottom: 1px solid var(--border); padding: 0 20px; }
+  .search { display: flex; align-items: center; gap: 8px; height: 34px; width: 340px; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; color: var(--muted-fg); background: var(--card); }
+  .main { padding: 26px 30px 30px; }
+  .sec { display: flex; align-items: center; gap: 8px; margin: 26px 0 12px; }
+  .sec h2 { font-size: 16px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pc { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 13px 13px 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); min-height: 128px; }
+  .pc::before { content: ""; position: absolute; left: 13px; right: 13px; top: -1px; height: 3px; border-radius: 0 0 3px 3px; background: var(--c); }
+  .pc .kicker { font-size: 11.5px; font-weight: 600; color: var(--ct); }
+  .pc .t { font-size: 14.5px; font-weight: 600; line-height: 1.3; }
+  .pc .foot { margin-top: auto; display: flex; gap: 10px; font-size: 12px; color: var(--muted-fg); white-space: nowrap; align-items: center; }
+  .amber { --c: var(--amber); --ct: var(--amber-text); } .violet { --c: var(--violet); --ct: var(--violet-text); } .sky { --c: var(--sky); --ct: var(--sky-text); } .emerald { --c: var(--emerald); --ct: var(--emerald-text); } .rose { --c: var(--rose); --ct: var(--rose-text); } .cyan { --c: var(--cyan); --ct: var(--cyan-text); }
+  .cont { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+  .prog { height: 5px; border-radius: 99px; background: var(--muted); overflow: hidden; margin-top: 6px; } .prog > div { height: 100%; background: var(--fg); }
+  .chip { display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px; border: 1px solid var(--border); border-radius: 99px; font-weight: 500; font-size: 13px; background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted-fg); padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td.t { font-weight: 500; }
+  .sel { display: inline-flex; align-items: center; gap: 8px; height: 32px; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; font-size: 13px; background: var(--card); }
+  .pager { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px 0; font-size: 13px; color: var(--muted-fg); }
+  .seg { display: inline-flex; background: var(--muted); border-radius: 8px; padding: 3px; gap: 2px; }
+  .seg span { padding: 4px 10px; border-radius: 6px; font-size: 12.5px; color: var(--muted-fg); font-weight: 500; display:inline-flex; gap:6px; align-items:center }
+  .seg .on { background: var(--card); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+</style></head><body>
+<div class="label">Portada (/dashboard) con sesión iniciada y 3 asignaturas suscritas</div>
+<div class="frame app">
+  <aside class="side">
+    <div class="row gap8" style="padding:4px 6px 8px"><div class="tile" style="background:#18181b;color:#fff;width:32px;height:32px">✕</div><b style="font-size:15px">MathTexpedia</b></div>
+    <div class="it on"><i data-i="grid" class="icon"></i>Inicio</div>
+    <div class="g">Catálogo</div>
+    <div class="it"><i data-i="book" class="icon"></i>Asignaturas</div>
+    <div class="it"><i data-i="cap" class="icon"></i>Grados</div>
+    <div class="it"><i data-i="quiz" class="icon"></i>Cuestionarios</div>
+    <div class="it"><i data-i="news" class="icon"></i>Blog</div>
+    <div class="g">Mis asignaturas</div>
+    <div class="it"><span class="dot" style="background:var(--amber)"></span>Diseño del Software</div>
+    <div class="it"><span class="dot" style="background:var(--sky)"></span>Repositorios de la Inf.</div>
+    <div class="it"><span class="dot" style="background:var(--violet)"></span>Comunicación P-M</div>
+  </aside>
+  <div>
+    <div class="top"><i data-i="sidebar" class="icon muted"></i><span class="muted">Inicio</span><span class="grow"></span><div class="search"><i data-i="search" class="icon s14"></i><span class="grow trunc">Buscar en MathTexpedia…</span><span class="kbd">Ctrl K</span></div><i data-i="bell" class="icon"></i><i data-i="sun" class="icon"></i></div>
+    <div class="main">
+      <h1>Hola, pruebas_ia</h1>
+      <div class="muted" style="margin-top:4px">3 novedades en tus asignaturas desde tu última visita.</div>
+
+      <div class="sec"><i data-i="history" class="icon s18"></i><h2>Continúa donde lo dejaste</h2></div>
+      <div class="grid3">
+        <div class="cont"><div class="tile amber"><i data-i="file" class="icon"></i></div><div class="grow"><div style="font-weight:600">Patrones de Diseño</div><div class="muted" style="font-size:12px">Diseño del Software · pág. 14 de 29</div><div class="prog"><div style="width:48%"></div></div></div></div>
+        <div class="cont"><div class="tile amber"><i data-i="quiz" class="icon"></i></div><div class="grow"><div style="font-weight:600">Abstract Factory</div><div class="muted" style="font-size:12px">Último intento: 8,5 · hace 2 días</div></div><span class="btn sm">Repetir</span></div>
+        <div class="cont"><div class="tile sky"><i data-i="file" class="icon"></i></div><div class="grow"><div style="font-weight:600">JPA: Mapeo de clases</div><div class="muted" style="font-size:12px">Repositorios de la Información · pág. 3 de 40</div><div class="prog"><div style="width:8%"></div></div></div></div>
+      </div>
+
+      <div class="sec"><i data-i="sparkles" class="icon s18"></i><h2>Novedades en tus asignaturas</h2><span class="grow"></span><span class="muted" style="font-size:13px">Ver todo →</span></div>
+      <div class="grid4">
+        <div class="pc amber"><div class="row gap8"><div class="tile sm amber"><i data-i="file" class="icon"></i></div><div class="kicker trunc">Diseño del Software</div></div><div class="t">Chuleta de Patrones para Prácticas</div><div class="foot"><span>mendana</span><span>10/12/2026</span></div></div>
+        <div class="pc amber"><div class="row gap8"><div class="tile sm amber"><i data-i="quiz" class="icon"></i></div><div class="kicker trunc">Diseño del Software · Tema 3</div></div><div class="t">Visitor</div><div class="foot"><span>Cuestionario</span><span>07/12/2026</span></div></div>
+        <div class="pc sky"><div class="row gap8"><div class="tile sm sky"><i data-i="file" class="icon"></i></div><div class="kicker trunc">Repositorios · Tema 10</div></div><div class="t">NoSQL: Neo4j</div><div class="foot"><span>maateorg</span><span>20/11/2026</span></div></div>
+        <div class="pc violet"><div class="row gap8"><div class="tile sm violet"><i data-i="quiz" class="icon"></i></div><div class="kicker trunc">Comunicación P-M · Tema 8</div></div><div class="t">Soporte al usuario: ayuda y JavaHelp</div><div class="foot"><span>Cuestionario</span><span>07/12/2026</span></div></div>
+      </div>
+
+      <div class="sec" style="margin-top:30px"><i data-i="layers" class="icon s18"></i><h2>Explorar todo</h2><span class="grow"></span>
+        <span class="seg"><span class="on"><i data-i="file" class="icon s14"></i>PDFs</span><span><i data-i="quiz" class="icon s14"></i>Cuestionarios</span><span><i data-i="news" class="icon s14"></i>Blog</span></span>
+        <span class="sel">Todas las asignaturas <i data-i="down" class="icon s14 muted"></i></span><span class="sel">Más recientes <i data-i="down" class="icon s14 muted"></i></span>
+        <span class="seg"><span><i data-i="grid" class="icon s14"></i></span><span class="on"><i data-i="list" class="icon s14"></i></span></span>
+      </div>
+      <div class="card" style="padding:4px 8px 10px">
+        <table>
+          <tr><th>Título</th><th>Asignatura</th><th>Tema</th><th>Autor</th><th>Fecha</th><th style="text-align:right">Vistas</th></tr>
+          <tr><td class="t"><span class="row gap8"><span class="dot" style="background:var(--amber)"></span>Chuleta de Patrones para Prácticas</span></td><td>Diseño del Software</td><td class="muted">General</td><td class="muted">mendana</td><td class="muted">10/12/2026</td><td class="muted" style="text-align:right">24</td></tr>
+          <tr><td class="t"><span class="row gap8"><span class="dot" style="background:var(--cyan)"></span>Nociones básicas sobre las EDOs</span></td><td>Resolución Numérica de EDOs</td><td class="muted">Tema 2</td><td class="muted">maateorg</td><td class="muted">08/12/2026</td><td class="muted" style="text-align:right">57</td></tr>
+          <tr><td class="t"><span class="row gap8"><span class="dot" style="background:var(--amber)"></span>Patrones de Diseño</span></td><td>Diseño del Software</td><td class="muted">Tema 3</td><td class="muted">mendana</td><td class="muted">03/12/2026</td><td class="muted" style="text-align:right">56</td></tr>
+          <tr><td class="t"><span class="row gap8"><span class="dot" style="background:var(--rose)"></span>Guía de Clasificación de Campos en el Plano</span></td><td>Ecuaciones Diferenciales I</td><td class="muted">General</td><td class="muted">mendana</td><td class="muted">27/11/2026</td><td class="muted" style="text-align:right">24</td></tr>
+          <tr><td class="t"><span class="row gap8"><span class="dot" style="background:var(--sky)"></span>NoSQL: Neo4j</span></td><td>Repositorios de la Información</td><td class="muted">Tema 10</td><td class="muted">maateorg</td><td class="muted">20/11/2026</td><td class="muted" style="text-align:right">12</td></tr>
+        </table>
+        <div class="pager"><span>Mostrando 1–20 de 170</span><span class="row gap8"><span class="btn sm"><i data-i="left" class="icon s14"></i>Anterior</span><span class="btn sm">Siguiente<i data-i="right" class="icon s14"></i></span></span></div>
+      </div>
+      <div class="row gap8" style="margin-top:14px;flex-wrap:wrap">
+        <span class="note">Hoy "Explorar todo" pinta los ~170 PDFs: 18.000 px en escritorio y ~64.000 px en móvil</span>
+        <span class="note">"Continúa": ya existe "Tus más vistos"; la página leída sería opcional (localStorage)</span>
+        <span class="note">Título "Inicio"/saludo en vez de "PDFs"</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script>
+</body></html>
