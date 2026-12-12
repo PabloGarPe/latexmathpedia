@@ -1,4 +1,8 @@
 import type { Metadata } from "next"
+import { ServerHydration } from "@/components/providers/server-hydration"
+import { getPublicDegrees, getPublicSubjects } from "@/lib/api/server"
+import { queryKeys } from "@/lib/query/keys"
+import { prefetchQueries } from "@/lib/query/server"
 import { pageMetadata } from "@/lib/seo"
 import SubjectsCatalogPage from "./subjects-client"
 
@@ -8,6 +12,21 @@ export const metadata: Metadata = pageMetadata({
   path: "/asignaturas",
 })
 
-export default function Page() {
-  return <SubjectsCatalogPage />
+// `useSearchParams` (filtros en la URL) solo llega al HTML del servidor si la página se renderiza
+// por petición; estática, saldría el esqueleto del Suspense. Los datos vienen de la caché de `fetch`.
+export const dynamic = "force-dynamic"
+
+export default async function Page() {
+  // Catálogo sin filtrar y grados (para los filtros): las queries de un visitante anónimo sin
+  // `?degree=`. Con filtros en la URL o con el grado del perfil, el cliente pide la suya.
+  const state = await prefetchQueries([
+    [queryKeys.subjects.all(), getPublicSubjects],
+    [queryKeys.degrees.all(), getPublicDegrees],
+  ])
+
+  return (
+    <ServerHydration state={state}>
+      <SubjectsCatalogPage />
+    </ServerHydration>
+  )
 }
