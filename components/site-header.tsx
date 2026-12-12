@@ -4,8 +4,7 @@ import { ChevronRight, SidebarIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { SearchForm } from "@/components/search-form"
-import { useSearch } from "@/contexts/search-context" // Importar el contexto de búsqueda
+import { GlobalSearch } from "@/components/search/global-search"
 import { usePdfs } from "@/hooks/api/use-pdfs"
 import { useQuiz } from "@/hooks/api/use-quizzes"
 import { useDegree } from "@/hooks/api/use-degrees"
@@ -146,12 +145,7 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
 
 export function SiteHeader() {
   const { toggleSidebar } = useSidebar()
-  const { setSearchQuery } = useSearch()
   const pathname = usePathname() // Obtener la ruta actual
-
-  const handleSearch = (query: string) => {
-    setSearchQuery(query)
-  }
 
   // Dividir la ruta en segmentos para generar los breadcrumbs
   const pathSegments = pathname.split("/").filter(Boolean)
@@ -218,7 +212,7 @@ export function SiteHeader() {
             Estamos en beta: puede haber fallos. ¿Has encontrado alguno? Cuéntanoslo.
           </TooltipContent>
         </Tooltip>
-        <SearchForm className="w-full sm:ml-auto sm:w-auto" onSearch={handleSearch} />
+        <GlobalSearch className="ml-auto" />
         <NotificationBell />
         <ModeToggle />
       </div>
