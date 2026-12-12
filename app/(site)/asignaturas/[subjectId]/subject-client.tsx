@@ -14,6 +14,7 @@ import {
   Pencil,
   Plus,
   Trash,
+  Trophy,
   Upload,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -608,6 +609,14 @@ export default function SubjectDetailPage() {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <h1 className="text-3xl font-bold tracking-tight">{subject.name}</h1>
               <SubscribeButton subjectId={subject.id} subjectName={subject.name} />
+              {isAuthenticated && (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`/asignaturas/${subject.id}/liga`}>
+                    <Trophy className="h-4 w-4" />
+                    Liga del mes
+                  </Link>
+                </Button>
+              )}
             </div>
             {subject.description && (
               <p className="max-w-prose text-muted-foreground wrap-anywhere">{subject.description}</p>
