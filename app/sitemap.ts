@@ -1,71 +1,86 @@
-import { MetadataRoute } from "next";
-import fs from "fs";
-import path from "path";
+import type { MetadataRoute } from "next";
+import {
+  getPublicDegrees,
+  getPublicPdfs,
+  getPublicQuizzes,
+  getPublicSubjects,
+} from "@/lib/api/server";
+import { getAllBlogPosts } from "@/lib/content/posts";
+import { SITE_URL } from "@/lib/env";
 
-function getPages(dir: string, baseUrl: string, basePath: string = ''): MetadataRoute.Sitemap {
-    const files = fs.readdirSync(dir);
-    let pages: MetadataRoute.Sitemap = [];
+// Se regenera como mucho cada hora: una petición por listado al backend, no una por rastreo.
+export const revalidate = 3600;
 
-    files.forEach(file => {
-        const filePath = path.join(dir, file);
-        const stat = fs.statSync(filePath);
+// Páginas públicas con contenido propio, en lista explícita (no se recorre `app/`). Nada de
+// perfil, admin, auth, notificaciones, facturación ni intentos: son privadas y van con noindex.
+// Sin `lastModified` en las fijas: una fecha inventada (la del build) es peor que ninguna.
+const STATIC_PATHS: { path: string; priority: number }[] = [
+  { path: "/", priority: 1 },
+  { path: "/asignaturas", priority: 0.9 },
+  { path: "/grados", priority: 0.8 },
+  { path: "/cuestionarios", priority: 0.8 },
+  { path: "/blog", priority: 0.8 },
+  { path: "/preguntas-frecuentes", priority: 0.5 },
+  { path: "/sobre-nosotros", priority: 0.4 },
+  { path: "/contacto", priority: 0.4 },
+  { path: "/legal/privacidad", priority: 0.2 },
+  { path: "/legal/cookies", priority: 0.2 },
+  { path: "/legal/terminos", priority: 0.2 },
+];
 
-        if (stat.isDirectory() && file.startsWith('(')) {
-            // Grupo de rutas, como (site): no forma parte de la URL.
-            pages = pages.concat(getPages(filePath, baseUrl, basePath));
-        } else if (stat.isDirectory() && !file.startsWith('_') && !file.startsWith('.')) {
-            pages = pages.concat(getPages(filePath, baseUrl, `${basePath}/${file}`));
-        } else if (file === 'page.tsx' || file === 'page.jsx') {
-            const url = basePath === '' ? baseUrl : `${baseUrl}${basePath}`;
-            pages.push({
-                url: url,
-                lastModified: stat.mtime,
-                changeFrequency: 'monthly',
-                priority: basePath === '' ? 1.0 : 0.8,
-            });
-        }
-    });
+const url = (path: string) => (path === "/" ? SITE_URL : `${SITE_URL}${path}`);
 
-    return pages;
+// Si el backend falla, el sitemap sale igualmente con lo que haya (como mínimo, las páginas fijas).
+async function safe<T>(label: string, load: () => Promise<T[]>): Promise<T[]> {
+  try {
+    return await load();
+  } catch (error) {
+    console.warn(`sitemap: no se pudieron cargar ${label}`, error);
+    return [];
+  }
 }
 
-function getBlogPosts(baseUrl: string): MetadataRoute.Sitemap {
-    const blogDir = path.join(process.cwd(), 'content/posts');
+// Fecha válida o `undefined`: un `lastModified` roto invalidaría todo el XML.
+function toDate(value?: string): Date | undefined {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
 
-    if (!fs.existsSync(blogDir)) {
-        console.warn('Blog directory does not exist:', blogDir);
-        return [];
+// Un fichero de sitemap admite 50.000 URLs. Hoy hay unas 300; si se acercara habría que partirlo
+// con `generateSitemaps` (ver docs de Next).
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [subjects, degrees, pdfs, quizzes] = await Promise.all([
+    safe("las asignaturas", getPublicSubjects),
+    safe("los grados", getPublicDegrees),
+    safe("los PDFs", getPublicPdfs),
+    safe("los cuestionarios", getPublicQuizzes),
+  ]);
+
+  const entries: MetadataRoute.Sitemap = STATIC_PATHS.map(({ path, priority }) => ({
+    url: url(path),
+    priority,
+  }));
+
+  for (const post of getAllBlogPosts()) {
+    entries.push({ url: url(`/blog/${post.slug}`), lastModified: toDate(post.date), priority: 0.7 });
+  }
+  for (const degree of degrees) {
+    if (degree.id != null) entries.push({ url: url(`/grados/${degree.id}`), priority: 0.7 });
+  }
+  for (const subject of subjects) {
+    if (subject.id != null) entries.push({ url: url(`/asignaturas/${subject.id}`), priority: 0.8 });
+  }
+  for (const pdf of pdfs) {
+    if (pdf.id != null) {
+      entries.push({ url: url(`/apuntes/${pdf.id}`), lastModified: toDate(pdf.lastTimeEdited), priority: 0.6 });
     }
+  }
+  for (const quiz of quizzes) {
+    if (quiz.id != null) {
+      entries.push({ url: url(`/cuestionarios/${quiz.id}`), lastModified: toDate(quiz.lastTimeEdited), priority: 0.6 });
+    }
+  }
 
-    const files = fs.readdirSync(blogDir);
-    const blogPosts: MetadataRoute.Sitemap = [];
-
-    files.forEach(file => {
-        if (file.endsWith('.mdx') || file.endsWith('.md')) {
-            const slug = file.replace(/\.mdx?$/, '');
-            const filePath = path.join(blogDir, file);
-            const stat = fs.statSync(filePath);
-            
-            blogPosts.push({
-                url: `${baseUrl}/blog/${slug}`,
-                lastModified: stat.mtime,
-                changeFrequency: 'monthly',
-                priority: slug === 'analisis3-ejercicios-1' ? 0.9 : 0.7,
-            });
-        }
-    });
-
-    return blogPosts;
-}
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://mathtexpedia.es';
-  const appDir = path.join(process.cwd(), 'app');
-
-  const staticPages = getPages(appDir, baseUrl);
-  const blogPosts = getBlogPosts(baseUrl);
-
-  const filteredPages = staticPages.filter(page => !page.url.includes('[slug]') && !page.url.includes('admin'));
-  
-  return [...filteredPages, ...blogPosts];
+  return entries;
 }
