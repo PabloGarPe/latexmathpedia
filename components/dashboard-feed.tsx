@@ -118,6 +118,8 @@ export function DashboardFeed({ posts }: { posts: BlogPostMeta[] }) {
 
   return (
     <PageContainer>
+      {/* El <h1> de la portada (el visible, «PDFs», es el título de la pestaña activa). */}
+      <h1 className="sr-only">MathTexpedia: apuntes de Informática y Matemáticas de la Universidad de Oviedo</h1>
       <PdfFeedbackCard />
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey)}>
         <div className="flex items-center justify-between mb-4 flex-wrap gap-4">
