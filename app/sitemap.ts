@@ -8,7 +8,8 @@ import {
 import { getAllBlogPosts } from "@/lib/content/posts";
 import { SITE_URL } from "@/lib/env";
 
-// Se regenera como mucho cada hora: una petición por listado al backend, no una por rastreo.
+// Se regenera como mucho cada hora (menos si bajan los `fetch` de lib/api/server.ts, que caducan
+// a los 10 min): una petición por listado al backend, no una por rastreo.
 export const revalidate = 3600;
 
 // Páginas públicas con contenido propio, en lista explícita (no se recorre `app/`). Nada de
