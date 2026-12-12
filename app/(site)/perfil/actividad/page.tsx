@@ -6,6 +6,7 @@ import { ArrowRight, ListChecks } from "lucide-react"
 import { ActivitySummary } from "@/components/activity/activity-summary"
 import { QuizActivityTable } from "@/components/activity/quiz-activity-table"
 import { SubjectProgressList } from "@/components/activity/subject-progress"
+import { ReviewButton } from "@/components/quizzes/review-button"
 import { SettingsPageHeader } from "@/components/settings/settings-page-header"
 import { StudyStreakCard } from "@/components/streak/streak-card"
 import { Button } from "@/components/ui/button"
@@ -65,6 +66,17 @@ function ActivityBody({ stats }: { stats?: QuizAttemptStatsDto }) {
           quizzesDone={history.complete || history.truncated ? activity.length : null}
           quizzesDoneIsMinimum={history.truncated}
         />
+      )}
+      {history.attempts.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4.5 py-3.5">
+          <div className="min-w-0">
+            <p className="font-medium">Repasa tus fallos</p>
+            <p className="text-[13px] text-muted-foreground">
+             XX
+            </p>
+          </div>
+          <ReviewButton variant="default" />
+        </div>
       )}
       <SubjectProgressList items={progress} />
 

@@ -43,6 +43,7 @@ import { EditModeToggle } from "@/components/admin/edit-mode-toggle"
 import { NameDialog } from "@/components/admin/name-dialog"
 import { PdfSheet, type PdfSheetTarget } from "@/components/admin/pdf-sheet"
 import { QuizFormDialog } from "@/components/admin/quiz-form-dialog"
+import { ReviewButton } from "@/components/quizzes/review-button"
 import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
 import { SubscribeButton } from "@/components/subscriptions/subscribe-button"
@@ -616,6 +617,10 @@ export default function SubjectDetailPage() {
                     Liga del mes
                   </Link>
                 </Button>
+              )}
+              {/* Sin cuestionarios en la asignatura no hay fallos que repasar. */}
+              {isAuthenticated && quizzes.length > 0 && (
+                <ReviewButton subjectId={subject.id} subjectName={subject.name} />
               )}
             </div>
             {subject.description && (
