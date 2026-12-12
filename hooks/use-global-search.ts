@@ -7,6 +7,7 @@ import { usePublicQuizzes } from "@/hooks/api/use-quizzes"
 import { useSubjects } from "@/hooks/api/use-subjects"
 import { getBlogIndex } from "@/lib/content/blog-index"
 import { queryKeys } from "@/lib/query/keys"
+import { toolHref, TOOLS } from "@/lib/tools/registry"
 import { searchItems, type SearchItem, type SearchResult } from "@/lib/search"
 
 const joinContext = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" · ")
@@ -56,6 +57,18 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         context: joinContext(quiz.subject?.name, quiz.subjectUnit?.name),
         href: `/cuestionarios/${quiz.id}`,
         subjectId: quiz.subject?.id,
+      })
+    }
+    // Las herramientas son código (no hay petición): título, asignaturas y palabras clave cuentan al buscar.
+    const subjectNames = new Map((subjects.data ?? []).map((subject) => [subject.id, subject.name]))
+    for (const tool of TOOLS) {
+      list.push({
+        kind: "tool",
+        key: `tool-${tool.slug}`,
+        title: tool.title,
+        context: joinContext(...tool.subjectIds.map((id) => subjectNames.get(id)), tool.keywords.join(" ")),
+        href: toolHref(tool.slug),
+        subjectId: tool.subjectIds[0],
       })
     }
     for (const post of blog.data ?? []) {

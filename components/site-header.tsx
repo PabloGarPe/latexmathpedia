@@ -39,6 +39,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   grados: "Grados",
   cuestionarios: "Cuestionarios",
   apuntes: "Apuntes",
+  herramientas: "Herramientas",
   notificaciones: "Notificaciones",
   perfil: "Perfil",
   cuenta: "Cuenta y seguridad",
@@ -105,6 +106,7 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
       : parent === "grados" ? degree.data?.name
       : parent === "cuestionarios" ? quiz.data?.name
       : parent === "blog" ? (postTitle ?? "Entrada")
+      : parent === "herramientas" ? (postTitle ?? "Herramienta")
       : undefined
     return (
       name ??

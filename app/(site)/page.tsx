@@ -68,8 +68,8 @@ export default async function HomePage() {
   );
   const top = topItems(topPdfs, HOME_TOP_LIMIT);
   const counts = { subjects: subjects.length, pdfs: pdfs.length, quizzes: quizzes.length, posts: posts.length };
-  const subjectIdByName = Object.fromEntries(
-    subjects.flatMap((subject) => (subject.id != null && subject.name ? [[subject.name, subject.id]] : [])),
+  const subjectNameById: Record<number, string> = Object.fromEntries(
+    subjects.flatMap((subject) => (subject.id != null && subject.name ? [[subject.id, subject.name]] : [])),
   );
 
   return (
@@ -96,7 +96,7 @@ export default async function HomePage() {
           )}
         </section>
 
-        <ToolsSection subjectIdByName={subjectIdByName} />
+        <ToolsSection subjectNameById={subjectNameById} />
         <BlogSection items={blogItems(posts, subjects, HOME_BLOG_LIMIT)} total={posts.length} />
         <CatalogLinks counts={counts} />
       </div>

@@ -189,23 +189,3 @@ export function blogItems(posts: BlogPostMeta[], subjects: PublicSubject[], limi
     subjectId: post.subject ? (idByName.get(post.subject) ?? undefined) : undefined,
   }));
 }
-
-// Herramientas que llegarán con #380: de momento tarjetas sin enlace con "próximamente".
-export const HOME_TOOLS: { title: string; description: string; subject?: string }[] = [
-  {
-    title: "Distribuciones",
-    description: "Binomial, Poisson, Normal: probabilidades y cuantiles.",
-    subject: "Probabilidad y Estadística",
-  },
-  { title: "Editor de LaTeX", description: "Escribe fórmulas y míralas renderizadas al momento." },
-  {
-    title: "Simulador de autómatas",
-    description: "AFD y AFN paso a paso, con cadenas de prueba.",
-    subject: "Autómatas y Matemáticas Discretas",
-  },
-  {
-    title: "Métodos numéricos",
-    description: "Bisección, Newton y sistemas lineales con cada iteración.",
-    subject: "Métodos Numéricos",
-  },
-];

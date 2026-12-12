@@ -64,12 +64,9 @@ const dataResources = {
       icon: ListChecks,
     },
     {
-      // Aún sin página: se ve en el menú como anuncio, sin enlace.
       title: "Herramientas",
-      url: "#",
+      url: "/herramientas",
       icon: Wrench,
-      disabled: true,
-      badge: "Pronto",
     },
     {
       title: "Blog",
