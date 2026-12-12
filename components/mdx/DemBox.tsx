@@ -1,4 +1,6 @@
-import { RichText } from "@/components/rich-text";
+// Import directo (no el barrel `@/components/rich-text`): el barrel arrastra el editor, que es de cliente,
+// y los posts cargarían ~125 KB de JavaScript que no usan.
+import { RichText } from "@/components/rich-text/rich-text";
 
 interface DemBoxProps {
   title: string;
