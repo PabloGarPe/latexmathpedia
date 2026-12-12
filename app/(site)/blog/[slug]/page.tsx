@@ -20,6 +20,7 @@ import { postsOfSubject, sameSubjectName } from "@/lib/content/related"
 import { getPublicQuizzes, getPublicSubjects, getSubjectPdfs } from "@/lib/api/server"
 import { RelatedContent, type RelatedGroup } from "@/components/related-content"
 import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
+import { BreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
 import { pageMetadata, truncateDescription } from "@/lib/seo"
 import type { Metadata } from "next"
 import { JsonLd } from "@/components/seo/json-ld"
@@ -122,6 +123,7 @@ export default async function BlogPost({ params }: Props) {
 
   return (
     <div className="container max-w-[1200px] mx-auto py-6">
+      <BreadcrumbLabel label={String(data.title)} />
       <JsonLd
         data={[
           breadcrumbJsonLd([
