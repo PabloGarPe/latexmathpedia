@@ -3,7 +3,7 @@ import path from "path";
 import matter from "gray-matter";
 
 // Server-only: usa `fs`/`path`, así que solo se puede importar desde Server Components
-// (p.ej. app/dashboard/blog/page.tsx, app/dashboard/page.tsx), nunca desde un "use client".
+// (p.ej. app/(site)/blog/page.tsx, app/(site)/page.tsx), nunca desde un "use client".
 
 export type BlogPostMeta = {
   slug: string;

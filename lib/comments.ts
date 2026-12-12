@@ -84,7 +84,7 @@ export interface CommentErrorContext {
 /**
  * Mensaje para un fallo de `useCreateComment`: mapea el `code` del 400 y los status habituales
  * (403 sin username, 409 comentario respondido ya no publicado, 429 demasiados en revisión).
- * El 403 pide completar el perfil: la UI puede añadir el enlace a /dashboard/profile.
+ * El 403 pide completar el perfil: la UI puede añadir el enlace a /perfil.
  */
 export function commentCreateErrorMessage(error: unknown, ctx: CommentErrorContext = {}): string {
   if (error instanceof CommentValidationError) return commentErrorMessage(error.code);
@@ -111,7 +111,7 @@ export function commentCreateErrorMessage(error: unknown, ctx: CommentErrorConte
   return "No se pudo enviar el comentario. Inténtalo de nuevo.";
 }
 
-// El 403 de crear (perfil sin username) lleva a /dashboard/profile.
+// El 403 de crear (perfil sin username) lleva a /perfil.
 export const isProfileIncompleteError = (error: unknown) => error instanceof ApiError && error.status === 403;
 
 /** Mensaje para borrar / denunciar / dar me gusta / moderar (acciones sobre un comentario existente). */
@@ -186,10 +186,10 @@ export const reportReasonLabel = (reason: string) => REPORT_REASON_LABELS[reason
 /* Enlaces                                                             */
 /* ------------------------------------------------------------------ */
 
-/** `/dashboard/pdfs/{pdfId}?comment={id}#comments` (sin `?comment` si no hay id). */
+/** `/apuntes/{pdfId}?comment={id}#comments` (sin `?comment` si no hay id). */
 export function commentHref(pdfId: number, commentId?: number | null): string {
   const query = commentId != null ? `?comment=${commentId}` : "";
-  return `/dashboard/pdfs/${pdfId}${query}#comments`;
+  return `/apuntes/${pdfId}${query}#comments`;
 }
 
 /* ------------------------------------------------------------------ */

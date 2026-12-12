@@ -9,7 +9,7 @@ import { AUTH_MODE } from '@/lib/env'
 // desarrollar sin un servidor Keycloak levantado.
 //
 // En modo mock, la identidad de prueba vive en localStorage (solo accesible en cliente,
-// no aquí), así que la protección de /dashboard/admin y compañía la siguen haciendo los
+// no aquí), así que la protección de /admin y compañía la siguen haciendo los
 // hooks de cliente `useProtectedRoute`/`useAdminRoute` mientras tanto.
 export default async function proxy(request: NextRequest) {
   if (AUTH_MODE === 'keycloak') {
@@ -23,6 +23,6 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
   // Solo las rutas que protege `protectRoutes`. Un matcher por exclusión (todo menos
-  // ficheros con punto) dejaba sin proteger rutas como /dashboard/admin/quizzes/1.0.
-  matcher: ['/dashboard/:path*', '/auth/:path*'],
+  // ficheros con punto) dejaba sin proteger rutas como /admin/cuestionarios/1.0.
+  matcher: ['/perfil/:path*', '/notificaciones/:path*', '/admin/:path*', '/auth/:path*'],
 }

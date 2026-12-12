@@ -539,11 +539,11 @@ export function jsonTemplate(mode: ImportMode): string {
 /* Enlace a la página de importación                                   */
 /* ------------------------------------------------------------------ */
 
-export const QUIZ_IMPORT_HREF = "/dashboard/admin/quizzes/import";
+export const QUIZ_IMPORT_HREF = "/admin/cuestionarios/importar";
 
 /**
  * URL de la página de importación con la asignatura/tema preseleccionados y la ruta a la que vuelve
- * "Volver" (`returnTo`, solo rutas internas `/dashboard…`; la página descarta cualquier otra).
+ * "Volver" (`returnTo`, solo rutas internas; la página descarta cualquier otra).
  */
 export function quizImportHref({
     subjectId,

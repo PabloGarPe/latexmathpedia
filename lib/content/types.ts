@@ -4,7 +4,7 @@ import type { components } from "@/lib/api/schema";
 import type { BlogPostMeta } from "@/lib/content/posts";
 
 // Shape normalizado de un PDF para la UI. El contenido nunca viene en el DTO: se abre en el
-// visor (/dashboard/pdfs/[id]), que lo pide autenticado. Vive aquí (no en dashboard-feed.tsx)
+// visor (/apuntes/[id]), que lo pide autenticado. Vive aquí (no en dashboard-feed.tsx)
 // para que registry.ts y content-card.tsx también puedan importarlo.
 export type DisplayPdf = {
   id: number;

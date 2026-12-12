@@ -36,13 +36,13 @@ const dataSubjectsCatalog = {
   subjectsCatalog: [
     {
       title: "Asignaturas",
-      url: "/dashboard/subjects",
+      url: "/asignaturas",
       icon: BookOpen,
       isActive: false,
     },
     {
       title: "Grados",
-      url: "/dashboard/degrees",
+      url: "/grados",
       icon: GraduationCap,
       isActive: false,
     },
@@ -53,7 +53,7 @@ const dataQuizzes = {
   quizzes: [
     {
       title: "Cuestionarios",
-      url: "/dashboard/quizzes",
+      url: "/cuestionarios",
       icon: ListChecks,
       isActive: false,
     },
@@ -64,7 +64,7 @@ const dataBlog = {
   blog: [
     {
       title: "Blog",
-      url: "/dashboard/blog",
+      url: "/blog",
       icon: Newspaper,
       isActive: false,
     },
@@ -90,31 +90,31 @@ const dataAdminPanel = {
   adminPanel: [
     {
       title: "Grados",
-      url: "/dashboard/admin/degrees",
+      url: "/admin/grados",
       icon: GraduationCap,
       isActive: false,
     },
     {
       title: "PDFs",
-      url: "/dashboard/admin/pdfs",
+      url: "/admin/apuntes",
       icon: Command,
       isActive: false,
     },
     {
       title: "Cuestionarios",
-      url: "/dashboard/admin/quizzes",
+      url: "/admin/cuestionarios",
       icon: ClipboardList,
       isActive: false,
     },
     {
       title: "Comentarios",
-      url: "/dashboard/admin/comments",
+      url: "/admin/comentarios",
       icon: MessageSquare,
       isActive: false,
     },
     {
       title: "Avisos",
-      url: "/dashboard/admin/announcements",
+      url: "/admin/avisos",
       icon: Megaphone,
       isActive: false,
     },
@@ -147,7 +147,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </span>
     ) : null;
   const adminItems = dataAdminPanel.adminPanel.map((item) =>
-    item.url === "/dashboard/admin/comments" ? { ...item, badge: commentsBadge } : item,
+    item.url === "/admin/comentarios" ? { ...item, badge: commentsBadge } : item,
   );
 
   const dataUser = {
@@ -167,7 +167,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
 
             <SidebarMenuButton size="lg" asChild>
-              <Link href="/dashboard" className="flex items-center space-x-2">
+              <Link href="/" className="flex items-center space-x-2">
                 <img src={logo.src} alt="Logo" className="h-10 w-12 rounded-lg" />
                 <div className="flex flex-col text-left">
                   <span className="truncate font-medium text-lg">MathTexpedia</span>

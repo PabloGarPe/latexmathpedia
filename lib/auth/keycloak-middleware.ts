@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server'
 import { auth } from '@/auth'
 
 // Rutas que requieren sesión iniciada
-const protectedPaths = ['/dashboard/profile', '/dashboard/notifications', '/dashboard/admin']
+const protectedPaths = ['/perfil', '/notificaciones', '/admin']
 // Rutas que además requieren el rol de admin de Keycloak
-const adminPaths = ['/dashboard/admin']
+const adminPaths = ['/admin']
 // Rutas de login/registro: si ya hay sesión se redirige al dashboard
 const authPaths = ['/auth/login', '/auth/register']
 
@@ -26,11 +26,11 @@ export const protectRoutes = auth((request) => {
   }
 
   if (matches(pathname, adminPaths) && !session?.isAdmin) {
-    return NextResponse.redirect(new URL('/dashboard', request.nextUrl.origin))
+    return NextResponse.redirect(new URL('/', request.nextUrl.origin))
   }
 
   if (matches(pathname, authPaths) && isAuthenticated) {
-    return NextResponse.redirect(new URL('/dashboard', request.nextUrl.origin))
+    return NextResponse.redirect(new URL('/', request.nextUrl.origin))
   }
 
   return NextResponse.next()

@@ -171,7 +171,7 @@ export function NotificationPreferences() {
                           {hasNoSubscriptions && cell.scope === "SUBSCRIBED" && (
                             <p className="max-w-52 text-center text-xs text-amber-700 dark:text-amber-300">
                               No estás suscrito a ninguna asignatura.{" "}
-                              <Link href="/dashboard/subjects" className="font-medium underline underline-offset-2">
+                              <Link href="/asignaturas" className="font-medium underline underline-offset-2">
                                 Suscribirme
                               </Link>
                             </p>

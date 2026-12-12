@@ -233,7 +233,7 @@ export function CommentComposer({
         {profileIncomplete && (
           <p role="alert" className="text-sm text-destructive">
             Completa tu perfil (nombre de usuario) para poder comentar.{" "}
-            <Link href="/dashboard/profile" className="font-medium underline underline-offset-2">
+            <Link href="/perfil" className="font-medium underline underline-offset-2">
               Ir a mi perfil
             </Link>
           </p>

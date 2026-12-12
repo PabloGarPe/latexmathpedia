@@ -32,46 +32,45 @@ function capitalizeFirstLetter(string: string) {
   return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
-// Segmentos de la URL en inglés que se muestran traducidos.
+// Etiqueta de cada segmento de la URL en el breadcrumb.
 const SEGMENT_LABELS: Record<string, string> = {
-  dashboard: "Inicio",
-  subjects: "Asignaturas",
-  degrees: "Grados",
-  quizzes: "Cuestionarios",
-  pdfs: "PDFs",
-  notifications: "Notificaciones",
-  profile: "Perfil",
-  account: "Cuenta y seguridad",
-  activity: "Actividad",
+  asignaturas: "Asignaturas",
+  grados: "Grados",
+  cuestionarios: "Cuestionarios",
+  apuntes: "Apuntes",
+  notificaciones: "Notificaciones",
+  perfil: "Perfil",
+  cuenta: "Cuenta y seguridad",
+  actividad: "Actividad",
   blog: "Blog",
-  billing: "Apoya el proyecto",
-  contact: "Contacto",
-  "contact-us": "Contáctanos",
-  "about-us": "Sobre MathTexpedia",
-  faq: "Preguntas frecuentes",
+  buscar: "Buscar",
+  facturacion: "Apoya el proyecto",
+  contacto: "Contacto",
+  "sobre-nosotros": "Sobre MathTexpedia",
+  "preguntas-frecuentes": "Preguntas frecuentes",
   legal: "Legal",
-  "privacy-policy": "Política de privacidad",
-  "cookies-policy": "Política de cookies",
-  "terms-of-service": "Términos de servicio",
+  privacidad: "Política de privacidad",
+  cookies: "Política de cookies",
+  terminos: "Términos de servicio",
   admin: "Administración",
-  comments: "Comentarios",
-  announcements: "Avisos",
-  import: "Importar",
-  attempt: "Intento",
+  comentarios: "Comentarios",
+  avisos: "Avisos",
+  importar: "Importar",
+  intento: "Intento",
 }
 
 // Etiquetas que dependen de dónde cuelga el segmento.
 const PATH_LABELS: Record<string, string> = {
-  "/dashboard/profile/subjects": "Mis asignaturas",
+  "/perfil/asignaturas": "Mis asignaturas",
 }
 
 // Segmentos que agrupan páginas pero no tienen página propia: se muestran sin enlace.
-const UNLINKED_PATHS = new Set(["/dashboard/contact", "/dashboard/legal"])
+const UNLINKED_PATHS = new Set(["/legal"])
 
 type Crumb = { label: string; href?: string }
 
 // Los PDFs y cuestionarios cuelgan de una asignatura, así que su breadcrumb sigue esa jerarquía
-// (Inicio > Asignaturas > Asignatura > PDF) en lugar de la URL (/pdfs/12). Los hooks
+// (Inicio > Asignaturas > Asignatura > PDF) en lugar de la URL (/apuntes/12). Los hooks
 // comparten caché con las propias pantallas, así que no suman peticiones salvo la primera vez.
 function useCrumbs(pathSegments: string[]): Crumb[] {
   const { isAuthenticated } = useAuth()
@@ -82,27 +81,27 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
   }
   // Las rutas de admin conservan su breadcrumb por URL.
   const isAdmin = pathSegments.includes("admin")
-  const subjectId = idAfter("subjects")
-  const pdfId = isAdmin ? null : idAfter("pdfs")
-  const quizId = isAdmin ? null : idAfter("quizzes")
+  const subjectId = idAfter("asignaturas")
+  const pdfId = isAdmin ? null : idAfter("apuntes")
+  const quizId = isAdmin ? null : idAfter("cuestionarios")
 
-  const degreeId = idAfter("degrees")
+  const degreeId = idAfter("grados")
 
   const subject = useSubject(subjectId)
   const degree = useDegree(degreeId)
   const pdfs = usePdfs(pdfId != null)
   // GET /quiz/{id} exige sesión, igual que en las páginas. En admin (editor de cuestionario)
   // el breadcrumb sigue la URL, pero con el nombre en vez del id.
-  const quiz = useQuiz(isAuthenticated ? (isAdmin ? idAfter("quizzes") : quizId) : null)
+  const quiz = useQuiz(isAuthenticated ? (isAdmin ? idAfter("cuestionarios") : quizId) : null)
   const pdf = pdfs.data?.find((p) => p.id === pdfId)
 
   const hrefAt = (index: number) => `/${pathSegments.slice(0, index + 1).join("/")}`
   const segmentLabel = (segment: string, index: number) => {
     const parent = pathSegments[index - 1]
     const name =
-      parent === "subjects" ? subject.data?.name
-      : parent === "degrees" ? degree.data?.name
-      : parent === "quizzes" ? quiz.data?.name
+      parent === "asignaturas" ? subject.data?.name
+      : parent === "grados" ? degree.data?.name
+      : parent === "cuestionarios" ? quiz.data?.name
       : parent === "blog" ? "Entrada"
       : undefined
     return (
@@ -114,6 +113,8 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
   }
 
   if (pdfId == null && quizId == null) {
+    // "MathTexpedia" ya enlaza a la portada; "Inicio" solo se muestra estando en ella.
+    if (pathSegments.length === 0) return [{ label: "Inicio", href: "/" }]
     return pathSegments.map((segment, index) => {
       const href = hrefAt(index)
       return {
@@ -124,11 +125,7 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
   }
 
   const entity = pdfId != null ? pdf : quiz.data
-  const root = pathSegments[0]
-  const crumbs: Crumb[] = [
-    { label: SEGMENT_LABELS[root] ?? capitalizeFirstLetter(root), href: `/${root}` },
-    { label: "Asignaturas", href: `/${root}/subjects` },
-  ]
+  const crumbs: Crumb[] = [{ label: "Asignaturas", href: "/asignaturas" }]
   if (entity?.subject?.id != null && entity.subject.name) {
     crumbs.push({
       label: entity.subject.name,
@@ -137,9 +134,9 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
   }
   crumbs.push({
     label: entity?.name ?? (pdfId != null ? "PDF" : "Cuestionario"),
-    href: hrefAt(2),
+    href: hrefAt(1),
   })
-  if (pathSegments[3] === "attempt") crumbs.push({ label: "Intento", href: hrefAt(3) })
+  if (pathSegments[2] === "intento") crumbs.push({ label: "Intento", href: hrefAt(2) })
   return crumbs
 }
 
@@ -164,7 +161,7 @@ export function SiteHeader() {
         </Button>
         <Separator orientation="vertical" className="mr-2 h-4" />
         {/* En móvil el breadcrumb no cabe: queda el logo como marca y acceso al inicio. */}
-        <Link href="/dashboard" className="shrink-0 sm:hidden" aria-label="MathTexpedia, inicio">
+        <Link href="/" className="shrink-0 sm:hidden" aria-label="MathTexpedia, inicio">
           <img src={logo.src} alt="" className="h-7 w-8 rounded-md" />
         </Link>
         <Breadcrumb className="hidden sm:block">
@@ -199,7 +196,7 @@ export function SiteHeader() {
             enlaza al formulario de contacto para reportar fallos. */}
         <Tooltip>
           <TooltipTrigger asChild>
-            <Link href="/dashboard/contact/contact-us" aria-label="Versión beta: informar de un problema">
+            <Link href="/contacto" aria-label="Versión beta: informar de un problema">
               <Badge
                 variant="outline"
                 className="shrink-0 border-amber-500/50 bg-amber-500/10 uppercase tracking-wide text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"

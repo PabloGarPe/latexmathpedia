@@ -8,7 +8,7 @@ import { PageContainer } from "@/components/page-shell"
 export function ContentUnavailable({
   title = "Este contenido ya no está disponible",
   description = "Puede que se haya eliminado o que todavía no esté publicado.",
-  backHref = "/dashboard",
+  backHref = "/",
   backLabel = "Volver al inicio",
 }: {
   title?: string

@@ -16,18 +16,18 @@ export const CONTENT_TYPES: Record<ContentItem["kind"], ContentTypeMeta> = {
     label: "PDF",
     icon: FileIcon,
     accentClass: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-100",
-    href: (item) => (item.kind === "pdf" ? `/dashboard/pdfs/${item.data.id}` : ""),
+    href: (item) => (item.kind === "pdf" ? `/apuntes/${item.data.id}` : ""),
   },
   quiz: {
     label: "Cuestionario",
     icon: ListChecks,
     accentClass: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-100",
-    href: (item) => (item.kind === "quiz" ? `/dashboard/quizzes/${item.data.id}` : ""),
+    href: (item) => (item.kind === "quiz" ? `/cuestionarios/${item.data.id}` : ""),
   },
   blog: {
     label: "Artículo",
     icon: Newspaper,
     accentClass: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100",
-    href: (item) => (item.kind === "blog" ? `/dashboard/blog/${item.data.slug}` : ""),
+    href: (item) => (item.kind === "blog" ? `/blog/${item.data.slug}` : ""),
   },
 };

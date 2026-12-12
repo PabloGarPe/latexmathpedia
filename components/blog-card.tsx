@@ -38,7 +38,7 @@ export default function BlogCard({
   const { isAdmin } = useAuth();
   
   return (
-    <Link href={`/dashboard/blog/${link}`} className="group block h-full">
+    <Link href={`/blog/${link}`} className="group block h-full">
       <Card className="flex flex-col h-full transition-all duration-200 hover:shadow-md hover:scale-102">
         <CardHeader className="p-4 pb-0">
             {subject && (

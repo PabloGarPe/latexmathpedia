@@ -227,7 +227,7 @@ function SubjectForm({
               <p className="text-sm text-muted-foreground">
                 Todavía no hay grados.{" "}
                 <Link
-                  href="/dashboard/admin/degrees"
+                  href="/admin/grados"
                   onClick={onClose}
                   className="font-medium text-foreground underline underline-offset-4"
                 >

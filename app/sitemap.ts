@@ -10,7 +10,10 @@ function getPages(dir: string, baseUrl: string, basePath: string = ''): Metadata
         const filePath = path.join(dir, file);
         const stat = fs.statSync(filePath);
 
-        if (stat.isDirectory() && !file.startsWith('_') && !file.startsWith('.') && !file.startsWith('(')) {
+        if (stat.isDirectory() && file.startsWith('(')) {
+            // Grupo de rutas, como (site): no forma parte de la URL.
+            pages = pages.concat(getPages(filePath, baseUrl, basePath));
+        } else if (stat.isDirectory() && !file.startsWith('_') && !file.startsWith('.')) {
             pages = pages.concat(getPages(filePath, baseUrl, `${basePath}/${file}`));
         } else if (file === 'page.tsx' || file === 'page.jsx') {
             const url = basePath === '' ? baseUrl : `${baseUrl}${basePath}`;
@@ -44,7 +47,7 @@ function getBlogPosts(baseUrl: string): MetadataRoute.Sitemap {
             const stat = fs.statSync(filePath);
             
             blogPosts.push({
-                url: `${baseUrl}/dashboard/blog/${slug}`,
+                url: `${baseUrl}/blog/${slug}`,
                 lastModified: stat.mtime,
                 changeFrequency: 'monthly',
                 priority: slug === 'analisis3-ejercicios-1' ? 0.9 : 0.7,

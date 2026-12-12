@@ -132,19 +132,19 @@ export function NavUser({
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuGroup>
-                  <Link href="/dashboard/profile">
+                  <Link href="/perfil">
                     <DropdownMenuItem className="cursor-pointer">
                       <BadgeCheck />
                       <span>Perfil</span>
                     </DropdownMenuItem>
                   </Link>
-                  <Link href="/dashboard/notifications">
+                  <Link href="/notificaciones">
                     <DropdownMenuItem className="cursor-pointer">
                       <Bell />
                       <span>Notificaciones</span>
                     </DropdownMenuItem>
                   </Link>
-                  <Link href="/dashboard/billing">
+                  <Link href="/facturacion">
                     <DropdownMenuItem className="cursor-pointer">
                       <CreditCard />
                       <span>Donar</span>

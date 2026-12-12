@@ -128,7 +128,7 @@ function QuizForm({
         const created = await createQuiz.mutateAsync(body)
         toast.success("Cuestionario creado, oculto por ahora. Añade preguntas y publícalo cuando esté listo.")
         onClose()
-        if (created?.id != null) router.push(`/dashboard/admin/quizzes/${created.id}`)
+        if (created?.id != null) router.push(`/admin/cuestionarios/${created.id}`)
       }
     } catch (error) {
       toast.error(

@@ -29,7 +29,7 @@ export function BlogSeriesCard({ title, subject, subjectId, parts }: BlogSeriesC
           </span>
         )}
         <CardTitle className="text-lg font-semibold transition-colors duration-200 group-hover:text-primary">
-          <Link href={`/dashboard/blog/${first.slug}`} className="after:absolute after:inset-0">
+          <Link href={`/blog/${first.slug}`} className="after:absolute after:inset-0">
             {title}
           </Link>
         </CardTitle>
@@ -46,7 +46,7 @@ export function BlogSeriesCard({ title, subject, subjectId, parts }: BlogSeriesC
           {parts.map((part, index) => (
             <li key={part.slug}>
               <Link
-                href={`/dashboard/blog/${part.slug}`}
+                href={`/blog/${part.slug}`}
                 title={part.title}
                 aria-label={part.title}
                 className="grid h-7 min-w-7 place-items-center rounded-md border px-1.5 text-xs font-medium tabular-nums text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
