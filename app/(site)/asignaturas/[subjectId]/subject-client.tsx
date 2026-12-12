@@ -220,7 +220,9 @@ function UnitItem({
         </div>
       )}
 
-      <AccordionContent className="px-5 pb-5 pt-1 sm:pl-18">
+      {/* forceMount: los PDFs de un tema cerrado también van en el HTML del servidor, para que el
+          rastreador llegue a ellos (asignatura → tema → PDF) sin abrir el acordeón. */}
+      <AccordionContent forceMount className="px-5 pb-5 pt-1 sm:pl-18">
         {editing && (
           <div className="mb-4 flex flex-wrap gap-2">
             <Button type="button" size="sm" variant="outline" className="cursor-pointer" onClick={editing.onAddPdf}>
