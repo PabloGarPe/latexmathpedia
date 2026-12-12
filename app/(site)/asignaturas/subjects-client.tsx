@@ -260,9 +260,9 @@ function SubjectsCatalog() {
                     </div>
 
                     <div className="flex grow flex-col gap-1.5 p-4">
-                      <h3 className={cn("text-base font-semibold leading-snug transition-colors", theme.hoverText)}>
+                      <h2 className={cn("text-base font-semibold leading-snug transition-colors", theme.hoverText)}>
                         {subject.name}
-                      </h3>
+                      </h2>
                       {subject.description && (
                         <p className="line-clamp-2 text-sm text-muted-foreground wrap-anywhere">{subject.description}</p>
                       )}
