@@ -1,25 +1,37 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { Suspense, useEffect, useRef } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { CheckCheck, Loader2, Settings } from "lucide-react"
 import { PageContainer, PageHeader } from "@/components/page-shell"
-import { NotificationItem } from "@/components/notifications/notification-item"
+import { NotificationFeed } from "@/components/notifications/notification-feed"
 import {
   NotificationsEmpty,
   NotificationsError,
   NotificationsSkeleton,
 } from "@/components/notifications/notification-states"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useInfiniteNotifications, useMarkAllRead, useUnreadCount } from "@/hooks/api/use-notifications"
 import { useProtectedRoute } from "@/hooks/use-protected-route"
 import { sortNotifications } from "@/lib/notifications/order"
+import { cn } from "@/lib/utils"
 
-export default function NotificationsPage() {
+// El filtro va en la URL (`?filtro=UNREAD`). Hoy solo hay «Todas» y «No leídas»: filtrar por
+// categoría (`?filtro=PERSONAL`…) necesita que `GET /notifications` acepte `category`
+// (mathtexpedia-backend#168), porque con la lista paginada no se puede hacer en el cliente. Cuando
+// exista, cada categoría de `CATEGORIES` (lib/notifications/registry.ts) es un filtro más aquí.
+type Filter = "ALL" | "UNREAD"
+
+const FILTERS: { value: Filter; label: string; href: string }[] = [
+  { value: "ALL", label: "Todas", href: "/notificaciones" },
+  { value: "UNREAD", label: "No leídas", href: "/notificaciones?filtro=UNREAD" },
+]
+
+function NotificationsView() {
   const { isAuthenticated, loading: authLoading } = useProtectedRoute()
-  const [filter, setFilter] = useState<"all" | "unread">("all")
-  const unreadOnly = filter === "unread"
+  const filter: Filter = useSearchParams().get("filtro") === "UNREAD" ? "UNREAD" : "ALL"
+  const unreadOnly = filter === "UNREAD"
 
   const { data: unreadCount = 0 } = useUnreadCount(isAuthenticated)
   const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } =
@@ -52,12 +64,12 @@ export default function NotificationsPage() {
   }
 
   return (
-    <PageContainer className="max-w-3xl">
+    <PageContainer className="max-w-5xl">
       <PageHeader
-        title="Notificaciones"
-        description={unreadCount > 0 ? `Tienes ${unreadCount} sin leer.` : "Estás al día."}
+        title={unreadCount > 0 ? `Tienes ${unreadCount} sin leer` : "Estás al día"}
+        description="Novedades de contenido, respuestas a tus comentarios y avisos del equipo."
         actions={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
               size="sm"
@@ -78,42 +90,77 @@ export default function NotificationsPage() {
         }
       />
 
-      <Tabs value={filter} onValueChange={(value) => setFilter(value as typeof filter)} className="mb-4">
-        <TabsList>
-          <TabsTrigger value="all">Todas</TabsTrigger>
-          <TabsTrigger value="unread">No leídas{unreadCount > 0 ? ` (${unreadCount})` : ""}</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-4 md:grid-cols-[13rem_minmax(0,1fr)] md:items-start">
+        {/* Escritorio: columna con los filtros. Móvil: fila de píldoras con desplazamiento. */}
+        <nav
+          aria-label="Filtrar notificaciones"
+          className="relative -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:gap-0.5 md:overflow-visible md:px-0 md:pb-0"
+        >
+          {FILTERS.map((option) => {
+            const current = option.value === filter
+            return (
+              <Link
+                key={option.value}
+                href={option.href}
+                scroll={false}
+                aria-current={current ? "page" : undefined}
+                className={cn(
+                  "flex min-h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border px-4 text-sm transition-colors md:rounded-lg md:border-0 md:px-2.5",
+                  current ? "bg-accent font-semibold" : "hover:bg-accent/60",
+                )}
+              >
+                <span className="flex-1">{option.label}</span>
+                {option.value === "UNREAD" && unreadCount > 0 && (
+                  <span className="text-xs text-muted-foreground">{unreadCount}</span>
+                )}
+              </Link>
+            )
+          })}
+        </nav>
 
-      <div className="rounded-xl border bg-card p-1">
-        {isLoading ? (
-          <NotificationsSkeleton rows={6} />
-        ) : isError ? (
-          <NotificationsError onRetry={() => void refetch()} />
-        ) : items.length === 0 ? (
-          <NotificationsEmpty unreadOnly={unreadOnly} />
-        ) : (
-          <>
-            {items.map((notification) => (
-              <NotificationItem key={notification.id} notification={notification} />
-            ))}
-            {hasNextPage && (
-              <div ref={sentinel} className="flex justify-center p-3">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="cursor-pointer"
-                  disabled={isFetchingNextPage}
-                  onClick={() => void fetchNextPage()}
-                >
-                  {isFetchingNextPage && <Loader2 className="h-4 w-4 animate-spin" />}
-                  Cargar más
-                </Button>
-              </div>
-            )}
-          </>
-        )}
+        <div className="min-w-0">
+          {isLoading ? (
+            <div className="rounded-xl border bg-card p-1">
+              <NotificationsSkeleton rows={6} />
+            </div>
+          ) : isError ? (
+            <div className="rounded-xl border bg-card p-1">
+              <NotificationsError onRetry={() => void refetch()} />
+            </div>
+          ) : items.length === 0 ? (
+            <div className="rounded-xl border bg-card p-1">
+              <NotificationsEmpty unreadOnly={unreadOnly} />
+            </div>
+          ) : (
+            <>
+              <NotificationFeed items={items} variant="page" />
+              {hasNextPage && (
+                <div ref={sentinel} className="flex justify-center p-4">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="cursor-pointer"
+                    disabled={isFetchingNextPage}
+                    onClick={() => void fetchNextPage()}
+                  >
+                    {isFetchingNextPage && <Loader2 className="h-4 w-4 animate-spin" />}
+                    Cargar más
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </PageContainer>
+  )
+}
+
+// `useSearchParams` en una página prerenderizada exige un límite de Suspense (si no, falla el build).
+export default function NotificationsPage() {
+  return (
+    <Suspense fallback={null}>
+      <NotificationsView />
+    </Suspense>
   )
 }

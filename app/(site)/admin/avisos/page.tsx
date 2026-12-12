@@ -265,7 +265,7 @@ export default function AdminAnnouncementsPage() {
                 category="SYSTEM"
                 title={values.title.trim() || "Título del aviso"}
                 message={values.message.trim() || "El mensaje del aviso aparecerá aquí."}
-                createdAt={new Date().toISOString()}
+                when="ahora"
                 read={false}
               />
             </div>

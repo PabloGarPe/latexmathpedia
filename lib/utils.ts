@@ -36,7 +36,7 @@ export function formatCompactCount(value: number): string {
 const SITE_TIME_ZONE = "Europe/Madrid"
 
 // Día del calendario (en la zona del sitio) como nº de días desde 1970, para restar fechas.
-function calendarDay(date: Date): number {
+export function calendarDay(date: Date): number {
   const [year, month, day] = date.toLocaleDateString("en-CA", { timeZone: SITE_TIME_ZONE }).split("-").map(Number)
   return Date.UTC(year, month - 1, day) / 86_400_000
 }
