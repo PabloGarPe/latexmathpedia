@@ -119,6 +119,8 @@ export function useSubmitQuizAttempt(quizId: number) {
       queryClient.invalidateQueries({ queryKey: queryKeys.subjects.all() });
       // Entregar un cuestionario cuenta como estudio de hoy
       queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
+      // Y puede dar insignias (se conceden al consultarlas): `BadgeWatcher` avisa de las nuevas.
+      queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
     },
   });
 }

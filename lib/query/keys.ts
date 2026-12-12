@@ -64,6 +64,12 @@ export const queryKeys = {
     all: () => ["streak"] as const,
     me: () => ["streak", "me"] as const,
   },
+  // Insignias y nivel (requieren sesión). Se refrescan al entregar un cuestionario, abrir o votar un PDF.
+  badges: {
+    all: () => ["badges"] as const,
+    me: () => ["badges", "me"] as const,
+    user: (userId: number) => ["badges", "user", userId] as const,
+  },
   // Repaso de fallos (requiere sesión). Raíz propia para que ninguna invalidación de intentos o
   // cuestionarios lo refresque con el repaso a medias: `round` cambia al pedir «Otro repaso».
   review: {

@@ -4,8 +4,10 @@ import Link from "next/link"
 import { Flame } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/contexts/auth-context"
+import { useMyBadges } from "@/hooks/api/use-badges"
 import { useMyStreak } from "@/hooks/api/use-streak"
 import type { StudyStreakDto } from "@/lib/api/streak"
+import { BADGES_HREF, nextStudyStreakBadge } from "@/lib/badges"
 import { dayTitle, daysLabel, lastDays, weekdayInitial } from "@/lib/streak"
 import { cn } from "@/lib/utils"
 
@@ -61,6 +63,9 @@ function DayStrip({ streak, count, showWeekdays }: { streak: StudyStreakDto; cou
 export function StudyStreakCard({ variant = "full", className }: { variant?: "full" | "compact"; className?: string }) {
   const { isAuthenticated } = useAuth()
   const { data: streak } = useMyStreak(isAuthenticated)
+  // La insignia de racha que toca (el back da `current` = tu mejor racha de estudio).
+  const { data: badges } = useMyBadges(isAuthenticated)
+  const nextBadge = nextStudyStreakBadge(badges?.badges)
 
   if (!isAuthenticated || !streak) return null
 
@@ -87,6 +92,14 @@ export function StudyStreakCard({ variant = "full", className }: { variant?: "fu
           {variant === "full" && (
             <p className="text-xs text-muted-foreground">
               Mejor racha: <span className="font-medium text-foreground">{daysLabel(streak.longestStreak ?? 0)}</span>
+            </p>
+          )}
+          {variant === "full" && nextBadge && (
+            <p className="text-xs text-muted-foreground">
+              <Link href={BADGES_HREF} className="underline underline-offset-2 hover:text-foreground">
+                {nextBadge.remaining === 1 ? "Te falta 1 día" : `Te faltan ${nextBadge.remaining} días`} para la insignia de{" "}
+                {nextBadge.target}
+              </Link>
             </p>
           )}
         </div>

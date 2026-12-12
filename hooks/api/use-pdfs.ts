@@ -119,6 +119,8 @@ export function usePdfContent(pdfId: number, enabled = true) {
       const content = await getPdfContent(pdfId);
       // GET /pdf/{pdfId} registra la vista, y abrir un PDF cuenta como estudio de hoy
       void queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
+      // Los apuntes abiertos cuentan para las insignias (se conceden al consultarlas).
+      void queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
       return content;
     },
     enabled: enabled && Number.isFinite(pdfId),
@@ -187,6 +189,8 @@ export function useVotePdf(pdfId: number) {
       if (data) queryClient.setQueryData(key, data);
       // El 204 del DELETE no trae el resumen recalculado.
       else queryClient.invalidateQueries({ queryKey: key });
+      // Votar cuenta para las insignias.
+      queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
     },
     // Las listas llevan el `rating` de cada PDF, que acaba de cambiar.
     onSettled: invalidateViews,

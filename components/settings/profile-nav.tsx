@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Bell, BookOpen, ListChecks, Shield, UserRound, type LucideIcon } from "lucide-react"
+import { Bell, BookOpen, ListChecks, Medal, Shield, UserRound, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 type ProfileSection = { href: string; label: string; icon: LucideIcon }
@@ -17,6 +17,7 @@ export const PROFILE_GROUPS: { label: string; sections: ProfileSection[] }[] = [
       { href: "/perfil", label: "Perfil", icon: UserRound },
       { href: "/perfil/asignaturas", label: "Mis asignaturas", icon: BookOpen },
       { href: "/perfil/actividad", label: "Actividad", icon: ListChecks },
+      { href: "/perfil/insignias", label: "Insignias", icon: Medal },
     ],
   },
   {
