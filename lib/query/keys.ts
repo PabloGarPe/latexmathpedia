@@ -35,6 +35,8 @@ export const queryKeys = {
     topRated: (limit: number) => ["pdfs", "top-rated", limit] as const,
     // Valoración del PDF y mi voto (visor). Se gestiona aparte de las listas: ver useVotePdf.
     rating: (pdfId: number) => ["pdfs", pdfId, "rating"] as const,
+    // Mis votos en un lote (tarjeta "¿Te sirvieron?" de Inicio). Cuelga de ["pdfs"]: votar la refresca.
+    myVotes: (userKey: string, idsKey: string) => ["pdfs", "my-votes", userKey, idsKey] as const,
   },
   quizzes: {
     all: () => ["quizzes"] as const,

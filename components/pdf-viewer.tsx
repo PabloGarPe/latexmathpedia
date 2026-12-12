@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { ChevronDown, ChevronRight, ChevronUp, ListTree, Maximize, Minimize, Minus, Plus, Search, X } from "lucide-react";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import { Button } from "@/components/ui/button";
@@ -196,7 +196,43 @@ function OutlineItem({
   );
 }
 
-export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: string }) {
+export type PdfViewerHandle = {
+  /** Lleva el visor a la página `page` (1..numPages). */
+  goToPage: (page: number) => void;
+};
+
+export type PdfViewerProps = {
+  data: ArrayBuffer;
+  className?: string;
+  ref?: Ref<PdfViewerHandle>;
+  /** Al final de la barra de herramientas (p. ej. el botón del panel de comentarios). */
+  toolbarEnd?: ReactNode;
+  /**
+   * Panel junto a las páginas. Va dentro del visor para que siga visible en pantalla completa; su
+   * propio posicionamiento (columna, superpuesto u hoja inferior) lo decide quien lo pasa.
+   */
+  sidePanel?: ReactNode;
+  /** Barra inferior en móvil (< md): la página actual va a la izquierda y esto a continuación. */
+  mobileBar?: ReactNode;
+  /** Tras la última página, con su mismo ancho. */
+  endOfDocument?: ReactNode;
+  /** Encima de las páginas (sin contar el panel), para avisos flotantes. */
+  overlay?: ReactNode;
+  /** Página actual (1..n) y número de páginas, cada vez que cambian. */
+  onPageChange?: (page: number, numPages: number) => void;
+};
+
+export function PdfViewer({
+  data,
+  className,
+  ref,
+  toolbarEnd,
+  sidePanel,
+  mobileBar,
+  endOfDocument,
+  overlay,
+  onPageChange,
+}: PdfViewerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
   // Pantalla completa nativa; si el navegador no la soporta sobre un div (p. ej. iPhone) se
@@ -439,6 +475,14 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
     if (index != null) goToPage(index);
   };
 
+  useImperativeHandle(ref, () => ({ goToPage: (page: number) => goToPage(page - 1) }), [goToPage]);
+
+  const numPagesLoaded = doc?.numPages ?? 0;
+  useEffect(() => {
+    if (numPagesLoaded > 0) onPageChange?.(currentPage, numPagesLoaded);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, numPagesLoaded]);
+
   const submitPage = (e: React.FormEvent) => {
     e.preventDefault();
     const n = Number.parseInt(pageInput, 10);
@@ -449,12 +493,27 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
   const numPages = doc?.numPages ?? 0;
   const hasOutline = outline.length > 0;
 
+  const pageForm = (
+    <form onSubmit={submitPage} className="flex items-center gap-1 text-sm text-muted-foreground">
+      <Input
+        value={pageInput}
+        onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ""))}
+        onBlur={() => setPageInput(String(currentPage))}
+        inputMode="numeric"
+        aria-label="Ir a la página"
+        disabled={!doc}
+        className="h-8 w-12 px-1 text-center text-sm tabular-nums"
+      />
+      <span className="tabular-nums">/ {numPages || "-"}</span>
+    </form>
+  );
+
   return (
     // El scroll vertical vive en el contenedor del visor (alto acotado), no en la página entera.
     <div
       ref={rootRef}
       className={cn(
-        "flex h-[80dvh] min-h-105 flex-col overflow-hidden rounded-lg border bg-card print:hidden",
+        "relative flex h-[80dvh] min-h-105 flex-col overflow-hidden rounded-lg border bg-card print:hidden",
         className,
         isFullscreen && "h-dvh! rounded-none border-0",
         overlayFullscreen && "fixed inset-0 z-60",
@@ -522,18 +581,7 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
         )}
 
         <div className="ml-auto flex items-center gap-1">
-          <form onSubmit={submitPage} className="flex items-center gap-1 text-sm text-muted-foreground">
-            <Input
-              value={pageInput}
-              onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ""))}
-              onBlur={() => setPageInput(String(currentPage))}
-              inputMode="numeric"
-              aria-label="Ir a la página"
-              disabled={!doc}
-              className="h-8 w-12 px-1 text-center text-sm tabular-nums"
-            />
-            <span className="tabular-nums">/ {numPages || "-"}</span>
-          </form>
+          <div className={cn(mobileBar && "max-md:hidden")}>{pageForm}</div>
           <Button
             variant="ghost"
             size="icon"
@@ -565,10 +613,11 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
           >
             {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
           </Button>
+          {toolbarEnd}
         </div>
       </div>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         {hasOutline && outlineOpen && (
           <aside className="w-56 shrink-0 overflow-y-auto border-r bg-background p-2 sm:w-72">
             <p className="px-1.5 pb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -578,37 +627,50 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
           </aside>
         )}
 
-        <div
-          ref={setScroller}
-          onScroll={onScroll}
-          className="min-w-0 flex-1 select-none overflow-auto bg-muted/40"
-          onContextMenu={preventDefault}
-          onDragStart={preventDefault}
-        >
-          {error ? (
-            <p className="py-8 text-center text-destructive">No se pudo abrir el documento.</p>
-          ) : doc ? (
-            <div
-              className="mx-auto flex w-max flex-col items-center"
-              style={{ gap: PAGE_GAP, padding: PAGE_PADDING }}
-            >
-              {layout.heights.map((height, i) => (
-                <PdfPage
-                  key={i + 1}
-                  doc={doc}
-                  pageNumber={i + 1}
-                  width={pageWidth}
-                  height={height}
-                  highlights={highlightsByPage.get(i) ?? []}
-                  root={scroller}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="m-4 h-[60vh] animate-pulse rounded-md bg-muted" />
-          )}
+        <div className="relative flex min-w-0 flex-1">
+          <div
+            ref={setScroller}
+            onScroll={onScroll}
+            className="min-w-0 flex-1 select-none overflow-auto bg-muted/40"
+            onContextMenu={preventDefault}
+            onDragStart={preventDefault}
+          >
+            {error ? (
+              <p className="py-8 text-center text-destructive">No se pudo abrir el documento.</p>
+            ) : doc ? (
+              <div
+                className="mx-auto flex w-max flex-col items-center"
+                style={{ gap: PAGE_GAP, padding: PAGE_PADDING }}
+              >
+                {layout.heights.map((height, i) => (
+                  <PdfPage
+                    key={i + 1}
+                    doc={doc}
+                    pageNumber={i + 1}
+                    width={pageWidth}
+                    height={height}
+                    highlights={highlightsByPage.get(i) ?? []}
+                    root={scroller}
+                  />
+                ))}
+                {endOfDocument && <div style={{ width: pageWidth }}>{endOfDocument}</div>}
+              </div>
+            ) : (
+              <div className="m-4 h-[60vh] animate-pulse rounded-md bg-muted" />
+            )}
+          </div>
+          {overlay}
         </div>
+
+        {sidePanel}
       </div>
+
+      {mobileBar && (
+        <div className="flex items-center gap-1 border-t bg-background px-2 py-1.5 md:hidden">
+          {pageForm}
+          <div className="ml-auto flex items-center gap-1">{mobileBar}</div>
+        </div>
+      )}
     </div>
   );
 }

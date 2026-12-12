@@ -9,6 +9,10 @@ export type UpdatePDFDto = components["schemas"]["UpdatePDFDto"];
 export type PdfRatingDto = components["schemas"]["PdfRatingDto"];
 export type PdfRatingSummaryDto = components["schemas"]["PdfRatingSummaryDto"];
 export type PdfVote = components["schemas"]["RatePdfDto"]["vote"];
+export type MyPdfVoteDto = components["schemas"]["MyPdfVoteDto"];
+
+// Máximo de ids por petición a GET /me/pdf-ratings (el back da 400 con más).
+export const MY_PDF_VOTES_MAX = 100;
 
 // Catálogo completo (solo metadatos). Es el único listado que expone el backend, tanto para
 // usuarios anónimos como autenticados y admin; el contenido se pide aparte con getPdfContent.
@@ -82,6 +86,16 @@ export async function getPdfRating(pdfId: number) {
     params: { path: { pdfId } },
   });
   if (!response.ok || !data) throw new ApiError(response.status, "No se pudo cargar la valoración");
+  return data;
+}
+
+// Mis votos en un lote de PDFs: solo vienen los votados (máximo MY_PDF_VOTES_MAX ids).
+export async function getMyPdfVotes(pdfIds: number[]) {
+  const { data, response } = await apiClient.GET("/me/pdf-ratings", {
+    params: { query: { pdfIds: pdfIds.slice(0, MY_PDF_VOTES_MAX) } },
+    querySerializer: { array: { style: "form", explode: false } },
+  });
+  if (!response.ok || !data) throw new ApiError(response.status, "No se pudieron cargar tus valoraciones");
   return data;
 }
 

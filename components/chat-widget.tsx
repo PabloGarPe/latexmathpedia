@@ -247,6 +247,9 @@ export function ChatWidget() {
             className={cn(
                 "pointer-events-none fixed bottom-4 right-4 z-50 flex max-h-[80vh] w-[90%] max-w-sm justify-end md:w-full [&>*]:pointer-events-auto",
                 !open && inQuizAttempt && "max-md:hidden",
+                // Vistas que ocupan la esquina (panel de comentarios del visor, barra inferior en móvil)
+                // lo marcan con estos atributos; abierto, el chat se ve igual.
+                !open && "[body:has([data-hide-chat-fab])_&]:hidden max-md:[body:has([data-hide-chat-fab-mobile])_&]:hidden",
             )}
         >
             {open ? (

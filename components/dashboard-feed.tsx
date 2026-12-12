@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ContentCard from "@/components/content-card";
+import { PdfFeedbackCard } from "@/components/pdf-feedback-card";
 import { PageContainer } from "@/components/page-shell";
 import PdfExplorer from "@/components/pdf-explorer";
 import PdfRows from "@/components/pdf-rows";
@@ -117,6 +118,7 @@ export function DashboardFeed({ posts }: { posts: BlogPostMeta[] }) {
 
   return (
     <PageContainer>
+      <PdfFeedbackCard />
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey)}>
         <div className="flex items-center justify-between mb-4 flex-wrap gap-4">
           <h2 className="text-2xl font-bold">{TAB_LABEL[activeTab]}</h2>
