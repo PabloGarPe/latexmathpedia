@@ -180,8 +180,10 @@ export default function CookiesPolicyPage() {
                   <Badge variant="outline">No se usan</Badge>
                 </div>
                 <p className="text-muted-foreground">
-                  Ahora mismo no usamos cookies analíticas. Si en el futuro añadimos alguna herramienta de
-                  analítica, la indicaremos aquí antes de activarla.
+                  No usamos cookies analíticas. Para saber qué contenido se visita usamos Cloudflare Web
+                  Analytics, que no emplea cookies ni guarda nada en tu navegador, no te identifica entre
+                  visitas y solo ofrece estadísticas agregadas (páginas vistas, país y tipo de dispositivo
+                  y navegador).
                 </p>
               </div>
 

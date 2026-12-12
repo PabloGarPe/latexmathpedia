@@ -5,7 +5,7 @@ import { Shield, Eye, Lock, UserCheck, Database, Mail } from "lucide-react"
 import Link from "next/link"
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = "11 de enero de 2026"
+  const lastUpdated = "12 de diciembre de 2026"
 
   return (
     <div className="min-h-screen">
@@ -121,6 +121,11 @@ export default function PrivacyPolicyPage() {
                   Utilizamos cookies para mantener tu sesión activa y mejorar tu experiencia. Puedes 
                   configurar tu navegador para rechazar cookies, aunque esto puede afectar la funcionalidad 
                   del sitio.
+                </p>
+                <p className="text-muted-foreground mt-2">
+                  Medimos las visitas con Cloudflare Web Analytics, una herramienta que no usa cookies ni
+                  almacenamiento en tu navegador, no crea perfiles ni te identifica entre visitas: solo
+                  cuenta páginas vistas, país y tipo de dispositivo y navegador de forma agregada.
                 </p>
               </div>
             </CardContent>
