@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator"
 import { Card, CardContent } from "@/components/ui/card"
 import { CalendarIcon, Clock } from "lucide-react"
 import Link from "next/link"
+import { notFound } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { formatDate } from "@/lib/utils"
 import MDXContent from "@/components/mdx-content"
@@ -15,6 +16,8 @@ import { EjemBox } from '@/components/mdx/EjemBox';
 import { BlogSeriesNav } from "@/components/blog/blog-series-nav"
 import { getSeriesParts } from "@/lib/content/blog"
 import { getAllBlogPosts } from "@/lib/content/posts"
+import { pageMetadata, truncateDescription } from "@/lib/seo"
+import type { Metadata } from "next"
 
 // Todos los posts se conocen en el build: cualquier otro slug da 404 y nunca se construye una ruta de fichero con él
 export const dynamicParams = false
@@ -28,9 +31,24 @@ export async function generateStaticParams() {
   }))
 }
 
-export default async function BlogPost({ params }: { params: { slug: string } }) {
-  // Asegurarse de que params sea manejado correctamente
-  const { slug } = await Promise.resolve(params);
+type Props = { params: Promise<{ slug: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const { title, description, date } = getAllBlogPosts().find((post) => post.slug === slug) ?? {}
+  if (!title) notFound()
+
+  return pageMetadata({
+    title,
+    description: truncateDescription(description || `${title}. Artículo del blog de MathTexpedia.`),
+    path: `/blog/${slug}`,
+    type: "article",
+    publishedTime: date,
+  })
+}
+
+export default async function BlogPost({ params }: Props) {
+  const { slug } = await params;
 
   const filePath = path.join(process.cwd(), "content/posts", `${slug}.mdx`);
   const file = fs.readFileSync(filePath, "utf-8");
