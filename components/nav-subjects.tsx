@@ -24,6 +24,7 @@ import { useAuth } from "@/contexts/auth-context"
 import { useMySubscriptions } from "@/hooks/api/use-subscriptions"
 import { useSubjectUnits } from "@/hooks/api/use-subjects"
 import type { SubjectDto } from "@/lib/api/subjects"
+import { getSubjectTheme } from "@/lib/subject-theme"
 
 function SubjectNavItem({ subject }: { subject: SubjectDto }) {
   const router = useRouter()
@@ -66,7 +67,8 @@ function SubjectNavItem({ subject }: { subject: SubjectDto }) {
           onClick={handleClickSubject}
           className={`cursor-pointer ${isActiveSubject ? "text-primary" : ""}`}
         >
-          <BookOpen />
+          {/* El icono lleva el color de la asignatura, el mismo que en su ficha y sus tarjetas. */}
+          <BookOpen className={getSubjectTheme(subject.id).text} />
           <span>{subject.name}</span>
         </SidebarMenuButton>
 

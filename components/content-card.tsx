@@ -3,7 +3,7 @@ import BlogCard from "@/components/blog-card";
 import { QuizCard } from "@/components/quiz-card";
 import { CONTENT_TYPES } from "@/lib/content/registry";
 import { formatPdfAuthors, type ContentItem } from "@/lib/content/types";
-import { formatDate } from "@/lib/utils";
+import { formatRecentDate } from "@/lib/utils";
 
 // `actions`: controles de gestión del admin (modo edición), en la cabecera de la tarjeta.
 export function ContentCard({ item, actions }: { item: ContentItem; actions?: React.ReactNode }) {
@@ -13,7 +13,7 @@ export function ContentCard({ item, actions }: { item: ContentItem; actions?: Re
         <PDFCard
           title={item.data.title}
           href={CONTENT_TYPES.pdf.href(item)}
-          date={formatDate(item.data.lastTimeEdited)}
+          date={formatRecentDate(item.data.lastTimeEdited)}
           subjectId={item.data.subjectId}
           subjectName={item.data.subjectName}
           subjectUnitName={item.data.subjectUnitName}
