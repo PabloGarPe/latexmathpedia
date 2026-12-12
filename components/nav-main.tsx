@@ -22,6 +22,8 @@ export function NavMain({
     icon: LucideIcon
     // Contador o indicador a la derecha del ítem (se oculta con la barra colapsada a iconos).
     badge?: ReactNode
+    // Ítem anunciado pero sin página todavía: se pinta atenuado y sin enlace.
+    disabled?: boolean
   }[],
   title: string
 }) {
@@ -31,12 +33,19 @@ export function NavMain({
       <SidebarMenu>
         {items.map((item) => (
           <SidebarMenuItem key={item.title}>
-            <SidebarMenuButton asChild tooltip={item.title}>
-              <Link href={item.url}>
+            {item.disabled ? (
+              <SidebarMenuButton aria-disabled="true" tooltip={item.title} className="cursor-default opacity-60 hover:bg-transparent">
                 <item.icon />
                 <span>{item.title}</span>
-              </Link>
-            </SidebarMenuButton>
+              </SidebarMenuButton>
+            ) : (
+              <SidebarMenuButton asChild tooltip={item.title}>
+                <Link href={item.url}>
+                  <item.icon />
+                  <span>{item.title}</span>
+                </Link>
+              </SidebarMenuButton>
+            )}
             {item.badge != null && <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>}
           </SidebarMenuItem>
         ))}
