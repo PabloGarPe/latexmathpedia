@@ -44,11 +44,17 @@ export default function QuizzesPage() {
       {isLoading || (onlyMine && subscriptionsPending) ? (
         <p className="text-muted-foreground">Cargando cuestionarios...</p>
       ) : filteredQuizzes.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {filteredQuizzes.map((quiz) => (
-            <QuizCard key={quiz.id} quiz={quiz} />
-          ))}
-        </div>
+        <section aria-labelledby="quiz-list-heading">
+          {/* Los títulos de las tarjetas son h3: este h2 evita saltar del h1 al h3. */}
+          <h2 id="quiz-list-heading" className="sr-only">
+            Todos los cuestionarios
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {filteredQuizzes.map((quiz) => (
+              <QuizCard key={quiz.id} quiz={quiz} />
+            ))}
+          </div>
+        </section>
       ) : (
         <p className="text-muted-foreground">
           {onlyMine

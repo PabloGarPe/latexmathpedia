@@ -92,31 +92,37 @@ export function BlogExplorer({ posts }: { posts: BlogPostMeta[] }) {
       {visible.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">No hay entradas que coincidan.</p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {visible.map((entry) =>
-            entry.kind === "series" ? (
-              <BlogSeriesCard
-                key={`series-${entry.id}`}
-                title={entry.title}
-                subject={entry.subject}
-                subjectId={idOf(entry.subject)}
-                parts={entry.parts}
-              />
-            ) : (
-              <BlogCard
-                key={entry.post.slug}
-                title={entry.post.title}
-                description={entry.post.description}
-                date={entry.post.date}
-                estimatedReadTime={entry.post.estimatedReadTime}
-                tags={entry.post.tags}
-                link={entry.post.slug}
-                subject={entry.post.subject}
-                subjectId={idOf(entry.post.subject)}
-              />
-            ),
-          )}
-        </div>
+        <section aria-labelledby="blog-list-heading">
+          {/* Los títulos de las tarjetas son h3: este h2 evita saltar del h1 al h3. */}
+          <h2 id="blog-list-heading" className="sr-only">
+            Artículos y series
+          </h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            {visible.map((entry) =>
+              entry.kind === "series" ? (
+                <BlogSeriesCard
+                  key={`series-${entry.id}`}
+                  title={entry.title}
+                  subject={entry.subject}
+                  subjectId={idOf(entry.subject)}
+                  parts={entry.parts}
+                />
+              ) : (
+                <BlogCard
+                  key={entry.post.slug}
+                  title={entry.post.title}
+                  description={entry.post.description}
+                  date={entry.post.date}
+                  estimatedReadTime={entry.post.estimatedReadTime}
+                  tags={entry.post.tags}
+                  link={entry.post.slug}
+                  subject={entry.post.subject}
+                  subjectId={idOf(entry.post.subject)}
+                />
+              ),
+            )}
+          </div>
+        </section>
       )}
     </div>
   )

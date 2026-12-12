@@ -30,7 +30,7 @@ export default function AboutUsPage() {
             <Card>
               <CardHeader>
                 <BookOpen className="w-8 h-8 mb-2 text-primary" />
-                <CardTitle className="text-xl md:text-2xl">Educación Accesible</CardTitle>
+                <CardTitle as="h2" className="text-xl md:text-2xl">Educación Accesible</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground text-sm md:text-base">
@@ -42,7 +42,7 @@ export default function AboutUsPage() {
             <Card>
               <CardHeader>
                 <Target className="w-8 h-8 mb-2 text-primary" />
-                <CardTitle className="text-xl md:text-2xl">Contenido Claro</CardTitle>
+                <CardTitle as="h2" className="text-xl md:text-2xl">Contenido Claro</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground text-sm md:text-base">
@@ -54,7 +54,7 @@ export default function AboutUsPage() {
             <Card>
               <CardHeader>
                 <Users className="w-8 h-8 mb-2 text-primary" />
-                <CardTitle className="text-xl md:text-2xl">Comunidad</CardTitle>
+                <CardTitle as="h2" className="text-xl md:text-2xl">Comunidad</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground text-sm md:text-base">
@@ -66,7 +66,7 @@ export default function AboutUsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-2xl">Nuestra Historia</CardTitle>
+              <CardTitle as="h2" className="text-2xl">Nuestra Historia</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-muted-foreground text-sm md:text-base">
               <p>
@@ -98,7 +98,7 @@ export default function AboutUsPage() {
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div>
-                    <CardTitle className="text-xl md:text-2xl">Diego Díaz Mendaña</CardTitle>
+                    <CardTitle as="h2" className="text-xl md:text-2xl">Diego Díaz Mendaña</CardTitle>
                     <CardDescription className="text-base mt-2">Co-fundador & Desarrollador</CardDescription>
                   </div>
                 </div>
@@ -150,7 +150,7 @@ export default function AboutUsPage() {
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <div>
-                    <CardTitle className="text-2xl">Pablo García Pernas</CardTitle>
+                    <CardTitle as="h2" className="text-2xl">Pablo García Pernas</CardTitle>
                     <CardDescription className="text-base mt-2">Co-fundador & Desarrollador</CardDescription>
                   </div>
                 </div>
@@ -195,7 +195,7 @@ export default function AboutUsPage() {
           <Card className="bg-primary/5 border-primary/20">
             <CardContent className="text-center py-12 px-6">
               <Heart className="w-12 h-12 mx-auto mb-4 text-primary" />
-              <h3 className="text-2xl font-bold mb-3">¿Quieres contribuir?</h3>
+              <h2 className="text-2xl font-bold mb-3">¿Quieres contribuir?</h2>
               <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
                 MathTexpedia es un proyecto de código abierto. Si tienes ideas, sugerencias o quieres 
                 contribuir, ¡nos encantaría escucharte!

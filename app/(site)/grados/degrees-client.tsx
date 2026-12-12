@@ -99,9 +99,9 @@ export default function DegreesCatalogPage() {
 
                     <div className="flex grow flex-col gap-1.5 p-4">
                       {mine && <Badge className="w-fit">Tu grado</Badge>}
-                      <h3 className={cn("text-base font-semibold leading-snug transition-colors", theme.hoverText)}>
+                      <h2 className={cn("text-base font-semibold leading-snug transition-colors", theme.hoverText)}>
                         {degree.name}
-                      </h3>
+                      </h2>
                       {degree.university && <p className="text-sm text-muted-foreground">{degree.university}</p>}
                       <p className="text-xs text-muted-foreground">
                         {years} {years === 1 ? "curso" : "cursos"}

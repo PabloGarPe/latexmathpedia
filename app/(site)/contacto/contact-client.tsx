@@ -69,7 +69,7 @@ export default function ContactUsPage() {
                     <div className="lg:col-span-2">
                         <Card>
                             <CardHeader>
-                                <CardTitle className="text-2xl">Envíanos un mensaje</CardTitle>
+                                <CardTitle as="h2" className="text-2xl">Envíanos un mensaje</CardTitle>
                                 <CardDescription>
                                     Completa el formulario y nos pondremos en contacto contigo lo antes posible
                                 </CardDescription>
@@ -166,7 +166,7 @@ export default function ContactUsPage() {
                                         <Mail className="w-5 h-5 text-primary" />
                                     </div>
                                     <div>
-                                        <CardTitle className="text-lg">Email</CardTitle>
+                                        <CardTitle as="h2" className="text-lg">Email</CardTitle>
                                         <CardDescription>Escríbenos directamente</CardDescription>
                                     </div>
                                 </div>
@@ -189,7 +189,7 @@ export default function ContactUsPage() {
                                         <MessageSquare className="w-5 h-5 text-primary" />
                                     </div>
                                     <div>
-                                        <CardTitle className="text-lg">Redes Sociales</CardTitle>
+                                        <CardTitle as="h2" className="text-lg">Redes Sociales</CardTitle>
                                         <CardDescription>Síguenos en nuestras redes</CardDescription>
                                     </div>
                                 </div>
@@ -228,7 +228,7 @@ export default function ContactUsPage() {
                         {/* FAQ Card */}
                         <Card className="bg-primary/5 border-primary/20">
                             <CardHeader>
-                                <CardTitle className="text-lg">¿Tienes una pregunta rápida?</CardTitle>
+                                <CardTitle as="h2" className="text-lg">¿Tienes una pregunta rápida?</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <p className="text-sm text-muted-foreground mb-3">
