@@ -12,13 +12,17 @@ export type BlogPostMeta = {
   date: string;
   estimatedReadTime: string;
   tags: string[];
+  // Nombre exacto de la asignatura del catálogo (frontmatter `subject`); sin él, post general.
+  subject?: string;
+  // Serie a la que pertenece (frontmatter `series`, `seriesTitle` y `part`, que ordena las partes).
+  series?: { id: string; title: string; part: number };
 };
 
 export function getAllBlogPosts(): BlogPostMeta[] {
   const postsDir = path.join(process.cwd(), "content/posts");
   const filenames = fs.readdirSync(postsDir);
 
-  const posts = filenames.map((file) => {
+  const posts = filenames.map((file): BlogPostMeta => {
     const slug = file.replace(/\.mdx?$/, "");
     const filePath = path.join(postsDir, file);
     const fileContent = fs.readFileSync(filePath, "utf-8");
@@ -34,7 +38,15 @@ export function getAllBlogPosts(): BlogPostMeta[] {
       description: (data.description as string) || "",
       date: data.date as string,
       estimatedReadTime,
-      tags: (data.tags as string[]) || ["Matemáticas"], // Tags por defecto si no están definidos
+      tags: (data.tags as string[]) || [],
+      ...(typeof data.subject === "string" && { subject: data.subject }),
+      ...(typeof data.series === "string" && {
+        series: {
+          id: data.series,
+          title: typeof data.seriesTitle === "string" ? data.seriesTitle : data.series,
+          part: Number(data.part) || 0,
+        },
+      }),
     };
   });
 
