@@ -6,7 +6,7 @@ import { useAuth } from "@/contexts/auth-context"
 import { useMe } from "@/hooks/api/use-profile"
 import { isInternalPath } from "@/lib/utils"
 
-export const PROFILE_PATH = "/dashboard/profile"
+export const PROFILE_PATH = "/perfil"
 
 // Solo una vez por sesión de pestaña, y en memoria (nada en localStorage: la fuente de verdad es
 // `profileCompletedAt` del servidor). Un flag de módulo sobrevive a las navegaciones internas
@@ -15,7 +15,7 @@ let completionPromptShown = false
 
 // La portada es donde se aterriza tras el login. Un enlace directo (PDF, cuestionario,
 // comentario) se respeta: ahí basta con el banner.
-const REDIRECT_FROM = "/dashboard"
+const REDIRECT_FROM = "/"
 
 export function isProfilePath(pathname: string) {
   return pathname === PROFILE_PATH || pathname.startsWith(`${PROFILE_PATH}/`)

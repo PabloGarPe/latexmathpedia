@@ -32,7 +32,7 @@ function FeedbackRow({ pdf, openedAt, onDone }: { pdf: PDFDto; openedAt: number;
         <FileText className="h-4 w-4" />
       </span>
       <div className="min-w-0 flex-1">
-        <Link href={`/dashboard/pdfs/${pdf.id}`} className="block truncate text-sm font-semibold hover:underline">
+        <Link href={`/apuntes/${pdf.id}`} className="block truncate text-sm font-semibold hover:underline">
           {pdf.name}
         </Link>
         <p className="truncate text-xs text-muted-foreground">

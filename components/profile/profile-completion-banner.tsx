@@ -9,7 +9,7 @@ import { useMe } from "@/hooks/api/use-profile"
 
 // Banner discreto bajo el header mientras el perfil siga sin completar. Lleva al formulario con
 // la página actual como destino de vuelta. Desaparece solo al invalidar ["me"] tras el PUT. No se
-// pinta en /dashboard/profile (ahí ya hay un aviso) ni si /me falla (modo mock).
+// pinta en /perfil (ahí ya hay un aviso) ni si /me falla (modo mock).
 export function ProfileCompletionBanner() {
   const { isAuthenticated } = useAuth()
   const { data: me } = useMe(isAuthenticated)

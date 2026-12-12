@@ -36,7 +36,7 @@ export function SubscribedFeedRow<T>({
         <BellRing className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
         <p>
           Suscríbete a tus asignaturas para ver aquí sus novedades.{" "}
-          <Link href="/dashboard/subjects" className="font-medium text-foreground underline-offset-4 hover:underline">
+          <Link href="/asignaturas" className="font-medium text-foreground underline-offset-4 hover:underline">
             Ver asignaturas
           </Link>
         </p>

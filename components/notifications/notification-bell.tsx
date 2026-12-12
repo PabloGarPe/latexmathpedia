@@ -78,14 +78,14 @@ function BellPanel({ unreadCount, onClose }: { unreadCount: number; onClose: () 
 
       <div className="flex items-center justify-between border-t px-3 py-2">
         <Button variant="ghost" size="sm" className="h-8 text-xs" asChild>
-          <Link href="/dashboard/notifications" onClick={onClose}>
+          <Link href="/notificaciones" onClick={onClose}>
             Ver todas
           </Link>
         </Button>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
-              <Link href="/dashboard/profile/notifications" onClick={onClose} aria-label="Preferencias de notificaciones">
+              <Link href="/perfil/notificaciones" onClick={onClose} aria-label="Preferencias de notificaciones">
                 <Settings className="h-4 w-4" />
               </Link>
             </Button>

@@ -15,7 +15,7 @@ export function QuizCard({ quiz, actions }: { quiz: QuizDto; actions?: React.Rea
   const hidden = quiz.visible === false;
   return (
     <ResourceCard
-      href={`/dashboard/quizzes/${quiz.id}`}
+      href={`/cuestionarios/${quiz.id}`}
       icon={ListChecks}
       kind="Cuestionario"
       title={quiz.name ?? ""}

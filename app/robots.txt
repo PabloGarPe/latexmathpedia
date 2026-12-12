@@ -5,9 +5,9 @@ Disallow: /_not-found
 Disallow: /auth/login
 Disallow: /auth/pwd-email-sent
 Disallow: /auth/register
-Disallow: /dashboard/admin
-Disallow: /dashboard/admin/pdfs
-Disallow: /dashboard/admin/users
-Disallow: /dashboard/billing
+Disallow: /admin
+Disallow: /admin/apuntes
+Disallow: /admin/usuarios
+Disallow: /facturacion
 
 Sitemap: https://www.mathtexpedia.es/sitemap.xml

@@ -88,7 +88,7 @@ export function DashboardFeed({ posts }: { posts: BlogPostMeta[] }) {
   const pdfsQuery = usePdfs(pdfTab && pdfRowsSettled);
   const pdfsLoading = pdfsQuery.isPending;
 
-  // Mismo endpoint público que usa el catálogo de /dashboard/quizzes, sin depender de auth.
+  // Mismo endpoint público que usa el catálogo de /cuestionarios, sin depender de auth.
   const quizzesQuery = usePublicQuizzes(quizTab && quizRowsSettled);
   const quizzesLoading = quizzesQuery.isPending;
 

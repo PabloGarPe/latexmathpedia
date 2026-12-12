@@ -48,7 +48,7 @@ export function PdfDetails({
           <Row label="Asignatura">
             {subjectId != null ? (
               <Link
-                href={`/dashboard/subjects/${subjectId}`}
+                href={`/asignaturas/${subjectId}`}
                 className={cn("font-medium hover:underline", getSubjectTheme(subjectId).text)}
               >
                 {pdf.subject.name}

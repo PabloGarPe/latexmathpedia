@@ -70,13 +70,13 @@ export function MainFooter() {
                     <div className="space-y-4">
                         <h3 className="font-semibold text-base text-foreground">Recursos</h3>
                         <nav className="flex flex-col space-y-2.5 text-sm">
-                            <Link href="/dashboard/blog" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/blog" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Blog
                             </Link>
-                            <Link href="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 PDFs
                             </Link>
-                            <Link href="/dashboard/profile" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/perfil" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Mi Perfil
                             </Link>
                         </nav>
@@ -86,13 +86,13 @@ export function MainFooter() {
                     <div className="space-y-4">
                         <h3 className="font-semibold text-base text-foreground">Contacto</h3>
                         <nav className="flex flex-col space-y-2.5 text-sm">
-                            <Link href="/dashboard/contact/about-us" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/sobre-nosotros" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Sobre Nosotros
                             </Link>
-                            <Link href="/dashboard/contact/contact-us" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/contacto" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Contáctanos
                             </Link>
-                            <Link href="/dashboard/contact/faq" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/preguntas-frecuentes" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 FAQ
                             </Link>
                         </nav>
@@ -102,13 +102,13 @@ export function MainFooter() {
                     <div className="space-y-4">
                         <h3 className="font-semibold text-base text-foreground">Legal</h3>
                         <nav className="flex flex-col space-y-2.5 text-sm">
-                            <Link href="/dashboard/legal/privacy-policy" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/legal/privacidad" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Política de Privacidad
                             </Link>
-                            <Link href="/dashboard/legal/terms-of-service" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/legal/terminos" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Términos de Servicio
                             </Link>
-                            <Link href="/dashboard/legal/cookies-policy" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/legal/cookies" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Política de Cookies
                             </Link>
                         </nav>

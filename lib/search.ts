@@ -88,5 +88,5 @@ export function groupByKind(results: SearchResult[]): Record<SearchKind, SearchR
 export function searchHref(query: string, kind?: SearchKind) {
   const params = new URLSearchParams({ q: query })
   if (kind) params.set("type", kind)
-  return `/dashboard/search?${params}`
+  return `/buscar?${params}`
 }

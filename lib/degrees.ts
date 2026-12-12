@@ -69,5 +69,5 @@ export function formatPlacement(placement: SubjectPlacementInfoDto): string {
 
 // Ruta del plan de estudios (con ancla al año, si se indica).
 export function curriculumHref(degreeId: number, year?: number | null): string {
-  return year != null ? `/dashboard/degrees/${degreeId}#year-${year}` : `/dashboard/degrees/${degreeId}`;
+  return year != null ? `/grados/${degreeId}#year-${year}` : `/grados/${degreeId}`;
 }

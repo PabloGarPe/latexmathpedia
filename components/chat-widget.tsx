@@ -49,7 +49,7 @@ export function ChatWidget() {
     const [open, setOpen] = useState(false);
     const pathname = usePathname();
     // En móvil, durante un intento el botón quedaría sobre las opciones de respuesta.
-    const inQuizAttempt = /^\/dashboard\/quizzes\/[^/]+\/attempt/.test(pathname);
+    const inQuizAttempt = /^\/cuestionarios\/[^/]+\/intento/.test(pathname);
     const hiddenByScroll = useHideOnScroll(!open);
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState("");

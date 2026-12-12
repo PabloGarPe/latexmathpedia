@@ -100,20 +100,20 @@ export function notificationHref(n: NotificationDto): string | null {
       break
     // La cola no filtra por comentario.
     case "COMMENT_REVIEW_PENDING":
-      return "/dashboard/admin/comments"
+      return "/admin/comentarios"
   }
   switch (n.resourceType) {
     case "PDF":
-      if (n.resourceId != null) return `/dashboard/pdfs/${n.resourceId}`
+      if (n.resourceId != null) return `/apuntes/${n.resourceId}`
       break
     case "QUIZ":
-      if (n.resourceId != null) return `/dashboard/quizzes/${n.resourceId}`
+      if (n.resourceId != null) return `/cuestionarios/${n.resourceId}`
       break
     case "SUBJECT":
-      if (n.resourceId != null) return `/dashboard/subjects/${n.resourceId}`
+      if (n.resourceId != null) return `/asignaturas/${n.resourceId}`
       break
     case "SUBJECT_UNIT":
-      if (n.subjectId != null) return `/dashboard/subjects/${n.subjectId}`
+      if (n.subjectId != null) return `/asignaturas/${n.subjectId}`
       break
   }
   return isInternalPath(n.link) ? n.link : null

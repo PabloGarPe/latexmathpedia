@@ -32,7 +32,7 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         kind: "subject",
         key: `subject-${subject.id}`,
         title: subject.name ?? "",
-        href: `/dashboard/subjects/${subject.id}`,
+        href: `/asignaturas/${subject.id}`,
         subjectId: subject.id,
       })
     }
@@ -43,7 +43,7 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         key: `pdf-${pdf.id}`,
         title: pdf.name ?? "",
         context: joinContext(pdf.subject?.name, pdf.subjectUnit?.name),
-        href: `/dashboard/pdfs/${pdf.id}`,
+        href: `/apuntes/${pdf.id}`,
         subjectId: pdf.subject?.id,
       })
     }
@@ -54,7 +54,7 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         key: `quiz-${quiz.id}`,
         title: quiz.name ?? "",
         context: joinContext(quiz.subject?.name, quiz.subjectUnit?.name),
-        href: `/dashboard/quizzes/${quiz.id}`,
+        href: `/cuestionarios/${quiz.id}`,
         subjectId: quiz.subject?.id,
       })
     }
@@ -64,7 +64,7 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         key: `blog-${post.slug}`,
         title: post.title,
         context: post.tags.join(" · "),
-        href: `/dashboard/blog/${post.slug}`,
+        href: `/blog/${post.slug}`,
       })
     }
     return list

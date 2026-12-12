@@ -72,7 +72,7 @@ export function useAvatarBlob(
 }
 
 // Al iniciar sesión o registrarse: `GET /me` aprovisiona el UserAccount en el back si es el
-// primer acceso. Ya no se escribe nada: el username lo elige el usuario en /dashboard/profile
+// primer acceso. Ya no se escribe nada: el username lo elige el usuario en /perfil
 // (el back marca el perfil como completo en el primer PUT /me). Una vez por usuario y pestaña.
 export function useSyncUserAccount(userKey: string | undefined) {
   const queryClient = useQueryClient();

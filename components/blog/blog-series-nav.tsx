@@ -20,7 +20,7 @@ export function BlogSeriesNav({ title, parts, slug }: { title: string; parts: Bl
       <div className="flex gap-2">
         {previous ? (
           <Button asChild variant="outline" size="sm">
-            <Link href={`/dashboard/blog/${previous.slug}`} title={previous.title}>
+            <Link href={`/blog/${previous.slug}`} title={previous.title}>
               <ChevronLeft className="h-4 w-4" />
               Anterior
             </Link>
@@ -28,7 +28,7 @@ export function BlogSeriesNav({ title, parts, slug }: { title: string; parts: Bl
         ) : null}
         {next ? (
           <Button asChild size="sm">
-            <Link href={`/dashboard/blog/${next.slug}`} title={next.title}>
+            <Link href={`/blog/${next.slug}`} title={next.title}>
               Siguiente
               <ChevronRight className="h-4 w-4" />
             </Link>
