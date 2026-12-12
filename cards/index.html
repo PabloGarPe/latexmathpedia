@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathtexpedia · propuestas de tarjeta</title>
+<meta name="claude:search" content="Galería que compara propuestas de diseño para las tarjetas de apuntes en PDF y de cuestionarios de Mathtexpedia, con el diseño actual como referencia. Cada variante muestra la misma cuadrícula de seis elementos reales. Tiene botones para modo oscuro, vista móvil y desenfoque para comprobar de un vistazo si se distinguen los tests de los PDFs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: oklch(1 0 0); --fg: oklch(0.141 0.005 285.823); --card: oklch(1 0 0);
+  --muted: oklch(0.967 0.001 286.375); --muted-fg: oklch(0.552 0.016 285.938);
+  --border: oklch(0.92 0.004 286.32); --page: oklch(0.985 0 0);
+  --paper: #fffefb; --rule: oklch(0.55 0.03 250 / 9%);
+  color-scheme: light;
+}
+.dark {
+  --bg: oklch(0.141 0.005 285.823); --fg: oklch(0.985 0 0); --card: oklch(0.21 0.006 285.885);
+  --muted: oklch(0.274 0.006 286.033); --muted-fg: oklch(0.705 0.015 286.067);
+  --border: oklch(1 0 0 / 10%); --page: oklch(0.141 0.005 285.823);
+  --paper: oklch(0.2 0.006 285.885); --rule: oklch(1 0 0 / 4.5%);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Geist, system-ui, sans-serif; background: var(--page); color: var(--fg); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 32px 28px 80px; }
+header.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 12px; }
+header.top h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.01em; }
+header.top p { margin: 0; color: var(--muted-fg); font-size: 14px; max-width: 640px; line-height: 1.5; }
+.toggles { display: flex; gap: 8px; flex-shrink: 0; }
+.toggles button { font: 500 13px Geist, sans-serif; color: var(--fg); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.toggles button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+nav.jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 8px; position: sticky; top: 0; padding: 10px 0; background: var(--page); z-index: 5; border-bottom: 1px solid var(--border); }
+nav.jump a { font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted-fg); }
+nav.jump a:hover { color: var(--fg); }
+section.variant { padding: 36px 0 8px; scroll-margin-top: 60px; }
+section.variant > h2 { font-size: 17px; margin: 0; display: flex; align-items: baseline; gap: 10px; }
+section.variant > h2 .tag { font: 600 12px 'Geist Mono', monospace; padding: 2px 7px; border-radius: 6px; background: var(--muted); color: var(--muted-fg); }
+section.variant > .why { margin: 6px 0 18px; color: var(--muted-fg); font-size: 14px; line-height: 1.55; max-width: 760px; }
+.grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 16px; }
+.mobile .grid { --cols: 1; max-width: 360px; }
+.mobile .list { max-width: 360px; }
+
+/* Colores de asignatura (Tailwind 500 / 700 / 300) */
+.s-violet { --c: #8b5cf6; --ct: #6d28d9; --ctd: #c4b5fd; }
+.s-sky { --c: #0ea5e9; --ct: #0369a1; --ctd: #7dd3fc; }
+.s-emerald { --c: #10b981; --ct: #047857; --ctd: #6ee7b7; }
+.s-amber { --c: #f59e0b; --ct: #b45309; --ctd: #fcd34d; }
+.s-rose { --c: #f43f5e; --ct: #be123c; --ctd: #fda4af; }
+.s-cyan { --c: #06b6d4; --ct: #0e7490; --ctd: #67e8f9; }
+[class*="s-"] { --text: var(--ct); --soft: color-mix(in oklch, var(--c) 15%, transparent); }
+.dark [class*="s-"] { --text: var(--ctd); }
+.ico { width: 14px; height: 14px; flex-shrink: 0; }
+.diff { font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 6px; }
+.diff.EASY { background: #dcfce7; color: #166534; } .diff.MEDIUM { background: #fef3c7; color: #92400e; } .diff.HARD { background: #fee2e2; color: #991b1b; }
+.dark .diff.EASY { background: rgb(34 197 94 / .15); color: #86efac; } .dark .diff.MEDIUM { background: rgb(245 158 11 / .15); color: #fcd34d; } .dark .diff.HARD { background: rgb(239 68 68 / .15); color: #fca5a5; }
+
+/* ── Actual ── */
+.v0 { position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 144px; padding: 14px 16px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / .05); transition: all .2s; }
+.v0:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1); }
+.v0 .stripe { position: absolute; left: 16px; right: 16px; top: -1px; height: 3px; border-radius: 0 0 999px 999px; background: var(--c); }
+.v0 .head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.v0 .chip { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--soft); color: var(--text); flex-shrink: 0; }
+.v0 .chip .ico { width: 16px; height: 16px; }
+.v0 .kicker { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v0 h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.v0:hover h3 { color: var(--text); }
+.v0 .desc { margin: 0; font-size: 14px; color: var(--muted-fg); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.v0 .foot { margin-top: auto; padding-top: 4px; display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted-fg); white-space: nowrap; min-width: 0; }
+.v0 .foot > span { display: inline-flex; align-items: center; gap: 4px; }
+.v0 .foot .authors { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+/* ── A · Ficha ── */
+.va { display: flex; flex-direction: column; gap: 6px; min-height: 150px; padding: 14px 16px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); transition: border-color .15s, background .15s; }
+.va:hover { border-color: color-mix(in oklch, var(--fg) 35%, transparent); }
+.va .kicker { display: flex; align-items: center; gap: 7px; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-fg); min-width: 0; }
+.va .kicker i { width: 7px; height: 7px; background: var(--c); flex-shrink: 0; }
+.va .kicker span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.va h3 { margin: 2px 0 0; font-family: Newsreader, Georgia, serif; font-size: 20px; font-weight: 500; line-height: 1.18; letter-spacing: -0.005em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.va:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--c); }
+.va .desc { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted-fg); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.va .meta { margin-top: auto; padding-top: 8px; font: 11.5px/1.5 'Geist Mono', monospace; color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.va .meta b { font-weight: 500; color: var(--fg); }
+
+/* ── B · Hoja ── */
+.vb { display: flex; gap: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); min-height: 116px; transition: background .15s; }
+.vb:hover { background: var(--muted); }
+.vb .sheet { position: relative; width: 58px; height: 78px; flex-shrink: 0; border-radius: 3px; background: var(--paper); border: 1px solid var(--border); box-shadow: 0 1px 0 var(--border), 2px 2px 0 -1px var(--card), 2px 2px 0 0 var(--border); padding: 12px 8px 0; overflow: hidden; }
+.vb .sheet::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--c); }
+.vb .sheet i { display: block; height: 3px; border-radius: 2px; background: color-mix(in oklch, var(--muted-fg) 28%, transparent); margin-bottom: 5px; }
+.vb .sheet i:nth-child(1) { width: 75%; background: color-mix(in oklch, var(--c) 55%, transparent); height: 4px; margin-bottom: 7px; }
+.vb .sheet i:nth-child(3) { width: 88%; } .vb .sheet i:nth-child(5) { width: 60%; } .vb .sheet i:nth-child(7) { width: 80%; }
+.vb .sheet.quiz i { display: flex; align-items: center; gap: 4px; height: auto; background: none; margin-bottom: 6px; }
+.vb .sheet.quiz i::before { content: ""; width: 5px; height: 5px; border-radius: 50%; border: 1px solid color-mix(in oklch, var(--muted-fg) 60%, transparent); flex-shrink: 0; }
+.vb .sheet.quiz i::after { content: ""; flex: 1; height: 3px; border-radius: 2px; background: color-mix(in oklch, var(--muted-fg) 28%, transparent); }
+.vb .sheet.quiz i:nth-child(1) { width: 100%; height: auto; margin-bottom: 6px; }
+.vb .sheet.quiz i:nth-child(2)::before { background: var(--c); border-color: var(--c); }
+.vb .body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.vb .subj { font-size: 12px; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vb h3 { margin: 0; font-size: 14.5px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vb .meta { margin-top: auto; font-size: 12px; color: var(--muted-fg); display: flex; gap: 10px; white-space: nowrap; overflow: hidden; }
+.vb .meta .fill { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── C · Lomo ── */
+.vc { display: flex; min-height: 140px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); overflow: hidden; transition: border-color .15s; }
+.vc:hover { border-color: var(--c); }
+.vc .spine { width: 30px; flex-shrink: 0; background: var(--c); color: #fff; display: flex; align-items: center; justify-content: center; }
+.vc .spine span { writing-mode: vertical-rl; transform: rotate(180deg); font: 600 11px 'Geist Mono', monospace; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.vc .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.vc .type { font-size: 12px; font-weight: 500; display: flex; min-width: 0; } .vc .type .unit { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vc .type .unit { color: var(--text); }
+.vc h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vc .desc { margin: 0; font-size: 13px; color: var(--muted-fg); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vc .meta { margin-top: auto; font-size: 12px; color: var(--muted-fg); display: flex; gap: 10px; white-space: nowrap; overflow: hidden; }
+.vc .meta .fill { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── D · Lista ── */
+.list { border: 1px solid var(--border); border-radius: 10px; background: var(--card); overflow: hidden; }
+.vd { display: grid; grid-template-columns: 52px minmax(0, 1fr) 170px 96px 70px 64px; align-items: center; gap: 14px; padding: 11px 16px; border-top: 1px solid var(--border); font-size: 13px; transition: background .1s; }
+.vd:first-child { border-top: 0; }
+.vd:hover { background: var(--muted); }
+.vd .kind { font: 500 10.5px 'Geist Mono', monospace; letter-spacing: .04em; color: var(--muted-fg); border: 1px solid var(--border); border-radius: 4px; padding: 2px 0; text-align: center; }
+.vd .main { min-width: 0; }
+.vd h3 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vd:hover h3 { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--c); }
+.vd .sub { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted-fg); white-space: nowrap; overflow: hidden; }
+.vd .sub i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); flex-shrink: 0; }
+.vd .sub span { overflow: hidden; text-overflow: ellipsis; }
+.vd .col { color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.vd .num { text-align: right; }
+.list-head { display: grid; grid-template-columns: 52px minmax(0, 1fr) 170px 96px 70px 64px; gap: 14px; padding: 8px 16px; font-size: 11.5px; color: var(--muted-fg); border-bottom: 1px solid var(--border); background: var(--muted); }
+.list-head .num { text-align: right; }
+.mobile .vd, .mobile .list-head { grid-template-columns: 44px minmax(0, 1fr); }
+.mobile .vd .col, .mobile .list-head span:nth-child(n+3) { display: none; }
+.mobile .vd .sub { flex-wrap: nowrap; }
+
+/* ── E · Cuaderno ── */
+.ve { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 150px; padding: 14px 14px 12px 30px; border: 1px solid var(--border); border-radius: 4px; background-color: var(--paper); background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px); background-size: 14px 14px; background-position: -1px -1px; transition: box-shadow .15s; }
+.ve::before { content: ""; position: absolute; left: 20px; top: 0; bottom: 0; width: 1.5px; background: color-mix(in oklch, var(--c) 70%, transparent); }
+.ve:hover { box-shadow: 0 0 0 1px var(--c); }
+.ve .top { display: flex; align-items: baseline; gap: 8px; min-width: 0; } .ve .unit { font-size: 11.5px; color: var(--muted-fg); white-space: nowrap; flex-shrink: 0; }
+.ve .subj { min-width: 0; max-width: 100%; font-size: 12px; font-weight: 600; padding: 0 3px; background: linear-gradient(transparent 50%, color-mix(in oklch, var(--c) 35%, transparent) 50%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ve h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ve .desc { margin: 0; font-size: 13px; color: var(--muted-fg); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ve .meta { margin-top: auto; font-size: 12px; color: var(--muted-fg); display: flex; gap: 10px; white-space: nowrap; overflow: hidden; }
+.ve .meta .fill { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── F · Carpeta ── */
+.vf-wrap { padding-top: 22px; position: relative; height: 100%; }
+.vf-tab { position: absolute; top: 0; left: 0; height: 23px; max-width: 75%; padding: 0 12px; display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-bottom: 0; border-radius: 8px 8px 0 0; background: color-mix(in srgb, var(--c) 14%, var(--card)); font-size: 11.5px; font-weight: 600; color: var(--text); white-space: nowrap; }
+.vf-tab span { overflow: hidden; text-overflow: ellipsis; }
+.vf { position: relative; display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 128px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 0 10px 10px 10px; background: linear-gradient(color-mix(in srgb, var(--c) 14%, var(--card)), var(--card) 46px); transition: border-color .15s; }
+.vf-wrap:hover .vf, .vf-wrap:hover .vf-tab { border-color: color-mix(in oklch, var(--c) 60%, transparent); }
+.vf .type { font-size: 11px; color: var(--muted-fg); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.vf h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vf .desc { margin: 0; font-size: 13px; color: var(--muted-fg); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vf .meta { margin-top: auto; font-size: 12px; color: var(--muted-fg); display: flex; gap: 10px; white-space: nowrap; overflow: hidden; }
+.vf .meta .fill { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── G · Hoja doblada / hoja de respuestas ── */
+.vg { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 144px; padding: 14px 16px 12px; border: 1px solid var(--border); background: var(--card); transition: border-color .15s; }
+.vg:hover { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+.vg.pdf { border-radius: 3px; }
+.vg.pdf::before { content: ""; position: absolute; top: -1px; right: -1px; width: 24px; height: 24px; background: linear-gradient(to top right, color-mix(in srgb, var(--c) 35%, var(--card)) 50%, var(--page) 50%); border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); border-bottom-left-radius: 3px; }
+.vg.quiz { border-radius: 16px; }
+.vg .bubbles { position: absolute; top: 12px; right: 12px; display: flex; gap: 3px; }
+.vg .bubbles i { width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--muted-fg) 55%, transparent); font: 600 8px/1 'Geist Mono', monospace; font-style: normal; display: grid; place-items: center; color: var(--muted-fg); }
+.vg .bubbles i.on { background: var(--c); border-color: var(--c); color: #fff; }
+.vg .subj { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 24px; }
+.vg.quiz .subj { padding-right: 70px; }
+.vg h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vg .desc { margin: 0; font-size: 13px; color: var(--muted-fg); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vg .meta { margin-top: auto; font-size: 12px; color: var(--muted-fg); display: flex; gap: 10px; white-space: nowrap; overflow: hidden; }
+.vg .meta .fill { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── H · Leer / Hacer test ── */
+.vh { display: flex; flex-direction: column; min-height: 150px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); overflow: hidden; transition: border-color .15s; }
+.vh .in { padding: 13px 15px 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+.vh .subj { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vh h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vh .desc { margin: 0; font-size: 13px; color: var(--muted-fg); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vh .act { display: flex; align-items: center; gap: 10px; padding: 8px 15px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted-fg); white-space: nowrap; min-width: 0; }
+.vh .act b { display: inline-flex; align-items: center; gap: 5px; color: var(--fg); font-weight: 600; flex-shrink: 0; }
+.vh .act .fill { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.vh .act .go { margin-left: auto; flex-shrink: 0; }
+.vh:hover { border-color: color-mix(in srgb, var(--fg) 30%, transparent); }
+.vh.quiz { background: color-mix(in srgb, var(--c) 7%, var(--card)); border-color: color-mix(in srgb, var(--c) 40%, var(--border)); }
+.vh.quiz:hover { border-color: var(--c); }
+.vh.quiz .act { background: var(--ct); color: rgb(255 255 255 / .85); border-top: 0; }
+.vh.quiz .act b { color: #fff; }
+
+/* ── I · Tipo en blanco y negro ── */
+.vi { display: flex; flex-direction: column; gap: 7px; min-height: 144px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); transition: border-color .15s; }
+.vi:hover { border-color: color-mix(in srgb, var(--fg) 35%, transparent); }
+.vi .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vi .type { display: inline-flex; align-items: center; gap: 4px; font: 600 10.5px/1 'Geist Mono', monospace; letter-spacing: .06em; padding: 4px 7px; border-radius: 5px; border: 1px solid color-mix(in srgb, var(--fg) 70%, transparent); flex-shrink: 0; }
+.vi .type .ico { width: 12px; height: 12px; }
+.vi.quiz .type { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.vi .subj { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-fg); min-width: 0; }
+.vi .subj i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+.vi .subj span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vi h3 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vi .desc { margin: 0; font-size: 13px; color: var(--muted-fg); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vi .meta { margin-top: auto; font-size: 12px; color: var(--muted-fg); display: flex; gap: 10px; white-space: nowrap; overflow: hidden; }
+.vi .meta .fill { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.glance section.variant .grid, .glance section.variant .list { filter: blur(3.5px); }
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <header class="top">
+    <div>
+      <h1>Tarjetas de PDF y cuestionario: propuestas</h1>
+      <p>Datos reales de producción. Cada bloque muestra 4 PDFs y 2 cuestionarios a 4 columnas, como en Inicio y Explorar. El primero es el diseño actual, para comparar. Dime una letra (o mezcla: «la C con el pie de la A»).</p>
+    </div>
+    <div class="toggles">
+      <button id="t-dark" aria-pressed="false">Modo oscuro</button>
+      <button id="t-mobile" aria-pressed="false">Ancho de móvil</button>
+      <button id="t-glance" aria-pressed="false" title="Desenfoca las tarjetas: si aún distingues test de PDF, el diseño funciona">Vistazo (desenfocar)</button>
+    </div>
+  </header>
+  <nav class="jump" id="jump"></nav>
+  <div id="variants"></div>
+</div>
+
+<script>
+const PALETTE = ["violet", "sky", "emerald", "amber", "rose", "cyan"];
+const ITEMS = [
+  { kind: "pdf", title: "Teoría de Anillos", subjectId: 27, subject: "Álgebra 1", unit: "Tema 1", authors: "mendana", date: "17 nov 2026", views: 350, likes: 5, dislikes: 0 },
+  { kind: "pdf", title: "Fórmulas de Gauss de Integración Numérica", subjectId: 26, subject: "Resolución Numérica de Ecuaciones Diferenciales Ordinarias", unit: "Tema 1", authors: "maateorg y mendana", date: "6 dic 2026", views: 76, likes: 0, dislikes: 2 },
+  { kind: "quiz", title: "Espacios de medida", subjectId: 1, subject: "Análisis III", unit: "Tema 2", desc: "σ-álgebras, definición y propiedades básicas de una medida, medida de conteo y de Dirac.", difficulty: "EASY", attempts: 4, date: "2 nov 2026" },
+  { kind: "pdf", title: "Integral de Lebesgue", subjectId: 1, subject: "Análisis III", unit: "Tema 5", authors: "mendana, DiegoX y 3 más", date: "20 oct 2026", views: 68, likes: 0, dislikes: 0 },
+  { kind: "pdf", title: "Patrones de Diseño", subjectId: 3, subject: "Diseño del Software", unit: "Tema 3", desc: "Guía completa de los patrones de diseño de la asignatura", authors: "mendana", date: "3 dic 2026", views: 56, likes: 0, dislikes: 0 },
+  { kind: "quiz", title: "Introducción al Diseño Orientado a Objetos", subjectId: 3, subject: "Diseño del Software", unit: "Tema 1", desc: "Modelo de objetos, diseño de clases y métodos, estado, ocultación de información.", difficulty: "MEDIUM", attempts: 1, date: "25 nov 2026" },
+];
+const DIFF = { EASY: "Fácil", MEDIUM: "Media", HARD: "Difícil" };
+const STOP = new Set(["de", "del", "la", "las", "los", "el", "y", "e", "en", "a"]);
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const color = (it) => "s-" + PALETTE[Math.abs(it.subjectId) % PALETTE.length];
+const pct = (it) => (it.likes + it.dislikes >= 3 ? Math.round((100 * it.likes) / (it.likes + it.dislikes)) : null);
+const where = (it) => [it.subject, it.unit].filter(Boolean).join(" · ");
+const fmt = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace(".0", "") + " k" : String(n));
+function abbr(name) {
+  const words = name.split(/\s+/).filter((w) => !STOP.has(w.toLowerCase()));
+  const tail = /^([0-9]+|[IVX]+)$/.test(words.at(-1)) ? words.pop() : "";
+  const head = words.length === 1 ? words[0].slice(0, 3) : words.map((w) => w[0]).join("");
+  return (head + (tail ? " " + tail : "")).toUpperCase();
+}
+
+const I = {
+  file: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/></svg>',
+  quiz: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></svg>',
+  eye: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></svg>',
+  thumb: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>',
+  users: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  book: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>',
+  play: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>',
+};
+
+// Texto del pie sin iconos, compartido por las propuestas.
+function plainMeta(it) {
+  if (it.kind === "quiz") return [`<span class="diff ${it.difficulty}">${DIFF[it.difficulty]}</span>`, `${it.attempts} ${it.attempts === 1 ? "intento" : "intentos"}`];
+  const p = pct(it);
+  return [`<span class="fill">${esc(it.authors)}</span>`, `${fmt(it.views)} vistas`, p !== null ? `${p} % útil` : null].filter(Boolean);
+}
+
+const VARIANTS = [
+  {
+    id: "actual", tag: "Actual", name: "Lo que hay ahora",
+    why: "Raya superior + cuadradito con icono de color + antetítulo coloreado + elevación al pasar el ratón. Es el patrón por defecto de shadcn/v0: correcto, pero idéntico a mil plantillas.",
+    card(it) {
+      const p = pct(it);
+      const foot = it.kind === "pdf"
+        ? `<span class="authors">${esc(it.authors)}</span><span>${it.date}</span><span>${I.eye}${fmt(it.views)}</span>${p !== null ? `<span>${I.thumb}${p} %</span>` : ""}`
+        : `<span class="diff ${it.difficulty}">${DIFF[it.difficulty]}</span><span>${I.users}${it.attempts} ${it.attempts === 1 ? "intento" : "intentos"}</span><span>${it.date}</span>`;
+      return `<a href="#" class="v0 ${color(it)}"><span class="stripe"></span>
+        <div class="head"><span class="chip">${it.kind === "pdf" ? I.file : I.quiz}</span><span class="kicker">${esc(where(it))}</span></div>
+        <h3>${esc(it.title)}</h3>${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}
+        <div class="foot">${foot}</div></a>`;
+    },
+  },
+  {
+    id: "a", tag: "A", name: "Ficha de biblioteca",
+    why: "Editorial: sin iconos ni sombras. Título en serif (Newsreader), asignatura en versalitas con un cuadradito de color y metadatos en monoespaciada. Recuerda a un catálogo o a una revista; el color queda como detalle.",
+    card(it) {
+      const p = pct(it);
+      const meta = it.kind === "pdf"
+        ? `<b>Apuntes</b> · ${fmt(it.views)} vistas${p !== null ? ` · ${p} % útil` : ""}`
+        : `<b>Test</b> · ${DIFF[it.difficulty]} · ${it.attempts} ${it.attempts === 1 ? "intento" : "intentos"}`;
+      return `<a href="#" class="va ${color(it)}">
+        <div class="kicker"><i></i><span>${esc(where(it))}</span></div>
+        <h3>${esc(it.title)}</h3>${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}
+        <div class="meta">${meta}</div></a>`;
+    },
+  },
+  {
+    id: "b", tag: "B", name: "Miniatura de hoja",
+    why: "Cada tarjeta lleva una hojita dibujada: los apuntes, renglones con la cabecera en el color de la asignatura; los cuestionarios, opciones con una marcada. El tipo se reconoce sin etiqueta y se parece más a un explorador de documentos que a un panel.",
+    card(it) {
+      const lines = Array.from({ length: it.kind === "pdf" ? 7 : 5 }, () => "<i></i>").join("");
+      const meta = plainMeta(it).map((m) => (m.startsWith("<span") ? m : `<span>${m}</span>`)).join("");
+      return `<a href="#" class="vb ${color(it)}">
+        <div class="sheet ${it.kind === "quiz" ? "quiz" : ""}" aria-hidden="true">${lines}</div>
+        <div class="body"><span class="subj">${esc(where(it))}</span><h3>${esc(it.title)}</h3><div class="meta">${meta}</div></div></a>`;
+    },
+  },
+  {
+    id: "c", tag: "C", name: "Lomo de libro",
+    why: "Una franja lateral sólida con la abreviatura de la asignatura en vertical, como los lomos de una estantería. Asignaturas distintas se distinguen de un vistazo y la abreviatura podría reutilizar las keywords de #365.",
+    card(it) {
+      const meta = plainMeta(it).map((m) => (m.startsWith("<span") ? m : `<span>${m}</span>`)).join("");
+      return `<a href="#" class="vc ${color(it)}">
+        <div class="spine" title="${esc(it.subject)}"><span>${esc(abbr(it.subject))}</span></div>
+        <div class="body"><div class="type"><span class="unit">${esc(where(it))}</span></div>
+        <h3>${esc(it.title)}</h3>${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}<div class="meta"><span>${it.kind === "pdf" ? "Apuntes" : "Test"}</span>${meta}</div></div></a>`;
+    },
+  },
+  {
+    id: "d", tag: "D", name: "Lista densa (sin tarjetas)",
+    why: "Filas con separadores finos, como arXiv o un explorador de archivos. Cabe el triple en pantalla y es lo menos «plantilla» de todo. Encaja mejor en Explorar y en la ficha de asignatura que en Inicio; se puede combinar con otra opción para Inicio.",
+    list: true,
+    row(it) {
+      const p = pct(it);
+      return `<a href="#" class="vd ${color(it)}">
+        <span class="kind">${it.kind === "pdf" ? "PDF" : "TEST"}</span>
+        <div class="main"><h3>${esc(it.title)}</h3><div class="sub"><i></i><span>${esc(where(it))}</span></div></div>
+        <span class="col">${it.kind === "pdf" ? esc(it.authors) : `<span class="diff ${it.difficulty}">${DIFF[it.difficulty]}</span>`}</span>
+        <span class="col">${it.date}</span>
+        <span class="col num">${it.kind === "pdf" ? fmt(it.views) : it.attempts}</span>
+        <span class="col num">${p !== null ? p + " %" : "—"}</span></a>`;
+    },
+  },
+  {
+    id: "e", tag: "E", name: "Hoja de cuaderno",
+    why: "Fondo cuadriculado muy suave, línea de margen en el color de la asignatura y la asignatura subrayada como con fosforito. Es la que más personalidad tiene y la más ligada a «apuntes de mates»; también la más arriesgada si se abusa.",
+    card(it) {
+      const meta = plainMeta(it).map((m) => (m.startsWith("<span") ? m : `<span>${m}</span>`)).join("");
+      return `<a href="#" class="ve ${color(it)}">
+        <div class="top"><span class="subj">${esc(it.subject)}</span><span class="unit">${esc(it.unit)} · ${it.kind === "pdf" ? "Apuntes" : "Test"}</span></div>
+        <h3>${esc(it.title)}</h3>${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}
+        <div class="meta">${meta}</div></a>`;
+    },
+  },
+  {
+    id: "f", tag: "F", name: "Carpeta con pestaña",
+    why: "La asignatura va en una pestaña de archivador que asoma por arriba, teñida con su color. Ordena visualmente por asignatura sin iconos y tiene algo físico, de clasificador.",
+    card(it) {
+      const meta = plainMeta(it).map((m) => (m.startsWith("<span") ? m : `<span>${m}</span>`)).join("");
+      return `<a href="#" class="vf-wrap ${color(it)}"><span class="vf-tab"><span>${esc(it.subject)}</span></span>
+        <div class="vf"><div class="type">${it.kind === "pdf" ? "Apuntes" : "Test"} · ${esc(it.unit)}</div>
+        <h3>${esc(it.title)}</h3>${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}<div class="meta">${meta}</div></div></a>`;
+    },
+  },
+  {
+    id: "g", tag: "G", name: "Hoja doblada / hoja de respuestas",
+    why: "Diferenciar por la silueta. Los apuntes son una hoja con la esquina doblada (bordes rectos); los tests, una tarjeta redondeada con las burbujas A B C D de una hoja de respuestas, una marcada. Se distinguen sin leer y sin depender del color.",
+    card(it) {
+      const meta = plainMeta(it).map((m) => (m.startsWith("<span") ? m : `<span>${m}</span>`)).join("");
+      const deco = it.kind === "quiz" ? `<span class="bubbles" aria-hidden="true"><i>A</i><i class="on">B</i><i>C</i><i>D</i></span>` : "";
+      return `<a href="#" class="vg ${it.kind} ${color(it)}">${deco}
+        <span class="subj">${esc(where(it))}</span>
+        <h3>${esc(it.title)}</h3>${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}<div class="meta">${meta}</div></a>`;
+    },
+  },
+  {
+    id: "h", tag: "H", name: "Leer / Hacer test",
+    why: "Diferenciar por la acción. Cada tarjeta acaba en una barra con el verbo: los apuntes, «Leer» en gris; los tests, «Hacer test →» en una barra sólida del color de la asignatura, con la tarjeta ligeramente teñida. Los tests destacan como algo que se hace, no que se lee.",
+    card(it) {
+      const p = pct(it);
+      const act = it.kind === "pdf"
+        ? `<b>${I.book}Leer</b><span class="fill">${esc(it.authors)}</span><span class="go">${fmt(it.views)} vistas${p !== null ? ` · ${p} %` : ""}</span>`
+        : `<b>Hacer test ${I.play}</b><span class="fill">${DIFF[it.difficulty]} · ${it.attempts} ${it.attempts === 1 ? "intento" : "intentos"}</span>`;
+      return `<a href="#" class="vh ${it.kind} ${color(it)}"><div class="in">
+        <span class="subj">${esc(where(it))}</span>
+        <h3>${esc(it.title)}</h3>${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}</div><div class="act">${act}</div></a>`;
+    },
+  },
+  {
+    id: "i", tag: "I", name: "Etiqueta de tipo invertida",
+    why: "Diferenciar por contraste, no por color. Arriba a la izquierda va el tipo: «PDF» con contorno, «TEST» relleno en negro (blanco en oscuro). El color queda solo para la asignatura (un punto), así que tipo y asignatura no compiten. Funciona igual para daltónicos y en ambos temas.",
+    card(it) {
+      const meta = plainMeta(it).map((m) => (m.startsWith("<span") ? m : `<span>${m}</span>`)).join("");
+      return `<a href="#" class="vi ${it.kind} ${color(it)}">
+        <div class="row"><span class="type">${it.kind === "pdf" ? I.file + "PDF" : I.quiz + "TEST"}</span><span class="subj"><i></i><span>${esc(where(it))}</span></span></div>
+        <h3>${esc(it.title)}</h3>${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}<div class="meta">${meta}</div></a>`;
+    },
+  },
+];
+
+document.getElementById("jump").innerHTML = VARIANTS.map((v) => `<a href="#${v.id}">${v.tag} · ${v.name}</a>`).join("");
+document.getElementById("variants").innerHTML = VARIANTS.map((v) => {
+  const body = v.list
+    ? `<div class="list"><div class="list-head"><span>Tipo</span><span>Título</span><span>Autor / dificultad</span><span>Fecha</span><span class="num">Vistas</span><span class="num">Útil</span></div>${ITEMS.map(v.row).join("")}</div>`
+    : `<div class="grid">${ITEMS.map(v.card).join("")}</div>`;
+  return `<section class="variant" id="${v.id}"><h2><span class="tag">${v.tag}</span>${v.name}</h2><p class="why">${v.why}</p>${body}</section>`;
+}).join("");
+document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+
+function bindToggle(id, target, cls) {
+  const b = document.getElementById(id);
+  b.addEventListener("click", () => {
+    const on = target.classList.toggle(cls);
+    b.setAttribute("aria-pressed", String(on));
+  });
+}
+bindToggle("t-dark", document.documentElement, "dark");
+if (document.documentElement.dataset.theme === "dark") document.getElementById("t-dark").click();
+bindToggle("t-mobile", document.getElementById("root"), "mobile");
+bindToggle("t-glance", document.getElementById("root"), "glance");
+</script>
+</body>
+</html>
