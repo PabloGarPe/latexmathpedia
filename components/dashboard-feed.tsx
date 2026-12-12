@@ -6,6 +6,7 @@ import { PdfFeedbackCard } from "@/components/pdf-feedback-card";
 import { PageContainer } from "@/components/page-shell";
 import PdfExplorer from "@/components/pdf-explorer";
 import PdfRows from "@/components/pdf-rows";
+import { StudyStreakCard } from "@/components/streak/streak-card";
 import QuizExplorer from "@/components/quiz-explorer";
 import QuizRows from "@/components/quiz-rows";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -121,6 +122,7 @@ export function DashboardFeed({ posts }: { posts: BlogPostMeta[] }) {
       {/* El <h1> de la portada (el visible, «PDFs», es el título de la pestaña activa). */}
       <h1 className="sr-only">MathTexpedia: apuntes de Informática y Matemáticas de la Universidad de Oviedo</h1>
       <PdfFeedbackCard />
+      <StudyStreakCard variant="compact" />
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey)}>
         <div className="flex items-center justify-between mb-4 flex-wrap gap-4">
           <h2 className="text-2xl font-bold">{TAB_LABEL[activeTab]}</h2>

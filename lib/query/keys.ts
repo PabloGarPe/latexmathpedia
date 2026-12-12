@@ -59,6 +59,11 @@ export const queryKeys = {
       ["leagues", subjectId, "page", month ?? "current", page, size] as const,
     me: (subjectId: number, month: string | undefined) => ["leagues", subjectId, "me", month ?? "current"] as const,
   },
+  // Racha de estudio del usuario (requiere sesión). Se refresca al entregar un cuestionario o abrir un PDF.
+  streak: {
+    all: () => ["streak"] as const,
+    me: () => ["streak", "me"] as const,
+  },
   questions: {
     options: (questionId: number) => ["questions", questionId, "options"] as const,
   },
