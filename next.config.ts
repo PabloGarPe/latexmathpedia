@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      // Imágenes y fuentes de /public (logo, imágenes de los posts…): no cambian de nombre sin cambiar
+      // de contenido salvo retoques puntuales, así que una semana de caché (Lighthouse pedía más que
+      // las 4 h por defecto de Cloudflare; en Cloudflare, «Browser Cache TTL» = «Respect Existing Headers»).
+      {
+        source: '/:all*(png|jpg|jpeg|webp|svg|ttf)',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      },
     ]
   },
 
