@@ -29,7 +29,6 @@ import {
 import { useAuth } from "@/contexts/auth-context"
 import { useModerationStatus } from "@/hooks/api/use-comments"
 import { formatCompactCount } from "@/lib/utils"
-import { useSearch } from "@/contexts/search-context"
 import Link from "next/link"
 import logo from '@/public/icon.png'
 
@@ -124,7 +123,6 @@ const dataAdminPanel = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { isAdmin, email, displayName, isAuthenticated } = useAuth();
-  const { setSearchQuery } = useSearch();
   const showAdmin = isAuthenticated && isAdmin;
   const { data: moderation } = useModerationStatus(showAdmin);
 
@@ -157,11 +155,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     email: email || ''
   }
 
-  const handleLogoClick = () => {
-    // Limpiar la búsqueda al volver al inicio
-    setSearchQuery("");
-  }
-
 
 
   return (
@@ -174,7 +167,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem>
 
             <SidebarMenuButton size="lg" asChild>
-              <Link href="/dashboard" className="flex items-center space-x-2" onClick={handleLogoClick}>
+              <Link href="/dashboard" className="flex items-center space-x-2">
                 <img src={logo.src} alt="Logo" className="h-10 w-12 rounded-lg" />
                 <div className="flex flex-col text-left">
                   <span className="truncate font-medium text-lg">MathTexpedia</span>

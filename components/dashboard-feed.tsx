@@ -8,7 +8,6 @@ import PdfRows from "@/components/pdf-rows";
 import QuizExplorer from "@/components/quiz-explorer";
 import QuizRows from "@/components/quiz-rows";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSearch } from "@/contexts/search-context"; // Importar el contexto de búsqueda
 import { useToast } from "@/hooks/use-toast";
 import { PDF_ROW_LIMIT, usePdfs, useRecentPdfs, useTopPdfs, useTopRatedPdfs } from "@/hooks/api/use-pdfs";
 import {
@@ -20,14 +19,6 @@ import {
 import type { BlogPostMeta } from "@/lib/content/posts";
 import { toDisplayPdf, type ContentItem, type DisplayPdf } from "@/lib/content/types";
 import type { QuizDto } from "@/lib/api/quizzes";
-
-// Función para normalizar texto (eliminar tildes y acentos)
-function normalizeText(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
-}
 
 type TabKey = "pdf" | "quiz" | "blog";
 
@@ -71,18 +62,13 @@ function ContentGrid({
 
 export function DashboardFeed({ posts }: { posts: BlogPostMeta[] }) {
   const toast = useToast();
-  const { searchQuery } = useSearch();
   const [activeTab, setActiveTab] = useState<TabKey>("pdf");
-
-  const normalizedSearch = normalizeText(searchQuery.trim());
-  const isSearching = normalizedSearch !== "";
 
   // Prioridad de carga, por pestaña: primero las hileras de arriba (Novedades / Lo más visto /
   // Mejor valorados / Los más hechos, ligeras y lo primero que ve el usuario); el catálogo completo, que
   // alimenta "Explorar todo", espera a que esas resuelvan para no competir por las
   // conexiones. Mismas claves que usan <PdfRows>/<QuizRows>, así que no se duplican
-  // peticiones. Solo se pide lo de la pestaña activa. Si el usuario busca, el catálogo hace
-  // falta ya y no se espera.
+  // peticiones. Solo se pide lo de la pestaña activa.
   const pdfTab = activeTab === "pdf";
   const quizTab = activeTab === "quiz";
 
@@ -98,11 +84,11 @@ export function DashboardFeed({ posts }: { posts: BlogPostMeta[] }) {
   // El catálogo de PDFs es público y solo trae metadatos; el contenido lo pide el visor con
   // sesión. isPending (no isLoading): mientras la query está diferida isLoading es false y la
   // rejilla enseñaría "sin resultados" en vez del esqueleto.
-  const pdfsQuery = usePdfs(pdfTab && (pdfRowsSettled || isSearching));
+  const pdfsQuery = usePdfs(pdfTab && pdfRowsSettled);
   const pdfsLoading = pdfsQuery.isPending;
 
   // Mismo endpoint público que usa el catálogo de /dashboard/quizzes, sin depender de auth.
-  const quizzesQuery = usePublicQuizzes(quizTab && (quizRowsSettled || isSearching));
+  const quizzesQuery = usePublicQuizzes(quizTab && quizRowsSettled);
   const quizzesLoading = quizzesQuery.isPending;
 
   useEffect(() => {
@@ -122,50 +108,18 @@ export function DashboardFeed({ posts }: { posts: BlogPostMeta[] }) {
 
   const allQuizzes: QuizDto[] = useMemo(() => quizzesQuery.data ?? [], [quizzesQuery.data]);
 
-  // El filtro por asignatura/tema del feed general se retiró: la sidebar (nav-subjects.tsx)
-  // ahora navega directamente a la ficha de asignatura (/dashboard/subjects/[id]), que ya
-  // agrupa PDFs y cuestionarios por tema — no hace falta mantener dos formas de ver lo
-  // mismo. Aquí solo queda la búsqueda como filtro (de la pestaña activa); los cuestionarios
-  // añaden además sus filtros propios dentro de <QuizExplorer>.
-  const pdfsToShow = useMemo(() => {
-    if (!isSearching) return allPdfs;
-    return allPdfs.filter((pdf) =>
-      [pdf.title, ...pdf.authors.map((author) => author.username ?? "")].some((text) =>
-        normalizeText(text).includes(normalizedSearch),
-      ),
-    );
-  }, [allPdfs, isSearching, normalizedSearch]);
-
-  const quizzesToShow = useMemo(() => {
-    if (!isSearching) return allQuizzes;
-    return allQuizzes.filter((quiz) => normalizeText(quiz.name ?? "").includes(normalizedSearch));
-  }, [allQuizzes, isSearching, normalizedSearch]);
-
-  const blogTabToShow = useMemo(() => {
-    if (!isSearching) return posts;
-    return posts.filter((post) => normalizeText(post.title).includes(normalizedSearch));
-  }, [posts, isSearching, normalizedSearch]);
-
+  // La búsqueda vive en el buscador global (Ctrl K); aquí solo quedan las hileras y "Explorar
+  // todo", con los filtros propios de cada explorador.
   const blogItems: ContentItem[] = useMemo(
-    () => blogTabToShow.map((data) => ({ kind: "blog" as const, data })),
-    [blogTabToShow],
+    () => posts.map((data) => ({ kind: "blog" as const, data })),
+    [posts],
   );
-
-  const countByTab: Record<TabKey, number> = {
-    pdf: pdfsToShow.length,
-    quiz: quizzesToShow.length,
-    blog: blogItems.length,
-  };
-
-  const pageTitle = isSearching
-    ? `Resultados para: "${searchQuery}" (${countByTab[activeTab]} encontrados)`
-    : TAB_LABEL[activeTab];
 
   return (
     <PageContainer>
       <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey)}>
         <div className="flex items-center justify-between mb-4 flex-wrap gap-4">
-          <h2 className="text-2xl font-bold">{pageTitle}</h2>
+          <h2 className="text-2xl font-bold">{TAB_LABEL[activeTab]}</h2>
           <TabsList>
             <TabsTrigger value="pdf">PDFs</TabsTrigger>
             <TabsTrigger value="quiz">Cuestionarios</TabsTrigger>
@@ -175,10 +129,9 @@ export function DashboardFeed({ posts }: { posts: BlogPostMeta[] }) {
 
         <TabsContent value="pdf">
           <div className="mt-4 space-y-8">
-            {/* Hileras solo sin búsqueda; al buscar se muestran los resultados planos. */}
-            {!isSearching && <PdfRows />}
+            <PdfRows />
             <PdfExplorer
-              pdfs={pdfsToShow}
+              pdfs={allPdfs}
               isLoading={pdfsLoading}
               emptyMessage="No se encontraron apuntes para esta categoría"
             />
@@ -186,9 +139,9 @@ export function DashboardFeed({ posts }: { posts: BlogPostMeta[] }) {
         </TabsContent>
         <TabsContent value="quiz">
           <div className="mt-4 space-y-8">
-            {!isSearching && <QuizRows />}
+            <QuizRows />
             <QuizExplorer
-              quizzes={quizzesToShow}
+              quizzes={allQuizzes}
               isLoading={quizzesLoading}
               emptyMessage="No se encontraron cuestionarios para esta categoría"
             />
