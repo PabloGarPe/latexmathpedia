@@ -11,6 +11,13 @@ interface MDXContentProps {
   components?: Record<string, React.ComponentType<any>>;
 }
 
+// Las imágenes de los posts pesan mucho y casi siempre quedan bajo el primer pantallazo:
+// se piden al acercarse y se decodifican sin bloquear.
+function PostImage(props: React.ComponentProps<"img">) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img loading="lazy" decoding="async" {...props} />;
+}
+
 export default function MDXContent({ source, className, components = {} }: MDXContentProps) {
   return (
     <div className={cn(
@@ -37,7 +44,7 @@ export default function MDXContent({ source, className, components = {} }: MDXCo
             rehypePlugins: [[rehypeKatex, { strict: false }]],
           },
         }}
-        components={components}
+        components={{ img: PostImage, ...components }}
       />
     </div>
   );

@@ -15,7 +15,7 @@ export function MainFooter() {
                     <div className="space-y-4">
                         <Link href="/" className="flex items-center space-x-3 group w-fit">
                             <img 
-                                src="/icon.png" 
+                                src="/icon-sm.png" 
                                 alt="MathTexpedia Logo" 
                                 className="w-10 h-8 rounded-lg transition-transform group-hover:scale-105"
                             />

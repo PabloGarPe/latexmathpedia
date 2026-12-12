@@ -1,99 +1,23 @@
 "use client"
 
 import { useState } from "react"
-import { CircleHelp, Crown, Trophy } from "lucide-react"
+import { CircleHelp, Trophy } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PageNav } from "@/components/page-nav"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { LeaderboardOptIn } from "@/components/leaderboard/opt-in-card"
+import { Podium, avatarOf, entryName, type PodiumEntry } from "@/components/leaderboard/podium"
 import { UserAvatar } from "@/components/user-avatar"
 import { useQuizLeaderboard } from "@/hooks/api/use-quizzes"
 import type { LeaderboardEntryDto } from "@/lib/api/quizzes"
 import { formatScore } from "@/lib/quiz-score"
-import { cn } from "@/lib/utils"
 
 const PAGE_SIZE = 10
 
-// Estilo por puesto del podio: altura del escalón y colores de medalla.
-const PODIUM_STYLE: Record<
-  1 | 2 | 3,
-  { height: string; step: string; medal: string; ring: string }
-> = {
-  1: {
-    height: "h-28",
-    step: "from-amber-300 to-amber-500 dark:from-amber-400 dark:to-amber-600",
-    medal: "bg-amber-400 text-amber-950",
-    ring: "ring-amber-400",
-  },
-  2: {
-    height: "h-20",
-    step: "from-zinc-200 to-zinc-400 dark:from-zinc-400 dark:to-zinc-600",
-    medal: "bg-zinc-300 text-zinc-800",
-    ring: "ring-zinc-300",
-  },
-  3: {
-    height: "h-14",
-    step: "from-orange-300 to-orange-500 dark:from-orange-400 dark:to-orange-700",
-    medal: "bg-orange-400 text-orange-950",
-    ring: "ring-orange-400",
-  },
-}
-
-const entryName = (entry: LeaderboardEntryDto) => entry.username?.trim() || "Usuario sin perfil"
-
-const avatarOf = (entry: LeaderboardEntryDto) => ({
-  id: entry.userId,
-  username: entry.username,
-  hasAvatar: entry.hasAvatar,
-  avatarUpdatedAt: entry.avatarUpdatedAt,
+const toPodiumEntry = (entry: LeaderboardEntryDto): PodiumEntry => ({
+  ...entry,
+  valueLabel: `${formatScore(entry.bestAdjustedScore)} / 10`,
 })
-
-function PodiumPlace({ entry, place }: { entry: LeaderboardEntryDto; place: 1 | 2 | 3 }) {
-  const style = PODIUM_STYLE[place]
-  return (
-    <div className="flex min-w-0 flex-1 flex-col items-center">
-      {place === 1 && (
-        <Crown
-          className="mb-1 h-7 w-7 animate-bounce fill-amber-400 text-amber-500 [animation-duration:2.5s]"
-          aria-label="Primer puesto"
-        />
-      )}
-      <UserAvatar
-        user={avatarOf(entry)}
-        className={cn(
-          "h-12 w-12 text-lg font-bold ring-4",
-          style.medal,
-          style.ring,
-          place === 1 && "h-14 w-14 text-xl",
-        )}
-      />
-      <p className="mt-2 w-full truncate text-center text-sm font-semibold" title={entryName(entry)}>
-        {entryName(entry)}
-      </p>
-      <p className="text-xs text-muted-foreground">{formatScore(entry.bestAdjustedScore)} / 10</p>
-      <div
-        className={cn(
-          "mt-2 flex w-full items-start justify-center rounded-t-lg bg-linear-to-b pt-2 text-2xl font-extrabold text-black/60 shadow-inner",
-          style.height,
-          style.step,
-        )}
-      >
-        {place}
-      </div>
-    </div>
-  )
-}
-
-function Podium({ entries }: { entries: LeaderboardEntryDto[] }) {
-  // Orden visual clásico: 2º · 1º · 3º. Si hay menos de 3, los huecos no se pintan.
-  const [first, second, third] = entries
-  return (
-    <div className="mx-auto flex max-w-md items-end gap-2 sm:gap-4">
-      {second ? <PodiumPlace entry={second} place={2} /> : <div className="flex-1" />}
-      {first && <PodiumPlace entry={first} place={1} />}
-      {third ? <PodiumPlace entry={third} place={3} /> : <div className="flex-1" />}
-    </div>
-  )
-}
 
 export function QuizLeaderboard({ quizId }: { quizId: number }) {
   const [page, setPage] = useState(0)
@@ -134,11 +58,11 @@ export function QuizLeaderboard({ quizId }: { quizId: number }) {
           <p className="py-6 text-center text-sm text-muted-foreground">Cargando tabla de líderes...</p>
         ) : entries.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            Todavía no hay intentos registrados. ¡Sé el primero!
+            Todavía no hay nadie en la tabla. ¡Sé el primero!
           </p>
         ) : (
           <>
-            {podium.length > 0 && <Podium entries={podium} />}
+            {podium.length > 0 && <Podium entries={podium.map(toPodiumEntry)} />}
 
             {rest.length > 0 && (
               <ol className="divide-y overflow-hidden rounded-lg border">
@@ -150,7 +74,7 @@ export function QuizLeaderboard({ quizId }: { quizId: number }) {
                     <span className="w-7 text-center font-semibold tabular-nums text-muted-foreground">
                       {entry.rank}
                     </span>
-                    <UserAvatar user={avatarOf(entry)} className="h-7 w-7 text-xs" />
+                    <UserAvatar user={avatarOf(toPodiumEntry(entry))} className="h-7 w-7 text-xs" />
                     <span className="min-w-0 flex-1 truncate font-medium">{entryName(entry)}</span>
                     <span className="font-semibold tabular-nums">{formatScore(entry.bestAdjustedScore)}</span>
                   </li>
@@ -161,6 +85,9 @@ export function QuizLeaderboard({ quizId }: { quizId: number }) {
         )}
 
         <PageNav page={page} totalPages={totalPages} onPageChange={setPage} />
+
+        {/* Solo aparecen quienes han elegido participar: el resto ve cómo apuntarse. */}
+        <LeaderboardOptIn />
       </CardContent>
     </Card>
   )

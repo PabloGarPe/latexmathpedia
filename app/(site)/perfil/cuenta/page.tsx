@@ -3,17 +3,18 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
-import { KeyRound, LogOut, Shield } from "lucide-react"
+import { Eye, KeyRound, LogOut, Shield } from "lucide-react"
+import { SettingsPageHeader } from "@/components/settings/settings-page-header"
 import { SettingsRow, SettingsSection } from "@/components/settings/settings-section"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
 import { useAuth } from "@/contexts/auth-context"
-import { useMe } from "@/hooks/api/use-profile"
+import { useMe, useUpdateLeaderboardVisibility } from "@/hooks/api/use-profile"
 import { useToast } from "@/hooks/use-toast"
 import { formatDate } from "@/lib/utils"
 
 const STATUS_LABEL: Record<string, string> = {
-  ACTIVE: "Activo",
   INACTIVE: "Inactivo",
   SUSPENDED: "Suspendido",
 }
@@ -25,6 +26,14 @@ export default function ProfileAccountPage() {
   const queryClient = useQueryClient()
   const [isChangingPwd, setIsChangingPwd] = useState(false)
   const { data: me } = useMe(isAuthenticated)
+  const updateVisibility = useUpdateLeaderboardVisibility()
+
+  const handleVisibilityChange = (visible: boolean) =>
+    updateVisibility.mutate(visible, {
+      onSuccess: () =>
+        toast.success(visible ? "Ya apareces en las clasificaciones." : "Ya no apareces en las clasificaciones."),
+      onError: () => toast.error("No se pudo guardar el cambio. Inténtalo de nuevo."),
+    })
 
   const handleLogout = async () => {
     try {
@@ -51,23 +60,41 @@ export default function ProfileAccountPage() {
 
   return (
     <>
+      <SettingsPageHeader title="Cuenta y seguridad" description="Tu acceso, tu privacidad y tu contraseña." />
+
       <SettingsSection title="Información de la cuenta" icon={Shield}>
         <SettingsRow label="Correo electrónico" description="Con él inicias sesión.">
           <span className="text-sm text-muted-foreground">{email}</span>
         </SettingsRow>
-        <SettingsRow label="Estado">
-          {me?.status ? (
-            <Badge
-              variant={me.status === "ACTIVE" ? "default" : me.status === "SUSPENDED" ? "destructive" : "secondary"}
-            >
+        {/* Solo si la cuenta no está activa: "Activo" no aporta nada. */}
+        {me?.status && me.status !== "ACTIVE" && (
+          <SettingsRow label="Estado">
+            <Badge variant={me.status === "SUSPENDED" ? "destructive" : "secondary"}>
               {STATUS_LABEL[me.status] ?? me.status}
             </Badge>
-          ) : (
-            <span className="text-sm text-muted-foreground">-</span>
-          )}
-        </SettingsRow>
+          </SettingsRow>
+        )}
         <SettingsRow label="Miembro desde">
           <span className="text-sm text-muted-foreground">{formatDate(me?.createdAt)}</span>
+        </SettingsRow>
+      </SettingsSection>
+
+      <SettingsSection title="Privacidad" icon={Eye}>
+        <SettingsRow
+          label="Aparecer en las clasificaciones"
+          description={
+            me?.username
+              ? "Se mostrará tu nombre de usuario en las ligas por asignatura y en la tabla de cada cuestionario. Si lo desactivas, dejas de aparecer en todas (tus intentos se conservan)."
+              : "Necesitas un nombre de usuario para participar: elígelo en tu perfil."
+          }
+          htmlFor="leaderboard-visible"
+        >
+          <Switch
+            id="leaderboard-visible"
+            checked={me?.leaderboardVisible ?? false}
+            disabled={!me || updateVisibility.isPending || (!me.username && !me.leaderboardVisible)}
+            onCheckedChange={handleVisibilityChange}
+          />
         </SettingsRow>
       </SettingsSection>
 

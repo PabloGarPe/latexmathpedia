@@ -1,6 +1,7 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import {
   createQuiz,
   deleteQuiz,
@@ -16,10 +17,12 @@ import {
   getQuizLeaderboard,
   getQuizQuestions,
   getQuizStats,
+  getReviewQuestions,
   importQuestions,
   importQuiz,
   setQuizVisibility,
   submitQuizAttempt,
+  submitReview,
   updateQuiz,
   type CreateQuizDto,
   type QuestionExportableDto,
@@ -114,8 +117,40 @@ export function useSubmitQuizAttempt(quizId: number) {
         predicate: (query) => query.queryKey[2] !== "attempt",
       });
       queryClient.invalidateQueries({ queryKey: queryKeys.subjects.all() });
+      // Entregar un cuestionario cuenta como estudio de hoy
+      queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
+      // Y puede dar insignias (se conceden al consultarlas): `BadgeWatcher` avisa de las nuevas.
+      queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
+      // Y mueve las ligas del mes (tu puesto y la clasificación).
+      queryClient.invalidateQueries({ queryKey: queryKeys.leagues.all() });
     },
   });
+}
+
+// Preguntas de un repaso de fallos. Cada repaso pide preguntas nuevas: sin caché entre visitas
+// (`gcTime` 0) y sin refetch mientras se responde (cambiaría las preguntas bajo los pies; en
+// «al azar» saldrían otras). Para «Otro repaso» se cambia `round`.
+export function useReviewQuestions(
+  params: { subjectId: number | null; mode: "MOST_FAILED" | "ANY_FAILED"; limit: number },
+  round: number,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: queryKeys.review.questions(params.subjectId, params.mode, params.limit, round),
+    queryFn: () =>
+      getReviewQuestions({ subjectId: params.subjectId ?? undefined, mode: params.mode, limit: params.limit }),
+    enabled,
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: 1,
+  });
+}
+
+// Corregir el repaso no guarda nada en el back, así que no hay nada que invalidar.
+export function useSubmitReview() {
+  return useMutation({ mutationFn: (body: SubmitQuizAttemptDto) => submitReview(body) });
 }
 
 export function useMyAttempts(page: number, size = 10) {
@@ -125,6 +160,39 @@ export function useMyAttempts(page: number, size = 10) {
     // Al cambiar de página se sigue viendo la anterior hasta que llega la nueva (sin parpadeo).
     placeholderData: keepPreviousData,
   });
+}
+
+// Historial completo para agrupar por cuestionario (/perfil/actividad, #413). El back solo
+// pagina, así que se bajan las páginas una tras otra hasta el tope: 10 × 50 intentos. Pasado el
+// tope `truncated` avisa de que faltan los más antiguos. Provisional: lo sustituye el resumen por
+// cuestionario del back (mathtexpedia-backend#154).
+export const ATTEMPTS_HISTORY_PAGE_SIZE = 50;
+export const ATTEMPTS_HISTORY_MAX_PAGES = 10;
+
+export function useAttemptsHistory() {
+  const query = useInfiniteQuery({
+    queryKey: [...queryKeys.attempts.all(), "history", ATTEMPTS_HISTORY_PAGE_SIZE],
+    queryFn: ({ pageParam }) => getMyAttempts(pageParam, ATTEMPTS_HISTORY_PAGE_SIZE),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) =>
+      pages.length < ATTEMPTS_HISTORY_MAX_PAGES && pages.length < (last.totalPages ?? 0) ? pages.length : undefined,
+  });
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query;
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
+
+  const attempts = query.data?.pages.flatMap((page) => page.content ?? []) ?? [];
+  const total = query.data?.pages[0]?.totalElements ?? 0;
+  return {
+    attempts,
+    // Todos los intentos están cargados: las cifras agrupadas son exactas.
+    complete: query.isSuccess && !hasNextPage && !isFetchNextPageError && attempts.length >= total,
+    truncated: query.isSuccess && !hasNextPage && attempts.length < total,
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+  };
 }
 
 export function useMyStats(enabled = true) {

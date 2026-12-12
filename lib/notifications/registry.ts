@@ -1,4 +1,4 @@
-import { Bell, BookOpen, Megaphone, MessageSquare, UserRound, type LucideIcon } from "lucide-react"
+import { Bell, BookOpen, Flame, Megaphone, MessageSquare, UserRound, type LucideIcon } from "lucide-react"
 import type { NotificationDto } from "@/lib/api/notifications"
 import { commentHref } from "@/lib/comments"
 import { isInternalPath } from "@/lib/utils"
@@ -62,6 +62,7 @@ const TYPE_VISUALS: Record<string, Pick<CategoryMeta, "icon" | "toneClass">> = {
   COMMENT_ON_PDF: { icon: MessageSquare, toneClass: "bg-violet-500/15 text-violet-700 dark:text-violet-300" },
   COMMENT_REJECTED: { icon: MessageSquare, toneClass: "bg-rose-500/15 text-rose-700 dark:text-rose-300" },
   COMMENT_REVIEW_PENDING: { icon: MessageSquare, toneClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300" },
+  STUDY_STREAK_REMINDER: { icon: Flame, toneClass: "bg-orange-500/15 text-orange-700 dark:text-orange-300" },
 }
 
 export function notificationVisual(type?: string | null, category?: string | null) {
@@ -86,6 +87,16 @@ export function scopeLabel(scope: string) {
   return SCOPES[scope] ?? scope
 }
 
+// Versión corta para el conmutador de alcance de las preferencias.
+const SCOPES_SHORT: Record<string, string> = {
+  ALL: "Todas",
+  SUBSCRIBED: "Mis asignaturas",
+}
+
+export function scopeShortLabel(scope: string) {
+  return SCOPES_SHORT[scope] ?? scopeLabel(scope)
+}
+
 // Destino de una notificación, o null si solo hay que marcarla como leída.
 export function notificationHref(n: NotificationDto): string | null {
   switch (n.type) {
@@ -101,6 +112,9 @@ export function notificationHref(n: NotificationDto): string | null {
     // La cola no filtra por comentario.
     case "COMMENT_REVIEW_PENDING":
       return "/admin/comentarios"
+    // Sin recurso: lleva a donde se salva la racha.
+    case "STUDY_STREAK_REMINDER":
+      return "/cuestionarios"
   }
   switch (n.resourceType) {
     case "PDF":

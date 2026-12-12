@@ -23,3 +23,21 @@ export const SCORE_TONE_BADGE: Record<ScoreTone, string> = {
 
 // Notas sobre 10 (score, adjustedScore, averageScore, bestScore).
 export const formatScore = (score?: number | null) => (score != null ? score.toFixed(1) : "-")
+
+// Píldora de la mejor nota en la tabla de actividad (#413): verde con 9 o más, neutra de 5 a 9,
+// rosa por debajo de 5. Umbrales propios, distintos de `scoreTone`: aquí la nota es la mejor de
+// varios intentos y se compara con el sobresaliente, no con el aprobado. El texto lleva la nota,
+// el color solo la refuerza.
+export type BestScoreTone = "high" | "mid" | "low"
+
+export function bestScoreTone(score: number): BestScoreTone {
+  if (score >= 9) return "high"
+  if (score >= 5) return "mid"
+  return "low"
+}
+
+export const BEST_SCORE_PILL: Record<BestScoreTone, string> = {
+  high: "bg-green-100 text-green-800 dark:bg-green-950/60 dark:text-green-200",
+  mid: "bg-muted text-foreground",
+  low: "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200",
+}

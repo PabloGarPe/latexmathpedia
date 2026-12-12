@@ -4,7 +4,7 @@ import type { components } from "@/lib/api/schema";
 import type { BlogPostMeta } from "@/lib/content/posts";
 
 // Shape normalizado de un PDF para la UI. El contenido nunca viene en el DTO: se abre en el
-// visor (/apuntes/[id]), que lo pide autenticado. Vive aquí (no en dashboard-feed.tsx)
+// visor (/apuntes/[id]), que lo pide autenticado. Vive aquí
 // para que registry.ts y content-card.tsx también puedan importarlo.
 export type DisplayPdf = {
   id: number;
@@ -12,6 +12,8 @@ export type DisplayPdf = {
   lastTimeEdited: string;
   subjectId?: number;
   subjectUnitId?: number;
+  // Posición del tema dentro de la asignatura (orden de los temas en el catálogo).
+  subjectUnitPosition?: number;
   subjectName?: string;
   subjectUnitName?: string;
   // Principal primero, luego coautores. Vacío en PDFs antiguos sin autores.
@@ -38,6 +40,7 @@ export function toDisplayPdf(pdf: components["schemas"]["PDFDto"], fallbackId: n
     lastTimeEdited: pdf.lastTimeEdited ?? "",
     subjectId: pdf.subject?.id,
     subjectUnitId: pdf.subjectUnit?.id,
+    subjectUnitPosition: pdf.subjectUnit?.position,
     subjectName: pdf.subject?.name,
     subjectUnitName: pdf.subjectUnit?.name,
     authors: pdf.authors ?? [],

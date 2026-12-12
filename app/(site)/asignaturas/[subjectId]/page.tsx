@@ -7,6 +7,8 @@ import { queryKeys } from "@/lib/query/keys"
 import { prefetchQueries } from "@/lib/query/server"
 import { PageContainer } from "@/components/page-shell"
 import { RelatedContent } from "@/components/related-content"
+import { ToolCard } from "@/components/tools/tool-card"
+import { toolsOfSubject } from "@/lib/tools/registry"
 import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
 import { getAllBlogPosts } from "@/lib/content/posts"
 import { postsOfSubject } from "@/lib/content/related"
@@ -88,6 +90,7 @@ export default async function Page({ params }: Props) {
   // el cliente con sesión). Si falla el backend, el bloque sale sin ellos.
   const quizzes = (await getPublicQuizzes().catch(() => [])).filter((quiz) => quiz.subject?.id === id)
   const posts = postsOfSubject(getAllBlogPosts(), subject.name)
+  const tools = toolsOfSubject(id)
   const [units, pdfs] = await Promise.all([getSubjectUnits(id), getSubjectPdfs(id)])
 
   const state = await prefetchQueries([
@@ -122,6 +125,20 @@ export default async function Page({ params }: Props) {
             {subjectSummary(subject, { units: units.length, pdfs: pdfs.length, quizzes: quizzes.length, posts: posts.length })}
           </p>
         </section>
+        {tools.length > 0 && (
+          <section aria-labelledby="subject-tools" className="space-y-3">
+            <h2 id="subject-tools" className="text-lg font-semibold">
+              Herramientas
+            </h2>
+            <ul className="grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {tools.map((tool) => (
+                <li key={tool.slug}>
+                  <ToolCard tool={tool} subjectId={id} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <RelatedContent
           title={`Más sobre ${subject.name}`}
           groups={[

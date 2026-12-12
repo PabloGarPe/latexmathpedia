@@ -1,6 +1,10 @@
 import { normalizeForSearch } from "@/lib/pdf-search"
 
-export type SearchKind = "subject" | "pdf" | "quiz" | "blog"
+// Evento de ventana con el que cualquier botón (el buscador grande de la portada) abre el
+// buscador global del header, que es quien tiene el estado y el atajo Ctrl K.
+export const OPEN_SEARCH_EVENT = "mathtexpedia:open-search"
+
+export type SearchKind = "subject" | "pdf" | "quiz" | "tool" | "blog"
 
 export type SearchItem = {
   kind: SearchKind
@@ -22,10 +26,11 @@ export const SEARCH_KIND_LABELS: Record<SearchKind, string> = {
   subject: "Asignaturas",
   pdf: "Apuntes",
   quiz: "Cuestionarios",
+  tool: "Herramientas",
   blog: "Blog",
 }
 
-export const SEARCH_KINDS: SearchKind[] = ["subject", "pdf", "quiz", "blog"]
+export const SEARCH_KINDS: SearchKind[] = ["subject", "pdf", "quiz", "tool", "blog"]
 
 function tokenize(query: string): string[] {
   return normalizeForSearch(query.trim()).split(/\s+/).filter(Boolean)
@@ -80,7 +85,7 @@ export function searchItems(items: SearchItem[], query: string): SearchResult[] 
 }
 
 export function groupByKind(results: SearchResult[]): Record<SearchKind, SearchResult[]> {
-  const groups: Record<SearchKind, SearchResult[]> = { subject: [], pdf: [], quiz: [], blog: [] }
+  const groups: Record<SearchKind, SearchResult[]> = { subject: [], pdf: [], quiz: [], tool: [], blog: [] }
   for (const result of results) groups[result.kind].push(result)
   return groups
 }

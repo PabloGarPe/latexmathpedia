@@ -5,6 +5,7 @@ import {
   BookOpen,
   ClipboardList,
   Command,
+  FileText,
   GraduationCap,
   LifeBuoy,
   ListChecks,
@@ -12,6 +13,7 @@ import {
   MessageSquare,
   Newspaper,
   Send,
+  Wrench,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -30,7 +32,7 @@ import { useAuth } from "@/contexts/auth-context"
 import { useModerationStatus } from "@/hooks/api/use-comments"
 import { formatCompactCount } from "@/lib/utils"
 import Link from "next/link"
-import logo from '@/public/icon.png'
+import logo from '@/public/icon-sm.png'
 
 const dataSubjectsCatalog = {
   subjectsCatalog: [
@@ -49,24 +51,27 @@ const dataSubjectsCatalog = {
   ],
 }
 
-const dataQuizzes = {
-  quizzes: [
+const dataResources = {
+  resources: [
+    {
+      title: "Apuntes",
+      url: "/apuntes",
+      icon: FileText,
+    },
     {
       title: "Cuestionarios",
       url: "/cuestionarios",
       icon: ListChecks,
-      isActive: false,
     },
-  ],
-}
-
-const dataBlog = {
-  blog: [
+    {
+      title: "Herramientas",
+      url: "/herramientas",
+      icon: Wrench,
+    },
     {
       title: "Blog",
       url: "/blog",
       icon: Newspaper,
-      isActive: false,
     },
   ],
 }
@@ -168,7 +173,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
             <SidebarMenuButton size="lg" asChild>
               <Link href="/" className="flex items-center space-x-2">
-                <img src={logo.src} alt="Logo" className="h-10 w-12 rounded-lg" />
+                <img src={logo.src} alt="MathTexpedia" className="h-10 w-12 rounded-lg" />
                 <div className="flex flex-col text-left">
                   <span className="truncate font-medium text-lg">MathTexpedia</span>
                   <span className="truncate text-sm text-muted-foreground">Por y para estudiantes</span>
@@ -181,8 +186,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain items={dataSubjectsCatalog.subjectsCatalog} title="Catálogo" />
         <NavSubjects />
-        <NavMain items={dataQuizzes.quizzes} title="Cuestionarios" />
-        <NavMain items={dataBlog.blog} title="Blog" />
+        <NavMain items={dataResources.resources} title="Recursos" />
         {/* Solo mostrar admin panel si está autenticado y es admin */}
         {showAdmin && <NavMain items={adminItems} title="Admin Panel" />}
       </SidebarContent>

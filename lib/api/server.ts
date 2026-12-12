@@ -71,7 +71,7 @@ export async function getCurriculum(id: number) {
   return fetchPublic<Schemas["CurriculumDto"]>(`/public/degree/${id}/curriculum`);
 }
 
-// Hileras del feed (mismos endpoints y límites que los hooks de `use-pdfs` / `use-quizzes`).
+// Novedades y lo más visto de la portada (los mismos endpoints que los hooks de `use-pdfs` / `use-quizzes`).
 export async function getRecentPdfs(limit: number) {
   return (await fetchPublic<PublicPdf[]>(`/public/pdf/recent?limit=${limit}`)) ?? [];
 }
@@ -80,16 +80,8 @@ export async function getTopPdfs(limit: number) {
   return (await fetchPublic<PublicPdf[]>(`/public/pdf/top?limit=${limit}`)) ?? [];
 }
 
-export async function getTopRatedPdfs(limit: number) {
-  return (await fetchPublic<PublicPdf[]>(`/public/pdf/top-rated?limit=${limit}`)) ?? [];
-}
-
 export async function getRecentQuizzes(limit: number) {
   return (await fetchPublic<PublicQuiz[]>(`/public/quiz/recent?limit=${limit}`)) ?? [];
-}
-
-export async function getTopQuizzes(limit: number) {
-  return (await fetchPublic<PublicQuiz[]>(`/public/quiz/top?limit=${limit}`)) ?? [];
 }
 
 export async function getPublicQuizzes() {

@@ -3,21 +3,21 @@
 import { useMemo } from "react"
 import Link from "next/link"
 import { RefreshCw, RotateCcw } from "lucide-react"
-import { SettingsRow, SettingsSection } from "@/components/settings/settings-section"
+import { SettingsSection } from "@/components/settings/settings-section"
 import { Button } from "@/components/ui/button"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
 import { useNotificationPreferences, useUpdateNotificationPreferences } from "@/hooks/api/use-notifications"
 import { useMySubscriptions } from "@/hooks/api/use-subscriptions"
 import { useToast } from "@/hooks/use-toast"
 import type { NotificationPreferenceDto, UpdateNotificationPreferenceItem } from "@/lib/api/notifications"
-import { categoryMeta, channelMeta, compareCategories, scopeLabel } from "@/lib/notifications/registry"
+import { cn } from "@/lib/utils"
+import { categoryMeta, channelMeta, compareCategories, scopeShortLabel } from "@/lib/notifications/registry"
 
 // La pantalla se construye a partir de los datos del backend, sin asumir su forma actual:
 //  - una sección por `category` y una fila por `type`;
 //  - una columna por canal presente (hoy solo IN_APP; si llega EMAIL aparece sola);
-//  - el selector de alcance solo sale si el tipo admite más de uno (`availableScopes.length > 1`).
+//  - el conmutador de alcance solo sale si el tipo admite más de uno (`availableScopes.length > 1`).
 // Cada cambio se guarda al momento (optimista, con vuelta atrás si falla).
 
 type Row = NotificationPreferenceDto & { type: string; channel: string; category: string }
@@ -32,6 +32,48 @@ type TypeGroup = {
 
 const isComplete = (row: NotificationPreferenceDto): row is Row =>
   !!row.type && !!row.channel && !!row.category
+
+// Conmutador de alcance: una opción pulsada entre las que admite el tipo (hoy «Todas» o «Mis
+// asignaturas»). Se atenúa si el aviso está apagado, pero sigue siendo editable.
+function ScopeToggle({
+  label,
+  scopes,
+  value,
+  dimmed,
+  onChange,
+}: {
+  label: string
+  scopes: string[]
+  value: string
+  dimmed: boolean
+  onChange: (scope: string) => void
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={cn("flex gap-0.5 rounded-lg border p-0.5 transition-opacity", dimmed && "opacity-45")}
+    >
+      {scopes.map((scope) => {
+        const pressed = scope === value
+        return (
+          <button
+            key={scope}
+            type="button"
+            aria-pressed={pressed}
+            onClick={() => !pressed && onChange(scope)}
+            className={cn(
+              "min-h-8 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-[13px] outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              pressed ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent",
+            )}
+          >
+            {scopeShortLabel(scope)}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 export function NotificationPreferences() {
   const toast = useToast()
@@ -113,11 +155,13 @@ export function NotificationPreferences() {
             {groups.map((group) => {
               const modified = group.cells.filter((c) => c.enabled !== c.defaultEnabled && c.defaultEnabled != null)
               return (
-                <SettingsRow
+                <div
                   key={group.type}
-                  label={group.label}
-                  description={
-                    <>
+                  className="flex flex-wrap items-center gap-x-6 gap-y-3 py-4 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0 flex-1 basis-60 space-y-0.5">
+                    <p className="text-sm font-medium leading-none">{group.label}</p>
+                    <p className="text-sm text-muted-foreground">
                       {group.description}
                       {modified.length > 0 && (
                         <Button
@@ -130,66 +174,59 @@ export function NotificationPreferences() {
                           Restablecer
                         </Button>
                       )}
-                    </>
-                  }
-                >
-                  <div className="flex items-start gap-6">
+                    </p>
+                  </div>
+
+                  {/* Una columna por canal, cada una con su alcance (si lo admite) y su interruptor. */}
+                  <div className="flex items-end gap-6">
                     {group.cells.map((cell) => {
                       const channel = channelMeta(cell.channel)
                       const scopes = (cell.availableScopes ?? []) as string[]
+                      const enabled = cell.enabled ?? true
                       return (
-                        <div key={cell.channel} className="flex flex-col items-center gap-2">
-                          <label className="flex flex-col items-center gap-1.5">
-                            <span className={showChannelLabels ? "text-xs text-muted-foreground" : "sr-only"}>
-                              {channel.label}
-                            </span>
+                        <div key={cell.channel} className="flex flex-col items-end gap-1.5">
+                          {showChannelLabels && <span className="text-xs text-muted-foreground">{channel.label}</span>}
+                          <div className="flex items-center gap-3">
+                            {scopes.length > 1 && (
+                              <ScopeToggle
+                                label={`Alcance de ${group.label}`}
+                                scopes={scopes}
+                                value={cell.scope ?? scopes[0]}
+                                dimmed={!enabled}
+                                onChange={(scope) =>
+                                  save([toItem(cell, { scope: scope as UpdateNotificationPreferenceItem["scope"] })])
+                                }
+                              />
+                            )}
                             <Switch
-                              checked={cell.enabled ?? true}
-                              onCheckedChange={(enabled) => save([toItem(cell, { enabled })])}
+                              checked={enabled}
+                              onCheckedChange={(next) => save([toItem(cell, { enabled: next })])}
                               aria-label={`${group.label} · ${channel.label}`}
                             />
-                          </label>
-                          {scopes.length > 1 && (
-                            <Select
-                              value={cell.scope ?? scopes[0]}
-                              onValueChange={(scope) =>
-                                save([toItem(cell, { scope: scope as UpdateNotificationPreferenceItem["scope"] })])
-                              }
-                            >
-                              <SelectTrigger size="sm" aria-label={`Alcance de ${group.label}`} className="w-52">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {scopes.map((scope) => (
-                                  <SelectItem key={scope} value={scope}>
-                                    {scopeLabel(scope)}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          )}
-                          {hasNoSubscriptions && cell.scope === "SUBSCRIBED" && (
-                            <p className="max-w-52 text-center text-xs text-amber-700 dark:text-amber-300">
-                              No estás suscrito a ninguna asignatura.{" "}
-                              <Link href="/asignaturas" className="font-medium underline underline-offset-2">
-                                Suscribirme
-                              </Link>
-                            </p>
-                          )}
+                          </div>
                         </div>
                       )
                     })}
                   </div>
-                </SettingsRow>
+
+                  {hasNoSubscriptions && group.cells.some((c) => c.scope === "SUBSCRIBED" && c.enabled !== false) && (
+                    <p className="basis-full text-xs text-amber-700 dark:text-amber-300">
+                      No estás suscrito a ninguna asignatura, así que con «Mis asignaturas» no te llegará nada.{" "}
+                      <Link href="/asignaturas" className="font-medium underline underline-offset-2">
+                        Suscribirme
+                      </Link>
+                    </p>
+                  )}
+                </div>
               )
             })}
           </SettingsSection>
         )
       })}
 
-      <p className="text-xs text-muted-foreground">
-        Desactivar un tipo solo afecta a las notificaciones nuevas: las que ya has recibido se conservan.
-        Los avisos de la plataforma y el mensaje de bienvenida se envían siempre.
+      <p className="text-sm text-muted-foreground">
+        Desactivar un aviso solo afecta a los nuevos: los que ya has recibido se conservan. La bienvenida, los avisos
+        del equipo y lo que pasa con tus comentarios te llegan siempre.
       </p>
     </>
   )

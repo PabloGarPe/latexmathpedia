@@ -52,6 +52,30 @@ export const queryKeys = {
     stats: (quizId: number) => ["quizzes", quizId, "stats"] as const,
     leaderboard: (quizId: number, page: number, size: number) => ["quizzes", quizId, "leaderboard", page, size] as const,
   },
+  // Ligas mensuales por asignatura (requieren sesión). `month` undefined = mes en curso.
+  leagues: {
+    all: () => ["leagues"] as const,
+    page: (subjectId: number, month: string | undefined, page: number, size: number) =>
+      ["leagues", subjectId, "page", month ?? "current", page, size] as const,
+    me: (subjectId: number, month: string | undefined) => ["leagues", subjectId, "me", month ?? "current"] as const,
+  },
+  // Racha de estudio del usuario (requiere sesión). Se refresca al entregar un cuestionario o abrir un PDF.
+  streak: {
+    all: () => ["streak"] as const,
+    me: () => ["streak", "me"] as const,
+  },
+  // Insignias y nivel (requieren sesión). Se refrescan al entregar un cuestionario, abrir o votar un PDF.
+  badges: {
+    all: () => ["badges"] as const,
+    me: () => ["badges", "me"] as const,
+    user: (userId: number) => ["badges", "user", userId] as const,
+  },
+  // Repaso de fallos (requiere sesión). Raíz propia para que ninguna invalidación de intentos o
+  // cuestionarios lo refresque con el repaso a medias: `round` cambia al pedir «Otro repaso».
+  review: {
+    questions: (subjectId: number | null, mode: string, limit: number, round: number) =>
+      ["review", subjectId, mode, limit, round] as const,
+  },
   questions: {
     options: (questionId: number) => ["questions", questionId, "options"] as const,
   },

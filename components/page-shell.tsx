@@ -1,9 +1,8 @@
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
-// Marco común de las páginas de listado del dashboard (feed, asignaturas, cuestionarios, blog…).
-// Replica el contenedor del feed (`DashboardFeed`): mismo relleno y mismo ancho máximo, para que
-// al cambiar de pestaña el contenido no "salte" de sitio.
+// Marco común de las páginas de listado del dashboard (asignaturas, cuestionarios, blog…): mismo
+// relleno y mismo ancho máximo, para que al cambiar de página el contenido no "salte" de sitio.
 export function PageContainer({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("p-8 max-w-325 mx-auto", className)} {...props} />
 }

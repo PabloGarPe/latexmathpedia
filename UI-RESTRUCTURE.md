@@ -464,6 +464,11 @@ arriba sobre la pestaña "Todo", los filtros globales y la insignia de tipo: ya 
   `["subjects", ...]` (`useInvalidatePdfViews`); tras enviar un intento, `["quizzes", ...]`
   (salvo `attempt`), `["attempts"]` y `["subjects", ...]` (`useSubmitQuizAttempt`).
 
+> **Actualización (#348, #410):** la portada ya no tiene pestañas, hileras ni "Explorar todo"
+> (`dashboard-feed.tsx`, `pdf-rows.tsx`, `quiz-rows.tsx`, `feed-row.tsx` y `pdf-explorer.tsx` se
+> borraron). Ahora es el punto de entrada por grado → curso → asignatura (`components/home/`) y el
+> catálogo completo de PDFs vive en `/apuntes`. Lo de arriba queda como historia del diseño anterior.
+
 **Cierre de cabos sueltos (T-05, §4 "Blogs" → enlace único, punto 7 "AlertDialog en todo el
 admin"): ✅ HECHO.**
 - `next.config.ts`: eliminado el bloque `headers()` (CORS `Access-Control-Allow-*`,

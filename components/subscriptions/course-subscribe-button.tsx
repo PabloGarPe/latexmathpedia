@@ -27,6 +27,8 @@ export function CourseSubscribeButton({
   variant,
   className,
   label,
+  subscribedLabel,
+  subscribedIcon,
 }: {
   degreeId: number
   year: number
@@ -35,6 +37,11 @@ export function CourseSubscribeButton({
   variant?: React.ComponentProps<typeof Button>["variant"]
   className?: string
   label?: string
+  // Texto del botón cuando ya está suscrito (al pulsarlo pide confirmar la baja). Por defecto,
+  // "Darme de baja de este curso".
+  subscribedLabel?: string
+  // Icono del botón suscrito; por defecto la campana tachada. Con `null`, sin icono.
+  subscribedIcon?: React.ReactNode
 }) {
   const { isAuthenticated } = useAuth()
   const toast = useToast()
@@ -81,11 +88,11 @@ export function CourseSubscribeButton({
         {toggle.isPending ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : subscribed ? (
-          <BellOff className="h-4 w-4" />
+          (subscribedIcon === undefined ? <BellOff className="h-4 w-4" /> : subscribedIcon)
         ) : (
           <Bell className="h-4 w-4" />
         )}
-        {subscribed ? "Darme de baja de este curso" : (label ?? "Suscribirme a este curso")}
+        {subscribed ? (subscribedLabel ?? "Darme de baja de este curso") : (label ?? "Suscribirme a este curso")}
       </Button>
 
       <ConfirmDialog

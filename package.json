@@ -7,7 +7,8 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "api:types": "openapi-typescript api-docs.json -o lib/api/schema.d.ts"
+    "api:types": "openapi-typescript api-docs.json -o lib/api/schema.d.ts",
+    "test": "node --test \"lib/tools/**/*.test.ts\""
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

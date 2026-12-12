@@ -14,6 +14,7 @@ import {
   Pencil,
   Plus,
   Trash,
+  Trophy,
   Upload,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -42,6 +43,7 @@ import { EditModeToggle } from "@/components/admin/edit-mode-toggle"
 import { NameDialog } from "@/components/admin/name-dialog"
 import { PdfSheet, type PdfSheetTarget } from "@/components/admin/pdf-sheet"
 import { QuizFormDialog } from "@/components/admin/quiz-form-dialog"
+import { ReviewButton } from "@/components/quizzes/review-button"
 import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
 import { SubscribeButton } from "@/components/subscriptions/subscribe-button"
@@ -608,6 +610,18 @@ export default function SubjectDetailPage() {
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <h1 className="text-3xl font-bold tracking-tight">{subject.name}</h1>
               <SubscribeButton subjectId={subject.id} subjectName={subject.name} />
+              {isAuthenticated && (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`/asignaturas/${subject.id}/liga`}>
+                    <Trophy className="h-4 w-4" />
+                    Liga del mes
+                  </Link>
+                </Button>
+              )}
+              {/* Sin cuestionarios en la asignatura no hay fallos que repasar. */}
+              {isAuthenticated && quizzes.length > 0 && (
+                <ReviewButton subjectId={subject.id} subjectName={subject.name} />
+              )}
             </div>
             {subject.description && (
               <p className="max-w-prose text-muted-foreground wrap-anywhere">{subject.description}</p>

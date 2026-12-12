@@ -1,0 +1,23 @@
+"use client"
+
+import type { ComponentType } from "react"
+import dynamic from "next/dynamic"
+import { ToolSkeleton } from "@/components/tools/tool-skeleton"
+import type { ToolProps } from "@/components/tools/types"
+import type { ToolSlug } from "@/lib/tools/registry"
+
+// Cada herramienta se carga con `next/dynamic` para que su código (y el de KaTeX) solo viaje en su página.
+// El `Record<ToolSlug, …>` obliga a enlazar aquí toda herramienta nueva del registro.
+const loading = () => <ToolSkeleton />
+
+const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
+  "distribucion-binomial": dynamic(() => import("@/components/tools/tools/binomial-tool").then((m) => m.BinomialTool), { loading }),
+  "distribucion-poisson": dynamic(() => import("@/components/tools/tools/poisson-tool").then((m) => m.PoissonTool), { loading }),
+  "distribucion-normal": dynamic(() => import("@/components/tools/tools/normal-tool").then((m) => m.NormalTool), { loading }),
+  "estadistica-descriptiva": dynamic(() => import("@/components/tools/tools/descriptive-tool").then((m) => m.DescriptiveTool), { loading }),
+}
+
+export function ToolLoader({ slug, initial }: { slug: ToolSlug; initial: ToolProps["initial"] }) {
+  const Tool = TOOL_COMPONENTS[slug]
+  return <Tool initial={initial} />
+}

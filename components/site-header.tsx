@@ -27,7 +27,7 @@ import { useSidebar } from "@/components/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { ModeToggle } from "./mode-toggle"
-import logo from "@/public/icon.png"
+import logo from "@/public/icon-sm.png"
 
 function capitalizeFirstLetter(string: string) {
   return string.charAt(0).toUpperCase() + string.slice(1);
@@ -39,6 +39,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   grados: "Grados",
   cuestionarios: "Cuestionarios",
   apuntes: "Apuntes",
+  herramientas: "Herramientas",
   notificaciones: "Notificaciones",
   perfil: "Perfil",
   cuenta: "Cuenta y seguridad",
@@ -105,6 +106,7 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
       : parent === "grados" ? degree.data?.name
       : parent === "cuestionarios" ? quiz.data?.name
       : parent === "blog" ? (postTitle ?? "Entrada")
+      : parent === "herramientas" ? (postTitle ?? "Herramienta")
       : undefined
     return (
       name ??
@@ -158,6 +160,7 @@ export function SiteHeader() {
           variant="ghost"
           size="icon"
           onClick={toggleSidebar}
+          aria-label="Abrir o cerrar el menú lateral"
         >
           <SidebarIcon />
         </Button>

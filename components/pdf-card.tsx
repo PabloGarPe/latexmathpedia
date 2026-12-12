@@ -1,3 +1,5 @@
+"use client";
+
 import { EyeIcon, FileText, Lock, ThumbsUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ResourceCard } from "@/components/resource-card";
