@@ -10,6 +10,8 @@ export type BlogPostMeta = {
   title: string;
   description: string;
   date: string;
+  // Última revisión de fondo (frontmatter `updated`); sin él, el post no se ha tocado desde `date`.
+  updated?: string;
   estimatedReadTime: string;
   tags: string[];
   // Nombre exacto de la asignatura del catálogo (frontmatter `subject`); sin él, post general.
@@ -46,6 +48,7 @@ function readAllBlogPosts(): BlogPostMeta[] {
       title: data.title as string,
       description: (data.description as string) || "",
       date: data.date as string,
+      ...(typeof data.updated === "string" && { updated: data.updated }),
       estimatedReadTime,
       tags: (data.tags as string[]) || [],
       ...(typeof data.subject === "string" && { subject: data.subject }),

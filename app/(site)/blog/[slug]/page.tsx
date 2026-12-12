@@ -4,7 +4,7 @@ import matter from "gray-matter"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Card, CardContent } from "@/components/ui/card"
-import { CalendarIcon, Clock } from "lucide-react"
+import { CalendarIcon, Clock, RefreshCw } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -37,7 +37,7 @@ type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const { title, description, date } = getAllBlogPosts().find((post) => post.slug === slug) ?? {}
+  const { title, description, date, updated } = getAllBlogPosts().find((post) => post.slug === slug) ?? {}
   if (!title) notFound()
 
   return pageMetadata({
@@ -46,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/blog/${slug}`,
     type: "article",
     publishedTime: date,
+    modifiedTime: updated,
     generatedImage: true,
   })
 }
@@ -79,7 +80,7 @@ export default async function BlogPost({ params }: Props) {
             { name: "Blog", path: "/blog" },
             { name: String(data.title), path: `/blog/${slug}` },
           ]),
-          blogPostingJsonLd({ slug, title: String(data.title), description: post?.description, date: post?.date, tags }),
+          blogPostingJsonLd({ slug, title: String(data.title), description: post?.description, date: post?.date, updated: post?.updated, tags }),
         ]}
       />
       <div className="mb-6">
@@ -103,11 +104,17 @@ export default async function BlogPost({ params }: Props) {
                 ))}
               </div>
 
-              <div className="flex items-center gap-6 mt-4 text-sm text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 mt-4 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <CalendarIcon className="h-4 w-4" />
                   <span>{formatDate(data.date as string)}</span>
                 </div>
+                {post?.updated && post.updated !== post.date && (
+                  <div className="flex items-center gap-2">
+                    <RefreshCw className="h-4 w-4" />
+                    <span>Actualizado el {formatDate(post.updated)}</span>
+                  </div>
+                )}
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4" />
                   <span>{estimatedReadTime} de lectura</span>

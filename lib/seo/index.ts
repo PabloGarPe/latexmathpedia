@@ -16,12 +16,13 @@ type PageMetadataInput = {
   type?: "website" | "article";
   // Solo para `type: "article"` (ISO 8601).
   publishedTime?: string;
+  modifiedTime?: string;
   // La ruta tiene un `opengraph-image.tsx` propio (#375): no se pone imagen aquí, porque un
   // `images` explícito tiene prioridad sobre el fichero y la tarjeta saldría con la genérica.
   generatedImage?: boolean;
 };
 
-export function pageMetadata({ title, description, path, type = "website", publishedTime, generatedImage = false }: PageMetadataInput): Metadata {
+export function pageMetadata({ title, description, path, type = "website", publishedTime, modifiedTime, generatedImage = false }: PageMetadataInput): Metadata {
   return {
     title,
     description,
@@ -33,7 +34,7 @@ export function pageMetadata({ title, description, path, type = "website", publi
       siteName: "MathTexpedia",
       locale: "es_ES",
       ...(!generatedImage && { images: [OG_IMAGE] }),
-      ...(type === "article" ? { type: "article", ...(publishedTime && { publishedTime }) } : { type: "website" }),
+      ...(type === "article" ? { type: "article", ...(publishedTime && { publishedTime }), ...(modifiedTime && { modifiedTime }) } : { type: "website" }),
     },
     twitter: { card: "summary_large_image", title, description, ...(!generatedImage && { images: [OG_IMAGE.url] }) },
   };
