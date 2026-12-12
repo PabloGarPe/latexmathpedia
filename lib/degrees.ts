@@ -12,9 +12,9 @@ export function formatYear(year: number): string {
   return `${year}.º`;
 }
 
-// "4.º curso"
+// "1.er curso", "2.º curso", "3.er curso", "4.º curso": 1 y 3 se apocopan ante el sustantivo.
 export function formatYearLong(year: number): string {
-  return `${formatYear(year)} curso`;
+  return year === 1 || year === 3 ? `${year}.er curso` : `${formatYear(year)} curso`;
 }
 
 // Corto para badges: "1C" / "2C" / "Anual".

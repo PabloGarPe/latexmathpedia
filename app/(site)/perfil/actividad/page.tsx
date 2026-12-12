@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { PageNav } from "@/components/page-nav"
 import { StatTile } from "@/components/quizzes/stat-tile"
+import { SettingsPageHeader } from "@/components/settings/settings-page-header"
 import { SettingsSection } from "@/components/settings/settings-section"
 import { StudyStreakCard } from "@/components/streak/streak-card"
 import { Button } from "@/components/ui/button"
@@ -277,13 +278,25 @@ function EmptyActivity() {
 export default function ProfileActivityPage() {
   const { data: stats, isLoading } = useMyStats()
 
-  if (isLoading) return <Skeleton className="h-64 rounded-xl" />
+  const header = (
+    <SettingsPageHeader title="Actividad" description="Tu racha de estudio y los cuestionarios que has hecho." />
+  )
+
+  if (isLoading) {
+    return (
+      <>
+        {header}
+        <Skeleton className="h-64 rounded-xl" />
+      </>
+    )
+  }
 
   // La racha va siempre: también cuenta abrir PDFs, así que quien aún no ha hecho cuestionarios puede tenerla.
   // Sin intentos (con 0 el back devuelve el resto de cifras a 0) no hay nada más que enseñar.
   if (stats && !stats.totalAttempts) {
     return (
       <>
+        {header}
         <StudyStreakCard />
         <EmptyActivity />
       </>
@@ -293,6 +306,7 @@ export default function ProfileActivityPage() {
   // Si fallan las estadísticas, el historial se pinta igualmente.
   return (
     <>
+      {header}
       <StudyStreakCard />
       {stats && <MyStatsSection stats={stats} />}
       <AttemptsHistory />

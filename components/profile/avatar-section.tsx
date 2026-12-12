@@ -1,9 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Camera, Trash2, Upload } from "lucide-react"
+import { Trash2, Upload } from "lucide-react"
 import { AvatarCropDialog } from "@/components/profile/avatar-crop-dialog"
-import { SettingsRow, SettingsSection } from "@/components/settings/settings-section"
 import { Button } from "@/components/ui/button"
 import { UserAvatar } from "@/components/user-avatar"
 import { useAuth } from "@/contexts/auth-context"
@@ -52,7 +51,8 @@ function uploadErrorMessage(error: unknown) {
   return "No se pudo subir la foto de perfil."
 }
 
-// Sección "Foto de perfil": subir/cambiar (con recorte cuadrado en cliente) y eliminar.
+// Foto de perfil dentro de «Cómo te ven los demás»: subir/cambiar (con recorte cuadrado en cliente)
+// y eliminar. Una sola foto en la pantalla: la cabecera ya no repite el avatar.
 export function AvatarSection() {
   const { isAuthenticated, email } = useAuth()
   const toast = useToast()
@@ -108,53 +108,49 @@ export function AvatarSection() {
 
   return (
     <>
-      <SettingsSection
-        title="Foto de perfil"
-        description="Se muestra junto a tu nombre de usuario. JPEG o PNG, hasta 2 MB."
-        icon={Camera}
-      >
-        <SettingsRow label="Tu foto" description="Podrás recortarla antes de subirla.">
-          <div className="flex items-center gap-4">
-            <UserAvatar
-              user={me ?? {}}
-              fallbackLabel={email}
-              initialsLength={2}
-              className="h-20 w-20 text-2xl"
-            />
-            <div className="flex flex-wrap gap-2">
-              <input
-                ref={inputRef}
-                type="file"
-                accept={AVATAR_MIME_TYPES.join(",")}
-                className="hidden"
-                onChange={handleFile}
-              />
+      <div className="flex flex-wrap items-center gap-4">
+        <UserAvatar
+          user={me ?? {}}
+          fallbackLabel={email}
+          initialsLength={2}
+          className="size-18 shrink-0 text-2xl"
+        />
+        <div className="space-y-1.5">
+          <input
+            ref={inputRef}
+            type="file"
+            accept={AVATAR_MIME_TYPES.join(",")}
+            className="hidden"
+            aria-label="Elegir foto de perfil"
+            onChange={handleFile}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="cursor-pointer"
+              disabled={!me || uploadAvatar.isPending}
+              onClick={() => inputRef.current?.click()}
+            >
+              <Upload className="h-4 w-4" />
+              {hasAvatar ? "Cambiar foto" : "Subir foto"}
+            </Button>
+            {hasAvatar && (
               <Button
                 type="button"
-                variant="outline"
-                className="cursor-pointer"
-                disabled={!me || uploadAvatar.isPending}
-                onClick={() => inputRef.current?.click()}
+                variant="ghost"
+                className="cursor-pointer text-destructive hover:text-destructive"
+                disabled={deleteAvatar.isPending}
+                onClick={handleDelete}
               >
-                <Upload className="h-4 w-4" />
-                {hasAvatar ? "Cambiar foto" : "Subir foto"}
+                <Trash2 className="h-4 w-4" />
+                Eliminar
               </Button>
-              {hasAvatar && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="cursor-pointer text-destructive hover:text-destructive"
-                  disabled={deleteAvatar.isPending}
-                  onClick={handleDelete}
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Eliminar
-                </Button>
-              )}
-            </div>
+            )}
           </div>
-        </SettingsRow>
-      </SettingsSection>
+          <p className="text-xs text-muted-foreground">JPEG o PNG, hasta 2 MB. Podrás recortarla.</p>
+        </div>
+      </div>
 
       <AvatarCropDialog
         key={pendingUrl ?? "closed"}
