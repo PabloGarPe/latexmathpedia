@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/contexts/auth-context";
+import { formatDate } from "@/lib/utils";
 
 interface BlogCardProps {
   title: string;
@@ -47,7 +48,7 @@ export default function BlogCard({
             ))}
           </div>
           <div className="flex items-center justify-between w-full text-xs text-muted-foreground">
-            <span>{date}</span>
+            <span>{formatDate(date)}</span>
             <span>{estimatedReadTime} de lectura</span>
           </div>
         </CardFooter>

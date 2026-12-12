@@ -5,7 +5,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Mail, MessageSquare, Github, Instagram, Twitter, LogIn } from "lucide-react"
+import { Mail, MessageSquare, Github, Instagram, LogIn } from "lucide-react"
+import { FaXTwitter } from "react-icons/fa6"
 import { useState } from "react"
 import { toast } from "react-hot-toast"
 import { useSendMail } from "@/hooks/api/use-mail";
@@ -218,8 +219,8 @@ export default function ContactUsPage() {
                                     rel="noopener noreferrer"
                                     className="flex items-center gap-3 p-2 rounded-lg hover:bg-accent transition-colors"
                                 >
-                                    <Twitter className="w-5 h-5" />
-                                    <span>X (Twitter)</span>
+                                    <FaXTwitter className="w-5 h-5" />
+                                    <span>X</span>
                                 </a>
                             </CardContent>
                         </Card>

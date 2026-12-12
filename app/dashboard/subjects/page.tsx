@@ -143,7 +143,7 @@ function SubjectsCatalog() {
           onValueChange={(value) => setFilters({ degree: value })}
           disabled={degreesLoading}
         >
-          <SelectTrigger className="w-full sm:w-72" aria-label="Grado">
+          <SelectTrigger className="w-full sm:w-88" aria-label="Grado">
             <SelectValue placeholder="Grado" />
           </SelectTrigger>
           <SelectContent>
@@ -162,7 +162,7 @@ function SubjectsCatalog() {
           }
           disabled={!filtered || !selectedDegree}
         >
-          <SelectTrigger className="w-[calc(50%-0.25rem)] sm:w-40" aria-label="Curso">
+          <SelectTrigger className="min-w-36 flex-1 sm:w-40 sm:flex-none" aria-label="Curso">
             <SelectValue placeholder="Curso" />
           </SelectTrigger>
           <SelectContent>
@@ -181,11 +181,11 @@ function SubjectsCatalog() {
           }
           disabled={!filtered || !selectedDegree}
         >
-          <SelectTrigger className="w-[calc(50%-0.25rem)] sm:w-48" aria-label="Cuatrimestre">
+          <SelectTrigger className="min-w-48 flex-1 sm:w-52 sm:flex-none" aria-label="Cuatrimestre">
             <SelectValue placeholder="Cuatrimestre" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Todos los cuatrimestres</SelectItem>
+            <SelectItem value={ALL}>Ambos cuatrimestres</SelectItem>
             <SelectItem value="1">1.er cuatrimestre</SelectItem>
             <SelectItem value="2">2.º cuatrimestre</SelectItem>
           </SelectContent>
@@ -264,7 +264,7 @@ function SubjectsCatalog() {
                         {subject.name}
                       </h3>
                       {subject.description && (
-                        <p className="line-clamp-3 text-sm text-muted-foreground">{subject.description}</p>
+                        <p className="line-clamp-2 text-sm text-muted-foreground wrap-anywhere">{subject.description}</p>
                       )}
                       {/* Sin `linked`: la tarjeta ya es un enlace y no se anidan. */}
                       <PlacementBadges placements={subject.placements} variant="compact" className="pt-1" />

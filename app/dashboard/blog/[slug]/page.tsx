@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { CalendarIcon, Clock } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { formatDate } from "@/lib/utils"
 import MDXContent from "@/components/mdx-content"
 import { DemBox } from '@/components/mdx/DemBox';
 import { EjBox } from '@/components/mdx/EjBox';
@@ -64,7 +65,7 @@ export default async function BlogPost({ params }: { params: { slug: string } })
               <div className="flex items-center gap-6 mt-4 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <CalendarIcon className="h-4 w-4" />
-                  <span>{data.date}</span>
+                  <span>{formatDate(data.date as string)}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4" />

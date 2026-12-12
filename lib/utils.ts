@@ -33,7 +33,10 @@ export function formatCompactCount(value: number): string {
 // (antes duplicado casi idéntico en 6 sitios distintos).
 export function formatDate(iso?: string): string {
   if (!iso) return "-"
-  const date = new Date(iso)
+  // Una fecha sin hora ("2026-01-30", la del frontmatter del blog) es un día del calendario: se
+  // lee en hora local para que no cambie de día según la zona horaria.
+  const day = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(iso)
+  const date = day ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3])) : new Date(iso)
   if (Number.isNaN(date.getTime())) return iso
   return date.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" })
 }
