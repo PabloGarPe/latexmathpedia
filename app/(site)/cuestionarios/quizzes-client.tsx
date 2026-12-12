@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { PageContainer, PageHeader } from "@/components/page-shell"
+import { PageContainer, PageHeader, PageIntro } from "@/components/page-shell"
 import { QuizCard } from "@/components/quiz-card"
 import { ALL_SUBJECTS, MY_SUBJECTS, QuizSubjectFilter } from "@/components/quizzes/quiz-subject-filter"
 import { useAuth } from "@/contexts/auth-context"
@@ -40,6 +40,9 @@ export default function QuizzesPage() {
           />
         }
       />
+      <PageIntro>
+        Cuestionarios tipo test para practicar cada tema de las asignaturas de MathTexpedia. Cada uno indica su asignatura, el tema y su dificultad (fácil, media o difícil). Puedes filtrarlos por asignatura; para hacerlos y guardar tus intentos necesitas una cuenta gratuita.
+      </PageIntro>
 
       {isLoading || (onlyMine && subscriptionsPending) ? (
         <p className="text-muted-foreground">Cargando cuestionarios...</p>

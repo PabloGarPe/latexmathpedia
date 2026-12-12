@@ -2,9 +2,15 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { formatDegree } from "@/lib/degrees"
 import { ServerHydration } from "@/components/providers/server-hydration"
-import { getSubject, getSubjectPdfs, getSubjectUnits, parseId, type PublicSubject } from "@/lib/api/server"
+import { getPublicQuizzes, getSubject, getSubjectPdfs, getSubjectUnits, parseId, type PublicSubject } from "@/lib/api/server"
 import { queryKeys } from "@/lib/query/keys"
 import { prefetchQueries } from "@/lib/query/server"
+import { PageContainer } from "@/components/page-shell"
+import { RelatedContent } from "@/components/related-content"
+import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
+import { getAllBlogPosts } from "@/lib/content/posts"
+import { postsOfSubject } from "@/lib/content/related"
+import { formatYearLong } from "@/lib/degrees"
 import { pageMetadata, truncateDescription } from "@/lib/seo"
 import SubjectDetailPage from "./subject-client"
 import { JsonLd } from "@/components/seo/json-ld"
@@ -27,6 +33,26 @@ function subjectBlurb(subject: PublicSubject) {
   const placement = subject.placements?.[0]
   const degree = placement ? formatDegree({ name: placement.degreeName, university: placement.university }) : ""
   return `Apuntes de ${subject.name ?? "la asignatura"}${degree ? ` del ${degree}` : ""}.`
+}
+
+// Párrafo de texto propio de la ficha (además de las tarjetas): lo que contiene y dónde se cursa.
+function subjectSummary(subject: PublicSubject, counts: { units: number; pdfs: number; quizzes: number; posts: number }) {
+  const name = subject.name ?? "La asignatura"
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+  const placement = subject.placements?.[0]
+  const where = placement
+    ? `${name} forma parte del ${formatDegree({ name: placement.degreeName, university: placement.university })}${
+        placement.year != null ? `, en ${formatYearLong(placement.year)}` : ""
+      }.`
+    : `${name} es una asignatura de MathTexpedia.`
+  const contents = [
+    counts.units > 0 && plural(counts.units, "tema", "temas"),
+    counts.pdfs > 0 && `${plural(counts.pdfs, "apunte", "apuntes")} en PDF`,
+    counts.quizzes > 0 && plural(counts.quizzes, "cuestionario tipo test", "cuestionarios tipo test"),
+    counts.posts > 0 && plural(counts.posts, "artículo del blog", "artículos del blog"),
+  ].filter((item): item is string => !!item)
+  const list = contents.length > 1 ? `${contents.slice(0, -1).join(", ")} y ${contents.at(-1)}` : (contents[0] ?? "")
+  return `${where}${list ? ` Reúne ${list}.` : ""}`
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -58,10 +84,16 @@ export default async function Page({ params }: Props) {
 
   // Cabecera, temas y PDFs (públicos). Los cuestionarios de la asignatura piden sesión y se
   // quedan en el cliente, igual que las suscripciones.
+  // Cuestionarios públicos de la asignatura para el bloque de enlaces (los que lista la ficha los pide
+  // el cliente con sesión). Si falla el backend, el bloque sale sin ellos.
+  const quizzes = (await getPublicQuizzes().catch(() => [])).filter((quiz) => quiz.subject?.id === id)
+  const posts = postsOfSubject(getAllBlogPosts(), subject.name)
+  const [units, pdfs] = await Promise.all([getSubjectUnits(id), getSubjectPdfs(id)])
+
   const state = await prefetchQueries([
     [queryKeys.subjects.detail(id), () => Promise.resolve(subject)],
-    [queryKeys.subjects.units(id), () => getSubjectUnits(id)],
-    [queryKeys.subjects.pdfs(id), () => getSubjectPdfs(id)],
+    [queryKeys.subjects.units(id), () => Promise.resolve(units)],
+    [queryKeys.subjects.pdfs(id), () => Promise.resolve(pdfs)],
   ])
 
   return (
@@ -83,6 +115,39 @@ export default async function Page({ params }: Props) {
       <ServerHydration state={state}>
         <SubjectDetailPage />
       </ServerHydration>
+      <PageContainer className="space-y-6 pt-0">
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">Sobre {subject.name}</h2>
+          <p className="max-w-prose text-sm text-muted-foreground">
+            {subjectSummary(subject, { units: units.length, pdfs: pdfs.length, quizzes: quizzes.length, posts: posts.length })}
+          </p>
+        </section>
+        <RelatedContent
+          title={`Más sobre ${subject.name}`}
+          groups={[
+            {
+              title: "Cuestionarios",
+              links: quizzes.slice(0, 8).map((quiz) => ({
+                href: `/cuestionarios/${quiz.id}`,
+                label: quiz.name ?? "Cuestionario",
+                hint: quiz.difficulty ? DIFFICULTY_LABEL[quiz.difficulty] : undefined,
+              })),
+            },
+            {
+              title: "Artículos del blog",
+              links: posts.slice(0, 8).map((post) => ({ href: `/blog/${post.slug}`, label: post.title })),
+            },
+            {
+              title: "Se cursa en",
+              links: (subject.placements ?? []).map((placement) => ({
+                href: `/grados/${placement.degreeId}`,
+                label: placement.degreeName ?? "Grado",
+                hint: placement.year != null ? formatYearLong(placement.year) : undefined,
+              })),
+            },
+          ]}
+        />
+      </PageContainer>
     </>
   )
 }

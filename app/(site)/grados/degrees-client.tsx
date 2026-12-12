@@ -6,7 +6,7 @@ import { ArrowRight, GraduationCap, Plus } from "lucide-react"
 import { AdminMenu } from "@/components/admin/admin-menu"
 import { DegreeFormDialog, DELETE_DEGREE_DESCRIPTION, useDeleteDegreeAction } from "@/components/admin/degree-form-dialog"
 import { EditModeToggle } from "@/components/admin/edit-mode-toggle"
-import { PageContainer, PageHeader } from "@/components/page-shell"
+import { PageContainer, PageHeader, PageIntro } from "@/components/page-shell"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/contexts/auth-context"
@@ -53,6 +53,9 @@ export default function DegreesCatalogPage() {
           </div>
         }
       />
+      <PageIntro>
+        Cada grado tiene su plan de estudios completo, organizado por cursos y cuatrimestres, con enlaces a los apuntes y cuestionarios de cada asignatura. Aquí encontrarás los grados y programas conjuntos (PCEO) de la Universidad de Oviedo disponibles en MathTexpedia; suscríbete a tu curso para recibir los avisos de las asignaturas que se vayan añadiendo.
+      </PageIntro>
 
       {isLoading ? (
         <div className={GRID}>

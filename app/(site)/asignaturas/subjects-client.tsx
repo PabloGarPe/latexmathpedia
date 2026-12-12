@@ -7,7 +7,7 @@ import { AlertTriangle, ArrowRight, BookOpen, GraduationCap, Plus } from "lucide
 import { AdminMenu } from "@/components/admin/admin-menu"
 import { EditModeToggle } from "@/components/admin/edit-mode-toggle"
 import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
-import { PageContainer, PageHeader } from "@/components/page-shell"
+import { PageContainer, PageHeader, PageIntro } from "@/components/page-shell"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
 import { SubscribeButton } from "@/components/subscriptions/subscribe-button"
 import { Button } from "@/components/ui/button"
@@ -136,6 +136,9 @@ function SubjectsCatalog() {
           </div>
         }
       />
+      <PageIntro>
+        Aquí están las asignaturas de los grados de Matemáticas e Informática de la Universidad de Oviedo, organizadas por grado, curso y cuatrimestre. Cada una reúne sus temas con los apuntes en PDF, cuestionarios para practicar y artículos del blog. Usa los filtros para quedarte solo con las de tu grado y tu curso.
+      </PageIntro>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <Select
