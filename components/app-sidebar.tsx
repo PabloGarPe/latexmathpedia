@@ -5,6 +5,7 @@ import {
   BookOpen,
   ClipboardList,
   Command,
+  FileText,
   GraduationCap,
   LifeBuoy,
   ListChecks,
@@ -12,6 +13,7 @@ import {
   MessageSquare,
   Newspaper,
   Send,
+  Wrench,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -49,24 +51,30 @@ const dataSubjectsCatalog = {
   ],
 }
 
-const dataQuizzes = {
-  quizzes: [
+const dataResources = {
+  resources: [
+    {
+      title: "Apuntes",
+      url: "/apuntes",
+      icon: FileText,
+    },
     {
       title: "Cuestionarios",
       url: "/cuestionarios",
       icon: ListChecks,
-      isActive: false,
     },
-  ],
-}
-
-const dataBlog = {
-  blog: [
+    {
+      // Aún sin página: se ve en el menú como anuncio, sin enlace.
+      title: "Herramientas",
+      url: "#",
+      icon: Wrench,
+      disabled: true,
+      badge: "Pronto",
+    },
     {
       title: "Blog",
       url: "/blog",
       icon: Newspaper,
-      isActive: false,
     },
   ],
 }
@@ -181,8 +189,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <NavMain items={dataSubjectsCatalog.subjectsCatalog} title="Catálogo" />
         <NavSubjects />
-        <NavMain items={dataQuizzes.quizzes} title="Cuestionarios" />
-        <NavMain items={dataBlog.blog} title="Blog" />
+        <NavMain items={dataResources.resources} title="Recursos" />
         {/* Solo mostrar admin panel si está autenticado y es admin */}
         {showAdmin && <NavMain items={adminItems} title="Admin Panel" />}
       </SidebarContent>
