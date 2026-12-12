@@ -8,6 +8,45 @@ import { useMe, useUpdateLeaderboardVisibility } from "@/hooks/api/use-profile"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 
+// Botón que apunta a las clasificaciones con un clic; sin username lleva al perfil a elegirlo. Lo usan la
+// invitación de abajo y «Tus ligas» de Actividad.
+export function ParticipateButton({ label = "Participar", className, variant }: {
+  label?: string
+  className?: string
+  variant?: "default" | "outline"
+}) {
+  const update = useUpdateLeaderboardVisibility()
+  const { isAuthenticated } = useAuth()
+  const { data: me } = useMe(isAuthenticated)
+  const toast = useToast()
+
+  if (!me || me.leaderboardVisible) return null
+
+  if (!me.username?.trim()) {
+    return (
+      <Button asChild variant="outline" className={cn("shrink-0", className)}>
+        <Link href="/perfil">Elegir nombre de usuario</Link>
+      </Button>
+    )
+  }
+  return (
+    <Button
+      type="button"
+      variant={variant}
+      className={cn("shrink-0 cursor-pointer", className)}
+      disabled={update.isPending}
+      onClick={() =>
+        update.mutate(true, {
+          onSuccess: () => toast.success("Ya apareces en las clasificaciones."),
+          onError: () => toast.error("No se pudo guardar tu participación. Inténtalo de nuevo."),
+        })
+      }
+    >
+      {label}
+    </Button>
+  )
+}
+
 // Invitación a aparecer en las clasificaciones. Participar es voluntario y por defecto nadie sale, así que
 // quien no se ha apuntado ve esto en lugar de su puesto (y no sale en las tablas ni en las ligas). Se apunta
 // aquí con un clic o desde Perfil → Cuenta; hace falta tener username. No pinta nada si ya participa o si
@@ -15,8 +54,6 @@ import { cn } from "@/lib/utils"
 export function LeaderboardOptIn({ className }: { className?: string }) {
   const { isAuthenticated } = useAuth()
   const { data: me } = useMe(isAuthenticated)
-  const update = useUpdateLeaderboardVisibility()
-  const toast = useToast()
 
   if (!me || me.leaderboardVisible) return null
 
@@ -35,25 +72,7 @@ export function LeaderboardOptIn({ className }: { className?: string }) {
           </p>
         </div>
       </div>
-      {hasUsername ? (
-        <Button
-          type="button"
-          className="shrink-0 cursor-pointer"
-          disabled={update.isPending}
-          onClick={() =>
-            update.mutate(true, {
-              onSuccess: () => toast.success("Ya apareces en las clasificaciones."),
-              onError: () => toast.error("No se pudo guardar tu participación. Inténtalo de nuevo."),
-            })
-          }
-        >
-          Participar
-        </Button>
-      ) : (
-        <Button asChild variant="outline" className="shrink-0">
-          <Link href="/perfil">Elegir nombre de usuario</Link>
-        </Button>
-      )}
+      <ParticipateButton />
     </div>
   )
 }

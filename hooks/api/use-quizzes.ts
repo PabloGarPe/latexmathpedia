@@ -121,6 +121,8 @@ export function useSubmitQuizAttempt(quizId: number) {
       queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
       // Y puede dar insignias (se conceden al consultarlas): `BadgeWatcher` avisa de las nuevas.
       queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
+      // Y mueve las ligas del mes (tu puesto y la clasificación).
+      queryClient.invalidateQueries({ queryKey: queryKeys.leagues.all() });
     },
   });
 }
