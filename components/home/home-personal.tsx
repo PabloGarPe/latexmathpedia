@@ -2,6 +2,7 @@
 
 import { useMemo, type ReactNode } from "react";
 import Link from "next/link";
+import { HomeLeagueCard } from "@/components/league/home-league-card";
 import { PdfFeedbackCard } from "@/components/pdf-feedback-card";
 import { StudyStreakCard } from "@/components/streak/streak-card";
 import { useAuth } from "@/contexts/auth-context";
@@ -31,7 +32,10 @@ export function HomeEntry({ anon, stats }: { anon: ReactNode; stats: HomeSubject
       <div className="flex flex-col gap-5">
         <Greeting />
         <PdfFeedbackCard />
-        <StudyStreakCard variant="compact" />
+        <div className="mb-6 flex flex-col gap-3">
+          <StudyStreakCard variant="compact" className="mb-0" />
+          <HomeLeagueCard />
+        </div>
       </div>
       <ContinueSection />
       <MySubjects stats={stats} />

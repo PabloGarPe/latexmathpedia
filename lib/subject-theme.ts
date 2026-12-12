@@ -18,6 +18,8 @@ export type SubjectTheme = {
   accent: string
   // Texto en el color de la asignatura (antetítulos).
   text: string
+  // Fondo muy suave para resaltar una fila (la tuya en la liga).
+  soft: string
   // El mismo color de acento en hexadecimal, para sitios donde no hay Tailwind: las imágenes
   // de vista previa (`ImageResponse`, #375).
   hex: string
@@ -33,6 +35,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-violet-600 dark:group-hover:text-violet-300",
     accent: "bg-violet-500",
     text: "text-violet-700 dark:text-violet-300",
+    soft: "bg-violet-500/10",
     hex: "#8b5cf6",
   },
   {
@@ -44,6 +47,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-sky-600 dark:group-hover:text-sky-300",
     accent: "bg-sky-500",
     text: "text-sky-700 dark:text-sky-300",
+    soft: "bg-sky-500/10",
     hex: "#0ea5e9",
   },
   {
@@ -55,6 +59,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-emerald-600 dark:group-hover:text-emerald-300",
     accent: "bg-emerald-500",
     text: "text-emerald-700 dark:text-emerald-300",
+    soft: "bg-emerald-500/10",
     hex: "#10b981",
   },
   {
@@ -66,6 +71,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-amber-600 dark:group-hover:text-amber-300",
     accent: "bg-amber-500",
     text: "text-amber-700 dark:text-amber-300",
+    soft: "bg-amber-500/10",
     hex: "#f59e0b",
   },
   {
@@ -77,6 +83,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-rose-600 dark:group-hover:text-rose-300",
     accent: "bg-rose-500",
     text: "text-rose-700 dark:text-rose-300",
+    soft: "bg-rose-500/10",
     hex: "#f43f5e",
   },
   {
@@ -88,6 +95,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-cyan-600 dark:group-hover:text-cyan-300",
     accent: "bg-cyan-500",
     text: "text-cyan-700 dark:text-cyan-300",
+    soft: "bg-cyan-500/10",
     hex: "#06b6d4",
   },
 ]
