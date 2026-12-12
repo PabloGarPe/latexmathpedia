@@ -64,6 +64,12 @@ export const queryKeys = {
     all: () => ["streak"] as const,
     me: () => ["streak", "me"] as const,
   },
+  // Repaso de fallos (requiere sesión). Raíz propia para que ninguna invalidación de intentos o
+  // cuestionarios lo refresque con el repaso a medias: `round` cambia al pedir «Otro repaso».
+  review: {
+    questions: (subjectId: number | null, mode: string, limit: number, round: number) =>
+      ["review", subjectId, mode, limit, round] as const,
+  },
   questions: {
     options: (questionId: number) => ["questions", questionId, "options"] as const,
   },

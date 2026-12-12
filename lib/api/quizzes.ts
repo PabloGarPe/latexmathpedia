@@ -110,6 +110,32 @@ export async function getQuizForAttempt(id: number) {
   };
 }
 
+// Repaso de fallos: preguntas que el usuario ha respondido mal (de una asignatura o de todas), con
+// el formato de un intento. Pasan de varios cuestionarios, así que `position` solo ordena las
+// opciones; las preguntas se dejan en el orden del back (las más falladas primero en MOST_FAILED).
+export async function getReviewQuestions(params: {
+  subjectId?: number;
+  mode: "MOST_FAILED" | "ANY_FAILED";
+  limit: number;
+}) {
+  const { data, response } = await apiClient.GET("/attempts/review", {
+    params: { query: { subjectId: params.subjectId, mode: params.mode, limit: params.limit } },
+  });
+  if (!response.ok || !data) throw new ApiError(response.status, "No se pudo cargar el repaso de fallos");
+  return data.map((question) => ({
+    ...question,
+    options: [...(question.options ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0)),
+  }));
+}
+
+// Corrige un repaso. NO se guarda como intento (ni ranking, ligas, estadísticas ni racha): `id`,
+// `attemptNumber` y `adjustedScore` del resultado no significan nada.
+export async function submitReview(body: SubmitQuizAttemptDto) {
+  const { data, response } = await apiClient.POST("/attempts/review", { body });
+  if (!response.ok || !data) throw new ApiError(response.status, "No se pudo corregir el repaso");
+  return data;
+}
+
 export async function submitQuizAttempt(id: number, body: SubmitQuizAttemptDto) {
   const { data, response } = await apiClient.POST("/quiz/{id}/submit", {
     params: { path: { id } },
