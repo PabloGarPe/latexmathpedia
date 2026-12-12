@@ -3,10 +3,12 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { GraduationCap, Sparkles, UserRound, X } from "lucide-react"
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { AvatarSection } from "@/components/profile/avatar-section"
+import { readProfileNext } from "@/components/profile/profile-completion-guard"
 import { SettingsRow, SettingsSection } from "@/components/settings/settings-section"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -71,6 +73,11 @@ export default function ProfilePage() {
   const updateMe = useUpdateMe()
   const degreesQuery = useDegrees(isAuthenticated)
   const [offer, setOffer] = useState<CourseOffer | null>(null)
+  const router = useRouter()
+  // Página de la que venía quien entra a completar el perfil (?next=). Se lee de window para no
+  // obligar a envolver la página en Suspense por useSearchParams.
+  const [next, setNext] = useState<string | null>(null)
+  useEffect(() => setNext(readProfileNext(window.location.search)), [])
   // Solo con /me cargado: si falla (modo mock, 401) no se da el perfil por incompleto.
   const isIncomplete = me != null && me.profileCompletedAt == null
 
@@ -145,13 +152,16 @@ export default function ProfilePage() {
       toast.success("Perfil actualizado correctamente.")
       reset(formValues)
       // Se ofrece suscribirse al curso solo si hay grado y curso y alguno cambió: no tiene sentido
-      // repetir la oferta cada vez que se edita el nombre.
+      // repetir la oferta cada vez que se edita el nombre. Sin oferta, se vuelve a `next`; con
+      // ella, la oferta lleva su propio enlace de vuelta.
       if (degreeId != null && currentYear != null && (degreeId !== previousDegreeId || currentYear !== previousYear)) {
         setOffer({
           degreeId,
           year: currentYear,
           degreeName: updated.degree?.name ?? selectedDegree?.name ?? "tu grado",
         })
+      } else if (next) {
+        router.push(next)
       }
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
@@ -356,6 +366,11 @@ export default function ProfilePage() {
               <Button asChild variant="outline" size="sm">
                 <Link href={curriculumHref(offer.degreeId, offer.year)}>Ver el plan de estudios</Link>
               </Button>
+              {next && (
+                <Button asChild variant="ghost" size="sm">
+                  <Link href={next}>Volver a donde estabas</Link>
+                </Button>
+              )}
             </div>
           </AlertDescription>
           <Button
