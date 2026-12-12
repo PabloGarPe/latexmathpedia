@@ -126,14 +126,13 @@ export default function DegreeCurriculumPage() {
   return (
     <PageContainer className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => router.push("/grados")}
-          className="inline-flex cursor-pointer items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        <Link
+          href="/grados"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
           Grados
-        </button>
+        </Link>
         <EditModeToggle />
       </div>
 
