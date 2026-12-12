@@ -5,6 +5,8 @@ import { queryKeys } from "@/lib/query/keys"
 import { prefetchQueries } from "@/lib/query/server"
 import { pageMetadata } from "@/lib/seo"
 import SubjectsCatalogPage from "./subjects-client"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
 
 export const metadata: Metadata = pageMetadata({
   title: "Apuntes por asignatura",
@@ -25,8 +27,11 @@ export default async function Page() {
   ])
 
   return (
-    <ServerHydration state={state}>
-      <SubjectsCatalogPage />
-    </ServerHydration>
+    <>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Asignaturas", path: "/asignaturas" }])} />
+      <ServerHydration state={state}>
+        <SubjectsCatalogPage />
+      </ServerHydration>
+    </>
   )
 }

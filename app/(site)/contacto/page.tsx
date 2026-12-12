@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { pageMetadata } from "@/lib/seo"
 import ContactUsPage from "./contact-client"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
 
 export const metadata: Metadata = pageMetadata({
   title: "Contacto",
@@ -9,5 +11,10 @@ export const metadata: Metadata = pageMetadata({
 })
 
 export default function Page() {
-  return <ContactUsPage />
+  return (
+    <>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Contacto", path: "/contacto" }])} />
+      <ContactUsPage />
+    </>
+  )
 }

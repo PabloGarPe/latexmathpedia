@@ -18,6 +18,8 @@ import { getSeriesParts } from "@/lib/content/blog"
 import { getAllBlogPosts } from "@/lib/content/posts"
 import { pageMetadata, truncateDescription } from "@/lib/seo"
 import type { Metadata } from "next"
+import { JsonLd } from "@/components/seo/json-ld"
+import { blogPostingJsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld"
 
 // Todos los posts se conocen en el build: cualquier otro slug da 404 y nunca se construye una ruta de fichero con él
 export const dynamicParams = false
@@ -44,6 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/blog/${slug}`,
     type: "article",
     publishedTime: date,
+    generatedImage: true,
   })
 }
 
@@ -66,8 +69,19 @@ export default async function BlogPost({ params }: Props) {
       : null;
   const seriesNav = series && <BlogSeriesNav title={series.title} parts={series.parts} slug={slug} />;
 
+  const post = getAllBlogPosts().find((p) => p.slug === slug);
+
   return (
     <div className="container max-w-[1200px] mx-auto py-6">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Blog", path: "/blog" },
+            { name: String(data.title), path: `/blog/${slug}` },
+          ]),
+          blogPostingJsonLd({ slug, title: String(data.title), description: post?.description, date: post?.date, tags }),
+        ]}
+      />
       <div className="mb-6">
         <Link href="/blog">
           <Button variant="ghost" size="sm" className="mb-4">

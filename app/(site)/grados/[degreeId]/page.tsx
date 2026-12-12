@@ -7,6 +7,8 @@ import { prefetchQueries } from "@/lib/query/server"
 import { formatDegree } from "@/lib/degrees"
 import { pageMetadata, truncateDescription } from "@/lib/seo"
 import DegreeCurriculumPage from "./degree-client"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
 
 type Props = { params: Promise<{ degreeId: string }> }
 
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       "asignaturas por curso y cuatrimestre con sus apuntes en PDF y cuestionarios.",
   )
 
-  return pageMetadata({ title: `Plan de estudios de ${degree.name ?? "grado"}`, description, path: `/grados/${id}` })
+  return pageMetadata({ title: `Plan de estudios de ${degree.name ?? "grado"}`, description, path: `/grados/${id}`, generatedImage: true })
 }
 
 export default async function Page({ params }: Props) {
@@ -44,8 +46,16 @@ export default async function Page({ params }: Props) {
   ])
 
   return (
-    <ServerHydration state={state}>
-      <DegreeCurriculumPage />
-    </ServerHydration>
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Grados", path: "/grados" },
+          { name: degree.name ?? "Grado", path: `/grados/${id}` },
+        ])}
+      />
+      <ServerHydration state={state}>
+        <DegreeCurriculumPage />
+      </ServerHydration>
+    </>
   )
 }

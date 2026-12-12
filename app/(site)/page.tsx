@@ -6,6 +6,8 @@ import { getAllBlogPosts } from "@/lib/content/posts";
 import { PDF_ROW_LIMIT } from "@/lib/feed";
 import { queryKeys } from "@/lib/query/keys";
 import { prefetchQueries } from "@/lib/query/server";
+import { JsonLd } from "@/components/seo/json-ld"
+import { siteJsonLd } from "@/lib/seo/json-ld";
 
 // Título y descripción de la portada vienen del layout raíz; aquí solo el canonical propio.
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -28,8 +30,11 @@ export default async function DashboardPage() {
   ]);
 
   return (
-    <ServerHydration state={state}>
-      <DashboardFeed posts={posts} />
-    </ServerHydration>
+    <>
+      <JsonLd data={siteJsonLd()} />
+      <ServerHydration state={state}>
+        <DashboardFeed posts={posts} />
+      </ServerHydration>
+    </>
   );
 }

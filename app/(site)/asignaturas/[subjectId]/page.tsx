@@ -2,11 +2,13 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { formatDegree } from "@/lib/degrees"
 import { ServerHydration } from "@/components/providers/server-hydration"
-import { getSubject, getSubjectPdfs, getSubjectUnits, parseId } from "@/lib/api/server"
+import { getSubject, getSubjectPdfs, getSubjectUnits, parseId, type PublicSubject } from "@/lib/api/server"
 import { queryKeys } from "@/lib/query/keys"
 import { prefetchQueries } from "@/lib/query/server"
 import { pageMetadata, truncateDescription } from "@/lib/seo"
 import SubjectDetailPage from "./subject-client"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbJsonLd, courseJsonLd } from "@/lib/seo/json-ld"
 
 type Props = { params: Promise<{ subjectId: string }> }
 
@@ -18,6 +20,15 @@ async function loadSubject(rawId: string) {
   return subject ? { id, subject } : null
 }
 
+// La descripción la escribe un admin y a veces es solo una firma («By …»): se usa si dice algo.
+function subjectBlurb(subject: PublicSubject) {
+  const description = subject.description?.trim() ?? ""
+  if (description.length >= 40) return description
+  const placement = subject.placements?.[0]
+  const degree = placement ? formatDegree({ name: placement.degreeName, university: placement.university }) : ""
+  return `Apuntes de ${subject.name ?? "la asignatura"}${degree ? ` del ${degree}` : ""}.`
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await loadSubject((await params).subjectId)
   if (!found) notFound()
@@ -25,9 +36,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const [units, pdfs] = await Promise.all([getSubjectUnits(id), getSubjectPdfs(id)])
   const name = subject.name ?? "Asignatura"
-  const description = subject.description?.trim() ?? ""
-  const placement = subject.placements?.[0]
-  const degree = placement ? formatDegree({ name: placement.degreeName, university: placement.university }) : ""
 
   const contents = [
     units.length > 0 && `${units.length} ${units.length === 1 ? "tema" : "temas"}`,
@@ -35,13 +43,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   ].filter(Boolean)
   const text = truncateDescription(
     [
-      // La descripción la escribe un admin y a veces es solo una firma («By …»): se usa si dice algo.
-      description.length >= 40 ? description : `Apuntes de ${name}${degree ? ` del ${degree}` : ""}.`,
+      subjectBlurb(subject),
       contents.length > 0 ? `Incluye ${contents.join(" y ")}.` : "",
     ].join(" "),
   )
 
-  return pageMetadata({ title: `Apuntes de ${name}`, description: text, path: `/asignaturas/${id}` })
+  return pageMetadata({ title: `Apuntes de ${name}`, description: text, path: `/asignaturas/${id}`, generatedImage: true })
 }
 
 export default async function Page({ params }: Props) {
@@ -58,8 +65,24 @@ export default async function Page({ params }: Props) {
   ])
 
   return (
-    <ServerHydration state={state}>
-      <SubjectDetailPage />
-    </ServerHydration>
+    <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Asignaturas", path: "/asignaturas" },
+            { name: subject.name ?? "Asignatura", path: `/asignaturas/${id}` },
+          ]),
+          courseJsonLd({
+            id,
+            name: subject.name ?? "Asignatura",
+            description: subjectBlurb(subject),
+            universityName: subject.placements?.[0]?.university,
+          }),
+        ]}
+      />
+      <ServerHydration state={state}>
+        <SubjectDetailPage />
+      </ServerHydration>
+    </>
   )
 }
