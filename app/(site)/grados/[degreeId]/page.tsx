@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { getDegree, parseId } from "@/lib/api/server"
+import { ServerHydration } from "@/components/providers/server-hydration"
+import { getCurriculum, getDegree, parseId } from "@/lib/api/server"
+import { queryKeys } from "@/lib/query/keys"
+import { prefetchQueries } from "@/lib/query/server"
 import { formatDegree } from "@/lib/degrees"
 import { pageMetadata, truncateDescription } from "@/lib/seo"
 import DegreeCurriculumPage from "./degree-client"
@@ -29,6 +32,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  if (!(await loadDegree((await params).degreeId))) notFound()
-  return <DegreeCurriculumPage />
+  const found = await loadDegree((await params).degreeId)
+  if (!found) notFound()
+  const { id, degree } = found
+
+  // Plan completo, todos los años (como `useCurriculum` sin filtros). Que el usuario esté
+  // suscrito al curso (`Suscribirme a este curso`) depende de la sesión: se pide en el cliente.
+  const state = await prefetchQueries([
+    [queryKeys.degrees.curriculum(id), () => getCurriculum(id)],
+    [queryKeys.degrees.detail(id), () => Promise.resolve(degree)],
+  ])
+
+  return (
+    <ServerHydration state={state}>
+      <DegreeCurriculumPage />
+    </ServerHydration>
+  )
 }

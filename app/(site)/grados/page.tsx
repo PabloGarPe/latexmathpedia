@@ -1,4 +1,8 @@
 import type { Metadata } from "next"
+import { ServerHydration } from "@/components/providers/server-hydration"
+import { getPublicDegrees } from "@/lib/api/server"
+import { queryKeys } from "@/lib/query/keys"
+import { prefetchQueries } from "@/lib/query/server"
 import { pageMetadata } from "@/lib/seo"
 import DegreesCatalogPage from "./degrees-client"
 
@@ -8,6 +12,15 @@ export const metadata: Metadata = pageMetadata({
   path: "/grados",
 })
 
-export default function Page() {
-  return <DegreesCatalogPage />
+// Renderizada por petición (los datos salen de la caché de `fetch`): ver la portada.
+export const dynamic = "force-dynamic"
+
+export default async function Page() {
+  const state = await prefetchQueries([[queryKeys.degrees.all(), getPublicDegrees]])
+
+  return (
+    <ServerHydration state={state}>
+      <DegreesCatalogPage />
+    </ServerHydration>
+  )
 }
