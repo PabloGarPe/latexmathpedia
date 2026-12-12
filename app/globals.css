@@ -155,27 +155,6 @@
   }
 }
 
-/* Estilos específicos para las tarjetas de PDF */
-.pdf-card-preview {
-  @apply transition-all duration-200;
-}
-
-.group:hover .pdf-card-preview {
-  @apply transform scale-105;
-}
-
-.pdf-title-main {
-  @apply line-clamp-1 font-bold;
-}
-
-.pdf-title-secondary {
-  @apply line-clamp-1 opacity-90;
-}
-
-.pdf-title-tertiary {
-  @apply line-clamp-1 opacity-70;
-}
-
 .katex-display {
   overflow-x: scroll;
 }
