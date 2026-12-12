@@ -7,6 +7,7 @@ import {
 } from "@/lib/api/server";
 import { getAllBlogPosts } from "@/lib/content/posts";
 import { SITE_URL } from "@/lib/env";
+import { toolHref, TOOLS } from "@/lib/tools/registry";
 
 // Se regenera como mucho cada hora (menos si bajan los `fetch` de lib/api/server.ts, que caducan
 // a los 10 min): una petición por listado al backend, no una por rastreo.
@@ -20,6 +21,7 @@ const STATIC_PATHS: { path: string; priority: number }[] = [
   { path: "/asignaturas", priority: 0.9 },
   { path: "/apuntes", priority: 0.9 },
   { path: "/grados", priority: 0.8 },
+  { path: "/herramientas", priority: 0.8 },
   { path: "/cuestionarios", priority: 0.8 },
   { path: "/blog", priority: 0.8 },
   { path: "/preguntas-frecuentes", priority: 0.5 },
@@ -66,6 +68,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const post of getAllBlogPosts()) {
     entries.push({ url: url(`/blog/${post.slug}`), lastModified: toDate(post.updated ?? post.date), priority: 0.7 });
+  }
+  for (const tool of TOOLS) {
+    entries.push({ url: url(toolHref(tool.slug)), lastModified: toDate(tool.updated), priority: 0.7 });
   }
   for (const degree of degrees) {
     if (degree.id != null) entries.push({ url: url(`/grados/${degree.id}`), priority: 0.7 });

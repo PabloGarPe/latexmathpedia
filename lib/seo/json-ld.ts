@@ -163,3 +163,23 @@ export function faqPageJsonLd(questions: { question: string; answer: string }[])
     })),
   };
 }
+
+// Herramienta interactiva (#380): una aplicación web gratuita que funciona en el navegador.
+export function webApplicationJsonLd(tool: { slug: string; title: string; description: string; subjectNames?: string[]; dateModified?: string }): JsonLdData {
+  return compact({
+    "@context": CONTEXT,
+    "@type": "WebApplication",
+    name: tool.title,
+    description: tool.description,
+    url: absolute(`/herramientas/${tool.slug}`),
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Cualquiera (navegador web)",
+    browserRequirements: "Requiere JavaScript",
+    inLanguage: "es",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+    about: tool.subjectNames,
+    dateModified: tool.dateModified,
+    publisher: organizationRef,
+  });
+}
