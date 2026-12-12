@@ -114,6 +114,8 @@ export function useSubmitQuizAttempt(quizId: number) {
         predicate: (query) => query.queryKey[2] !== "attempt",
       });
       queryClient.invalidateQueries({ queryKey: queryKeys.subjects.all() });
+      // Entregar un cuestionario cuenta como estudio de hoy
+      queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
     },
   });
 }

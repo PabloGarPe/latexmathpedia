@@ -2019,6 +2019,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/streak": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mi racha de estudio
+         * @description Días seguidos, en hora de Madrid, con algún cuestionario entregado o algún PDF abierto. La racha sigue viva hasta que acaba el día: si studiedToday es false y currentStreak > 0, hoy hay que estudiar para no perderla (a las 19:00 se avisa por notificación a quien la tenga de 2 días o más, si no la ha desactivado). Cuenta también la actividad anterior a existir esta función. El repaso de fallos no se registra, así que no cuenta
+         */
+        get: operations["getMyStreak"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2438,7 +2458,7 @@ export interface components {
              * @example PDF_CREATED
              * @enum {string}
              */
-            type: "PDF_CREATED" | "PDF_FILE_UPDATED" | "QUIZ_PUBLISHED" | "SUBJECT_CREATED" | "SUBJECT_UNIT_CREATED" | "PDF_AUTHOR_ADDED" | "COMMENT_REPLY" | "COMMENT_ON_PDF" | "COMMENT_REJECTED" | "COMMENT_REVIEW_PENDING" | "WELCOME" | "ANNOUNCEMENT";
+            type: "PDF_CREATED" | "PDF_FILE_UPDATED" | "QUIZ_PUBLISHED" | "SUBJECT_CREATED" | "SUBJECT_UNIT_CREATED" | "PDF_AUTHOR_ADDED" | "COMMENT_REPLY" | "COMMENT_ON_PDF" | "STUDY_STREAK_REMINDER" | "COMMENT_REJECTED" | "COMMENT_REVIEW_PENDING" | "WELCOME" | "ANNOUNCEMENT";
             /**
              * @description Canal
              * @example IN_APP
@@ -2464,7 +2484,7 @@ export interface components {
              * @example PDF_CREATED
              * @enum {string}
              */
-            type?: "PDF_CREATED" | "PDF_FILE_UPDATED" | "QUIZ_PUBLISHED" | "SUBJECT_CREATED" | "SUBJECT_UNIT_CREATED" | "PDF_AUTHOR_ADDED" | "COMMENT_REPLY" | "COMMENT_ON_PDF" | "COMMENT_REJECTED" | "COMMENT_REVIEW_PENDING" | "WELCOME" | "ANNOUNCEMENT";
+            type?: "PDF_CREATED" | "PDF_FILE_UPDATED" | "QUIZ_PUBLISHED" | "SUBJECT_CREATED" | "SUBJECT_UNIT_CREATED" | "PDF_AUTHOR_ADDED" | "COMMENT_REPLY" | "COMMENT_ON_PDF" | "STUDY_STREAK_REMINDER" | "COMMENT_REJECTED" | "COMMENT_REVIEW_PENDING" | "WELCOME" | "ANNOUNCEMENT";
             /**
              * @description Categoría, para agrupar en la pantalla de preferencias
              * @example CONTENT
@@ -3401,7 +3421,7 @@ export interface components {
              * @example PDF_CREATED
              * @enum {string}
              */
-            type?: "PDF_CREATED" | "PDF_FILE_UPDATED" | "QUIZ_PUBLISHED" | "SUBJECT_CREATED" | "SUBJECT_UNIT_CREATED" | "PDF_AUTHOR_ADDED" | "COMMENT_REPLY" | "COMMENT_ON_PDF" | "COMMENT_REJECTED" | "COMMENT_REVIEW_PENDING" | "WELCOME" | "ANNOUNCEMENT";
+            type?: "PDF_CREATED" | "PDF_FILE_UPDATED" | "QUIZ_PUBLISHED" | "SUBJECT_CREATED" | "SUBJECT_UNIT_CREATED" | "PDF_AUTHOR_ADDED" | "COMMENT_REPLY" | "COMMENT_ON_PDF" | "STUDY_STREAK_REMINDER" | "COMMENT_REJECTED" | "COMMENT_REVIEW_PENDING" | "WELCOME" | "ANNOUNCEMENT";
             /**
              * @description Categoría de la notificación, útil para elegir el icono
              * @example CONTENT
@@ -3633,13 +3653,13 @@ export interface components {
              * @example QUIZZES_COMPLETED_10
              * @enum {string}
              */
-            code?: "QUIZZES_COMPLETED_1" | "QUIZZES_COMPLETED_10" | "QUIZZES_COMPLETED_50" | "QUIZZES_COMPLETED_200" | "PERFECT_QUIZZES_1" | "PERFECT_QUIZZES_5" | "PERFECT_QUIZZES_25" | "CORRECT_ANSWERS_100" | "CORRECT_ANSWERS_500" | "CORRECT_ANSWERS_2000" | "CORRECT_ANSWERS_10000" | "BEST_STREAK_10" | "BEST_STREAK_50" | "BEST_STREAK_100" | "SUBJECTS_COMPLETED_1" | "SUBJECTS_COMPLETED_3" | "SUBJECTS_COMPLETED_10" | "PDFS_VIEWED_1" | "PDFS_VIEWED_10" | "PDFS_VIEWED_50" | "COMMENTS_PUBLISHED_1" | "COMMENTS_PUBLISHED_10" | "COMMENTS_PUBLISHED_50" | "PDF_VOTES_1" | "PDF_VOTES_10" | "PDF_VOTES_50" | "LEAGUE_PODIUMS_1" | "LEAGUE_PODIUMS_5" | "LEAGUE_WINS_1" | "LEAGUE_WINS_3" | "PROFILE_COMPLETED_1";
+            code?: "QUIZZES_COMPLETED_1" | "QUIZZES_COMPLETED_10" | "QUIZZES_COMPLETED_50" | "QUIZZES_COMPLETED_200" | "PERFECT_QUIZZES_1" | "PERFECT_QUIZZES_5" | "PERFECT_QUIZZES_25" | "CORRECT_ANSWERS_100" | "CORRECT_ANSWERS_500" | "CORRECT_ANSWERS_2000" | "CORRECT_ANSWERS_10000" | "BEST_STREAK_10" | "BEST_STREAK_50" | "BEST_STREAK_100" | "SUBJECTS_COMPLETED_1" | "SUBJECTS_COMPLETED_3" | "SUBJECTS_COMPLETED_10" | "PDFS_VIEWED_1" | "PDFS_VIEWED_10" | "PDFS_VIEWED_50" | "COMMENTS_PUBLISHED_1" | "COMMENTS_PUBLISHED_10" | "COMMENTS_PUBLISHED_50" | "PDF_VOTES_1" | "PDF_VOTES_10" | "PDF_VOTES_50" | "LEAGUE_PODIUMS_1" | "LEAGUE_PODIUMS_5" | "LEAGUE_WINS_1" | "LEAGUE_WINS_3" | "STUDY_STREAK_3" | "STUDY_STREAK_7" | "STUDY_STREAK_30" | "STUDY_STREAK_100" | "PROFILE_COMPLETED_1";
             /**
              * @description Qué se cuenta para conseguirla
              * @example QUIZZES_COMPLETED
              * @enum {string}
              */
-            metric?: "QUIZZES_COMPLETED" | "PERFECT_QUIZZES" | "CORRECT_ANSWERS" | "BEST_STREAK" | "SUBJECTS_COMPLETED" | "PDFS_VIEWED" | "COMMENTS_PUBLISHED" | "PDF_VOTES" | "LEAGUE_PODIUMS" | "LEAGUE_WINS" | "PROFILE_COMPLETED";
+            metric?: "QUIZZES_COMPLETED" | "PERFECT_QUIZZES" | "CORRECT_ANSWERS" | "BEST_STREAK" | "SUBJECTS_COMPLETED" | "PDFS_VIEWED" | "COMMENTS_PUBLISHED" | "PDF_VOTES" | "LEAGUE_PODIUMS" | "LEAGUE_WINS" | "STUDY_STREAK" | "PROFILE_COMPLETED";
             /**
              * Format: int64
              * @description Valor de la métrica que hay que alcanzar
@@ -3807,6 +3827,36 @@ export interface components {
              * @example 12
              */
             totalParticipants?: number;
+        };
+        StudyStreakDto: {
+            /**
+             * Format: int32
+             * @description Días seguidos con actividad de estudio. Sigue viva hasta el final del día de hoy aunque aún no se haya estudiado hoy: se rompe si ayer tampoco hubo actividad
+             * @example 5
+             */
+            currentStreak?: number;
+            /**
+             * Format: int32
+             * @description Racha más larga que ha tenido el usuario
+             * @example 12
+             */
+            longestStreak?: number;
+            /** @description Si hoy (hora de Madrid) ya ha hecho algo que cuenta como estudio. Si es false y currentStreak > 0, la racha está en peligro */
+            studiedToday?: boolean;
+            /**
+             * Format: date
+             * @description Último día con actividad; nulo si nunca ha estudiado
+             * @example 2026-12-12
+             */
+            lastStudyDate?: string | null;
+            /**
+             * Format: date
+             * @description Hoy según la hora de Madrid, que es la que decide los días de la racha
+             * @example 2026-12-12
+             */
+            today?: string;
+            /** @description Días con actividad de los últimos 30 (incluido hoy), de más antiguo a más reciente; sirve para pintar un calendario */
+            activeDaysLast30?: string[];
         };
     };
     responses: never;
@@ -8305,6 +8355,35 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserBadgesDto"];
+                };
+            };
+        };
+    };
+    getMyStreak: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Racha del usuario autenticado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StudyStreakDto"];
+                };
+            };
+            /** @description No autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StudyStreakDto"];
                 };
             };
         };

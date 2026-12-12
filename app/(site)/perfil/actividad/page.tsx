@@ -18,6 +18,7 @@ import {
 import { PageNav } from "@/components/page-nav"
 import { StatTile } from "@/components/quizzes/stat-tile"
 import { SettingsSection } from "@/components/settings/settings-section"
+import { StudyStreakCard } from "@/components/streak/streak-card"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { QuizDifficultyBadge } from "@/components/ui/quiz-difficulty-badge"
@@ -278,12 +279,21 @@ export default function ProfileActivityPage() {
 
   if (isLoading) return <Skeleton className="h-64 rounded-xl" />
 
-  // Sin intentos (con 0 el back devuelve el resto de cifras a 0) no hay nada que enseñar.
-  if (stats && !stats.totalAttempts) return <EmptyActivity />
+  // La racha va siempre: también cuenta abrir PDFs, así que quien aún no ha hecho cuestionarios puede tenerla.
+  // Sin intentos (con 0 el back devuelve el resto de cifras a 0) no hay nada más que enseñar.
+  if (stats && !stats.totalAttempts) {
+    return (
+      <>
+        <StudyStreakCard />
+        <EmptyActivity />
+      </>
+    )
+  }
 
   // Si fallan las estadísticas, el historial se pinta igualmente.
   return (
     <>
+      <StudyStreakCard />
       {stats && <MyStatsSection stats={stats} />}
       <AttemptsHistory />
     </>

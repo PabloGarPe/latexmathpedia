@@ -112,9 +112,15 @@ export function usePdfs(enabled = true) {
 // El binario no se cachea más allá de la vista: gcTime 0 lo suelta en cuanto se desmonta
 // el visor, para no dejar copias del PDF en memoria del QueryClient.
 export function usePdfContent(pdfId: number, enabled = true) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: queryKeys.pdfs.content(pdfId),
-    queryFn: () => getPdfContent(pdfId),
+    queryFn: async () => {
+      const content = await getPdfContent(pdfId);
+      // GET /pdf/{pdfId} registra la vista, y abrir un PDF cuenta como estudio de hoy
+      void queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
+      return content;
+    },
     enabled: enabled && Number.isFinite(pdfId),
     gcTime: 0,
     staleTime: Infinity,

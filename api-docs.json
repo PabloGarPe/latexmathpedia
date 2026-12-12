@@ -4736,6 +4736,32 @@
           }
         }
       }
+    },
+    "/me/streak": {
+      "get": {
+        "tags": ["Perfil"],
+        "summary": "Mi racha de estudio",
+        "description": "Días seguidos, en hora de Madrid, con algún cuestionario entregado o algún PDF abierto. La racha sigue viva hasta que acaba el día: si studiedToday es false y currentStreak > 0, hoy hay que estudiar para no perderla (a las 19:00 se avisa por notificación a quien la tenga de 2 días o más, si no la ha desactivado). Cuenta también la actividad anterior a existir esta función. El repaso de fallos no se registra, así que no cuenta",
+        "operationId": "getMyStreak",
+        "responses": {
+          "200": {
+            "description": "Racha del usuario autenticado",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/StudyStreakDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/StudyStreakDto" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5288,6 +5314,7 @@
               "PDF_AUTHOR_ADDED",
               "COMMENT_REPLY",
               "COMMENT_ON_PDF",
+              "STUDY_STREAK_REMINDER",
               "COMMENT_REJECTED",
               "COMMENT_REVIEW_PENDING",
               "WELCOME",
@@ -5341,6 +5368,7 @@
               "PDF_AUTHOR_ADDED",
               "COMMENT_REPLY",
               "COMMENT_ON_PDF",
+              "STUDY_STREAK_REMINDER",
               "COMMENT_REJECTED",
               "COMMENT_REVIEW_PENDING",
               "WELCOME",
@@ -6648,6 +6676,7 @@
               "PDF_AUTHOR_ADDED",
               "COMMENT_REPLY",
               "COMMENT_ON_PDF",
+              "STUDY_STREAK_REMINDER",
               "COMMENT_REJECTED",
               "COMMENT_REVIEW_PENDING",
               "WELCOME",
@@ -6964,6 +6993,10 @@
               "LEAGUE_PODIUMS_5",
               "LEAGUE_WINS_1",
               "LEAGUE_WINS_3",
+              "STUDY_STREAK_3",
+              "STUDY_STREAK_7",
+              "STUDY_STREAK_30",
+              "STUDY_STREAK_100",
               "PROFILE_COMPLETED_1"
             ],
             "example": "QUIZZES_COMPLETED_10"
@@ -6982,6 +7015,7 @@
               "PDF_VOTES",
               "LEAGUE_PODIUMS",
               "LEAGUE_WINS",
+              "STUDY_STREAK",
               "PROFILE_COMPLETED"
             ],
             "example": "QUIZZES_COMPLETED"
@@ -7171,6 +7205,44 @@
             "format": "int32",
             "description": "Usuarios que aparecen en la liga ese mes",
             "example": 12
+          }
+        }
+      },
+      "StudyStreakDto": {
+        "type": "object",
+        "properties": {
+          "currentStreak": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Días seguidos con actividad de estudio. Sigue viva hasta el final del día de hoy aunque aún no se haya estudiado hoy: se rompe si ayer tampoco hubo actividad",
+            "example": 5
+          },
+          "longestStreak": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Racha más larga que ha tenido el usuario",
+            "example": 12
+          },
+          "studiedToday": {
+            "type": "boolean",
+            "description": "Si hoy (hora de Madrid) ya ha hecho algo que cuenta como estudio. Si es false y currentStreak > 0, la racha está en peligro"
+          },
+          "lastStudyDate": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "Último día con actividad; nulo si nunca ha estudiado",
+            "example": "2026-12-12"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "description": "Hoy según la hora de Madrid, que es la que decide los días de la racha",
+            "example": "2026-12-12"
+          },
+          "activeDaysLast30": {
+            "type": "array",
+            "description": "Días con actividad de los últimos 30 (incluido hoy), de más antiguo a más reciente; sirve para pintar un calendario",
+            "items": { "type": "string", "format": "date" }
           }
         }
       }
