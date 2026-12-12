@@ -13,11 +13,18 @@ import { useEffect, useRef, useState } from "react"
 import { useToast } from "@/hooks/use-toast";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { cn } from "@/lib/utils";
-import { MessageContent } from "./message-content";
+import dynamic from "next/dynamic";
 import { Button } from "./ui/button";
 import { useSendChatMessage } from "@/hooks/api/use-chatbot";
 import type { ChatResource } from "@/lib/api/chatbot";
 import { isInternalPath } from "@/lib/utils";
+
+// El renderer de Markdown + LaTeX (react-markdown, KaTeX…) pesa ~125 KB comprimido y el widget está en
+// todas las páginas del sitio: se carga la primera vez que se abre el chat, no con la página.
+const MessageContent = dynamic(() => import("./message-content").then((module) => module.MessageContent), {
+    ssr: false,
+    loading: () => <span className="text-sm opacity-60">…</span>,
+});
 
 interface Message {
     role: 'user' | 'assistant';

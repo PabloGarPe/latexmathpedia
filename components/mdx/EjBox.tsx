@@ -1,4 +1,4 @@
-import { RichText } from "@/components/rich-text";
+import { RichText } from "@/components/rich-text/rich-text";
 
 interface EjBoxProps {
   title: string;
