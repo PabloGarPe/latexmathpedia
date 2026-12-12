@@ -11,6 +11,9 @@ import MDXContent from "@/components/mdx-content"
 import { DemBox } from '@/components/mdx/DemBox';
 import { EjBox } from '@/components/mdx/EjBox';
 import { EjemBox } from '@/components/mdx/EjemBox';
+import { BlogSeriesNav } from "@/components/blog/blog-series-nav"
+import { getSeriesParts } from "@/lib/content/blog"
+import { getAllBlogPosts } from "@/lib/content/posts"
 
 // Todos los posts se conocen en el build: cualquier otro slug da 404 y nunca se construye una ruta de fichero con él
 export const dynamicParams = false
@@ -36,8 +39,13 @@ export default async function BlogPost({ params }: { params: { slug: string } })
   const wordCount = content.split(/\s+/).length;
   const estimatedReadTime = `${Math.ceil(wordCount / 80)} min`;
 
-  // Usar tags si están disponibles, o un valor predeterminado
-  const tags = (data.tags as string[]) || ["Matemáticas"];
+  const tags = (data.tags as string[]) || [];
+  const subject = typeof data.subject === "string" ? data.subject : undefined;
+  const series =
+    typeof data.series === "string"
+      ? { title: typeof data.seriesTitle === "string" ? data.seriesTitle : data.series, parts: getSeriesParts(getAllBlogPosts(), data.series) }
+      : null;
+  const seriesNav = series && <BlogSeriesNav title={series.title} parts={series.parts} slug={slug} />;
 
   return (
     <div className="container max-w-[1200px] mx-auto py-6">
@@ -56,7 +64,8 @@ export default async function BlogPost({ params }: { params: { slug: string } })
               <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{data.title}</h1>
 
               <div className="flex flex-wrap gap-2 mt-4">
-                {tags.map((tag) => (
+                {subject && <Badge>{subject}</Badge>}
+                {tags.filter((tag) => tag.toLowerCase() !== subject?.toLowerCase()).map((tag) => (
                   <Badge key={tag} variant="secondary">{tag}</Badge>
                 ))}
               </div>
@@ -73,9 +82,13 @@ export default async function BlogPost({ params }: { params: { slug: string } })
               </div>
             </div>
 
+            {seriesNav}
+
             <Separator className="my-4" />
 
             <MDXContent source={content} components={{ DemBox, EjBox, EjemBox }} />
+
+            {seriesNav}
           </article>
         </CardContent>
       </Card>

@@ -32,6 +32,7 @@ export function ContentCard({ item, actions }: { item: ContentItem; actions?: Re
           estimatedReadTime={item.data.estimatedReadTime}
           tags={item.data.tags}
           link={item.data.slug}
+          subject={item.data.subject}
         />
       )}
     </div>
