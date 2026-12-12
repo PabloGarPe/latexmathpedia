@@ -457,7 +457,7 @@ export function PdfViewer({ data, className }: { data: ArrayBuffer; className?: 
         "flex h-[80dvh] min-h-105 flex-col overflow-hidden rounded-lg border bg-card print:hidden",
         className,
         isFullscreen && "h-dvh! rounded-none border-0",
-        overlayFullscreen && "fixed inset-0 z-50",
+        overlayFullscreen && "fixed inset-0 z-60",
       )}
     >
       <div className="flex flex-wrap items-center gap-2 border-b bg-background px-3 py-2">

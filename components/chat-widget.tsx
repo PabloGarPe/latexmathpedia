@@ -1,6 +1,7 @@
 "use client";
 import { ArrowUpIcon, X, BotMessageSquare, FileText, BookOpen, Link2 } from "lucide-react"
 import NextLink from "next/link"
+import { usePathname } from "next/navigation"
 
 import {
     InputGroup,
@@ -10,6 +11,8 @@ import {
 } from "@/components/ui/input-group"
 import { useEffect, useRef, useState } from "react"
 import { useToast } from "@/hooks/use-toast";
+import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
+import { cn } from "@/lib/utils";
 import { MessageContent } from "./message-content";
 import { Button } from "./ui/button";
 import { useSendChatMessage } from "@/hooks/api/use-chatbot";
@@ -44,6 +47,10 @@ const getCurrentDate = (): string => {
 export function ChatWidget() {
     const sendChatMessage = useSendChatMessage();
     const [open, setOpen] = useState(false);
+    const pathname = usePathname();
+    // En móvil, durante un intento el botón quedaría sobre las opciones de respuesta.
+    const inQuizAttempt = /^\/dashboard\/quizzes\/[^/]+\/attempt/.test(pathname);
+    const hiddenByScroll = useHideOnScroll(!open);
     const [messages, setMessages] = useState<Message[]>([]);
     const [input, setInput] = useState("");
     const [isLoading, setIsLoading] = useState(false);
@@ -236,7 +243,12 @@ export function ChatWidget() {
     }
 
     return (
-        <div className="flex align-end justify-end w-[90%] md:w-full max-w-sm gap-6 z-50 fixed bottom-4 right-4 max-h-[80vh]">
+        <div
+            className={cn(
+                "pointer-events-none fixed bottom-4 right-4 z-50 flex max-h-[80vh] w-[90%] max-w-sm justify-end md:w-full [&>*]:pointer-events-auto",
+                !open && inQuizAttempt && "max-md:hidden",
+            )}
+        >
             {open ? (
                 <div className="flex flex-col bg-background border rounded-lg shadow-xl w-full max-w-md h-auto max-h-[80vh]">
                     {/* Header */}
@@ -367,11 +379,16 @@ export function ChatWidget() {
                 </div>
             ) : (
                 <button
-                    className="p-3 rounded-full bg-primary text-primary-foreground shadow-lg transition-all hover:scale-110 hover:shadow-xl hover:cursor-pointer"
+                    className={cn(
+                        "rounded-full bg-primary p-2.5 text-primary-foreground shadow-lg transition-all duration-200 hover:scale-110 hover:cursor-pointer hover:shadow-xl md:p-3",
+                        hiddenByScroll && "pointer-events-none translate-y-[calc(100%+1rem)] opacity-0",
+                    )}
                     onClick={() => setOpen(true)}
                     aria-label="Abrir chat"
+                    aria-hidden={hiddenByScroll || undefined}
+                    tabIndex={hiddenByScroll ? -1 : undefined}
                 >
-                    <BotMessageSquare className="w-6 h-6" />
+                    <BotMessageSquare className="h-5 w-5 md:h-6 md:w-6" />
                 </button>
             )}
         </div>
