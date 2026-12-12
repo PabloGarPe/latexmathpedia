@@ -72,7 +72,7 @@ function ActivityBody({ stats }: { stats?: QuizAttemptStatsDto }) {
           <div className="min-w-0">
             <p className="font-medium">Repasa tus fallos</p>
             <p className="text-[13px] text-muted-foreground">
-             XX
+            Practica con las preguntas que más has fallado, de una asignatura o de todas. No cuenta para la clasificación, la liga ni la racha.
             </p>
           </div>
           <ReviewButton variant="default" />
