@@ -27,6 +27,7 @@ import { useSidebar } from "@/components/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { ModeToggle } from "./mode-toggle"
+import logo from "@/public/icon.png"
 
 function capitalizeFirstLetter(string: string) {
   return string.charAt(0).toUpperCase() + string.slice(1);
@@ -168,6 +169,10 @@ export function SiteHeader() {
           <SidebarIcon />
         </Button>
         <Separator orientation="vertical" className="mr-2 h-4" />
+        {/* En móvil el breadcrumb no cabe: queda el logo como marca y acceso al inicio. */}
+        <Link href="/dashboard" className="shrink-0 sm:hidden" aria-label="MathTexpedia, inicio">
+          <img src={logo.src} alt="" className="h-7 w-8 rounded-md" />
+        </Link>
         <Breadcrumb className="hidden sm:block">
           <BreadcrumbList>
             <BreadcrumbItem>

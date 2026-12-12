@@ -5,7 +5,6 @@ import "./globals.css";
 import { AuthProvider } from "@/contexts/auth-context";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { Toaster } from "react-hot-toast";
-import { Analytics } from "@vercel/analytics/next";
 import { AdsenseScript } from "@/components/adsense-script";
 
 const geistSans = Geist({
@@ -148,7 +147,6 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Analytics />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
