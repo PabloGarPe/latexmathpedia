@@ -64,7 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   for (const post of getAllBlogPosts()) {
-    entries.push({ url: url(`/blog/${post.slug}`), lastModified: toDate(post.date), priority: 0.7 });
+    entries.push({ url: url(`/blog/${post.slug}`), lastModified: toDate(post.updated ?? post.date), priority: 0.7 });
   }
   for (const degree of degrees) {
     if (degree.id != null) entries.push({ url: url(`/grados/${degree.id}`), priority: 0.7 });

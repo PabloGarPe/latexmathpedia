@@ -1,8 +1,9 @@
 ---
 title: "Concepto de Métrica en Matemáticas"
 date: "2025-09-19"
-description: "Explicación detallada del concepto de métrica, propiedades y ejemplos en espacios métricos."
+description: "Qué es una métrica: definición y propiedades, ejemplos (euclídea, valor absoluto, discreta) y para qué sirve en topología y análisis matemático."
 tags: ["Topología", "Métrica", "Espacios métricos", "Análisis"]
+updated: "2026-12-12"
 ---
 
 ## ¿Qué es una métrica?
@@ -40,7 +41,7 @@ $$
 d(x, y) = \sqrt{(x_1 - y_1)^2 + (x_2 - y_2)^2 + \dots + (x_n - y_n)^2}
 $$
 
-Esta es la distancia habitual en el espacio tridimensional que usamos en la vida diaria.
+Esta es la distancia habitual en el espacio tridimensional que usamos en la vida diaria. En el plano es exactamente el [teorema de Pitágoras](/blog/teorema-pitagoras): la distancia es la hipotenusa del triángulo cuyos catetos son las diferencias de coordenadas.
 
 
 ## Otros ejemplos de métricas
@@ -64,14 +65,40 @@ $$
 Esta métrica considera que todos los puntos son "igualmente lejanos" entre sí, excepto si son iguales.
 
 
+### 3. **Métricas del taxi y del máximo** en $ \mathbb{R}^2 $:
+
+$$
+d_1(x, y) = |x_1 - y_1| + |x_2 - y_2|, \qquad d_\infty(x, y) = \max\{|x_1 - y_1|, |x_2 - y_2|\}
+$$
+
+La primera mide la distancia recorrida por las calles de una cuadrícula (como un taxi en Manhattan); la segunda, la mayor de las diferencias en cada coordenada.
+
+## Lo que no es una métrica
+Basta que falle una propiedad. Por ejemplo, $ d(x, y) = (x - y)^2 $ en $ \mathbb{R} $ cumple las tres primeras, pero **no la desigualdad triangular**: con $ x = 0 $, $ y = 1 $, $ z = 2 $ se tiene
+$$
+d(0, 2) = 4 > 2 = d(0, 1) + d(1, 2).
+$$
+Para comprobar la desigualdad triangular de $ d(x, y) = |x - y| $ se usa la de los números reales: $ |x - z| = |(x - y) + (y - z)| \leq |x - y| + |y - z| $.
+
+## Bolas abiertas
+La **bola abierta** de centro $ x $ y radio $ r > 0 $ es el conjunto de los puntos que están a distancia menor que $ r $:
+
+$$
+B(x, r) = \{ y \in X : d(x, y) < r \}.
+$$
+
+Su forma depende de la métrica. En $ \mathbb{R}^2 $, la bola de centro el origen y radio $ 1 $ es un **círculo** con la métrica euclídea, un **rombo** con $ d_1 $ y un **cuadrado** con $ d_\infty $. En la métrica discreta, $ B(x, 1) = \{x\} $ y $ B(x, 2) = X $.
+
+Con las bolas se define la topología: un conjunto $ U $ es **abierto** si para cada $ x \in U $ existe $ r > 0 $ con $ B(x, r) \subseteq U $.
+
 ## ¿Por qué es importante una métrica?
 
 Tener una métrica permite definir conceptos fundamentales como:
 
 - **Convergencia de sucesiones:**  
-  Una sucesión $ (x_n) $ converge a $ x $ si $ d(x_n, x) \to 0 $.
+  Una sucesión $ (x_n) $ converge a $ x $ si $ d(x_n, x) \to 0 $. Con la métrica discreta, solo convergen las sucesiones que son constantes a partir de cierto término.
 
-- **Continuidad de funciones**
+- **Continuidad de funciones:** $ f $ es continua en $ x $ si, para cada $ \varepsilon > 0 $, existe $ \delta > 0 $ tal que $ d(x, y) < \delta \implies d'(f(x), f(y)) < \varepsilon $.
 - **Conjuntos abiertos y cerrados**
 - **Compacidad y conexidad**
 

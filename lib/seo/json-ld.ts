@@ -67,7 +67,7 @@ export function breadcrumbJsonLd(crumbs: Crumb[]): JsonLdData {
   };
 }
 
-export function blogPostingJsonLd(post: { slug: string; title: string; description?: string; date?: string; tags?: string[] }): JsonLdData {
+export function blogPostingJsonLd(post: { slug: string; title: string; description?: string; date?: string; updated?: string; tags?: string[] }): JsonLdData {
   const url = absolute(`/blog/${post.slug}`);
   return compact({
     "@context": CONTEXT,
@@ -80,8 +80,8 @@ export function blogPostingJsonLd(post: { slug: string; title: string; descripti
     // aquí va la imagen de la marca, que mide 1200×630.
     image: absolute("/icon-meta.png"),
     datePublished: post.date,
-    // Los posts no llevan fecha de edición: hasta que la tengan, la de publicación.
-    dateModified: post.date,
+    // `updated` del frontmatter si el post se ha revisado; si no, la de publicación.
+    dateModified: post.updated ?? post.date,
     keywords: post.tags,
     inLanguage: "es",
     author: organizationRef,
