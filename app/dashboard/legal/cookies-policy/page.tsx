@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 
 export default function CookiesPolicyPage() {
-  const lastUpdated = "11 de enero de 2026"
+  const lastUpdated = "12 de diciembre de 2026"
 
   return (
     <div className="min-h-screen">
@@ -177,22 +177,12 @@ export default function CookiesPolicyPage() {
                 <div className="flex items-center gap-2 mb-2">
                   <Info className="w-5 h-5 text-purple-500" />
                   <h3 className="font-semibold">Cookies Analíticas</h3>
-                  <Badge variant="outline">Opcional</Badge>
+                  <Badge variant="outline">No se usan</Badge>
                 </div>
-                <p className="text-muted-foreground mb-2">
-                  Nos ayudan a entender cómo los visitantes interactúan con nuestro sitio web, proporcionándonos 
-                  información sobre las áreas visitadas, el tiempo de permanencia y los problemas encontrados.
+                <p className="text-muted-foreground">
+                  Ahora mismo no usamos cookies analíticas. Si en el futuro añadimos alguna herramienta de
+                  analítica, la indicaremos aquí antes de activarla.
                 </p>
-                <div className="bg-muted/50 p-3 rounded-md mt-2">
-                  <p className="text-sm font-medium mb-2">Servicios utilizados:</p>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    <li>• <strong>Vercel Analytics:</strong> Análisis de rendimiento y uso del sitio</li>
-                    <li>• Datos agregados y anónimos</li>
-                  </ul>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    <strong>Duración:</strong> Hasta 2 años
-                  </p>
-                </div>
               </div>
 
               {/* Cookies de Publicidad */}
@@ -253,21 +243,6 @@ export default function CookiesPolicyPage() {
                     className="text-sm text-primary hover:underline"
                   >
                     Ver política de cookies de Google →
-                  </a>
-                </div>
-
-                <div className="bg-muted/50 p-4 rounded-lg">
-                  <p className="font-semibold mb-2">Vercel Analytics</p>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    Proporciona análisis de rendimiento sin rastrear información personal.
-                  </p>
-                  <a 
-                    href="https://vercel.com/docs/analytics/privacy-policy" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-sm text-primary hover:underline"
-                  >
-                    Ver política de privacidad de Vercel →
                   </a>
                 </div>
               </div>
