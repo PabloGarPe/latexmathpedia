@@ -5,8 +5,8 @@ import "./globals.css";
 import { AuthProvider } from "@/contexts/auth-context";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { Toaster } from "react-hot-toast";
-import { Analytics } from "@vercel/analytics/next";
 import { AdsenseScript } from "@/components/adsense-script";
+import { SITE_URL } from "@/lib/env";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,7 +19,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "MathTexpedia | Apuntes de Informática y Matemáticas - UniOvi",
+  // Cada página pone su título; «%s | MathTexpedia» lo completa. La portada usa el `default`.
+  title: {
+    default: "MathTexpedia | Apuntes de Informática y Matemáticas - UniOvi",
+    template: "%s | MathTexpedia",
+  },
   description:
     "Repositorio de apuntes de carrera universitaria en informática y matemáticas en la Universidad de Oviedo. Recursos claros, organizados y actualizados para estudiantes.",
   keywords: [
@@ -52,17 +56,13 @@ export const metadata: Metadata = {
       url: "https://www.linkedin.com/in/pablo-garc%C3%ADa-pernas-873630352/",
     },
   ],
-  metadataBase: new URL("https://mathtexpedia.es"),
+  metadataBase: new URL(SITE_URL),
   creator: "MathTexpedia",
   publisher: "MathTexpedia",
-  alternates: {
-    canonical: "https://mathtexpedia.es",
-  },
   openGraph: {
     title: "MathTexpedia | Apuntes de Informática y Matemáticas - UniOvi",
     description:
       "Repositorio de apuntes de carrera universitaria en informática y matemáticas en la Universidad de Oviedo. Recursos claros, organizados y actualizados para estudiantes.",
-    url: "https://mathtexpedia.es",
     siteName: "MathTexpedia",
     locale: "es_ES",
     type: "website",
@@ -128,27 +128,10 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/icon-apple.png" />
         <link rel="icon" href="/icon.png" type="image/png" />
-        <meta
-          property="og:image:secure_url"
-          content="https://mathtexpedia.es/icon-meta.png"
-        />
-        <meta
-          property="og:image"
-          content="https://mathtexpedia.es/icon-meta.png"
-        />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="MathTexpedia Logo" />
-        <meta
-          name="twitter:image"
-          content="https://mathtexpedia.es/icon-meta.png"
-        />
-        <meta name="twitter:image" content="https://mathtexpedia.es/icon-meta.png" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Analytics />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

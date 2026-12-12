@@ -34,7 +34,7 @@ export function ShareQuizButton({
   const toast = useToast()
   const webShare = useSyncExternalStore(subscribe, canUseWebShare, () => false)
 
-  const quizUrl = () => `${window.location.origin}/dashboard/quizzes/${quizId}`
+  const quizUrl = () => `${window.location.origin}/cuestionarios/${quizId}`
 
   const share = async () => {
     try {

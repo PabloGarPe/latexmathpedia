@@ -44,7 +44,7 @@ export const useAdminRoute = (redirectTo: string = '/auth/login') => {
         router.push(redirectUrl);
       } else if (!isAdmin) {
         // Si está autenticado pero no es admin, redirigir al dashboard
-        router.push('/dashboard');
+        router.push('/');
       }
     }
   }, [isAuthenticated, isAdmin, loading, router, redirectTo]);
@@ -56,7 +56,7 @@ export const useAdminRoute = (redirectTo: string = '/auth/login') => {
  * Hook para rutas de autenticación (login, register)
  * Redirige al dashboard si el usuario ya está autenticado
  */
-export const useAuthRoute = (redirectTo: string = '/dashboard') => {
+export const useAuthRoute = (redirectTo: string = '/') => {
   const { isAuthenticated, loading } = useAuth();
   const router = useRouter();
 

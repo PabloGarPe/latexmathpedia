@@ -27,7 +27,7 @@ export function LoginForm({
   // Auth.js redirige aquí con ?error=... si falla el login en Keycloak
   const authError = searchParams.get("error");
   const redirect = searchParams.get("redirect");
-  const redirectTo = isInternalPath(redirect) ? redirect : "/dashboard";
+  const redirectTo = isInternalPath(redirect) ? redirect : "/";
 
   const handleLogin = async (idpHint?: string) => {
     setIsLoading(true);

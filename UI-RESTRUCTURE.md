@@ -4,6 +4,12 @@ Escrito para: agentes/desarrolladores que implementen o extiendan la navegación
 frontend sobre la capa de datos ya migrada (Subjects/Units, PDFs, Quizzes vía TanStack Query
 + tipos generados del OpenAPI).
 
+> **Rutas (#392):** las rutas de este documento cuelgan de `/dashboard`, pero ya no existen así.
+> Ahora la portada está en `/` y el resto en español: `/asignaturas`, `/apuntes/[pdfId]`,
+> `/cuestionarios` (intento en `/cuestionarios/[quizId]/intento`), `/blog`, `/grados`, `/perfil`,
+> `/notificaciones`, `/admin/...` (`apuntes`, `cuestionarios`, `comentarios`, `grados`, `avisos`).
+> Las rutas antiguas redirigen con 308 (`next.config.ts`).
+
 > Este documento **no** trata de refactor de código, sino de
 > **qué páginas existen, cómo se navega entre ellas y cómo se organiza visualmente el
 > contenido** ahora que el catálogo deja de ser "PDFs con un tag" y pasa a ser

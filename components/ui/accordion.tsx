@@ -54,7 +54,12 @@ function AccordionContent({
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+      className={cn(
+        "overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
+        // Con forceMount el contenido cerrado sigue en el DOM (y en el HTML del servidor): se
+        // oculta con CSS, sin la animación de cierre porque ya no hay desmontaje que esperar.
+        props.forceMount && "data-[state=closed]:hidden",
+      )}
       {...props}
     >
       <div className={cn("pt-0 pb-4", className)}>{children}</div>

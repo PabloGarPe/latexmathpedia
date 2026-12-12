@@ -1,6 +1,7 @@
 "use client"
 import { Github, Instagram, Linkedin, Mail, Link as LinkIcon } from 'lucide-react';
 import Link from 'next/link';
+import { FaXTwitter } from 'react-icons/fa6';
 
 export function MainFooter() {
     const currentYear = new Date().getFullYear();
@@ -21,7 +22,7 @@ export function MainFooter() {
                             <span className="font-bold text-xl text-foreground">MathTexpedia</span>
                         </Link>
                         <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
-                            Tu plataforma educativa para aprender matemáticas con recursos de calidad y explicaciones claras.
+                            Apuntes, cuestionarios y recursos de Matemáticas e Informática de la Universidad de Oviedo.
                         </p>
                         
                         {/* Social Links */}
@@ -47,11 +48,11 @@ export function MainFooter() {
                             <a 
                                 href="https://x.com/MathsTexpedia" 
                                 className="p-2 rounded-lg hover:bg-accent transition-colors" 
-                                aria-label="X Profile" 
+                                aria-label="X" 
                                 target="_blank" 
                                 rel="noopener noreferrer"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+                                <FaXTwitter className="w-5 h-5" />
                             </a>
                             <a 
                                 href="https://linktr.ee/mathtexpedia" 
@@ -69,13 +70,13 @@ export function MainFooter() {
                     <div className="space-y-4">
                         <h3 className="font-semibold text-base text-foreground">Recursos</h3>
                         <nav className="flex flex-col space-y-2.5 text-sm">
-                            <Link href="/dashboard/blog" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/blog" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Blog
                             </Link>
-                            <Link href="/dashboard" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 PDFs
                             </Link>
-                            <Link href="/dashboard/profile" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/perfil" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Mi Perfil
                             </Link>
                         </nav>
@@ -85,13 +86,13 @@ export function MainFooter() {
                     <div className="space-y-4">
                         <h3 className="font-semibold text-base text-foreground">Contacto</h3>
                         <nav className="flex flex-col space-y-2.5 text-sm">
-                            <Link href="/dashboard/contact/about-us" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/sobre-nosotros" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Sobre Nosotros
                             </Link>
-                            <Link href="/dashboard/contact/contact-us" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/contacto" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Contáctanos
                             </Link>
-                            <Link href="/dashboard/contact/faq" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/preguntas-frecuentes" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 FAQ
                             </Link>
                         </nav>
@@ -101,13 +102,13 @@ export function MainFooter() {
                     <div className="space-y-4">
                         <h3 className="font-semibold text-base text-foreground">Legal</h3>
                         <nav className="flex flex-col space-y-2.5 text-sm">
-                            <Link href="/dashboard/legal/privacy-policy" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/legal/privacidad" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Política de Privacidad
                             </Link>
-                            <Link href="/dashboard/legal/terms-of-service" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/legal/terminos" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Términos de Servicio
                             </Link>
-                            <Link href="/dashboard/legal/cookies-policy" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
+                            <Link href="/legal/cookies" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Política de Cookies
                             </Link>
                         </nav>
@@ -121,7 +122,7 @@ export function MainFooter() {
                 <div className="pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
                     <p>© {currentYear} MathTexpedia. Todos los derechos reservados.</p>
                     <p className="flex items-center gap-2">
-                        Hecho por y para la comunidad de matemáticas
+                        Hecho por y para estudiantes de la UniOvi
                     </p>
                 </div>
             </div>

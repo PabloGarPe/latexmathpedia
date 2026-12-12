@@ -3,27 +3,27 @@ import BlogCard from "@/components/blog-card";
 import { QuizCard } from "@/components/quiz-card";
 import { CONTENT_TYPES } from "@/lib/content/registry";
 import { formatPdfAuthors, type ContentItem } from "@/lib/content/types";
-import { formatDate } from "@/lib/utils";
+import { formatRecentDate } from "@/lib/utils";
 
-// `actions`: controles de gestión del admin (modo edición), superpuestos en la esquina
-// superior izquierda de la tarjeta -- la derecha la usa la insignia de dificultad de los quizzes.
+// `actions`: controles de gestión del admin (modo edición), en la cabecera de la tarjeta.
 export function ContentCard({ item, actions }: { item: ContentItem; actions?: React.ReactNode }) {
   return (
-    <div className="relative h-full">
-      {actions && <div className="absolute left-3 top-3 z-10">{actions}</div>}
+    <div className="h-full">
       {item.kind === "pdf" && (
         <PDFCard
           title={item.data.title}
           href={CONTENT_TYPES.pdf.href(item)}
-          date={formatDate(item.data.lastTimeEdited)}
+          date={formatRecentDate(item.data.lastTimeEdited)}
+          subjectId={item.data.subjectId}
           subjectName={item.data.subjectName}
           subjectUnitName={item.data.subjectUnitName}
           authors={formatPdfAuthors(item.data.authors)}
           viewCount={item.data.viewCount}
           rating={item.data.rating}
+          actions={actions}
         />
       )}
-      {item.kind === "quiz" && <QuizCard quiz={item.data} />}
+      {item.kind === "quiz" && <QuizCard quiz={item.data} actions={actions} />}
       {item.kind === "blog" && (
         <BlogCard
           title={item.data.title}
@@ -32,6 +32,7 @@ export function ContentCard({ item, actions }: { item: ContentItem; actions?: Re
           estimatedReadTime={item.data.estimatedReadTime}
           tags={item.data.tags}
           link={item.data.slug}
+          subject={item.data.subject}
         />
       )}
     </div>

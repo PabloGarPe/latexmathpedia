@@ -31,3 +31,10 @@ export function PageHeader({
     </div>
   )
 }
+
+// Párrafo de presentación bajo la cabecera de un catálogo: texto propio de la página (además de las
+// tarjetas), que es lo que lee un buscador y orienta a quien llega por primera vez. Se pega a la cabecera
+// compensando su margen inferior.
+export function PageIntro({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn("-mt-4 mb-8 max-w-prose text-sm leading-relaxed text-muted-foreground", className)}>{children}</p>
+}

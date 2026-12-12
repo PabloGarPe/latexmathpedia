@@ -1,27 +1,52 @@
 ---
-title: "Teorema de Pitágaoras"
+title: "Teorema de Darboux"
 date: "2023-10-01"
-description: "Explicación y demostración del Teorema de Pitágoras."
-tags: ["Matemáticas", "Geometría", "Teoremas"]
+description: "Teorema de Darboux: enunciado, demostración con el teorema de Fermat y consecuencias. Las derivadas cumplen la propiedad del valor intermedio."
+tags: ["Análisis", "Derivadas", "Teoremas"]
+updated: "2026-12-12"
 ---
 
 ## Introducción
-El Teorema de Darboux es un resultado fundamental en el análisis matemático que establece que la derivada de una función continua en un intervalo tiene la propiedad del valor intermedio. En otras palabras, si una función es continua en un intervalo y su derivada toma dos valores diferentes en los extremos del intervalo, entonces la derivada debe tomar todos los valores intermedios entre esos dos valores en algún punto del intervalo.
-Matemáticamente, el teorema se puede enunciar de la siguiente manera:
-Si $f: [a, b] \to \mathbb{R}$ es una función continua en $[a, b]$ y diferenciable en $(a, b)$, y si $f'(a) < f'(b)$, entonces para cualquier $L$ entre $f'(a)$ y $f'(b)$, existe al menos un punto $c \in (a, b)$ tal que $f'(c) = L$.
+El **Teorema de Darboux** dice que las derivadas tienen la *propiedad del valor intermedio*, aunque no sean continuas. Es sorprendente porque el teorema del valor intermedio clásico exige continuidad, y aquí lo cumple una función que puede no tenerla: la derivada $f'$.
+
+**Enunciado.** Sea $f: [a, b] \to \mathbb{R}$ derivable en todos los puntos de $[a, b]$ (en los extremos, con derivadas laterales) y supongamos $f'(a) < f'(b)$. Entonces, para cada $L$ con $f'(a) < L < f'(b)$, existe $c \in (a, b)$ tal que $f'(c) = L$.
+
+Si $f'(a) > f'(b)$ el resultado es el mismo, aplicando el caso anterior a $-f$.
+
 ## Demostración
-Supongamos que $f$ es continua en $[a, b]$ y diferenciable en $(a, b)$, y que $f'(a) < f'(b)$. Sea $L$ un valor tal que $f'(a) < L < f'(b)$.
-Definimos la función auxiliar $g(x) = f(x) - Lx$. Entonces, $g$ es continua en $[a, b]$ y diferenciable en $(a, b)$. Calculamos las derivadas en los extremos:
+Fijamos $L$ con $f'(a) < L < f'(b)$ y definimos la función auxiliar
 $$
-g'(a) = f'(a) - L < 0
+g(x) = f(x) - Lx .
 $$
+Como $f$ es derivable, $g$ también lo es y $g'(x) = f'(x) - L$. En los extremos:
 $$
-g'(b) = f'(b) - L > 0
+g'(a) = f'(a) - L < 0, \qquad g'(b) = f'(b) - L > 0 .
 $$
-Por el Teorema de Rolle, existe al menos un punto $c \in (a, b)$ tal que $g'(c) = 0$. Esto implica que:
+
+1. **$g$ alcanza un mínimo.** Por ser derivable, $g$ es continua en el intervalo compacto $[a, b]$, y el teorema de Weierstrass asegura que existe $c \in [a, b]$ donde $g$ alcanza su mínimo.
+2. **El mínimo no está en $a$.** Como $g'(a) < 0$, para $x > a$ suficientemente próximo a $a$ se cumple $\dfrac{g(x) - g(a)}{x - a} < 0$, es decir, $g(x) < g(a)$. Luego $g(a)$ no es el mínimo.
+3. **El mínimo no está en $b$.** Como $g'(b) > 0$, para $x < b$ suficientemente próximo a $b$ se cumple $g(x) < g(b)$. Luego $g(b)$ tampoco es el mínimo.
+4. **Conclusión.** El mínimo se alcanza en un punto interior $c \in (a, b)$ donde $g$ es derivable, así que, por el **teorema de Fermat**, $g'(c) = 0$. Es decir, $f'(c) - L = 0$ y por tanto
 $$
-f'(c) - L = 0 \implies f'(c) = L
+f'(c) = L .
 $$
-Por lo tanto, hemos demostrado que para cualquier valor $L$ entre $f'(a)$ y $f'(b)$, existe un punto $c \in (a, b)$ tal que $f'(c) = L$. Esto completa la demostración del Teorema de Darboux.
+
+Esto completa la demostración.
+
+> Aquí no sirve el teorema de Rolle: exige $g(a) = g(b)$, y nada garantiza que esto ocurra. La clave es usar el mínimo de $g$ y el teorema de Fermat.
+
+## Consecuencias
+- **Una derivada no puede tener discontinuidades de salto.** La función escalón $h(x) = -1$ si $x < 0$ y $h(x) = 1$ si $x \geq 0$ toma los valores $-1$ y $1$ pero nunca $\tfrac{1}{2}$, así que **no es la derivada de ninguna función** en un intervalo que contenga al $0$ en su interior.
+- **Si $f'$ no se anula en un intervalo, tiene signo constante** y, por tanto, $f$ es estrictamente monótona en él.
+- **Se cumple aunque $f'$ no sea continua.** Un ejemplo clásico es
+$$
+f(x) =
+\begin{cases}
+x^2 \sin\!\left(\dfrac{1}{x}\right) & \text{si } x \neq 0 \\
+0 & \text{si } x = 0
+\end{cases}
+$$
+que es derivable en todo $\mathbb{R}$, con $f'(0) = 0$ y $f'(x) = 2x \sin\!\left(\dfrac{1}{x}\right) - \cos\!\left(\dfrac{1}{x}\right)$ para $x \neq 0$. Esta derivada **no es continua en $0$** (oscila entre $-1$ y $1$ al acercarse), pero toma todos los valores intermedios en cualquier intervalo, como exige el teorema.
+
 ## Conclusión
-El Teorema de Darboux es una herramienta poderosa en el análisis matemático que garantiza la existencia de valores intermedios para las derivadas de funciones continuas. Este teorema tiene importantes aplicaciones en diversas áreas de las matemáticas y la física, y su comprensión es esencial para el estudio avanzado del cálculo y el análisis.
+El Teorema de Darboux muestra que ser una derivada es una condición más fuerte de lo que parece: aunque $f'$ pueda ser discontinua, nunca "salta" valores. Se usa para descartar que una función dada sea una derivada y para razonar sobre el signo de $f'$ y la monotonía de $f$. Para la base topológica de la continuidad y la convergencia, puedes repasar el [concepto de métrica](/blog/que-es-metrica).

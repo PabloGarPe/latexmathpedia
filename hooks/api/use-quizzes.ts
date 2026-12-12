@@ -29,8 +29,10 @@ import {
 } from "@/lib/api/quizzes";
 import { useAuth } from "@/contexts/auth-context";
 import { queryKeys } from "@/lib/query/keys";
+import { QUIZ_ROW_LIMIT } from "@/lib/feed";
 
-export const QUIZ_ROW_LIMIT = 10;
+// Se re-exporta para no tocar a quien ya lo importa de aquí.
+export { QUIZ_ROW_LIMIT };
 
 // Las hileras públicas cambian despacio: 2 min de staleTime evita refetch al cambiar de pestaña.
 const ROW_STALE_TIME = 2 * 60 * 1000;

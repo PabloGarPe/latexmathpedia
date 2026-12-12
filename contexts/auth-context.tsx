@@ -103,7 +103,7 @@ function MockAuthProvider({ children }: PropsWithChildren) {
   // identidad de prueba "usuario" (usa el selector "Modo de prueba" del menú de usuario
   // para pasar a admin) y navega como lo haría un login real.
   const login = useCallback(
-    async ({ redirectTo = '/dashboard' }: LoginOptions = {}) => {
+    async ({ redirectTo = '/' }: LoginOptions = {}) => {
       setIdentity('user');
       router.push(redirectTo);
     },
@@ -111,7 +111,7 @@ function MockAuthProvider({ children }: PropsWithChildren) {
   );
 
   const register = useCallback(
-    async ({ redirectTo = '/dashboard' }: Pick<LoginOptions, 'redirectTo'> = {}) => {
+    async ({ redirectTo = '/' }: Pick<LoginOptions, 'redirectTo'> = {}) => {
       setIdentity('user');
       router.push(redirectTo);
     },
@@ -124,7 +124,7 @@ function MockAuthProvider({ children }: PropsWithChildren) {
 
   const logout = useCallback(async () => {
     setIdentity('anonymous');
-    router.push('/dashboard');
+    router.push('/');
   }, [setIdentity, router]);
 
   const checkAuth = useCallback(async () => {
@@ -192,7 +192,7 @@ function KeycloakAuthState({ children }: PropsWithChildren) {
   setApiAccessToken(accessToken);
 
   const login = useCallback(
-    async ({ redirectTo = '/dashboard', idpHint }: LoginOptions = {}) => {
+    async ({ redirectTo = '/', idpHint }: LoginOptions = {}) => {
       await signIn('keycloak', { redirectTo }, idpHint ? { kc_idp_hint: idpHint } : undefined);
     },
     []
@@ -200,7 +200,7 @@ function KeycloakAuthState({ children }: PropsWithChildren) {
 
   // Provider que abre directamente el formulario de registro de Keycloak (ver auth.ts)
   const register = useCallback(
-    async ({ redirectTo = '/dashboard' }: Pick<LoginOptions, 'redirectTo'> = {}) => {
+    async ({ redirectTo = '/' }: Pick<LoginOptions, 'redirectTo'> = {}) => {
       await signIn('keycloak-register', { redirectTo });
     },
     []
@@ -209,7 +209,7 @@ function KeycloakAuthState({ children }: PropsWithChildren) {
   // Application Initiated Action: Keycloak muestra el formulario de cambio de
   // contraseña y vuelve a la app al terminar
   const changePassword = useCallback(
-    async ({ redirectTo = '/dashboard/profile' }: Pick<LoginOptions, 'redirectTo'> = {}) => {
+    async ({ redirectTo = '/perfil' }: Pick<LoginOptions, 'redirectTo'> = {}) => {
       await signIn('keycloak', { redirectTo }, { kc_action: 'UPDATE_PASSWORD' });
     },
     []

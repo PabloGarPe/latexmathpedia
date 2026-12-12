@@ -35,3 +35,7 @@ export type AuthMode = "mock" | "keycloak";
 
 export const AUTH_MODE: AuthMode =
   process.env.NEXT_PUBLIC_AUTH_MODE === "keycloak" ? "keycloak" : "mock";
+
+// Dominio canónico del sitio (sitemap, robots, canonical, Open Graph). Sin barra final.
+// Ver Dockerfile: se inyecta en el build; por defecto, producción.
+export const SITE_URL = (process.env.NEXT_PUBLIC_BASE_URL || "https://mathtexpedia.es").replace(/\/+$/, "");

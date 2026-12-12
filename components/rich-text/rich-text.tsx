@@ -4,11 +4,12 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import NextLink from "next/link";
-import { ImageIcon } from "lucide-react";
+import { FileText, ImageIcon } from "lucide-react";
 import "katex/dist/katex.min.css";
 
 import { cn } from "@/lib/utils";
 import { normalizeMathDelimiters } from "@/lib/rich-text";
+import { PAGE_REF_CLASS, pageFromHref, remarkPageRefs } from "@/lib/pdf-page-refs";
 import { remarkNoImages } from "./remark-images";
 
 /**
@@ -36,6 +37,11 @@ export interface RichTextProps {
      * un `<button>`/`<label>` sin anidar elementos interactivos.
      */
     interactive?: boolean;
+    /**
+     * Convierte "p. 12", "pág. 3"… en enlaces a esa página (comentarios de un PDF). Solo se enlazan
+     * las páginas entre 1 y `maxPage`.
+     */
+    pageRefs?: { maxPage: number; onSelect: (page: number) => void };
     className?: string;
 }
 
@@ -216,14 +222,41 @@ const WRAPPER_CLASS = cn(
     "[&_.katex-error]:underline [&_.katex-error]:decoration-wavy"
 );
 
-function RichTextImpl({ content, variant = "full", interactive = true, className }: RichTextProps) {
+const PAGE_REF_PILL =
+    "inline-flex items-center gap-0.5 rounded-md bg-sky-500/15 px-1.5 align-baseline text-[0.92em] font-semibold text-sky-700 no-underline dark:text-sky-300";
+
+// Componentes con los enlaces "p. N" como botón (o píldora inerte si no es interactivo).
+function withPageRefs(base: Components, interactive: boolean, onSelect: (page: number) => void): Components {
+    const BaseA = base.a as React.FC<React.ComponentProps<"a">>;
+    const A: Components["a"] = ({ node: _node, ...props }) => {
+        const page = typeof props.className === "string" && props.className.includes(PAGE_REF_CLASS) ? pageFromHref(props.href) : null;
+        if (page === null) return <BaseA {...props} />;
+        const icon = <FileText aria-hidden className="size-[0.85em]" />;
+        if (!interactive) return <span className={PAGE_REF_PILL}>{icon}{props.children}</span>;
+        return (
+            <button
+                type="button"
+                className={cn(PAGE_REF_PILL, "cursor-pointer hover:bg-sky-500/25")}
+                aria-label={`Ir a la página ${page}`}
+                onClick={() => onSelect(page)}
+            >
+                {icon}
+                {props.children}
+            </button>
+        );
+    };
+    return { ...base, a: A };
+}
+
+function RichTextImpl({ content, variant = "full", interactive = true, pageRefs, className }: RichTextProps) {
     const Wrapper = variant === "compact" ? "span" : "div";
+    const base = COMPONENTS[variant][interactive ? "interactive" : "static"];
     return (
         <Wrapper className={cn(WRAPPER_CLASS, variant === "compact" && "block", className)}>
             <Markdown
-                remarkPlugins={REMARK_PLUGINS}
+                remarkPlugins={pageRefs ? [...REMARK_PLUGINS, [remarkPageRefs, { maxPage: pageRefs.maxPage }]] : REMARK_PLUGINS}
                 rehypePlugins={REHYPE_PLUGINS}
-                components={COMPONENTS[variant][interactive ? "interactive" : "static"]}
+                components={pageRefs ? withPageRefs(base, interactive, pageRefs.onSelect) : base}
                 urlTransform={safeUrlTransform}
             >
                 {normalizeMathDelimiters(content)}

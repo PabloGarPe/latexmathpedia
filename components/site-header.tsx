@@ -4,12 +4,14 @@ import { ChevronRight, SidebarIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
-import { SearchForm } from "@/components/search-form"
-import { useSearch } from "@/contexts/search-context" // Importar el contexto de búsqueda
+import { GlobalSearch } from "@/components/search/global-search"
 import { usePdfs } from "@/hooks/api/use-pdfs"
 import { useQuiz } from "@/hooks/api/use-quizzes"
 import { useDegree } from "@/hooks/api/use-degrees"
 import { useSubject } from "@/hooks/api/use-subjects"
+import { useAuth } from "@/contexts/auth-context"
+import { useBreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
+import { subjectHref } from "@/lib/routes"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,25 +27,54 @@ import { useSidebar } from "@/components/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { ModeToggle } from "./mode-toggle"
+import logo from "@/public/icon.png"
 
 function capitalizeFirstLetter(string: string) {
   return string.charAt(0).toUpperCase() + string.slice(1);
 }
 
-// Segmentos de la URL en inglés que se muestran traducidos.
+// Etiqueta de cada segmento de la URL en el breadcrumb.
 const SEGMENT_LABELS: Record<string, string> = {
-  subjects: "Asignaturas",
-  degrees: "Grados",
-  quizzes: "Cuestionarios",
-  pdfs: "PDFs",
+  asignaturas: "Asignaturas",
+  grados: "Grados",
+  cuestionarios: "Cuestionarios",
+  apuntes: "Apuntes",
+  notificaciones: "Notificaciones",
+  perfil: "Perfil",
+  cuenta: "Cuenta y seguridad",
+  actividad: "Actividad",
+  blog: "Blog",
+  buscar: "Buscar",
+  facturacion: "Apoya el proyecto",
+  contacto: "Contacto",
+  "sobre-nosotros": "Sobre MathTexpedia",
+  "preguntas-frecuentes": "Preguntas frecuentes",
+  legal: "Legal",
+  privacidad: "Política de privacidad",
+  cookies: "Política de cookies",
+  terminos: "Términos de servicio",
+  admin: "Administración",
+  comentarios: "Comentarios",
+  avisos: "Avisos",
+  importar: "Importar",
+  intento: "Intento",
 }
 
-type Crumb = { label: string; href: string }
+// Etiquetas que dependen de dónde cuelga el segmento.
+const PATH_LABELS: Record<string, string> = {
+  "/perfil/asignaturas": "Mis asignaturas",
+}
+
+// Segmentos que agrupan páginas pero no tienen página propia: se muestran sin enlace.
+const UNLINKED_PATHS = new Set(["/legal"])
+
+type Crumb = { label: string; href?: string }
 
 // Los PDFs y cuestionarios cuelgan de una asignatura, así que su breadcrumb sigue esa jerarquía
-// (Dashboard > Asignaturas > Asignatura > PDF) en lugar de la URL (/pdfs/12). Los hooks
+// (Inicio > Asignaturas > Asignatura > PDF) en lugar de la URL (/apuntes/12). Los hooks
 // comparten caché con las propias pantallas, así que no suman peticiones salvo la primera vez.
 function useCrumbs(pathSegments: string[]): Crumb[] {
+  const { isAuthenticated } = useAuth()
   const idAfter = (parent: string) => {
     const i = pathSegments.indexOf(parent)
     const raw = i >= 0 ? pathSegments[i + 1] : undefined
@@ -51,59 +82,69 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
   }
   // Las rutas de admin conservan su breadcrumb por URL.
   const isAdmin = pathSegments.includes("admin")
-  const subjectId = idAfter("subjects")
-  const pdfId = isAdmin ? null : idAfter("pdfs")
-  const quizId = isAdmin ? null : idAfter("quizzes")
+  const subjectId = idAfter("asignaturas")
+  const pdfId = isAdmin ? null : idAfter("apuntes")
+  const quizId = isAdmin ? null : idAfter("cuestionarios")
 
-  const degreeId = idAfter("degrees")
+  const degreeId = idAfter("grados")
+  const postTitle = useBreadcrumbLabel()
 
   const subject = useSubject(subjectId)
   const degree = useDegree(degreeId)
   const pdfs = usePdfs(pdfId != null)
-  // En admin (editor de cuestionario) el breadcrumb sigue la URL, pero con el nombre en vez del id.
-  const quiz = useQuiz(isAdmin ? idAfter("quizzes") : quizId)
+  // GET /quiz/{id} exige sesión, igual que en las páginas. En admin (editor de cuestionario)
+  // el breadcrumb sigue la URL, pero con el nombre en vez del id.
+  const quiz = useQuiz(isAuthenticated ? (isAdmin ? idAfter("cuestionarios") : quizId) : null)
   const pdf = pdfs.data?.find((p) => p.id === pdfId)
 
-  const byUrl = (labelOf: (segment: string, index: number) => string): Crumb[] =>
-    pathSegments.map((segment, index) => ({
-      label: labelOf(decodeURIComponent(segment), index),
-      href: `/${pathSegments.slice(0, index + 1).join("/")}`,
-    }))
-  const entityName = (segment: string, index: number) => {
+  const hrefAt = (index: number) => `/${pathSegments.slice(0, index + 1).join("/")}`
+  const segmentLabel = (segment: string, index: number) => {
     const parent = pathSegments[index - 1]
     const name =
-      parent === "subjects" ? subject.data?.name
-      : parent === "degrees" ? degree.data?.name
-      : parent === "quizzes" ? quiz.data?.name
+      parent === "asignaturas" ? subject.data?.name
+      : parent === "grados" ? degree.data?.name
+      : parent === "cuestionarios" ? quiz.data?.name
+      : parent === "blog" ? (postTitle ?? "Entrada")
       : undefined
-    return name ?? SEGMENT_LABELS[segment] ?? capitalizeFirstLetter(segment)
+    return (
+      name ??
+      PATH_LABELS[hrefAt(index)] ??
+      SEGMENT_LABELS[segment] ??
+      capitalizeFirstLetter(segment)
+    )
   }
 
-  const entity = pdfId != null ? pdf : quizId != null ? quiz.data : undefined
-  if (pdfId == null && quizId == null) return byUrl(entityName)
+  if (pdfId == null && quizId == null) {
+    // "MathTexpedia" ya enlaza a la portada; "Inicio" solo se muestra estando en ella.
+    if (pathSegments.length === 0) return [{ label: "Inicio", href: "/" }]
+    return pathSegments.map((segment, index) => {
+      const href = hrefAt(index)
+      return {
+        label: segmentLabel(decodeURIComponent(segment), index),
+        href: UNLINKED_PATHS.has(href) ? undefined : href,
+      }
+    })
+  }
 
-  const root = pathSegments[0]
-  const crumbs: Crumb[] = [
-    { label: capitalizeFirstLetter(root), href: `/${root}` },
-    { label: "Asignaturas", href: `/${root}/subjects` },
-  ]
+  const entity = pdfId != null ? pdf : quiz.data
+  const crumbs: Crumb[] = [{ label: "Asignaturas", href: "/asignaturas" }]
   if (entity?.subject?.id != null && entity.subject.name) {
-    crumbs.push({ label: entity.subject.name, href: `/${root}/subjects/${entity.subject.id}` })
+    crumbs.push({
+      label: entity.subject.name,
+      href: subjectHref(entity.subject.id, entity.subjectUnit?.id),
+    })
   }
-  const entityHref = `/${pathSegments.slice(0, 3).join("/")}`
-  crumbs.push({ label: entity?.name ?? pathSegments[2], href: entityHref })
-  if (pathSegments[3] === "attempt") crumbs.push({ label: "Intento", href: `/${pathSegments.join("/")}` })
+  crumbs.push({
+    label: entity?.name ?? (pdfId != null ? "PDF" : "Cuestionario"),
+    href: hrefAt(1),
+  })
+  if (pathSegments[2] === "intento") crumbs.push({ label: "Intento", href: hrefAt(2) })
   return crumbs
 }
 
 export function SiteHeader() {
   const { toggleSidebar } = useSidebar()
-  const { setSearchQuery } = useSearch()
   const pathname = usePathname() // Obtener la ruta actual
-
-  const handleSearch = (query: string) => {
-    setSearchQuery(query)
-  }
 
   // Dividir la ruta en segmentos para generar los breadcrumbs
   const pathSegments = pathname.split("/").filter(Boolean)
@@ -121,21 +162,31 @@ export function SiteHeader() {
           <SidebarIcon />
         </Button>
         <Separator orientation="vertical" className="mr-2 h-4" />
+        {/* En móvil el breadcrumb no cabe: queda el logo como marca y acceso al inicio. */}
+        <Link href="/" className="shrink-0 sm:hidden" aria-label="MathTexpedia, inicio">
+          <img src={logo.src} alt="" className="h-7 w-8 rounded-md" />
+        </Link>
         <Breadcrumb className="hidden sm:block">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="/">MathTexpedia</BreadcrumbLink>
+              <BreadcrumbLink asChild>
+                <Link href="/">MathTexpedia</Link>
+              </BreadcrumbLink>
             </BreadcrumbItem>
             <ChevronRight size={13}/>
             {crumbs.map((crumb, index) => {
               const isLast = index === crumbs.length - 1
 
               return (
-                <BreadcrumbItem key={crumb.href}>
+                <BreadcrumbItem key={index}>
                   {isLast ? (
                     <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                  ) : crumb.href ? (
+                    <BreadcrumbLink asChild>
+                      <Link href={crumb.href}>{crumb.label}</Link>
+                    </BreadcrumbLink>
                   ) : (
-                    <BreadcrumbLink href={crumb.href}>{crumb.label}</BreadcrumbLink>
+                    <span>{crumb.label}</span>
                   )}
                   {!isLast && <BreadcrumbSeparator />}
                 </BreadcrumbItem>
@@ -147,7 +198,7 @@ export function SiteHeader() {
             enlaza al formulario de contacto para reportar fallos. */}
         <Tooltip>
           <TooltipTrigger asChild>
-            <Link href="/dashboard/contact/contact-us" aria-label="Versión beta: informar de un problema">
+            <Link href="/contacto" aria-label="Versión beta: informar de un problema">
               <Badge
                 variant="outline"
                 className="shrink-0 border-amber-500/50 bg-amber-500/10 uppercase tracking-wide text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
@@ -160,7 +211,7 @@ export function SiteHeader() {
             Estamos en beta: puede haber fallos. ¿Has encontrado alguno? Cuéntanoslo.
           </TooltipContent>
         </Tooltip>
-        <SearchForm className="w-full sm:ml-auto sm:w-auto" onSearch={handleSearch} />
+        <GlobalSearch className="ml-auto" />
         <NotificationBell />
         <ModeToggle />
       </div>

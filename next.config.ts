@@ -27,6 +27,42 @@ const nextConfig: NextConfig = {
     ]
   },
 
+  // Rutas antiguas bajo /dashboard (#392). Permanentes (308) para que Google traspase lo indexado
+  // y no se rompan enlaces compartidos, marcadores ni avisos con enlace. La query se conserva.
+  async redirects() {
+    const moved: [string, string][] = [
+      ['/dashboard/subjects/:path*', '/asignaturas/:path*'],
+      ['/dashboard/pdfs/:path*', '/apuntes/:path*'],
+      ['/dashboard/quizzes/:quizId/attempt', '/cuestionarios/:quizId/intento'],
+      ['/dashboard/quizzes/:path*', '/cuestionarios/:path*'],
+      ['/dashboard/blog/:path*', '/blog/:path*'],
+      ['/dashboard/degrees/:path*', '/grados/:path*'],
+      ['/dashboard/search', '/buscar'],
+      ['/dashboard/contact/about-us', '/sobre-nosotros'],
+      ['/dashboard/contact/contact-us', '/contacto'],
+      ['/dashboard/contact/faq', '/preguntas-frecuentes'],
+      ['/dashboard/legal/cookies-policy', '/legal/cookies'],
+      ['/dashboard/legal/privacy-policy', '/legal/privacidad'],
+      ['/dashboard/legal/terms-of-service', '/legal/terminos'],
+      ['/dashboard/profile/notifications', '/perfil/notificaciones'],
+      ['/dashboard/profile/subjects', '/perfil/asignaturas'],
+      ['/dashboard/profile/activity', '/perfil/actividad'],
+      ['/dashboard/profile/account', '/perfil/cuenta'],
+      ['/dashboard/profile', '/perfil'],
+      ['/dashboard/notifications', '/notificaciones'],
+      ['/dashboard/billing', '/facturacion'],
+      ['/dashboard/admin/announcements', '/admin/avisos'],
+      ['/dashboard/admin/comments', '/admin/comentarios'],
+      ['/dashboard/admin/degrees', '/admin/grados'],
+      ['/dashboard/admin/pdfs', '/admin/apuntes'],
+      ['/dashboard/admin/quizzes/import', '/admin/cuestionarios/importar'],
+      ['/dashboard/admin/quizzes/:path*', '/admin/cuestionarios/:path*'],
+      ['/dashboard/admin', '/admin'],
+      ['/dashboard', '/'],
+    ]
+    return moved.map(([source, destination]) => ({ source, destination, permanent: true }))
+  },
+
   // Configuración para componentes externos
   serverExternalPackages: [],
 };
