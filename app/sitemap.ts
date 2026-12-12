@@ -18,6 +18,7 @@ export const revalidate = 3600;
 const STATIC_PATHS: { path: string; priority: number }[] = [
   { path: "/", priority: 1 },
   { path: "/asignaturas", priority: 0.9 },
+  { path: "/apuntes", priority: 0.9 },
   { path: "/grados", priority: 0.8 },
   { path: "/cuestionarios", priority: 0.8 },
   { path: "/blog", priority: 0.8 },

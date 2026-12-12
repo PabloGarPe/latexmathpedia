@@ -1,29 +1,9 @@
 "use client";
 
-import { CatalogFilterBar, useCatalogFilters, type SortOption } from "@/components/catalog-filters";
+import { CatalogFilterBar, useCatalogFilters } from "@/components/catalog-filters";
 import ContentCard from "@/components/content-card";
 import type { DisplayPdf } from "@/lib/content/types";
-import { compareByRating } from "@/lib/pdf-rating";
-
-const SORT_OPTIONS: SortOption<DisplayPdf>[] = [
-  {
-    key: "recent",
-    label: "Más recientes",
-    compare: (a, b) =>
-      new Date(b.lastTimeEdited || 0).getTime() - new Date(a.lastTimeEdited || 0).getTime(),
-  },
-  { key: "popular", label: "Más vistos", compare: (a, b) => b.viewCount - a.viewCount },
-  {
-    key: "rating",
-    label: "Mejor valorados",
-    compare: (a, b) => compareByRating(a.rating, b.rating) || b.viewCount - a.viewCount,
-  },
-  {
-    key: "name",
-    label: "Nombre (A-Z)",
-    compare: (a, b) => a.title.localeCompare(b.title, "es", { sensitivity: "base" }),
-  },
-];
+import { PDF_SORT_OPTIONS } from "@/lib/pdf-sort";
 
 // Los PDFs no tienen dificultad, así que solo hay asignatura, tema y orden.
 const getSubject = (pdf: DisplayPdf) => ({ id: pdf.subjectId, name: pdf.subjectName });
@@ -38,7 +18,7 @@ type Props = {
 // "Explorar todo" de PDFs: catálogo completo (GET /public/pdf/no-link) con filtros y orden en
 // cliente, mismo comportamiento que <QuizExplorer>.
 export function PdfExplorer({ pdfs, isLoading, emptyMessage }: Props) {
-  const filters = useCatalogFilters({ items: pdfs, getSubject, getUnit, sortOptions: SORT_OPTIONS });
+  const filters = useCatalogFilters({ items: pdfs, getSubject, getUnit, sortOptions: PDF_SORT_OPTIONS });
 
   return (
     <section aria-label="Explorar todo" className="space-y-4">
