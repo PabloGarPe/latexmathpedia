@@ -171,7 +171,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <img src={logo.src} alt="Logo" className="h-10 w-12 rounded-lg" />
                 <div className="flex flex-col text-left">
                   <span className="truncate font-medium text-lg">MathTexpedia</span>
-                  <span className="truncate text-sm text-gray-500">Apuntes bien guarrones</span>
+                  <span className="truncate text-sm text-muted-foreground">Por y para estudiantes</span>
                 </div>
               </Link>
             </SidebarMenuButton>

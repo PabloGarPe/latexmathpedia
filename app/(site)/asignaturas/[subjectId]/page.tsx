@@ -609,7 +609,7 @@ export default function SubjectDetailPage() {
               <SubscribeButton subjectId={subject.id} subjectName={subject.name} />
             </div>
             {subject.description && (
-              <p className="max-w-prose text-muted-foreground">{subject.description}</p>
+              <p className="max-w-prose text-muted-foreground wrap-anywhere">{subject.description}</p>
             )}
             {/* Enlazadas al plan de estudios del grado, ancladas al curso. */}
             <PlacementBadges placements={subject.placements} variant="full" linked />

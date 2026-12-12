@@ -13,7 +13,7 @@ const faqCategories = [
         questions: [
             {
                 question: "¿Qué es MathTexpedia?",
-                answer: "MathTexpedia es una plataforma educativa gratuita que ofrece apuntes de matemáticas de nivel universitario en formato PDF y artículos interactivos. Nuestra misión es democratizar el acceso a material educativo de calidad."
+                answer: "MathTexpedia es una plataforma educativa gratuita que ofrece apuntes universitarios de matemáticas e informática en PDF, cuestionarios para practicar y artículos interactivos. Nuestra misión es democratizar el acceso a material educativo de calidad."
             },
             {
                 question: "¿Es realmente gratuito?",
@@ -31,7 +31,7 @@ const faqCategories = [
         questions: [
             {
                 question: "¿Qué tipo de contenido ofrecen?",
-                answer: "Ofrecemos apuntes de matemáticas universitarias e Ingeniería Informática de Software en formato PDF y artículos interactivos con fórmulas renderizadas en LaTeX. Cubrimos todos los temas principales de ambas carreras universitarias, en particular, de las asignaturas impartidas en la Universidad de Oviedo."
+                answer: "Ofrecemos apuntes universitarios de matemáticas e informática en PDF, cuestionarios para practicar cada tema y artículos interactivos con fórmulas renderizadas en LaTeX. Cubrimos todos los temas principales de ambas carreras universitarias, en particular, de las asignaturas impartidas en la Universidad de Oviedo."
             },
             {
                 question: "¿Con qué frecuencia se actualiza el contenido?",
@@ -89,7 +89,7 @@ const faqCategories = [
         questions: [
             {
                 question: "¿Con qué tecnologías está construida la plataforma?",
-                answer: "MathTexpedia está construida con Next.js, React, TypeScript, y Tailwind CSS. Utilizamos Firebase para la autenticación y almacenamiento, y renderizamos las fórmulas matemáticas con KaTeX."
+                answer: "El frontend usa Next.js, React, TypeScript y Tailwind CSS, y el backend Spring Boot con PostgreSQL. Las cuentas se gestionan con Keycloak y las fórmulas matemáticas se renderizan con KaTeX."
             },
             {
                 question: "¿Es el proyecto de código abierto?",
