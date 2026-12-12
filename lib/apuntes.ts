@@ -94,7 +94,7 @@ export type UnitGroup = { id: number | null; name: string; pdfs: DisplayPdf[] };
 export type SubjectBlock = {
   id: number;
   name: string;
-  // Primera colocación ("Grado en Matemáticas · 2.º curso") y cuántas más tiene la asignatura.
+  // Primera colocación ("Matemáticas · 2.º") y cuántas más tiene la asignatura.
   placements: { label: string; more: number };
   pdfCount: number;
   quizCount: number;
@@ -117,13 +117,14 @@ export type ApuntesPage = {
 
 const collator = new Intl.Collator("es", { sensitivity: "base", numeric: true });
 
+// "Informática · 3.º": el grado sin el «Grado en» (la cabecera es corta) y el curso.
 function placementLabel(subject: PublicSubject | undefined, grado?: number, curso?: number) {
   const seen = new Set<string>();
   const labels: string[] = [];
   for (const placement of subject?.placements ?? []) {
     if (grado != null && placement.degreeId !== grado) continue;
     if (curso != null && placement.year !== curso) continue;
-    const label = [placement.degreeName, placement.year != null ? `${placement.year}.º curso` : null]
+    const label = [placement.degreeName?.replace(/^Grado en /i, ""), placement.year != null ? `${placement.year}.º` : null]
       .filter(Boolean)
       .join(" · ");
     if (label && !seen.has(label)) {

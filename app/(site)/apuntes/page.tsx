@@ -15,9 +15,12 @@ import {
   apuntesHref,
   buildApuntesPage,
   hasFilters,
+  LIST_PER_PAGE,
+  SUBJECTS_PER_PAGE,
   parseApuntesQuery,
   type ApuntesPage,
 } from "@/lib/apuntes"
+import { PDF_SORT_OPTIONS } from "@/lib/pdf-sort"
 import { pageMetadata } from "@/lib/seo"
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
 
@@ -74,6 +77,17 @@ function EmptyState({ page }: { page: ApuntesPage }) {
   )
 }
 
+// "Asignaturas 1–6 de 29 · …" / "170 apuntes · 1–24, más recientes primero"
+function resultsLine({ query, matches, blocks, list }: ApuntesPage) {
+  if (query.vista === "lista") {
+    const start = (query.pagina - 1) * LIST_PER_PAGE + 1
+    const order = PDF_SORT_OPTIONS.find((option) => option.key === query.orden)?.label.toLowerCase() ?? ""
+    return `${matches.pdfs} apuntes · ${start}–${start + list.length - 1}, ${order}`
+  }
+  const start = (query.pagina - 1) * SUBJECTS_PER_PAGE + 1
+  return `Asignaturas ${start}–${start + blocks.length - 1} de ${matches.subjects} · cada asignatura con sus apuntes ordenados por tema`
+}
+
 export default async function ApuntesPageRoute({ searchParams }: { searchParams: SearchParams }) {
   const query = parseApuntesQuery(await searchParams)
   if (!query) notFound()
@@ -92,24 +106,25 @@ export default async function ApuntesPageRoute({ searchParams }: { searchParams:
     <PageContainer>
       <JsonLd data={breadcrumbJsonLd([{ name: "Apuntes", path: "/apuntes" }])} />
       <PageHeader title="Apuntes" />
-      <PageIntro>
-        {page.catalog.pdfs} apuntes en PDF de {page.catalog.subjects} asignaturas de los grados de Matemáticas e Informática de la
-        Universidad de Oviedo, escritos por estudiantes. Cada asignatura reúne los suyos por tema; también puedes verlos todos en una
-        lista y ordenarlos por fecha, visitas o valoración.
+      <PageIntro className="max-w-190 text-base">
+        {page.catalog.pdfs} apuntes en PDF de {page.catalog.subjects} asignaturas de Matemáticas e Informática de la Universidad de
+        Oviedo, ordenados por tema. La ficha de cada apunte es pública; para leerlo entero necesitas una cuenta gratuita.
       </PageIntro>
 
       <ApuntesToolbar query={query} degrees={degreeOptions} subjects={page.subjectOptions} />
 
+      {!empty && <p className="mb-4 text-[13px] text-muted-foreground">{resultsLine(page)}</p>}
+
       {empty ? (
         <EmptyState page={page} />
       ) : query.vista === "lista" ? (
-        <section aria-label="Lista de apuntes" className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <section aria-label="Lista de apuntes" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
           {page.list.map((pdf) => (
             <ContentCard key={pdf.id} item={{ kind: "pdf", data: pdf }} />
           ))}
         </section>
       ) : (
-        <div className="space-y-8">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,27.5rem),1fr))] items-start gap-4">
           {page.blocks.map((block) => (
             <SubjectBlockView key={block.id} block={block} />
           ))}

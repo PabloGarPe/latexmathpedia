@@ -30,7 +30,12 @@ export function ApuntesPagination({ query, totalPages }: { query: ApuntesQuery; 
           <ChevronLeft className="size-4" aria-hidden="true" />
           Anterior
         </Link>
-      ) : null}
+      ) : (
+        <span aria-disabled="true" className="inline-flex h-9 items-center gap-1 px-2.5 text-sm text-muted-foreground/60">
+          <ChevronLeft className="size-4" aria-hidden="true" />
+          Anterior
+        </span>
+      )}
       {pageNumbers(pagina, totalPages).map((page, index) =>
         page == null ? (
           <span key={`gap-${index}`} aria-hidden="true" className="px-1 text-muted-foreground">
@@ -42,7 +47,10 @@ export function ApuntesPagination({ query, totalPages }: { query: ApuntesQuery; 
             href={href(page)}
             aria-current={page === pagina ? "page" : undefined}
             aria-label={`Página ${page}`}
-            className={cn(buttonVariants({ variant: page === pagina ? "outline" : "ghost", size: "icon" }))}
+            className={cn(
+              buttonVariants({ variant: page === pagina ? "default" : "outline", size: "icon" }),
+              page !== pagina && "shadow-none",
+            )}
           >
             {page}
           </Link>
@@ -53,7 +61,12 @@ export function ApuntesPagination({ query, totalPages }: { query: ApuntesQuery; 
           Siguiente
           <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
-      ) : null}
+      ) : (
+        <span aria-disabled="true" className="inline-flex h-9 items-center gap-1 px-2.5 text-sm text-muted-foreground/60">
+          Siguiente
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </span>
+      )}
     </nav>
   )
 }

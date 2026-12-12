@@ -1,69 +1,59 @@
 import Link from "next/link"
-import { ArrowRight, BookOpen } from "lucide-react"
-import ContentCard from "@/components/content-card"
 import type { SubjectBlock } from "@/lib/apuntes"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
 
-const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+const views = (count: number) => (count === 0 ? "sin vistas" : plural(count, "vista", "vistas"))
 
-// Bloque de una asignatura en `/apuntes`: cabecera con su color y recuentos, y sus apuntes agrupados
-// por tema (la etiqueta del tema sale una vez). De servidor: los enlaces a las fichas van en el HTML.
+// Bloque de una asignatura en `/apuntes` (maqueta de #410): cabecera con el punto de color, el nombre
+// y "Grado · curso · N apuntes · M tests"; debajo, una fila por tema con su etiqueta una sola vez y los
+// títulos de sus apuntes como enlaces a la ficha, y al pie el enlace a la asignatura. De servidor: todos
+// los enlaces van en el HTML.
 export function SubjectBlockView({ block }: { block: SubjectBlock }) {
   const theme = getSubjectTheme(block.id)
   const meta = [
-    block.placements.label
-      ? block.placements.more > 0
-        ? `${block.placements.label} y ${block.placements.more} más`
-        : block.placements.label
-      : null,
+    block.placements.label ? (block.placements.more > 0 ? `${block.placements.label} +${block.placements.more}` : block.placements.label) : null,
     plural(block.pdfCount, "apunte", "apuntes"),
-    plural(block.quizCount, "test", "tests"),
+    block.quizCount > 0 ? plural(block.quizCount, "test", "tests") : null,
   ].filter(Boolean)
 
   return (
-    <section aria-labelledby={`subject-${block.id}`} className="overflow-hidden rounded-xl border bg-card/40">
-      <header className={cn("flex items-center gap-3 bg-linear-to-r px-4 py-3 sm:px-5", theme.gradient)}>
-        <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl shadow-sm", theme.tile)}>
-          <BookOpen className="size-5" aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <h2 id={`subject-${block.id}`} className="text-lg font-semibold leading-snug">
-            <Link href={`/asignaturas/${block.id}`} className="hover:underline">
-              {block.name}
-            </Link>
-          </h2>
-          <p className="text-xs text-muted-foreground">{meta.join(" · ")}</p>
-        </div>
+    <section aria-labelledby={`subject-${block.id}`} className="overflow-hidden rounded-xl border bg-card">
+      <header className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b px-4 py-3.5">
+        <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", theme.accent)} />
+        <h2 id={`subject-${block.id}`} className="min-w-0 flex-1 text-base font-semibold leading-snug">
+          <Link href={`/asignaturas/${block.id}`} className="hover:underline">
+            {block.name}
+          </Link>
+        </h2>
+        <p className="basis-full pl-5 text-xs text-muted-foreground sm:basis-auto sm:shrink-0 sm:pl-0 sm:text-right">{meta.join(" · ")}</p>
       </header>
 
-      <div className="space-y-6 p-4 sm:p-5">
+      <div className="py-1">
         {block.units.map((unit) => (
-          <div key={unit.id ?? "general"} className="space-y-3">
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <span className={cn("rounded-full px-2.5 py-0.5 text-xs", theme.chip)}>{unit.name}</span>
-              <span className="text-xs font-normal text-muted-foreground">{plural(unit.pdfs.length, "apunte", "apuntes")}</span>
-            </h3>
-            <div className={GRID}>
+          <div key={unit.id ?? "general"} className="flex gap-3 border-b px-4 py-1.5 last:border-b-0">
+            <h3 className="w-16 shrink-0 pt-1 text-xs font-medium wrap-anywhere text-muted-foreground">{unit.name}</h3>
+            <ul className="min-w-0 flex-1">
               {unit.pdfs.map((pdf) => (
-                <ContentCard key={pdf.id} item={{ kind: "pdf", data: pdf }} />
+                <li key={pdf.id}>
+                  <Link href={`/apuntes/${pdf.id}`} className="group flex items-baseline gap-3 py-[3px] text-sm">
+                    <span className="min-w-0 flex-1 font-medium group-hover:underline">{pdf.title}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{views(pdf.viewCount)}</span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ))}
-
-        {block.hiddenUnits > 0 && (
-          <Link
-            href={`/asignaturas/${block.id}`}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground/80 hover:text-foreground"
-          >
-            Ver los {block.pdfCount} apuntes de la asignatura
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        )}
       </div>
+
+      <Link
+        href={`/asignaturas/${block.id}`}
+        className="block border-t px-4 py-2.5 text-[13px] font-medium text-foreground/80 hover:text-foreground"
+      >
+        {block.hiddenUnits > 0 ? `Ver los ${block.pdfCount} apuntes de la asignatura →` : "Ir a la asignatura →"}
+      </Link>
     </section>
   )
 }

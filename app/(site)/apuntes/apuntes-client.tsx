@@ -18,6 +18,17 @@ import { cn } from "@/lib/utils"
 // Valor de los Select para "sin filtrar" (Radix no admite items con value vacío).
 const ALL = "all"
 
+// Selector con su etiqueta visible encima (maqueta de #410): una etiqueta de texto es más clara que
+// un `aria-label` solo y deja los selectores legibles en móvil.
+function Field({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={cn("flex flex-col gap-1", className)}>
+      <span className="text-xs text-muted-foreground">{label}</span>
+      {children}
+    </div>
+  )
+}
+
 export type DegreeOption = { id: number; name: string; university?: string | null; years: number }
 
 // Barra de filtros y conmutador de vista de `/apuntes`. El estado vive en la URL: cada cambio
@@ -49,6 +60,7 @@ export function ApuntesToolbar({
   return (
     <div className="mb-6 space-y-3" aria-busy={pending}>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+        <Field label="Grado">
         <Select
           value={query.grado != null ? String(query.grado) : ALL}
           onValueChange={(value) => {
@@ -56,11 +68,11 @@ export function ApuntesToolbar({
             go({ grado, curso: undefined, asignatura: keepSubject(grado) })
           }}
         >
-          <SelectTrigger className="w-full sm:w-72" aria-label="Grado">
+          <SelectTrigger className="w-full sm:w-64" aria-label="Grado">
             <SelectValue placeholder="Grado" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Todos los grados</SelectItem>
+            <SelectItem value={ALL}>Todos</SelectItem>
             {degrees.map((degree) => (
               <SelectItem key={degree.id} value={String(degree.id)}>
                 {formatDegree(degree)}
@@ -68,6 +80,8 @@ export function ApuntesToolbar({
             ))}
           </SelectContent>
         </Select>
+        </Field>
+        <Field label="Curso">
         <Select
           value={query.curso != null ? String(query.curso) : ALL}
           onValueChange={(value) => {
@@ -80,7 +94,7 @@ export function ApuntesToolbar({
             <SelectValue placeholder="Curso" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Todos los cursos</SelectItem>
+            <SelectItem value={ALL}>Todos</SelectItem>
             {degreeYears(selectedDegree).map((year) => (
               <SelectItem key={year} value={String(year)}>
                 {formatYearLong(year)}
@@ -88,6 +102,8 @@ export function ApuntesToolbar({
             ))}
           </SelectContent>
         </Select>
+        </Field>
+        <Field label="Asignatura">
         <Select
           value={query.asignatura != null ? String(query.asignatura) : ALL}
           onValueChange={(value) => go({ asignatura: value === ALL ? undefined : Number(value) })}
@@ -96,7 +112,7 @@ export function ApuntesToolbar({
             <SelectValue placeholder="Asignatura" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Todas las asignaturas</SelectItem>
+            <SelectItem value={ALL}>Todas</SelectItem>
             {subjectChoices.map((subject) => (
               <SelectItem key={subject.id} value={String(subject.id)}>
                 {subject.name}
@@ -104,22 +120,35 @@ export function ApuntesToolbar({
             ))}
           </SelectContent>
         </Select>
-        {query.vista === "lista" && (
-          <Select value={query.orden} onValueChange={(value) => go({ orden: value as ApuntesQuery["orden"] })}>
-            <SelectTrigger className="w-full sm:w-44" aria-label="Ordenar por">
-              <SelectValue placeholder="Ordenar" />
-            </SelectTrigger>
-            <SelectContent>
-              {PDF_SORT_OPTIONS.map((option) => (
-                <SelectItem key={option.key} value={option.key}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        </Field>
+        <Field label="Orden">
+          {query.vista === "lista" ? (
+            <Select value={query.orden} onValueChange={(value) => go({ orden: value as ApuntesQuery["orden"] })}>
+              <SelectTrigger className="w-full sm:w-44" aria-label="Ordenar por">
+                <SelectValue placeholder="Ordenar" />
+              </SelectTrigger>
+              <SelectContent>
+                {PDF_SORT_OPTIONS.map((option) => (
+                  <SelectItem key={option.key} value={option.key}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            // Por asignatura el orden es fijo (asignatura por nombre, temas por posición): se muestra, no se elige.
+            <Select value="tema" disabled>
+              <SelectTrigger className="w-full sm:w-44" aria-label="Orden">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="tema">Por tema</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+        </Field>
 
-        <nav aria-label="Vista del catálogo" className="inline-flex self-start rounded-lg border p-0.5 sm:ml-auto">
+        <nav aria-label="Vista del catálogo" className="inline-flex self-start rounded-lg border p-0.5 sm:ml-auto sm:self-end">
           {(
             [
               { vista: "asignaturas", label: "Por asignatura", icon: LayoutGrid },
