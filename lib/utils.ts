@@ -41,6 +41,19 @@ export function formatDate(iso?: string): string {
   return date.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" })
 }
 
+// "hoy", "ayer", "hace 3 días" en la última semana y fecha normal después. Para las tarjetas,
+// donde la hora no importa. Solo en componentes que pintan datos pedidos en el cliente: en una
+// página generada en el build se quedaría desfasado.
+export function formatRecentDate(iso?: string): string {
+  if (!iso) return "-"
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return formatDate(iso)
+  const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const days = Math.round((startOfDay(new Date()) - startOfDay(date)) / 86_400_000)
+  if (days < 0 || days >= 7) return formatDate(iso)
+  return new Intl.RelativeTimeFormat("es", { numeric: "auto" }).format(-days, "day")
+}
+
 // "hace 5 min", "ayer"… para listas de actividad. Pasada una semana, fecha normal.
 export function formatRelativeTime(iso?: string | null): string {
   if (!iso) return ""

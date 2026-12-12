@@ -5,7 +5,7 @@ import { ResourceCard } from "@/components/resource-card";
 import { Badge } from "@/components/ui/badge";
 import { QuizDifficultyBadge } from "@/components/ui/quiz-difficulty-badge";
 import type { QuizDto } from "@/lib/api/quizzes";
-import { formatCompactCount, formatDate } from "@/lib/utils";
+import { formatCompactCount, formatRecentDate } from "@/lib/utils";
 
 // Misma estructura que la tarjeta de PDF (ResourceCard); el icono indica el tipo. Cuenta envíos de
 // todos los usuarios (no personas distintas), de ahí "intentos" en el copy.
@@ -42,7 +42,7 @@ export function QuizCard({ quiz, actions }: { quiz: QuizDto; actions?: React.Rea
               {formatCompactCount(attempts)} {attempts === 1 ? "intento" : "intentos"}
             </span>
           </span>
-          <span className="shrink-0">{formatDate(quiz.lastTimeEdited)}</span>
+          <span className="shrink-0">{formatRecentDate(quiz.lastTimeEdited)}</span>
         </>
       }
     />
