@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { Bell, CheckCheck, Settings } from "lucide-react"
-import { NotificationItem } from "@/components/notifications/notification-item"
+import { NotificationFeed } from "@/components/notifications/notification-feed"
 import {
   NotificationsEmpty,
   NotificationsError,
@@ -70,9 +70,7 @@ function BellPanel({ unreadCount, onClose }: { unreadCount: number; onClose: () 
         ) : items.length === 0 ? (
           <NotificationsEmpty unreadOnly={unreadOnly} />
         ) : (
-          items.map((notification) => (
-            <NotificationItem key={notification.id} notification={notification} onNavigate={onClose} />
-          ))
+          <NotificationFeed items={items} variant="popover" onNavigate={onClose} />
         )}
       </div>
 

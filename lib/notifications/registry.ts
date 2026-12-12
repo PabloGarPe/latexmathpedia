@@ -87,6 +87,16 @@ export function scopeLabel(scope: string) {
   return SCOPES[scope] ?? scope
 }
 
+// Versión corta para el conmutador de alcance de las preferencias.
+const SCOPES_SHORT: Record<string, string> = {
+  ALL: "Todas",
+  SUBSCRIBED: "Mis asignaturas",
+}
+
+export function scopeShortLabel(scope: string) {
+  return SCOPES_SHORT[scope] ?? scopeLabel(scope)
+}
+
 // Destino de una notificación, o null si solo hay que marcarla como leída.
 export function notificationHref(n: NotificationDto): string | null {
   switch (n.type) {
