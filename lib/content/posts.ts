@@ -18,7 +18,16 @@ export type BlogPostMeta = {
   series?: { id: string; title: string; part: number };
 };
 
+// Los posts no cambian con el servidor en marcha, y la portada (renderizada en cada petición) los
+// lista siempre: en producción se leen del disco una sola vez. En desarrollo, siempre frescos.
+let cachedPosts: BlogPostMeta[] | undefined;
+
 export function getAllBlogPosts(): BlogPostMeta[] {
+  if (process.env.NODE_ENV !== "production") return readAllBlogPosts();
+  return (cachedPosts ??= readAllBlogPosts());
+}
+
+function readAllBlogPosts(): BlogPostMeta[] {
   const postsDir = path.join(process.cwd(), "content/posts");
   const filenames = fs.readdirSync(postsDir);
 

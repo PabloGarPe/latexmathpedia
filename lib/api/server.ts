@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { components } from "@/lib/api/schema";
+import { sortUnits } from "@/lib/api/subjects";
 import { API_URL } from "@/lib/env";
 
 // Lectura de los endpoints públicos desde Server Components, sitemap y generateMetadata.
@@ -9,7 +10,9 @@ import { API_URL } from "@/lib/env";
 // render, así que `generateMetadata` y la página comparten la petición.
 // El cliente (hooks de TanStack Query + lib/api/*.ts) sigue usando `apiClient`; esto es solo para el servidor.
 
-export const SERVER_REVALIDATE_SECONDS = 3600;
+// 10 min: lo bastante poco para que una edición del admin se vea pronto en el HTML del servidor,
+// lo bastante para que el backend reciba una petición por recurso cada 10 min y no una por visita.
+export const SERVER_REVALIDATE_SECONDS = 600;
 
 type Schemas = components["schemas"];
 export type PublicSubject = Schemas["SubjectDetailDto"];
@@ -39,7 +42,8 @@ export async function getSubject(id: number) {
 }
 
 export async function getSubjectUnits(id: number) {
-  return (await fetchPublic<Schemas["SubjectUnitDto"][]>(`/public/subject/${id}/units`)) ?? [];
+  // Mismo orden que `getSubjectUnits` del cliente: la caché hidratada ha de ser idéntica.
+  return sortUnits((await fetchPublic<Schemas["SubjectUnitDto"][]>(`/public/subject/${id}/units`)) ?? []);
 }
 
 export async function getSubjectPdfs(id: number) {
@@ -60,6 +64,32 @@ export async function getPublicDegrees() {
 
 export async function getPublicPdfs() {
   return (await fetchPublic<PublicPdf[]>("/public/pdf/no-link")) ?? [];
+}
+
+// Plan de estudios completo (todos los años, también los vacíos), como `useCurriculum` sin filtros.
+export async function getCurriculum(id: number) {
+  return fetchPublic<Schemas["CurriculumDto"]>(`/public/degree/${id}/curriculum`);
+}
+
+// Hileras del feed (mismos endpoints y límites que los hooks de `use-pdfs` / `use-quizzes`).
+export async function getRecentPdfs(limit: number) {
+  return (await fetchPublic<PublicPdf[]>(`/public/pdf/recent?limit=${limit}`)) ?? [];
+}
+
+export async function getTopPdfs(limit: number) {
+  return (await fetchPublic<PublicPdf[]>(`/public/pdf/top?limit=${limit}`)) ?? [];
+}
+
+export async function getTopRatedPdfs(limit: number) {
+  return (await fetchPublic<PublicPdf[]>(`/public/pdf/top-rated?limit=${limit}`)) ?? [];
+}
+
+export async function getRecentQuizzes(limit: number) {
+  return (await fetchPublic<PublicQuiz[]>(`/public/quiz/recent?limit=${limit}`)) ?? [];
+}
+
+export async function getTopQuizzes(limit: number) {
+  return (await fetchPublic<PublicQuiz[]>(`/public/quiz/top?limit=${limit}`)) ?? [];
 }
 
 export async function getPublicQuizzes() {

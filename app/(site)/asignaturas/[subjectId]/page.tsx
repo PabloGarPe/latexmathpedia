@@ -1,7 +1,10 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { formatDegree } from "@/lib/degrees"
+import { ServerHydration } from "@/components/providers/server-hydration"
 import { getSubject, getSubjectPdfs, getSubjectUnits, parseId } from "@/lib/api/server"
+import { queryKeys } from "@/lib/query/keys"
+import { prefetchQueries } from "@/lib/query/server"
 import { pageMetadata, truncateDescription } from "@/lib/seo"
 import SubjectDetailPage from "./subject-client"
 
@@ -42,6 +45,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  if (!(await loadSubject((await params).subjectId))) notFound()
-  return <SubjectDetailPage />
+  const found = await loadSubject((await params).subjectId)
+  if (!found) notFound()
+  const { id, subject } = found
+
+  // Cabecera, temas y PDFs (públicos). Los cuestionarios de la asignatura piden sesión y se
+  // quedan en el cliente, igual que las suscripciones.
+  const state = await prefetchQueries([
+    [queryKeys.subjects.detail(id), () => Promise.resolve(subject)],
+    [queryKeys.subjects.units(id), () => getSubjectUnits(id)],
+    [queryKeys.subjects.pdfs(id), () => getSubjectPdfs(id)],
+  ])
+
+  return (
+    <ServerHydration state={state}>
+      <SubjectDetailPage />
+    </ServerHydration>
+  )
 }
