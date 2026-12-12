@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 import { pageMetadata } from "@/lib/seo"
 import AboutUsPage from "./about-client"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
 
 export const metadata: Metadata = pageMetadata({
   title: "Sobre MathTexpedia",
@@ -9,5 +11,10 @@ export const metadata: Metadata = pageMetadata({
 })
 
 export default function Page() {
-  return <AboutUsPage />
+  return (
+    <>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Sobre MathTexpedia", path: "/sobre-nosotros" }])} />
+      <AboutUsPage />
+    </>
+  )
 }

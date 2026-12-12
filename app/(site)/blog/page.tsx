@@ -3,6 +3,8 @@ import { pageMetadata } from "@/lib/seo"
 import { BlogExplorer } from "@/components/blog/blog-explorer"
 import { PageContainer, PageHeader } from "@/components/page-shell"
 import { getAllBlogPosts } from "@/lib/content/posts"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
 
 export const metadata: Metadata = pageMetadata({
   title: "Blog",
@@ -16,6 +18,7 @@ export default function BlogIndex() {
 
   return (
     <PageContainer>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Blog", path: "/blog" }])} />
       <PageHeader title="Blog" />
 
       <BlogExplorer posts={posts} />

@@ -5,6 +5,8 @@ import { queryKeys } from "@/lib/query/keys"
 import { prefetchQueries } from "@/lib/query/server"
 import { pageMetadata } from "@/lib/seo"
 import DegreesCatalogPage from "./degrees-client"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
 
 export const metadata: Metadata = pageMetadata({
   title: "Grados y planes de estudio",
@@ -19,8 +21,11 @@ export default async function Page() {
   const state = await prefetchQueries([[queryKeys.degrees.all(), getPublicDegrees]])
 
   return (
-    <ServerHydration state={state}>
-      <DegreesCatalogPage />
-    </ServerHydration>
+    <>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Grados", path: "/grados" }])} />
+      <ServerHydration state={state}>
+        <DegreesCatalogPage />
+      </ServerHydration>
+    </>
   )
 }

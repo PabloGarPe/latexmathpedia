@@ -1,6 +1,6 @@
 // Color de acento por asignatura. El backend no guarda color, así que se deriva del id: la misma
 // asignatura se ve igual en el catálogo y en su ficha. Las clases van escritas enteras (no
-// construidas) para que Tailwind las detecte.
+// construidas) para que Tailwind las detecte; `hex` es el mismo color para las imágenes de vista previa.
 export type SubjectTheme = {
   // Fondo degradado de cabeceras y tarjetas.
   gradient: string
@@ -18,6 +18,9 @@ export type SubjectTheme = {
   accent: string
   // Texto en el color de la asignatura (antetítulos).
   text: string
+  // El mismo color de acento en hexadecimal, para sitios donde no hay Tailwind: las imágenes
+  // de vista previa (`ImageResponse`, #375).
+  hex: string
 }
 
 const THEMES: SubjectTheme[] = [
@@ -30,6 +33,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-violet-600 dark:group-hover:text-violet-300",
     accent: "bg-violet-500",
     text: "text-violet-700 dark:text-violet-300",
+    hex: "#8b5cf6",
   },
   {
     gradient: "from-sky-500/20 via-sky-500/10 to-transparent dark:from-sky-500/30 dark:via-sky-500/10",
@@ -40,6 +44,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-sky-600 dark:group-hover:text-sky-300",
     accent: "bg-sky-500",
     text: "text-sky-700 dark:text-sky-300",
+    hex: "#0ea5e9",
   },
   {
     gradient: "from-emerald-500/20 via-emerald-500/10 to-transparent dark:from-emerald-500/30 dark:via-emerald-500/10",
@@ -50,6 +55,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-emerald-600 dark:group-hover:text-emerald-300",
     accent: "bg-emerald-500",
     text: "text-emerald-700 dark:text-emerald-300",
+    hex: "#10b981",
   },
   {
     gradient: "from-amber-500/20 via-amber-500/10 to-transparent dark:from-amber-500/30 dark:via-amber-500/10",
@@ -60,6 +66,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-amber-600 dark:group-hover:text-amber-300",
     accent: "bg-amber-500",
     text: "text-amber-700 dark:text-amber-300",
+    hex: "#f59e0b",
   },
   {
     gradient: "from-rose-500/20 via-rose-500/10 to-transparent dark:from-rose-500/30 dark:via-rose-500/10",
@@ -70,6 +77,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-rose-600 dark:group-hover:text-rose-300",
     accent: "bg-rose-500",
     text: "text-rose-700 dark:text-rose-300",
+    hex: "#f43f5e",
   },
   {
     gradient: "from-cyan-500/20 via-cyan-500/10 to-transparent dark:from-cyan-500/30 dark:via-cyan-500/10",
@@ -80,6 +88,7 @@ const THEMES: SubjectTheme[] = [
     hoverText: "group-hover:text-cyan-600 dark:group-hover:text-cyan-300",
     accent: "bg-cyan-500",
     text: "text-cyan-700 dark:text-cyan-300",
+    hex: "#06b6d4",
   },
 ]
 

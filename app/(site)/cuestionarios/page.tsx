@@ -5,6 +5,8 @@ import { queryKeys } from "@/lib/query/keys"
 import { prefetchQueries } from "@/lib/query/server"
 import { pageMetadata } from "@/lib/seo"
 import QuizzesPage from "./quizzes-client"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
 
 export const metadata: Metadata = pageMetadata({
   title: "Cuestionarios de práctica",
@@ -23,8 +25,11 @@ export default async function Page() {
   ])
 
   return (
-    <ServerHydration state={state}>
-      <QuizzesPage />
-    </ServerHydration>
+    <>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Cuestionarios", path: "/cuestionarios" }])} />
+      <ServerHydration state={state}>
+        <QuizzesPage />
+      </ServerHydration>
+    </>
   )
 }
