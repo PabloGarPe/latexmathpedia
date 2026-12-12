@@ -13,6 +13,7 @@ import { ApiError } from "@/lib/api/errors"
 import { useProtectedRoute } from "@/hooks/use-protected-route"
 import { useInvalidatePdfViews, usePdfContent, usePdfs } from "@/hooks/api/use-pdfs"
 import { useToast } from "@/hooks/use-toast"
+import { subjectHref } from "@/lib/routes"
 import { UserAvatar } from "@/components/user-avatar"
 import { authorLabel } from "@/lib/content/types"
 
@@ -64,7 +65,7 @@ export default function PdfViewerPage() {
       <header className="space-y-2">
         {pdf?.subject?.id != null && (
           <Link
-            href={`/dashboard/subjects/${pdf.subject.id}`}
+            href={subjectHref(pdf.subject.id, pdf.subjectUnit?.id)}
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4" />

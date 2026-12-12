@@ -10,6 +10,8 @@ import { usePdfs } from "@/hooks/api/use-pdfs"
 import { useQuiz } from "@/hooks/api/use-quizzes"
 import { useDegree } from "@/hooks/api/use-degrees"
 import { useSubject } from "@/hooks/api/use-subjects"
+import { useAuth } from "@/contexts/auth-context"
+import { subjectHref } from "@/lib/routes"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -32,18 +34,47 @@ function capitalizeFirstLetter(string: string) {
 
 // Segmentos de la URL en inglés que se muestran traducidos.
 const SEGMENT_LABELS: Record<string, string> = {
+  dashboard: "Inicio",
   subjects: "Asignaturas",
   degrees: "Grados",
   quizzes: "Cuestionarios",
   pdfs: "PDFs",
+  notifications: "Notificaciones",
+  profile: "Perfil",
+  account: "Cuenta y seguridad",
+  activity: "Actividad",
+  blog: "Blog",
+  billing: "Apoya el proyecto",
+  contact: "Contacto",
+  "contact-us": "Contáctanos",
+  "about-us": "Sobre MathTexpedia",
+  faq: "Preguntas frecuentes",
+  legal: "Legal",
+  "privacy-policy": "Política de privacidad",
+  "cookies-policy": "Política de cookies",
+  "terms-of-service": "Términos de servicio",
+  admin: "Administración",
+  comments: "Comentarios",
+  announcements: "Avisos",
+  import: "Importar",
+  attempt: "Intento",
 }
 
-type Crumb = { label: string; href: string }
+// Etiquetas que dependen de dónde cuelga el segmento.
+const PATH_LABELS: Record<string, string> = {
+  "/dashboard/profile/subjects": "Mis asignaturas",
+}
+
+// Segmentos que agrupan páginas pero no tienen página propia: se muestran sin enlace.
+const UNLINKED_PATHS = new Set(["/dashboard/contact", "/dashboard/legal"])
+
+type Crumb = { label: string; href?: string }
 
 // Los PDFs y cuestionarios cuelgan de una asignatura, así que su breadcrumb sigue esa jerarquía
-// (Dashboard > Asignaturas > Asignatura > PDF) en lugar de la URL (/pdfs/12). Los hooks
+// (Inicio > Asignaturas > Asignatura > PDF) en lugar de la URL (/pdfs/12). Los hooks
 // comparten caché con las propias pantallas, así que no suman peticiones salvo la primera vez.
 function useCrumbs(pathSegments: string[]): Crumb[] {
+  const { isAuthenticated } = useAuth()
   const idAfter = (parent: string) => {
     const i = pathSegments.indexOf(parent)
     const raw = i >= 0 ? pathSegments[i + 1] : undefined
@@ -60,39 +91,55 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
   const subject = useSubject(subjectId)
   const degree = useDegree(degreeId)
   const pdfs = usePdfs(pdfId != null)
-  // En admin (editor de cuestionario) el breadcrumb sigue la URL, pero con el nombre en vez del id.
-  const quiz = useQuiz(isAdmin ? idAfter("quizzes") : quizId)
+  // GET /quiz/{id} exige sesión, igual que en las páginas. En admin (editor de cuestionario)
+  // el breadcrumb sigue la URL, pero con el nombre en vez del id.
+  const quiz = useQuiz(isAuthenticated ? (isAdmin ? idAfter("quizzes") : quizId) : null)
   const pdf = pdfs.data?.find((p) => p.id === pdfId)
 
-  const byUrl = (labelOf: (segment: string, index: number) => string): Crumb[] =>
-    pathSegments.map((segment, index) => ({
-      label: labelOf(decodeURIComponent(segment), index),
-      href: `/${pathSegments.slice(0, index + 1).join("/")}`,
-    }))
-  const entityName = (segment: string, index: number) => {
+  const hrefAt = (index: number) => `/${pathSegments.slice(0, index + 1).join("/")}`
+  const segmentLabel = (segment: string, index: number) => {
     const parent = pathSegments[index - 1]
     const name =
       parent === "subjects" ? subject.data?.name
       : parent === "degrees" ? degree.data?.name
       : parent === "quizzes" ? quiz.data?.name
+      : parent === "blog" ? "Entrada"
       : undefined
-    return name ?? SEGMENT_LABELS[segment] ?? capitalizeFirstLetter(segment)
+    return (
+      name ??
+      PATH_LABELS[hrefAt(index)] ??
+      SEGMENT_LABELS[segment] ??
+      capitalizeFirstLetter(segment)
+    )
   }
 
-  const entity = pdfId != null ? pdf : quizId != null ? quiz.data : undefined
-  if (pdfId == null && quizId == null) return byUrl(entityName)
+  if (pdfId == null && quizId == null) {
+    return pathSegments.map((segment, index) => {
+      const href = hrefAt(index)
+      return {
+        label: segmentLabel(decodeURIComponent(segment), index),
+        href: UNLINKED_PATHS.has(href) ? undefined : href,
+      }
+    })
+  }
 
+  const entity = pdfId != null ? pdf : quiz.data
   const root = pathSegments[0]
   const crumbs: Crumb[] = [
-    { label: capitalizeFirstLetter(root), href: `/${root}` },
+    { label: SEGMENT_LABELS[root] ?? capitalizeFirstLetter(root), href: `/${root}` },
     { label: "Asignaturas", href: `/${root}/subjects` },
   ]
   if (entity?.subject?.id != null && entity.subject.name) {
-    crumbs.push({ label: entity.subject.name, href: `/${root}/subjects/${entity.subject.id}` })
+    crumbs.push({
+      label: entity.subject.name,
+      href: subjectHref(entity.subject.id, entity.subjectUnit?.id),
+    })
   }
-  const entityHref = `/${pathSegments.slice(0, 3).join("/")}`
-  crumbs.push({ label: entity?.name ?? pathSegments[2], href: entityHref })
-  if (pathSegments[3] === "attempt") crumbs.push({ label: "Intento", href: `/${pathSegments.join("/")}` })
+  crumbs.push({
+    label: entity?.name ?? (pdfId != null ? "PDF" : "Cuestionario"),
+    href: hrefAt(2),
+  })
+  if (pathSegments[3] === "attempt") crumbs.push({ label: "Intento", href: hrefAt(3) })
   return crumbs
 }
 
@@ -124,18 +171,24 @@ export function SiteHeader() {
         <Breadcrumb className="hidden sm:block">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink href="/">MathTexpedia</BreadcrumbLink>
+              <BreadcrumbLink asChild>
+                <Link href="/">MathTexpedia</Link>
+              </BreadcrumbLink>
             </BreadcrumbItem>
             <ChevronRight size={13}/>
             {crumbs.map((crumb, index) => {
               const isLast = index === crumbs.length - 1
 
               return (
-                <BreadcrumbItem key={crumb.href}>
+                <BreadcrumbItem key={index}>
                   {isLast ? (
                     <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                  ) : crumb.href ? (
+                    <BreadcrumbLink asChild>
+                      <Link href={crumb.href}>{crumb.label}</Link>
+                    </BreadcrumbLink>
                   ) : (
-                    <BreadcrumbLink href={crumb.href}>{crumb.label}</BreadcrumbLink>
+                    <span>{crumb.label}</span>
                   )}
                   {!isLast && <BreadcrumbSeparator />}
                 </BreadcrumbItem>
