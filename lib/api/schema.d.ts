@@ -899,7 +899,7 @@ export interface paths {
         };
         /**
          * Obtiene la tabla de líderes de un cuestionario por su ID
-         * @description Requiere autenticación, pero no requiere rol ADMIN
+         * @description Solo aparecen los usuarios que han elegido participar (PUT /me/leaderboard); también el propio usuario ha de haberlo hecho para verse. Requiere autenticación, pero no requiere rol ADMIN
          */
         get: operations["getLeaderboardForQuiz"];
         put?: never;
@@ -1895,6 +1895,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Apunta o quita mi participación en las clasificaciones
+         * @description Participar es voluntario: por defecto nadie aparece. Con visible=true se aparece, con el username, en la clasificación de cada cuestionario y en las ligas por asignatura; con visible=false se deja de aparecer en todas a la vez (los intentos se conservan). Devuelve el perfil actualizado (leaderboardVisible)
+         */
+        put: operations["updateLeaderboardVisibility"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/attempts/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtener preguntas para repasar mis fallos
+         * @description Preguntas que el usuario autenticado ha respondido mal en cuestionarios visibles (las no respondidas no cuentan como fallo). Con subjectId, solo las de esa asignatura; sin él, de todas. mode=MOST_FAILED (por defecto) devuelve primero las más falladas; mode=ANY_FAILED, una selección aleatoria de las falladas alguna vez. Lista vacía si no hay fallos. Para corregirlo usar POST /attempts/review
+         */
+        get: operations["getReviewQuestions"];
+        put?: never;
+        /**
+         * Corregir un repaso de fallos
+         * @description Corrige las respuestas de un repaso (entre 1 y 50 preguntas de cuestionarios visibles) con la misma nota sobre 10 que un cuestionario. No se guarda como intento, así que no cuenta para el ranking ni para las estadísticas, y id, attemptNumber y adjustedScore de la respuesta no tienen significado (0 o nulos)
+         */
+        post: operations["submitReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/{userId}/badges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Insignias, puntos y nivel de un usuario
+         * @description Mismo formato que GET /me/badges, para ver el perfil de otro usuario. Al consultarlo también se conceden las que ya cumple
+         */
+        get: operations["getBadgesOfUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subject/{subjectId}/league": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liga mensual de una asignatura
+         * @description Clasificación de los usuarios que han elegido participar (PUT /me/leaderboard). Cada usuario puntúa, por cuestionario de la asignatura, su mejor puntuación ponderada (adjustedScore) del mes y se suman; repetir el mismo cuestionario no suma. La liga se reinicia el día 1 de cada mes (hora de Madrid). Sin month, el mes en curso; los meses anteriores se pueden consultar. Los tres primeros de cada mes cerrado reciben insignias
+         */
+        get: operations["getLeague"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subject/{subjectId}/league/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mi puesto en la liga de una asignatura
+         * @description Puesto y puntos del usuario autenticado y cuándo se reinicia la liga. Si no ha elegido participar, participating es false y el resto va a nulo; si participa pero aún no tiene intentos ese mes, rank va a nulo y score es 0
+         */
+        get: operations["getMyStanding"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/badges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mis insignias, puntos y nivel
+         * @description Devuelve todo el catálogo de insignias con el progreso del usuario autenticado (valor actual de la métrica y si la tiene). Al consultarlo se conceden las que ya cumple, así que es también lo que hay que llamar para que aparezcan las nuevas
+         */
+        get: operations["getMyBadges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2493,6 +2617,8 @@ export interface components {
              * @description Cuándo se cambió la foto por última vez; nulo si no tiene. Úsalo como clave de caché de la imagen
              */
             avatarUpdatedAt?: string | null;
+            /** @description Si el usuario aparece, con su username, en las clasificaciones (cuestionarios y ligas). Por defecto false; se cambia con PUT /me/leaderboard */
+            leaderboardVisible?: boolean;
             /**
              * @description Estado del usuario
              * @example ACTIVE
@@ -3111,19 +3237,19 @@ export interface components {
         };
         PageableObject: {
             unpaged?: boolean;
-            /** Format: int64 */
-            offset?: number;
-            sort?: components["schemas"]["SortObject"];
             paged?: boolean;
             /** Format: int32 */
             pageNumber?: number;
             /** Format: int32 */
             pageSize?: number;
+            /** Format: int64 */
+            offset?: number;
+            sort?: components["schemas"]["SortObject"];
         };
         SortObject: {
             unsorted?: boolean;
-            empty?: boolean;
             sorted?: boolean;
+            empty?: boolean;
         };
         QuizAttemptDto: {
             /**
@@ -3493,6 +3619,194 @@ export interface components {
              * @description Comentarios dudosos esperando a un administrador
              */
             reviewCount?: number;
+        };
+        UpdateLeaderboardVisibilityDto: {
+            /**
+             * @description true para aparecer con tu username en las clasificaciones, false para dejar de aparecer. Para apuntarse hace falta tener username
+             * @example true
+             */
+            visible: boolean;
+        };
+        BadgeDto: {
+            /**
+             * @description Código estable de la insignia; el front lo usa para elegir icono y texto
+             * @example QUIZZES_COMPLETED_10
+             * @enum {string}
+             */
+            code?: "QUIZZES_COMPLETED_1" | "QUIZZES_COMPLETED_10" | "QUIZZES_COMPLETED_50" | "QUIZZES_COMPLETED_200" | "PERFECT_QUIZZES_1" | "PERFECT_QUIZZES_5" | "PERFECT_QUIZZES_25" | "CORRECT_ANSWERS_100" | "CORRECT_ANSWERS_500" | "CORRECT_ANSWERS_2000" | "CORRECT_ANSWERS_10000" | "BEST_STREAK_10" | "BEST_STREAK_50" | "BEST_STREAK_100" | "SUBJECTS_COMPLETED_1" | "SUBJECTS_COMPLETED_3" | "SUBJECTS_COMPLETED_10" | "PDFS_VIEWED_1" | "PDFS_VIEWED_10" | "PDFS_VIEWED_50" | "COMMENTS_PUBLISHED_1" | "COMMENTS_PUBLISHED_10" | "COMMENTS_PUBLISHED_50" | "PDF_VOTES_1" | "PDF_VOTES_10" | "PDF_VOTES_50" | "LEAGUE_PODIUMS_1" | "LEAGUE_PODIUMS_5" | "LEAGUE_WINS_1" | "LEAGUE_WINS_3" | "PROFILE_COMPLETED_1";
+            /**
+             * @description Qué se cuenta para conseguirla
+             * @example QUIZZES_COMPLETED
+             * @enum {string}
+             */
+            metric?: "QUIZZES_COMPLETED" | "PERFECT_QUIZZES" | "CORRECT_ANSWERS" | "BEST_STREAK" | "SUBJECTS_COMPLETED" | "PDFS_VIEWED" | "COMMENTS_PUBLISHED" | "PDF_VOTES" | "LEAGUE_PODIUMS" | "LEAGUE_WINS" | "PROFILE_COMPLETED";
+            /**
+             * Format: int64
+             * @description Valor de la métrica que hay que alcanzar
+             * @example 10
+             */
+            threshold?: number;
+            /**
+             * Format: int32
+             * @description Puntos de nivel que da al conseguirla
+             * @example 25
+             */
+            points?: number;
+            /**
+             * Format: int64
+             * @description Valor actual de la métrica del usuario, sin tope (puede superar el umbral)
+             * @example 7
+             */
+            current?: number;
+            /** @description Si el usuario ya la tiene */
+            unlocked?: boolean;
+            /**
+             * Format: date-time
+             * @description Cuándo se detectó que la conseguía; nulo si no la tiene. Las que cumplían los requisitos antes de existir el sistema llevan la fecha de la primera consulta
+             */
+            unlockedAt?: string | null;
+        };
+        UserBadgesDto: {
+            /**
+             * Format: int64
+             * @description Identificador interno del usuario
+             * @example 42
+             */
+            userId?: number;
+            /**
+             * Format: int32
+             * @description Nivel del usuario, a partir de 1: 1 + puntos / pointsPerLevel
+             * @example 3
+             */
+            level?: number;
+            /**
+             * Format: int32
+             * @description Suma de los puntos de las insignias conseguidas
+             * @example 135
+             */
+            points?: number;
+            /**
+             * Format: int32
+             * @description Puntos que da cada nivel
+             * @example 50
+             */
+            pointsPerLevel?: number;
+            /**
+             * Format: int32
+             * @description Puntos que faltan para el siguiente nivel
+             * @example 15
+             */
+            pointsToNextLevel?: number;
+            /**
+             * Format: int32
+             * @description Insignias conseguidas
+             */
+            unlockedCount?: number;
+            /**
+             * Format: int32
+             * @description Insignias del catálogo
+             */
+            totalCount?: number;
+            /** @description Todas las insignias del catálogo (conseguidas o no), en el orden del catálogo */
+            badges?: components["schemas"]["BadgeDto"][];
+        };
+        LeagueEntryDto: {
+            /**
+             * Format: int64
+             * @description Identificador interno del usuario; sirve para pedir su foto en GET /users/{id}/avatar
+             */
+            userId?: number;
+            /**
+             * @description Nombre público (username) del usuario
+             * @example ada_lovelace
+             */
+            username?: string;
+            /** @description Si el usuario tiene foto de perfil */
+            hasAvatar?: boolean;
+            /**
+             * Format: date-time
+             * @description Versión de la foto (cuándo se cambió); clave de caché. Nulo si no tiene
+             */
+            avatarUpdatedAt?: string | null;
+            /**
+             * Format: double
+             * @description Puntos del mes: suma, por cuestionario de la asignatura, de la mejor puntuación ponderada (adjustedScore) del mes
+             * @example 23.5
+             */
+            score?: number;
+            /**
+             * Format: int32
+             * @description Cuestionarios distintos de la asignatura con algún intento en el mes
+             * @example 4
+             */
+            quizzesCount?: number;
+            /**
+             * Format: int32
+             * @description Puesto en la liga, desde 1. Los empates se desempatan por más cuestionarios y, después, por antigüedad de la cuenta
+             * @example 1
+             */
+            rank?: number;
+        };
+        PageLeagueEntryDto: {
+            /** Format: int32 */
+            totalPages?: number;
+            /** Format: int64 */
+            totalElements?: number;
+            /** Format: int32 */
+            size?: number;
+            content?: components["schemas"]["LeagueEntryDto"][];
+            /** Format: int32 */
+            number?: number;
+            sort?: components["schemas"]["SortObject"];
+            pageable?: components["schemas"]["PageableObject"];
+            /** Format: int32 */
+            numberOfElements?: number;
+            first?: boolean;
+            last?: boolean;
+            empty?: boolean;
+        };
+        LeagueStandingDto: {
+            /**
+             * @description Mes de la liga (yyyy-MM, hora de Madrid)
+             * @example 2026-11
+             */
+            month?: string;
+            /**
+             * Format: date-time
+             * @description Cuándo empieza el mes (inclusive)
+             */
+            startsAt?: string;
+            /**
+             * Format: date-time
+             * @description Cuándo termina el mes y se reinicia la liga (exclusive)
+             */
+            endsAt?: string;
+            /** @description Si el usuario ha elegido aparecer en las clasificaciones (PUT /me/leaderboard). Si es false, rank y score van a nulo y no aparece en la liga */
+            participating?: boolean;
+            /**
+             * Format: int32
+             * @description Puesto del usuario en la liga del mes. Nulo si no participa o aún no tiene intentos ese mes
+             * @example 3
+             */
+            rank?: number | null;
+            /**
+             * Format: double
+             * @description Puntos del usuario en el mes. Nulo si no participa
+             * @example 17.25
+             */
+            score?: number | null;
+            /**
+             * Format: int32
+             * @description Cuestionarios distintos con intento en el mes. Nulo si no participa
+             * @example 2
+             */
+            quizzesCount?: number | null;
+            /**
+             * Format: int32
+             * @description Usuarios que aparecen en la liga ese mes
+             * @example 12
+             */
+            totalParticipants?: number;
         };
     };
     responses: never;
@@ -7676,6 +7990,322 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    updateLeaderboardVisibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLeaderboardVisibilityDto"];
+            };
+        };
+        responses: {
+            /** @description Participación actualizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserAccountDto"];
+                };
+            };
+            /** @description Falta visible, o se intenta apuntarse sin tener username */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserAccountDto"];
+                };
+            };
+            /** @description No autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserAccountDto"];
+                };
+            };
+        };
+    };
+    getReviewQuestions: {
+        parameters: {
+            query?: {
+                /** @description ID de la asignatura; si se omite, se repasan los fallos de todas */
+                subjectId?: number;
+                /** @description Criterio de selección de las preguntas */
+                mode?: "MOST_FAILED" | "ANY_FAILED";
+                /** @description Máximo de preguntas (entre 1 y 50) */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Preguntas a repasar, sin la opción correcta */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuestionForAttemptDto"][];
+                };
+            };
+            /** @description Usuario no autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuestionForAttemptDto"][];
+                };
+            };
+        };
+    };
+    submitReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitQuizAttemptDto"];
+            };
+        };
+        responses: {
+            /** @description Repaso corregido */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuizAttemptResultDto"];
+                };
+            };
+            /** @description Datos de entrada inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuizAttemptResultDto"];
+                };
+            };
+            /** @description Usuario no autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuizAttemptResultDto"];
+                };
+            };
+            /** @description Alguna pregunta no existe o es de un cuestionario oculto */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuizAttemptResultDto"];
+                };
+            };
+        };
+    };
+    getBadgesOfUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Identificador interno del usuario
+                 * @example 42
+                 */
+                userId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Insignias del usuario */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserBadgesDto"];
+                };
+            };
+            /** @description Usuario no autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserBadgesDto"];
+                };
+            };
+            /** @description El usuario no existe o está inactivo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserBadgesDto"];
+                };
+            };
+        };
+    };
+    getLeague: {
+        parameters: {
+            query: {
+                /**
+                 * @description Mes de la liga (yyyy-MM). Por defecto, el mes en curso
+                 * @example 2026-11
+                 */
+                month?: string;
+                /** @description Parámetros de paginación */
+                pageable: components["schemas"]["Pageable"];
+            };
+            header?: never;
+            path: {
+                /** @description ID de la asignatura */
+                subjectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Clasificación del mes, de más a menos puntos */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageLeagueEntryDto"];
+                };
+            };
+            /** @description Mes con formato inválido o futuro */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageLeagueEntryDto"];
+                };
+            };
+            /** @description Usuario no autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageLeagueEntryDto"];
+                };
+            };
+            /** @description No existe ninguna asignatura con ese ID */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageLeagueEntryDto"];
+                };
+            };
+        };
+    };
+    getMyStanding: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Mes de la liga (yyyy-MM). Por defecto, el mes en curso
+                 * @example 2026-11
+                 */
+                month?: string;
+            };
+            header?: never;
+            path: {
+                /** @description ID de la asignatura */
+                subjectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estado del usuario en la liga */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeagueStandingDto"];
+                };
+            };
+            /** @description Mes con formato inválido o futuro */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeagueStandingDto"];
+                };
+            };
+            /** @description Usuario no autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeagueStandingDto"];
+                };
+            };
+            /** @description No existe ninguna asignatura con ese ID */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["LeagueStandingDto"];
+                };
+            };
+        };
+    };
+    getMyBadges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Insignias del usuario autenticado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserBadgesDto"];
+                };
+            };
+            /** @description Usuario no autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserBadgesDto"];
+                };
             };
         };
     };

@@ -6,6 +6,7 @@ import {
   deleteAvatar,
   getAvatar,
   getMe,
+  updateLeaderboardVisibility,
   updateMe,
   uploadAvatar,
   type UpdateUserAccountDto,
@@ -28,6 +29,24 @@ export function useUpdateMe() {
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.profile.me(), updated);
       queryClient.invalidateQueries({ queryKey: queryKeys.profile.me() });
+    },
+  });
+}
+
+// Apuntarse o salir de las clasificaciones. Cambia quién sale en las ligas y en la tabla de cada
+// cuestionario, así que se refrescan ambas (la tabla de cuestionarios cuelga de ["quizzes", id, "leaderboard"]).
+export function useUpdateLeaderboardVisibility() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (visible: boolean) => updateLeaderboardVisibility(visible),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(queryKeys.profile.me(), updated);
+      queryClient.invalidateQueries({ queryKey: queryKeys.profile.me() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.leagues.all() });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.quizzes.all(),
+        predicate: (query) => query.queryKey[2] === "leaderboard",
+      });
     },
   });
 }

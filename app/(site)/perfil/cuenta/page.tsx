@@ -3,12 +3,13 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
-import { KeyRound, LogOut, Shield } from "lucide-react"
+import { Eye, KeyRound, LogOut, Shield } from "lucide-react"
 import { SettingsRow, SettingsSection } from "@/components/settings/settings-section"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
 import { useAuth } from "@/contexts/auth-context"
-import { useMe } from "@/hooks/api/use-profile"
+import { useMe, useUpdateLeaderboardVisibility } from "@/hooks/api/use-profile"
 import { useToast } from "@/hooks/use-toast"
 import { formatDate } from "@/lib/utils"
 
@@ -25,6 +26,14 @@ export default function ProfileAccountPage() {
   const queryClient = useQueryClient()
   const [isChangingPwd, setIsChangingPwd] = useState(false)
   const { data: me } = useMe(isAuthenticated)
+  const updateVisibility = useUpdateLeaderboardVisibility()
+
+  const handleVisibilityChange = (visible: boolean) =>
+    updateVisibility.mutate(visible, {
+      onSuccess: () =>
+        toast.success(visible ? "Ya apareces en las clasificaciones." : "Ya no apareces en las clasificaciones."),
+      onError: () => toast.error("No se pudo guardar el cambio. Inténtalo de nuevo."),
+    })
 
   const handleLogout = async () => {
     try {
@@ -68,6 +77,25 @@ export default function ProfileAccountPage() {
         </SettingsRow>
         <SettingsRow label="Miembro desde">
           <span className="text-sm text-muted-foreground">{formatDate(me?.createdAt)}</span>
+        </SettingsRow>
+      </SettingsSection>
+
+      <SettingsSection title="Privacidad" icon={Eye}>
+        <SettingsRow
+          label="Aparecer en las clasificaciones"
+          description={
+            me?.username
+              ? "Se mostrará tu nombre de usuario en las ligas por asignatura y en la tabla de cada cuestionario. Si lo desactivas, dejas de aparecer en todas (tus intentos se conservan)."
+              : "Necesitas un nombre de usuario para participar: elígelo en tu perfil."
+          }
+          htmlFor="leaderboard-visible"
+        >
+          <Switch
+            id="leaderboard-visible"
+            checked={me?.leaderboardVisible ?? false}
+            disabled={!me || updateVisibility.isPending || (!me.username && !me.leaderboardVisible)}
+            onCheckedChange={handleVisibilityChange}
+          />
         </SettingsRow>
       </SettingsSection>
 

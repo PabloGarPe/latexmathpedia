@@ -102,6 +102,14 @@
     {
       "name": "Grados públicos",
       "description": "Consulta del catálogo de grados y de sus planes de estudios sin necesidad de autenticación"
+    },
+    {
+      "name": "Insignias",
+      "description": "Insignias, puntos y nivel de los usuarios. Requiere JWT, no requiere rol ADMIN"
+    },
+    {
+      "name": "Ligas",
+      "description": "Ligas mensuales por asignatura. Requiere JWT, no requiere rol ADMIN"
     }
   ],
   "paths": {
@@ -2495,7 +2503,7 @@
       "get": {
         "tags": ["Quiz"],
         "summary": "Obtiene la tabla de líderes de un cuestionario por su ID",
-        "description": "Requiere autenticación, pero no requiere rol ADMIN",
+        "description": "Solo aparecen los usuarios que han elegido participar (PUT /me/leaderboard); también el propio usuario ha de haberlo hecho para verse. Requiere autenticación, pero no requiere rol ADMIN",
         "operationId": "getLeaderboardForQuiz",
         "parameters": [
           {
@@ -4370,6 +4378,364 @@
           "404": { "description": "No existe ningún comentario con ese id" }
         }
       }
+    },
+    "/me/leaderboard": {
+      "put": {
+        "tags": ["Perfil"],
+        "summary": "Apunta o quita mi participación en las clasificaciones",
+        "description": "Participar es voluntario: por defecto nadie aparece. Con visible=true se aparece, con el username, en la clasificación de cada cuestionario y en las ligas por asignatura; con visible=false se deja de aparecer en todas a la vez (los intentos se conservan). Devuelve el perfil actualizado (leaderboardVisible)",
+        "operationId": "updateLeaderboardVisibility",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLeaderboardVisibilityDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Participación actualizada",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/UserAccountDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta visible, o se intenta apuntarse sin tener username",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/UserAccountDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/UserAccountDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attempts/review": {
+      "get": {
+        "tags": ["Quiz Attempts"],
+        "summary": "Obtener preguntas para repasar mis fallos",
+        "description": "Preguntas que el usuario autenticado ha respondido mal en cuestionarios visibles (las no respondidas no cuentan como fallo). Con subjectId, solo las de esa asignatura; sin él, de todas. mode=MOST_FAILED (por defecto) devuelve primero las más falladas; mode=ANY_FAILED, una selección aleatoria de las falladas alguna vez. Lista vacía si no hay fallos. Para corregirlo usar POST /attempts/review",
+        "operationId": "getReviewQuestions",
+        "parameters": [
+          {
+            "name": "subjectId",
+            "in": "query",
+            "description": "ID de la asignatura; si se omite, se repasan los fallos de todas",
+            "required": false,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "description": "Criterio de selección de las preguntas",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "MOST_FAILED",
+              "enum": ["MOST_FAILED", "ANY_FAILED"]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Máximo de preguntas (entre 1 y 50)",
+            "required": false,
+            "schema": { "type": "integer", "format": "int32", "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preguntas a repasar, sin la opción correcta",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionForAttemptDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Usuario no autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuestionForAttemptDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Quiz Attempts"],
+        "summary": "Corregir un repaso de fallos",
+        "description": "Corrige las respuestas de un repaso (entre 1 y 50 preguntas de cuestionarios visibles) con la misma nota sobre 10 que un cuestionario. No se guarda como intento, así que no cuenta para el ranking ni para las estadísticas, y id, attemptNumber y adjustedScore de la respuesta no tienen significado (0 o nulos)",
+        "operationId": "submitReview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SubmitQuizAttemptDto" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Repaso corregido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizAttemptResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos de entrada inválidos",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizAttemptResultDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Usuario no autenticado",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizAttemptResultDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Alguna pregunta no existe o es de un cuestionario oculto",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuizAttemptResultDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/badges": {
+      "get": {
+        "tags": ["Insignias"],
+        "summary": "Insignias, puntos y nivel de un usuario",
+        "description": "Mismo formato que GET /me/badges, para ver el perfil de otro usuario. Al consultarlo también se conceden las que ya cumple",
+        "operationId": "getBadgesOfUser",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "Identificador interno del usuario",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" },
+            "example": 42
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Insignias del usuario",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/UserBadgesDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Usuario no autenticado",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/UserBadgesDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "El usuario no existe o está inactivo",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/UserBadgesDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/subject/{subjectId}/league": {
+      "get": {
+        "tags": ["Ligas"],
+        "summary": "Liga mensual de una asignatura",
+        "description": "Clasificación de los usuarios que han elegido participar (PUT /me/leaderboard). Cada usuario puntúa, por cuestionario de la asignatura, su mejor puntuación ponderada (adjustedScore) del mes y se suman; repetir el mismo cuestionario no suma. La liga se reinicia el día 1 de cada mes (hora de Madrid). Sin month, el mes en curso; los meses anteriores se pueden consultar. Los tres primeros de cada mes cerrado reciben insignias",
+        "operationId": "getLeague",
+        "parameters": [
+          {
+            "name": "subjectId",
+            "in": "path",
+            "description": "ID de la asignatura",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "description": "Mes de la liga (yyyy-MM). Por defecto, el mes en curso",
+            "required": false,
+            "schema": { "type": "string" },
+            "example": "2026-11"
+          },
+          {
+            "name": "pageable",
+            "in": "query",
+            "description": "Parámetros de paginación",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Pageable" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Clasificación del mes, de más a menos puntos",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/PageLeagueEntryDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Mes con formato inválido o futuro",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/PageLeagueEntryDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Usuario no autenticado",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/PageLeagueEntryDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe ninguna asignatura con ese ID",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/PageLeagueEntryDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/subject/{subjectId}/league/me": {
+      "get": {
+        "tags": ["Ligas"],
+        "summary": "Mi puesto en la liga de una asignatura",
+        "description": "Puesto y puntos del usuario autenticado y cuándo se reinicia la liga. Si no ha elegido participar, participating es false y el resto va a nulo; si participa pero aún no tiene intentos ese mes, rank va a nulo y score es 0",
+        "operationId": "getMyStanding",
+        "parameters": [
+          {
+            "name": "subjectId",
+            "in": "path",
+            "description": "ID de la asignatura",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "description": "Mes de la liga (yyyy-MM). Por defecto, el mes en curso",
+            "required": false,
+            "schema": { "type": "string" },
+            "example": "2026-11"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado del usuario en la liga",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/LeagueStandingDto" }
+              }
+            }
+          },
+          "400": {
+            "description": "Mes con formato inválido o futuro",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/LeagueStandingDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Usuario no autenticado",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/LeagueStandingDto" }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe ninguna asignatura con ese ID",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/LeagueStandingDto" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/badges": {
+      "get": {
+        "tags": ["Insignias"],
+        "summary": "Mis insignias, puntos y nivel",
+        "description": "Devuelve todo el catálogo de insignias con el progreso del usuario autenticado (valor actual de la métrica y si la tiene). Al consultarlo se conceden las que ya cumple, así que es también lo que hay que llamar para que aparezcan las nuevas",
+        "operationId": "getMyBadges",
+        "responses": {
+          "200": {
+            "description": "Insignias del usuario autenticado",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/UserBadgesDto" }
+              }
+            }
+          },
+          "401": {
+            "description": "Usuario no autenticado",
+            "content": {
+              "*/*": {
+                "schema": { "$ref": "#/components/schemas/UserBadgesDto" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5175,6 +5541,10 @@
             "type": ["string", "null"],
             "format": "date-time",
             "description": "Cuándo se cambió la foto por última vez; nulo si no tiene. Úsalo como clave de caché de la imagen"
+          },
+          "leaderboardVisible": {
+            "type": "boolean",
+            "description": "Si el usuario aparece, con su username, en las clasificaciones (cuestionarios y ligas). Por defecto false; se cambia con PUT /me/leaderboard"
           },
           "status": {
             "type": "string",
@@ -6046,19 +6416,19 @@
         "type": "object",
         "properties": {
           "unpaged": { "type": "boolean" },
-          "offset": { "type": "integer", "format": "int64" },
-          "sort": { "$ref": "#/components/schemas/SortObject" },
           "paged": { "type": "boolean" },
           "pageNumber": { "type": "integer", "format": "int32" },
-          "pageSize": { "type": "integer", "format": "int32" }
+          "pageSize": { "type": "integer", "format": "int32" },
+          "offset": { "type": "integer", "format": "int64" },
+          "sort": { "$ref": "#/components/schemas/SortObject" }
         }
       },
       "SortObject": {
         "type": "object",
         "properties": {
           "unsorted": { "type": "boolean" },
-          "empty": { "type": "boolean" },
-          "sorted": { "type": "boolean" }
+          "sorted": { "type": "boolean" },
+          "empty": { "type": "boolean" }
         }
       },
       "QuizAttemptDto": {
@@ -6543,6 +6913,264 @@
             "type": "integer",
             "format": "int64",
             "description": "Comentarios dudosos esperando a un administrador"
+          }
+        }
+      },
+      "UpdateLeaderboardVisibilityDto": {
+        "type": "object",
+        "properties": {
+          "visible": {
+            "type": "boolean",
+            "description": "true para aparecer con tu username en las clasificaciones, false para dejar de aparecer. Para apuntarse hace falta tener username",
+            "example": true
+          }
+        },
+        "required": ["visible"]
+      },
+      "BadgeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Código estable de la insignia; el front lo usa para elegir icono y texto",
+            "enum": [
+              "QUIZZES_COMPLETED_1",
+              "QUIZZES_COMPLETED_10",
+              "QUIZZES_COMPLETED_50",
+              "QUIZZES_COMPLETED_200",
+              "PERFECT_QUIZZES_1",
+              "PERFECT_QUIZZES_5",
+              "PERFECT_QUIZZES_25",
+              "CORRECT_ANSWERS_100",
+              "CORRECT_ANSWERS_500",
+              "CORRECT_ANSWERS_2000",
+              "CORRECT_ANSWERS_10000",
+              "BEST_STREAK_10",
+              "BEST_STREAK_50",
+              "BEST_STREAK_100",
+              "SUBJECTS_COMPLETED_1",
+              "SUBJECTS_COMPLETED_3",
+              "SUBJECTS_COMPLETED_10",
+              "PDFS_VIEWED_1",
+              "PDFS_VIEWED_10",
+              "PDFS_VIEWED_50",
+              "COMMENTS_PUBLISHED_1",
+              "COMMENTS_PUBLISHED_10",
+              "COMMENTS_PUBLISHED_50",
+              "PDF_VOTES_1",
+              "PDF_VOTES_10",
+              "PDF_VOTES_50",
+              "LEAGUE_PODIUMS_1",
+              "LEAGUE_PODIUMS_5",
+              "LEAGUE_WINS_1",
+              "LEAGUE_WINS_3",
+              "PROFILE_COMPLETED_1"
+            ],
+            "example": "QUIZZES_COMPLETED_10"
+          },
+          "metric": {
+            "type": "string",
+            "description": "Qué se cuenta para conseguirla",
+            "enum": [
+              "QUIZZES_COMPLETED",
+              "PERFECT_QUIZZES",
+              "CORRECT_ANSWERS",
+              "BEST_STREAK",
+              "SUBJECTS_COMPLETED",
+              "PDFS_VIEWED",
+              "COMMENTS_PUBLISHED",
+              "PDF_VOTES",
+              "LEAGUE_PODIUMS",
+              "LEAGUE_WINS",
+              "PROFILE_COMPLETED"
+            ],
+            "example": "QUIZZES_COMPLETED"
+          },
+          "threshold": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Valor de la métrica que hay que alcanzar",
+            "example": 10
+          },
+          "points": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Puntos de nivel que da al conseguirla",
+            "example": 25
+          },
+          "current": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Valor actual de la métrica del usuario, sin tope (puede superar el umbral)",
+            "example": 7
+          },
+          "unlocked": {
+            "type": "boolean",
+            "description": "Si el usuario ya la tiene"
+          },
+          "unlockedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Cuándo se detectó que la conseguía; nulo si no la tiene. Las que cumplían los requisitos antes de existir el sistema llevan la fecha de la primera consulta"
+          }
+        }
+      },
+      "UserBadgesDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identificador interno del usuario",
+            "example": 42
+          },
+          "level": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Nivel del usuario, a partir de 1: 1 + puntos / pointsPerLevel",
+            "example": 3
+          },
+          "points": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Suma de los puntos de las insignias conseguidas",
+            "example": 135
+          },
+          "pointsPerLevel": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Puntos que da cada nivel",
+            "example": 50
+          },
+          "pointsToNextLevel": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Puntos que faltan para el siguiente nivel",
+            "example": 15
+          },
+          "unlockedCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Insignias conseguidas"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Insignias del catálogo"
+          },
+          "badges": {
+            "type": "array",
+            "description": "Todas las insignias del catálogo (conseguidas o no), en el orden del catálogo",
+            "items": { "$ref": "#/components/schemas/BadgeDto" }
+          }
+        }
+      },
+      "LeagueEntryDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identificador interno del usuario; sirve para pedir su foto en GET /users/{id}/avatar"
+          },
+          "username": {
+            "type": "string",
+            "description": "Nombre público (username) del usuario",
+            "example": "ada_lovelace"
+          },
+          "hasAvatar": {
+            "type": "boolean",
+            "description": "Si el usuario tiene foto de perfil"
+          },
+          "avatarUpdatedAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "Versión de la foto (cuándo se cambió); clave de caché. Nulo si no tiene"
+          },
+          "score": {
+            "type": "number",
+            "format": "double",
+            "description": "Puntos del mes: suma, por cuestionario de la asignatura, de la mejor puntuación ponderada (adjustedScore) del mes",
+            "example": 23.5
+          },
+          "quizzesCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Cuestionarios distintos de la asignatura con algún intento en el mes",
+            "example": 4
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Puesto en la liga, desde 1. Los empates se desempatan por más cuestionarios y, después, por antigüedad de la cuenta",
+            "example": 1
+          }
+        }
+      },
+      "PageLeagueEntryDto": {
+        "type": "object",
+        "properties": {
+          "totalPages": { "type": "integer", "format": "int32" },
+          "totalElements": { "type": "integer", "format": "int64" },
+          "size": { "type": "integer", "format": "int32" },
+          "content": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LeagueEntryDto" }
+          },
+          "number": { "type": "integer", "format": "int32" },
+          "sort": { "$ref": "#/components/schemas/SortObject" },
+          "pageable": { "$ref": "#/components/schemas/PageableObject" },
+          "numberOfElements": { "type": "integer", "format": "int32" },
+          "first": { "type": "boolean" },
+          "last": { "type": "boolean" },
+          "empty": { "type": "boolean" }
+        }
+      },
+      "LeagueStandingDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "Mes de la liga (yyyy-MM, hora de Madrid)",
+            "example": "2026-11"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Cuándo empieza el mes (inclusive)"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Cuándo termina el mes y se reinicia la liga (exclusive)"
+          },
+          "participating": {
+            "type": "boolean",
+            "description": "Si el usuario ha elegido aparecer en las clasificaciones (PUT /me/leaderboard). Si es false, rank y score van a nulo y no aparece en la liga"
+          },
+          "rank": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Puesto del usuario en la liga del mes. Nulo si no participa o aún no tiene intentos ese mes",
+            "example": 3
+          },
+          "score": {
+            "type": ["number", "null"],
+            "format": "double",
+            "description": "Puntos del usuario en el mes. Nulo si no participa",
+            "example": 17.25
+          },
+          "quizzesCount": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Cuestionarios distintos con intento en el mes. Nulo si no participa",
+            "example": 2
+          },
+          "totalParticipants": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Usuarios que aparecen en la liga ese mes",
+            "example": 12
           }
         }
       }

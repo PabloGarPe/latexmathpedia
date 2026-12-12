@@ -31,6 +31,14 @@ export async function updateMe(body: UpdateUserAccountDto) {
   return data;
 }
 
+// Apunta (true) o quita (false) al usuario de TODAS las clasificaciones: la de cada cuestionario y las
+// ligas. Por defecto nadie aparece. 400 si se intenta apuntarse sin username (perfil sin completar).
+export async function updateLeaderboardVisibility(visible: boolean) {
+  const { data, response } = await apiClient.PUT("/me/leaderboard", { body: { visible } });
+  if (!response.ok || !data) throw new ApiError(response.status, "No se pudo cambiar tu participación en las clasificaciones");
+  return data;
+}
+
 // multipart/form-data con la parte "file". Devuelve el perfil con hasAvatar/avatarUpdatedAt nuevos.
 export async function uploadAvatar(file: Blob, filename = "avatar.jpg") {
   const { data, response } = await apiClient.PUT("/me/avatar", {

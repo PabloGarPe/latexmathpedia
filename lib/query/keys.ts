@@ -52,6 +52,13 @@ export const queryKeys = {
     stats: (quizId: number) => ["quizzes", quizId, "stats"] as const,
     leaderboard: (quizId: number, page: number, size: number) => ["quizzes", quizId, "leaderboard", page, size] as const,
   },
+  // Ligas mensuales por asignatura (requieren sesión). `month` undefined = mes en curso.
+  leagues: {
+    all: () => ["leagues"] as const,
+    page: (subjectId: number, month: string | undefined, page: number, size: number) =>
+      ["leagues", subjectId, "page", month ?? "current", page, size] as const,
+    me: (subjectId: number, month: string | undefined) => ["leagues", subjectId, "me", month ?? "current"] as const,
+  },
   questions: {
     options: (questionId: number) => ["questions", questionId, "options"] as const,
   },
