@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
+import { ReviewButton } from "@/components/quizzes/review-button"
 import type { SubjectProgress } from "@/lib/activity"
 import { getSubjectTheme } from "@/lib/subject-theme"
 
@@ -38,8 +39,8 @@ export function SubjectProgressList({ items }: { items: SubjectProgress[] }) {
           const hex = getSubjectTheme(item.id).hex
           const text = `${item.done} de ${item.total} ${item.total === 1 ? "cuestionario hecho" : "cuestionarios hechos"}`
           return (
-            <li key={item.id} className="border-b last:border-b-0">
-              <Link href={`/asignaturas/${item.id}`} className="flex flex-col gap-2 py-3 hover:opacity-80">
+            <li key={item.id} className="flex items-center gap-3 border-b last:border-b-0">
+              <Link href={`/asignaturas/${item.id}`} className="flex min-w-0 flex-1 flex-col gap-2 py-3 hover:opacity-80">
                 <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
                   <span aria-hidden className="size-2 shrink-0 self-center rounded-full" style={{ backgroundColor: hex }} />
                   <span className="min-w-0 flex-1 basis-40 font-medium">{item.name}</span>
@@ -56,6 +57,16 @@ export function SubjectProgressList({ items }: { items: SubjectProgress[] }) {
                   />
                 </span>
               </Link>
+              {/* Fuera del enlace: un botón no puede ir dentro de un <a>. Solo si ya hay algún intento. */}
+              {item.done > 0 && (
+                <ReviewButton
+                  subjectId={item.id}
+                  subjectName={item.name}
+                  label="Repasar fallos"
+                  variant="ghost"
+                  className="shrink-0"
+                />
+              )}
             </li>
           )
         })}

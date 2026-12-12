@@ -17,10 +17,12 @@ import {
   getQuizLeaderboard,
   getQuizQuestions,
   getQuizStats,
+  getReviewQuestions,
   importQuestions,
   importQuiz,
   setQuizVisibility,
   submitQuizAttempt,
+  submitReview,
   updateQuiz,
   type CreateQuizDto,
   type QuestionExportableDto,
@@ -121,6 +123,32 @@ export function useSubmitQuizAttempt(quizId: number) {
       queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
     },
   });
+}
+
+// Preguntas de un repaso de fallos. Cada repaso pide preguntas nuevas: sin caché entre visitas
+// (`gcTime` 0) y sin refetch mientras se responde (cambiaría las preguntas bajo los pies; en
+// «al azar» saldrían otras). Para «Otro repaso» se cambia `round`.
+export function useReviewQuestions(
+  params: { subjectId: number | null; mode: "MOST_FAILED" | "ANY_FAILED"; limit: number },
+  round: number,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: queryKeys.review.questions(params.subjectId, params.mode, params.limit, round),
+    queryFn: () =>
+      getReviewQuestions({ subjectId: params.subjectId ?? undefined, mode: params.mode, limit: params.limit }),
+    enabled,
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: 1,
+  });
+}
+
+// Corregir el repaso no guarda nada en el back, así que no hay nada que invalidar.
+export function useSubmitReview() {
+  return useMutation({ mutationFn: (body: SubmitQuizAttemptDto) => submitReview(body) });
 }
 
 export function useMyAttempts(page: number, size = 10) {
