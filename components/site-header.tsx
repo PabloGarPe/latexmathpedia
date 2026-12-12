@@ -27,7 +27,7 @@ import { useSidebar } from "@/components/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { ModeToggle } from "./mode-toggle"
-import logo from "@/public/icon.png"
+import logo from "@/public/icon-sm.png"
 
 function capitalizeFirstLetter(string: string) {
   return string.charAt(0).toUpperCase() + string.slice(1);
@@ -158,6 +158,7 @@ export function SiteHeader() {
           variant="ghost"
           size="icon"
           onClick={toggleSidebar}
+          aria-label="Abrir o cerrar el menú lateral"
         >
           <SidebarIcon />
         </Button>

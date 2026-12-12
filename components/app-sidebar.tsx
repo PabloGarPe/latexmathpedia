@@ -30,7 +30,7 @@ import { useAuth } from "@/contexts/auth-context"
 import { useModerationStatus } from "@/hooks/api/use-comments"
 import { formatCompactCount } from "@/lib/utils"
 import Link from "next/link"
-import logo from '@/public/icon.png'
+import logo from '@/public/icon-sm.png'
 
 const dataSubjectsCatalog = {
   subjectsCatalog: [
