@@ -3,6 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Shield, Eye, Lock, UserCheck, Database, Mail } from "lucide-react"
 import Link from "next/link"
+import { CF_ANALYTICS_TOKEN } from "@/lib/env"
 
 export default function PrivacyPolicyPage() {
   const lastUpdated = "11 de enero de 2026"
@@ -122,6 +123,13 @@ export default function PrivacyPolicyPage() {
                   configurar tu navegador para rechazar cookies, aunque esto puede afectar la funcionalidad 
                   del sitio.
                 </p>
+                {CF_ANALYTICS_TOKEN && (
+                  <p className="text-muted-foreground mt-2">
+                    Medimos las visitas con Cloudflare Web Analytics, una herramienta que no usa cookies ni
+                    almacenamiento en tu navegador, no crea perfiles ni te identifica entre visitas: solo
+                    cuenta páginas vistas, país y tipo de dispositivo y navegador de forma agregada.
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>

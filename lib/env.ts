@@ -38,4 +38,8 @@ export const AUTH_MODE: AuthMode =
 
 // Dominio canónico del sitio (sitemap, robots, canonical, Open Graph). Sin barra final.
 // Ver Dockerfile: se inyecta en el build; por defecto, producción.
+// Token de Cloudflare Web Analytics (analítica sin cookies, #377). Sin él no se carga ningún script de
+// analítica y las páginas legales no la mencionan. El token es público (va en el HTML del beacon).
+export const CF_ANALYTICS_TOKEN = process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN || "";
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_BASE_URL || "https://mathtexpedia.es").replace(/\/+$/, "");

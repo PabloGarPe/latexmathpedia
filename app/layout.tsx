@@ -6,6 +6,7 @@ import { AuthProvider } from "@/contexts/auth-context";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { Toaster } from "react-hot-toast";
 import { AdsenseScript } from "@/components/adsense-script";
+import { AnalyticsScript } from "@/components/analytics-script";
 import { SITE_URL } from "@/lib/env";
 
 const geistSans = Geist({
@@ -141,6 +142,7 @@ export default function RootLayout({
           <QueryProvider>
             <AuthProvider>
               <AdsenseScript />
+              <AnalyticsScript />
               {children}
             </AuthProvider>
           </QueryProvider>

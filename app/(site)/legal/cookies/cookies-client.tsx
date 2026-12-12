@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Cookie, Info, Settings, Shield, CheckCircle, XCircle, Mail } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
+import { CF_ANALYTICS_TOKEN } from "@/lib/env"
 
 export default function CookiesPolicyPage() {
   const lastUpdated = "12 de diciembre de 2026"
@@ -180,8 +181,9 @@ export default function CookiesPolicyPage() {
                   <Badge variant="outline">No se usan</Badge>
                 </div>
                 <p className="text-muted-foreground">
-                  Ahora mismo no usamos cookies analíticas. Si en el futuro añadimos alguna herramienta de
-                  analítica, la indicaremos aquí antes de activarla.
+                  {CF_ANALYTICS_TOKEN
+                    ? "No usamos cookies analíticas. Para saber qué contenido se visita usamos Cloudflare Web Analytics, que no emplea cookies ni guarda nada en tu navegador, no te identifica entre visitas y solo ofrece estadísticas agregadas (páginas vistas, país y tipo de dispositivo y navegador)."
+                    : "Ahora mismo no usamos cookies analíticas. Si en el futuro añadimos alguna herramienta de analítica, la indicaremos aquí antes de activarla."}
                 </p>
               </div>
 
