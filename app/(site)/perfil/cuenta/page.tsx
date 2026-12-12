@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import { Eye, KeyRound, LogOut, Shield } from "lucide-react"
+import { SettingsPageHeader } from "@/components/settings/settings-page-header"
 import { SettingsRow, SettingsSection } from "@/components/settings/settings-section"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -14,7 +15,6 @@ import { useToast } from "@/hooks/use-toast"
 import { formatDate } from "@/lib/utils"
 
 const STATUS_LABEL: Record<string, string> = {
-  ACTIVE: "Activo",
   INACTIVE: "Inactivo",
   SUSPENDED: "Suspendido",
 }
@@ -60,21 +60,20 @@ export default function ProfileAccountPage() {
 
   return (
     <>
+      <SettingsPageHeader title="Cuenta y seguridad" description="Tu acceso, tu privacidad y tu contraseña." />
+
       <SettingsSection title="Información de la cuenta" icon={Shield}>
         <SettingsRow label="Correo electrónico" description="Con él inicias sesión.">
           <span className="text-sm text-muted-foreground">{email}</span>
         </SettingsRow>
-        <SettingsRow label="Estado">
-          {me?.status ? (
-            <Badge
-              variant={me.status === "ACTIVE" ? "default" : me.status === "SUSPENDED" ? "destructive" : "secondary"}
-            >
+        {/* Solo si la cuenta no está activa: "Activo" no aporta nada. */}
+        {me?.status && me.status !== "ACTIVE" && (
+          <SettingsRow label="Estado">
+            <Badge variant={me.status === "SUSPENDED" ? "destructive" : "secondary"}>
               {STATUS_LABEL[me.status] ?? me.status}
             </Badge>
-          ) : (
-            <span className="text-sm text-muted-foreground">-</span>
-          )}
-        </SettingsRow>
+          </SettingsRow>
+        )}
         <SettingsRow label="Miembro desde">
           <span className="text-sm text-muted-foreground">{formatDate(me?.createdAt)}</span>
         </SettingsRow>

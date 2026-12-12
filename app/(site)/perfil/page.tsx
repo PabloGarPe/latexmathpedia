@@ -1,29 +1,32 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
-import { GraduationCap, Sparkles, UserRound, X } from "lucide-react"
-import Link from "next/link"
+import { Check, Sparkles } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { AvatarSection } from "@/components/profile/avatar-section"
 import { readProfileNext } from "@/components/profile/profile-completion-guard"
-import { SettingsRow, SettingsSection } from "@/components/settings/settings-section"
+import { SettingsPageHeader } from "@/components/settings/settings-page-header"
+import { SettingsSection } from "@/components/settings/settings-section"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { CourseSubscribeButton } from "@/components/subscriptions/course-subscribe-button"
 import { Textarea } from "@/components/ui/textarea"
+import { UserAvatar } from "@/components/user-avatar"
 import { useAuth } from "@/contexts/auth-context"
-import { useDegrees } from "@/hooks/api/use-degrees"
+import { useCurriculum, useDegrees } from "@/hooks/api/use-degrees"
 import { useMe, useUpdateMe } from "@/hooks/api/use-profile"
 import { useToast } from "@/hooks/use-toast"
 import type { DegreeDto } from "@/lib/api/degrees"
 import { ApiError } from "@/lib/api/errors"
 import { PROFILE_LIMITS, USERNAME_PATTERN } from "@/lib/api/profile"
-import { curriculumHref, degreeYears, formatYear } from "@/lib/degrees"
+import { degreeYears, formatYearLong } from "@/lib/degrees"
+import { degreeShortName } from "@/lib/profile"
 
 const USERNAME_RULES =
   "De 3 a 30 caracteres: letras sin tilde, números, punto, guion y guion bajo (sin espacios)."
@@ -57,11 +60,73 @@ const emptyToNull = (value: string) => value.trim() || null
 // Radix no admite "" como valor de un SelectItem: este centinela representa "sin grado" / "sin indicar".
 const NONE = "none"
 
-// Grado y curso con los que ofrecer suscribirse justo después de guardar.
-type CourseOffer = { degreeId: number; year: number; degreeName: string }
-
 function FieldError({ message }: { message?: string }) {
   return message ? <p className="text-sm text-destructive">{message}</p> : null
+}
+
+// Etiqueta + control + ayuda/error de un campo del formulario.
+function Field({
+  id,
+  label,
+  hint,
+  error,
+  children,
+}: {
+  id: string
+  label: string
+  hint?: string
+  error?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="min-w-0 space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
+      <FieldError message={error} />
+    </div>
+  )
+}
+
+// Recuadro bajo grado y curso: cuántas asignaturas tiene el curso y el botón para suscribirse (o
+// "Suscrito ✓"). Usa el grado y el curso del formulario, no los guardados: se actualiza al cambiar
+// el selector.
+function CourseBox({ degree, year }: { degree: DegreeDto; year: number }) {
+  const curriculum = useCurriculum(degree.id, { year })
+  const count = curriculum.data?.years?.[0]?.subjects?.length
+  const course = `${formatYearLong(year)} de ${degreeShortName(degree.name ?? "")}`
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted px-3.5 py-3 text-sm">
+      <p className="min-w-60 flex-1 leading-snug">
+        {count === 0 ? (
+          <>
+            {course} todavía no tiene asignaturas. Suscríbete y te avisaremos cuando se añadan.
+          </>
+        ) : count != null ? (
+          <>
+            {course} tiene{" "}
+            <b>
+              {count} {count === 1 ? "asignatura" : "asignaturas"}
+            </b>
+            . Suscríbete y te avisaremos de lo nuevo, también de las que se añadan más adelante.
+          </>
+        ) : (
+          <>Suscríbete a {course} y te avisaremos de lo nuevo, también de las asignaturas que se añadan más adelante.</>
+        )}
+      </p>
+      {degree.id != null && (
+        <CourseSubscribeButton
+          degreeId={degree.id}
+          year={year}
+          size="default"
+          label="Suscribirme al curso"
+          subscribedLabel="Suscrito"
+          subscribedIcon={<Check className="h-4 w-4" />}
+        />
+      )}
+    </div>
+  )
 }
 
 // Datos personales y foto. El perfil se considera completo cuando hay username guardado
@@ -72,7 +137,8 @@ export default function ProfilePage() {
   const { data: me, isLoading } = useMe(isAuthenticated)
   const updateMe = useUpdateMe()
   const degreesQuery = useDegrees(isAuthenticated)
-  const [offer, setOffer] = useState<CourseOffer | null>(null)
+  // Universidad y Estudios van tras un enlace; se abren solos si ya tienen valor.
+  const [otherOpen, setOtherOpen] = useState(false)
   const router = useRouter()
   // Página de la que venía quien entra a completar el perfil (?next=). Se lee de window para no
   // obligar a envolver la página en Suspense por useSearchParams.
@@ -129,17 +195,16 @@ export default function ProfilePage() {
   const handleDegreeChange = (value: string) => {
     setValue("degreeId", value === NONE ? "" : value, { shouldDirty: true })
     setValue("currentYear", "", { shouldDirty: true })
+    // "Mi grado no está en la lista": se abren Universidad y Estudios para escribirlo.
+    if (value === NONE) setOtherOpen(true)
   }
 
   const onSubmit = async (formValues: ProfileFormValues) => {
     const degreeId = formValues.degreeId ? Number(formValues.degreeId) : null
     // El curso no se guarda sin grado (el back da 400).
     const currentYear = degreeId != null && formValues.currentYear ? Number(formValues.currentYear) : null
-    const previousDegreeId = me?.degree?.id ?? null
-    const previousYear = me?.currentYear ?? null
-    setOffer(null)
     try {
-      const updated = await updateMe.mutateAsync({
+      await updateMe.mutateAsync({
         username: formValues.username.trim(),
         firstName: emptyToNull(formValues.firstName),
         lastName: emptyToNull(formValues.lastName),
@@ -151,18 +216,9 @@ export default function ProfilePage() {
       })
       toast.success("Perfil actualizado correctamente.")
       reset(formValues)
-      // Se ofrece suscribirse al curso solo si hay grado y curso y alguno cambió: no tiene sentido
-      // repetir la oferta cada vez que se edita el nombre. Sin oferta, se vuelve a `next`; con
-      // ella, la oferta lleva su propio enlace de vuelta.
-      if (degreeId != null && currentYear != null && (degreeId !== previousDegreeId || currentYear !== previousYear)) {
-        setOffer({
-          degreeId,
-          year: currentYear,
-          degreeName: updated.degree?.name ?? selectedDegree?.name ?? "tu grado",
-        })
-      } else if (next) {
-        router.push(next)
-      }
+      // Quien venía a completar el perfil desde otra página vuelve a ella (?next=). La suscripción
+      // al curso ya no se ofrece aquí: tiene su recuadro en el propio formulario.
+      if (next) router.push(next)
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
         setError("username", { type: "server", message: "Ese nombre de usuario ya está en uso" })
@@ -178,8 +234,35 @@ export default function ProfilePage() {
     }
   }
 
+  const usernameValue = watch("username")
+  const hasSavedOther = Boolean(me?.university || me?.studies)
+  const courseYear = currentYearValue ? Number(currentYearValue) : null
+  const needsSave = isDirty || isIncomplete
+
+  // Universidad y Estudios se abren solos si ya tienen valor guardado; una vez abiertos no se
+  // cierran aunque se vacíen, para no quitar el campo mientras se escribe.
+  useEffect(() => {
+    if (hasSavedOther) setOtherOpen(true)
+  }, [hasSavedOther])
+
+  // Con cambios sin guardar, el navegador avisa antes de cerrar o recargar la pestaña.
+  useEffect(() => {
+    if (!isDirty) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ""
+    }
+    window.addEventListener("beforeunload", warn)
+    return () => window.removeEventListener("beforeunload", warn)
+  }, [isDirty])
+
   return (
     <>
+      <SettingsPageHeader
+        title="Perfil"
+        description="Tu grado y tu curso personalizan la portada y los avisos. Tu nombre y tu foto salen en tus comentarios y en los apuntes que firmas."
+      />
+
       {!isLoading && isIncomplete && (
         <Alert>
           <Sparkles className="h-4 w-4" />
@@ -191,16 +274,107 @@ export default function ProfilePage() {
         </Alert>
       )}
 
-      <AvatarSection />
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+        <SettingsSection
+          title="Tus estudios"
+          description="Lo usamos para enseñarte primero lo de tu curso."
+          className="gap-4"
+        >
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="degreeId" label="Grado" error={errors.degreeId?.message}>
+                <Select
+                  value={degreeIdValue}
+                  onValueChange={handleDegreeChange}
+                  disabled={!me || (degreesQuery.isPending && me?.degree == null)}
+                >
+                  <SelectTrigger id="degreeId" className="w-full min-w-0 *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:overflow-hidden" aria-invalid={Boolean(errors.degreeId)}>
+                    <SelectValue placeholder="Elige tu grado" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {degrees.map((degree) => (
+                      <SelectItem key={degree.id} value={String(degree.id)}>
+                        <span>{degree.name}</span>
+                        {degree.university && <span className="text-muted-foreground">· {degree.university}</span>}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value={NONE}>Mi grado no está en la lista</SelectItem>
+                  </SelectContent>
+                </Select>
+                {degreesQuery.isError && (
+                  <p className="text-sm text-muted-foreground">
+                    No se pudo cargar la lista de grados. Puedes indicar tus estudios en los campos de texto.
+                  </p>
+                )}
+              </Field>
 
-      <SettingsSection
-        title="Datos personales"
-        description="Cómo apareces en la plataforma."
-        icon={UserRound}
-      >
-        <form onSubmit={handleSubmit(onSubmit)} className="divide-y" noValidate>
-          <SettingsRow label="Nombre de usuario" htmlFor="username" description={USERNAME_RULES} stacked>
-            <div className="space-y-1.5">
+              <Field id="currentYear" label="Curso" error={errors.currentYear?.message}>
+                <Select
+                  value={currentYearValue}
+                  onValueChange={(value) =>
+                    setValue("currentYear", value === NONE ? "" : value, { shouldDirty: true })
+                  }
+                  disabled={!selectedDegree}
+                >
+                  <SelectTrigger id="currentYear" className="w-full min-w-0" aria-invalid={Boolean(errors.currentYear)}>
+                    <SelectValue placeholder="Elige tu curso" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {years.map((year) => (
+                      <SelectItem key={year} value={String(year)}>
+                        {formatYearLong(year)}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value={NONE}>Sin indicar</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
+            </div>
+
+            {selectedDegree && courseYear != null && <CourseBox degree={selectedDegree} year={courseYear} />}
+
+            {!otherOpen && (
+              <button
+                type="button"
+                aria-expanded={false}
+                onClick={() => setOtherOpen(true)}
+                className="min-h-8 cursor-pointer text-[13px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+              >
+                ¿Estudias en otra universidad o en otro grado?
+              </button>
+            )}
+            {otherOpen && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field id="university" label="Universidad" error={errors.university?.message}>
+                  <Input
+                    id="university"
+                    autoComplete="organization"
+                    placeholder="Universidad de Oviedo"
+                    aria-invalid={Boolean(errors.university)}
+                    {...register("university")}
+                  />
+                </Field>
+                <Field id="studies" label="Estudios" error={errors.studies?.message}>
+                  <Input
+                    id="studies"
+                    placeholder="Doble grado en…"
+                    aria-invalid={Boolean(errors.studies)}
+                    {...register("studies")}
+                  />
+                </Field>
+              </div>
+            )}
+          </div>
+        </SettingsSection>
+
+        <SettingsSection
+          title="Cómo te ven los demás"
+          description="En comentarios, autorías de apuntes y clasificaciones de cuestionarios."
+        >
+          <div className="space-y-5">
+            <AvatarSection />
+
+            <Field id="username" label="Nombre de usuario" hint={USERNAME_RULES} error={errors.username?.message}>
               <Input
                 id="username"
                 autoComplete="username"
@@ -209,182 +383,95 @@ export default function ProfilePage() {
                 aria-invalid={Boolean(errors.username)}
                 {...register("username")}
               />
-              <FieldError message={errors.username?.message} />
-            </div>
-          </SettingsRow>
+            </Field>
 
-          <SettingsRow label="Nombre" htmlFor="firstName" stacked>
-            <div className="space-y-1.5">
-              <Input
-                id="firstName"
-                autoComplete="given-name"
-                aria-invalid={Boolean(errors.firstName)}
-                {...register("firstName")}
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id="firstName" label="Nombre" error={errors.firstName?.message}>
+                <Input
+                  id="firstName"
+                  autoComplete="given-name"
+                  placeholder="Opcional"
+                  aria-invalid={Boolean(errors.firstName)}
+                  {...register("firstName")}
+                />
+              </Field>
+              <Field id="lastName" label="Apellidos" error={errors.lastName?.message}>
+                <Input
+                  id="lastName"
+                  autoComplete="family-name"
+                  placeholder="Opcional"
+                  aria-invalid={Boolean(errors.lastName)}
+                  {...register("lastName")}
+                />
+              </Field>
+            </div>
+
+            <Field id="bio" label="Biografía" error={errors.bio?.message}>
+              <Textarea
+                id="bio"
+                rows={3}
+                placeholder="Qué estudias, qué te gusta…"
+                aria-invalid={Boolean(errors.bio)}
+                {...register("bio")}
               />
-              <FieldError message={errors.firstName?.message} />
-            </div>
-          </SettingsRow>
+              <p
+                className={`text-right text-xs ${
+                  bioLength > PROFILE_LIMITS.bio ? "text-destructive" : "text-muted-foreground"
+                }`}
+              >
+                {bioLength}/{PROFILE_LIMITS.bio}
+              </p>
+            </Field>
 
-          <SettingsRow label="Apellidos" htmlFor="lastName" stacked>
-            <div className="space-y-1.5">
-              <Input
-                id="lastName"
-                autoComplete="family-name"
-                aria-invalid={Boolean(errors.lastName)}
-                {...register("lastName")}
-              />
-              <FieldError message={errors.lastName?.message} />
-            </div>
-          </SettingsRow>
-
-          <SettingsRow label="Biografía" htmlFor="bio" description="Cuéntanos algo sobre ti." stacked>
-            <div className="space-y-1.5">
-              <Textarea id="bio" rows={3} aria-invalid={Boolean(errors.bio)} {...register("bio")} />
-              <div className="flex items-start justify-between gap-2">
-                <FieldError message={errors.bio?.message} />
-                <span
-                  className={`ml-auto text-xs ${
-                    bioLength > PROFILE_LIMITS.bio ? "text-destructive" : "text-muted-foreground"
-                  }`}
-                >
-                  {bioLength}/{PROFILE_LIMITS.bio}
-                </span>
+            <div className="space-y-2 border-t pt-4">
+              <p className="text-xs font-medium text-muted-foreground">Así se ve en un comentario</p>
+              <div className="flex items-start gap-2.5">
+                <UserAvatar
+                  user={{ ...(me ?? {}), username: usernameValue.trim() || me?.username }}
+                  initialsLength={2}
+                  className="size-8 shrink-0 text-xs"
+                />
+                <div className="min-w-0 space-y-0.5 text-sm">
+                  <p>
+                    <b>{usernameValue.trim() || me?.username || "tu nombre"}</b>{" "}
+                    <span className="text-xs text-muted-foreground">· hace 2 horas</span>
+                  </p>
+                  <p className="text-muted-foreground">¿Alguien sabe en qué tema entra el lema de Gronwall?</p>
+                </div>
               </div>
             </div>
-          </SettingsRow>
+          </div>
+        </SettingsSection>
 
-          <SettingsRow
-            label="Grado"
-            htmlFor="degreeId"
-            description="Con tu grado te avisamos de las asignaturas nuevas y te sugerimos las de tu curso."
-            stacked
+        {needsSave && (
+          <div
+            role="region"
+            aria-label="Cambios sin guardar"
+            className="sticky bottom-4 z-10 flex flex-wrap items-center gap-3 rounded-xl bg-foreground px-4 py-3 text-background shadow-lg"
           >
-            <div className="space-y-1.5">
-              <Select
-                value={degreeIdValue || NONE}
-                onValueChange={handleDegreeChange}
-                disabled={!me || (degreesQuery.isPending && me?.degree == null)}
+            <p className="min-w-48 flex-1 text-sm">
+              {isDirty ? "Tienes cambios sin guardar" : "Guarda tu perfil para completarlo"}
+            </p>
+            {isDirty && (
+              <Button
+                type="button"
+                variant="outline"
+                className="cursor-pointer border-background/30 bg-transparent text-background hover:bg-background/10 hover:text-background"
+                onClick={() => reset(values)}
               >
-                <SelectTrigger id="degreeId" className="w-full" aria-invalid={Boolean(errors.degreeId)}>
-                  <SelectValue placeholder="Sin grado" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE}>Sin grado</SelectItem>
-                  {degrees.map((degree) => (
-                    <SelectItem key={degree.id} value={String(degree.id)}>
-                      <span>{degree.name}</span>
-                      {degree.university && <span className="text-muted-foreground">· {degree.university}</span>}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {degreesQuery.isError && (
-                <p className="text-sm text-muted-foreground">
-                  No se pudo cargar la lista de grados. Puedes indicar tus estudios en los campos de texto.
-                </p>
-              )}
-              <FieldError message={errors.degreeId?.message} />
-            </div>
-          </SettingsRow>
-
-          <SettingsRow label="Curso" htmlFor="currentYear" stacked>
-            <div className="space-y-1.5">
-              <Select
-                value={currentYearValue || NONE}
-                onValueChange={(value) =>
-                  setValue("currentYear", value === NONE ? "" : value, { shouldDirty: true })
-                }
-                disabled={!selectedDegree}
-              >
-                <SelectTrigger id="currentYear" className="w-full" aria-invalid={Boolean(errors.currentYear)}>
-                  <SelectValue placeholder="Sin indicar" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NONE}>Sin indicar</SelectItem>
-                  {years.map((year) => (
-                    <SelectItem key={year} value={String(year)}>
-                      {formatYear(year)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <FieldError message={errors.currentYear?.message} />
-            </div>
-          </SettingsRow>
-
-          <SettingsRow
-            label="Universidad"
-            htmlFor="university"
-            description="Si tu grado no aparece en la lista, escríbelo aquí."
-            stacked
-          >
-            <div className="space-y-1.5">
-              <Input
-                id="university"
-                autoComplete="organization"
-                aria-invalid={Boolean(errors.university)}
-                {...register("university")}
-              />
-              <FieldError message={errors.university?.message} />
-            </div>
-          </SettingsRow>
-
-          <SettingsRow
-            label="Estudios"
-            htmlFor="studies"
-            description="Por ejemplo, Grado en Matemáticas. Texto libre, independiente del grado de arriba."
-            stacked
-          >
-            <div className="space-y-1.5">
-              <Input id="studies" aria-invalid={Boolean(errors.studies)} {...register("studies")} />
-              <FieldError message={errors.studies?.message} />
-            </div>
-          </SettingsRow>
-
-          <div className="flex justify-end pt-4">
+                Descartar
+              </Button>
+            )}
             <Button
               type="submit"
-              className="cursor-pointer"
-              disabled={!me || isSubmitting || (!isIncomplete && !isDirty)}
+              className="cursor-pointer bg-background font-semibold text-foreground hover:bg-background/90"
+              disabled={!me || isSubmitting}
             >
               Guardar
             </Button>
           </div>
-        </form>
-      </SettingsSection>
-
-      {offer && (
-        <Alert className="pr-12">
-          <GraduationCap className="h-4 w-4" />
-          <AlertTitle className="line-clamp-none">
-            ¿Quieres suscribirte a las asignaturas de {formatYear(offer.year)} de {offer.degreeName}?
-          </AlertTitle>
-          <AlertDescription>
-            <p>Recibirás sus novedades y las tendrás a mano en la barra lateral.</p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <CourseSubscribeButton degreeId={offer.degreeId} year={offer.year} />
-              <Button asChild variant="outline" size="sm">
-                <Link href={curriculumHref(offer.degreeId, offer.year)}>Ver el plan de estudios</Link>
-              </Button>
-              {next && (
-                <Button asChild variant="ghost" size="sm">
-                  <Link href={next}>Volver a donde estabas</Link>
-                </Button>
-              )}
-            </div>
-          </AlertDescription>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="absolute right-2 top-2 h-7 w-7 cursor-pointer"
-            aria-label="Descartar"
-            onClick={() => setOffer(null)}
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </Alert>
-      )}
+        )}
+      </form>
     </>
   )
 }

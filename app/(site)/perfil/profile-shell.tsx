@@ -1,19 +1,14 @@
 "use client"
 
 import { PageContainer } from "@/components/page-shell"
+import { ProfileCard } from "@/components/settings/profile-card"
 import { ProfileNav } from "@/components/settings/profile-nav"
-import { UserAvatar } from "@/components/user-avatar"
-import { Badge } from "@/components/ui/badge"
-import { useAuth } from "@/contexts/auth-context"
-import { useMe } from "@/hooks/api/use-profile"
 import { useProtectedRoute } from "@/hooks/use-protected-route"
 
-// Marco común de las pantallas de perfil/ajustes: cabecera con la persona y navegación entre
-// secciones. Cada sección es una ruta propia bajo /perfil.
+// Marco común de las pantallas de perfil/ajustes: ficha de la persona y menú en dos grupos a la
+// izquierda (encima en móvil). Cada sección es una ruta propia bajo /perfil y lleva su `<h1>`.
 export default function ProfileShell({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, loading } = useProtectedRoute()
-  const { email, givenName, familyName } = useAuth()
-  const { data: me } = useMe(isAuthenticated)
 
   if (loading || !isAuthenticated) {
     return (
@@ -23,39 +18,14 @@ export default function ProfileShell({ children }: { children: React.ReactNode }
     )
   }
 
-  // El título es el username; sin él (perfil por completar) se usa el nombre (el del perfil o, si
-  // aún no hay, el de Keycloak), nunca el email.
-  const fullName = [me?.firstName, me?.lastName].filter(Boolean).join(" ")
-  const missingUsername = me != null && !me.username
-  const keycloakName = [givenName, familyName].filter(Boolean).join(" ")
-  const title = me?.username || fullName || keycloakName || "Tu perfil"
-
   return (
-    <PageContainer className="max-w-5xl space-y-8">
-      <div className="flex items-center gap-4">
-        <UserAvatar
-          user={me ?? {}}
-          fallbackLabel={email}
-          initialsLength={2}
-          className="h-16 w-16 text-xl"
-        />
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="truncate text-2xl font-bold tracking-tight">{me ? title : "Perfil"}</h1>
-            {missingUsername && (
-              <Badge variant="outline" className="border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                Falta el nombre de usuario
-              </Badge>
-            )}
-          </div>
-          {fullName && fullName !== title && <p className="truncate text-sm">{fullName}</p>}
-          <p className="truncate text-sm text-muted-foreground">{email}</p>
+    <PageContainer className="max-w-5xl">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[14rem_minmax(0,1fr)] md:gap-10">
+        <div className="min-w-0 space-y-4 md:space-y-5">
+          <ProfileCard />
+          <ProfileNav />
         </div>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-[13rem_minmax(0,1fr)]">
-        <ProfileNav />
-        <div className="min-w-0 space-y-6">{children}</div>
+        <div className="min-w-0 space-y-5">{children}</div>
       </div>
     </PageContainer>
   )
