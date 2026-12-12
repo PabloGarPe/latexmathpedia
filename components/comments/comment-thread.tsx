@@ -7,12 +7,19 @@ import { Skeleton } from "@/components/ui/skeleton"
 import type { CommentDto } from "@/lib/api/comments"
 import { useCommentLikes, useCommentReplies } from "@/hooks/api/use-comments"
 import { flattenPages } from "@/lib/comments"
+import { cn } from "@/lib/utils"
 import { CommentItem } from "./comment-item"
 
-// Respuestas de un hilo: línea vertical a la izquierda y sangría. Se reutiliza para el
-// comentario destacado cuando es una respuesta.
-export function ReplyIndent({ children }: { children: React.ReactNode }) {
-  return <div className="ml-4 border-l-2 border-border pl-3 sm:ml-5 sm:pl-4">{children}</div>
+// Raíz + respuestas: una línea baja desde el avatar de la raíz y las respuestas van sangradas a la
+// altura del texto. Se reutiliza para el comentario enlazado cuando es una respuesta.
+export function ThreadLayout({ root, children }: { root: React.ReactNode; children?: React.ReactNode }) {
+  return (
+    <div className="relative">
+      {children && <span aria-hidden="true" className="absolute bottom-3 left-[13px] top-9 w-0.5 rounded-full bg-border" />}
+      {root}
+      {children && <div className="ml-[38px] mt-2.5 space-y-3">{children}</div>}
+    </div>
+  )
 }
 
 // Raíz + sus respuestas, plegadas hasta que se piden. `liked` de la raíz llega del padre (que
@@ -48,28 +55,29 @@ export function CommentThread({
   if (rootId === undefined) return null
   const repliesId = `replies-${rootId}`
 
+  const toggle = (
+    <button
+      type="button"
+      aria-expanded={expanded}
+      aria-controls={repliesId}
+      className={cn(
+        "-ml-1.5 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-xs font-semibold hover:bg-muted",
+        expanded ? "text-muted-foreground" : "text-foreground",
+      )}
+      onClick={() => setExpanded((open) => !open)}
+    >
+      {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+      {expanded ? "Ocultar respuestas" : `Ver ${replyCount} ${replyCount === 1 ? "respuesta" : "respuestas"}`}
+    </button>
+  )
+
   return (
-    <div className="space-y-3">
-      <CommentItem comment={root} pdfId={pdfId} liked={rootLiked} />
-
+    <ThreadLayout root={<CommentItem comment={root} pdfId={pdfId} liked={rootLiked} />}>
       {replyCount > 0 && (
-        <ReplyIndent>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-expanded={expanded}
-            aria-controls={repliesId}
-            className="-ml-2 h-7 cursor-pointer gap-1.5 px-2 text-primary hover:text-primary"
-            onClick={() => setExpanded((open) => !open)}
-          >
-            {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-            {expanded ? "Ocultar respuestas" : `Ver ${replyCount} ${replyCount === 1 ? "respuesta" : "respuestas"}`}
-          </Button>
-
-          <div id={repliesId}>
+        <>
+          <div id={repliesId} hidden={!expanded}>
             {expanded && (
-              <div className="mt-2 space-y-4">
+              <div className="space-y-3 pb-1">
                 {isPending && (
                   <div className="space-y-3" aria-hidden="true">
                     <ReplySkeleton />
@@ -97,27 +105,28 @@ export function CommentThread({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="-ml-2 h-7 cursor-pointer px-2 text-primary hover:text-primary"
+                    className="-ml-1.5 h-7 cursor-pointer px-1.5 text-xs font-semibold"
                     disabled={isFetchingNextPage}
                     onClick={() => void fetchNextPage()}
                   >
-                    {isFetchingNextPage && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {isFetchingNextPage && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     Ver más respuestas
                   </Button>
                 )}
               </div>
             )}
           </div>
-        </ReplyIndent>
+          {toggle}
+        </>
       )}
-    </div>
+    </ThreadLayout>
   )
 }
 
 function ReplySkeleton() {
   return (
-    <div className="flex gap-3">
-      <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
+    <div className="flex gap-2.5">
+      <Skeleton className="h-6 w-6 shrink-0 rounded-full" />
       <div className="flex-1 space-y-2">
         <Skeleton className="h-3.5 w-1/3" />
         <Skeleton className="h-3 w-full" />

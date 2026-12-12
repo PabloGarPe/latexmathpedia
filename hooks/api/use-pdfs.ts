@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createPdf,
   deletePdf,
+  getMyPdfVotes,
   getMyTopPdfs,
   getPdfContent,
   getPdfs,
@@ -126,6 +127,18 @@ export function usePdfRating(pdfId: number, enabled = true) {
     queryKey: queryKeys.pdfs.rating(pdfId),
     queryFn: () => getPdfRating(pdfId),
     enabled: enabled && Number.isFinite(pdfId),
+    retry: 1,
+  });
+}
+
+// Mis votos (solo los PDFs votados) en un lote de ids.
+export function useMyPdfVotes(pdfIds: number[], enabled = true) {
+  const { isAuthenticated, email } = useAuth();
+  const idsKey = [...new Set(pdfIds)].sort((a, b) => a - b).join(",");
+  return useQuery({
+    queryKey: queryKeys.pdfs.myVotes(email, idsKey),
+    queryFn: () => getMyPdfVotes(idsKey.split(",").map(Number)),
+    enabled: enabled && isAuthenticated && idsKey !== "",
     retry: 1,
   });
 }
