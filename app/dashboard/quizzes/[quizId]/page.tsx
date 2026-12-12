@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useParams, useRouter } from "next/navigation"
+import Link from "next/link"
 import { ArrowLeft, ArrowRight, Gauge, ListChecks, Medal, Pencil, Percent, Repeat, Target, Trash } from "lucide-react"
 import { ConfirmDialog } from "@/components/admin/confirm-dialog"
 import { EditModeToggle } from "@/components/admin/edit-mode-toggle"
@@ -18,6 +19,7 @@ import { useProtectedRoute } from "@/hooks/use-protected-route"
 import { useEditMode } from "@/contexts/edit-mode-context"
 import { useDeleteQuiz, useQuiz, useQuizStats } from "@/hooks/api/use-quizzes"
 import { useToast } from "@/hooks/use-toast"
+import { subjectHref } from "@/lib/routes"
 
 function QuizStatsSection({ quizId }: { quizId: number }) {
   const { data: stats, isLoading } = useQuizStats(quizId)
@@ -126,14 +128,14 @@ export default function QuizDetailPage() {
   return (
     <PageContainer className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => router.push("/dashboard/quizzes")}
-          className="inline-flex cursor-pointer items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        <Link
+          href={quiz.subject?.id != null ? subjectHref(quiz.subject.id, quiz.subjectUnit?.id) : "/dashboard/quizzes"}
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          Cuestionarios
-        </button>
+          {quiz.subject?.name ?? "Cuestionarios"}
+          {quiz.subject?.name && quiz.subjectUnit?.name && ` · ${quiz.subjectUnit.name}`}
+        </Link>
         <EditModeToggle />
       </div>
 
