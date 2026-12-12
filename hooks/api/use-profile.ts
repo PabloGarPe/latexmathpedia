@@ -29,6 +29,8 @@ export function useUpdateMe() {
     onSuccess: (updated) => {
       queryClient.setQueryData(queryKeys.profile.me(), updated);
       queryClient.invalidateQueries({ queryKey: queryKeys.profile.me() });
+      // Completar el perfil da una insignia.
+      queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
     },
   });
 }

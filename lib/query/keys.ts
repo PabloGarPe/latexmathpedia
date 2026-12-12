@@ -64,6 +64,12 @@ export const queryKeys = {
     all: () => ["streak"] as const,
     me: () => ["streak", "me"] as const,
   },
+  // Insignias y nivel (requieren sesión). Se refrescan al entregar un cuestionario, abrir o votar un PDF.
+  badges: {
+    all: () => ["badges"] as const,
+    me: () => ["badges", "me"] as const,
+    user: (userId: number) => ["badges", "user", userId] as const,
+  },
   questions: {
     options: (questionId: number) => ["questions", questionId, "options"] as const,
   },

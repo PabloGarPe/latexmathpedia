@@ -8,6 +8,7 @@ import {
   SidebarProvider,
 } from "@/components/ui/sidebar"
 import { EditModeProvider } from "@/contexts/edit-mode-context"
+import { BadgeWatcher } from "@/components/badges/badge-watcher"
 import { ChatWidget } from "@/components/chat-widget"
 import { ProfileCompletionBanner } from "@/components/profile/profile-completion-banner"
 import { ProfileCompletionGuard } from "@/components/profile/profile-completion-guard"
@@ -27,6 +28,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <BreadcrumbLabelProvider>
         <SidebarProvider className="flex flex-col min-h-screen">
           {isAuthenticated && <ProfileCompletionGuard />}
+          {isAuthenticated && <BadgeWatcher />}
           <SiteHeader />
           <div className="flex flex-1">
             <AppSidebar />
