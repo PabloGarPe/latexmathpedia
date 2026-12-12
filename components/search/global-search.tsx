@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Button } from "@/components/ui/button"
 import { SearchResultRow } from "@/components/search/search-result-row"
 import { useGlobalSearch } from "@/hooks/use-global-search"
-import { groupByKind, SEARCH_KIND_LABELS, SEARCH_KINDS, searchHref, type SearchKind } from "@/lib/search"
+import { groupByKind, OPEN_SEARCH_EVENT, SEARCH_KIND_LABELS, SEARCH_KINDS, searchHref, type SearchKind } from "@/lib/search"
 import { cn } from "@/lib/utils"
 
 const GROUP_LIMITS: Record<SearchKind, number> = { subject: 4, pdf: 5, quiz: 5, blog: 3 }
@@ -42,6 +42,13 @@ export function GlobalSearch({ className }: { className?: string }) {
     }
     document.addEventListener("keydown", onKeyDown)
     return () => document.removeEventListener("keydown", onKeyDown)
+  }, [])
+
+  // Otros botones de la página (el buscador de la portada) lo abren con un evento.
+  useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener(OPEN_SEARCH_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_SEARCH_EVENT, onOpen)
   }, [])
 
   // Al navegar (también con el botón atrás) se cierra.

@@ -1,5 +1,9 @@
 import { normalizeForSearch } from "@/lib/pdf-search"
 
+// Evento de ventana con el que cualquier botón (el buscador grande de la portada) abre el
+// buscador global del header, que es quien tiene el estado y el atajo Ctrl K.
+export const OPEN_SEARCH_EVENT = "mathtexpedia:open-search"
+
 export type SearchKind = "subject" | "pdf" | "quiz" | "blog"
 
 export type SearchItem = {
