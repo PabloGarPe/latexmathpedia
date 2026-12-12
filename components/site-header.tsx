@@ -10,6 +10,7 @@ import { useQuiz } from "@/hooks/api/use-quizzes"
 import { useDegree } from "@/hooks/api/use-degrees"
 import { useSubject } from "@/hooks/api/use-subjects"
 import { useAuth } from "@/contexts/auth-context"
+import { useBreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
 import { subjectHref } from "@/lib/routes"
 import {
   Breadcrumb,
@@ -86,6 +87,7 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
   const quizId = isAdmin ? null : idAfter("cuestionarios")
 
   const degreeId = idAfter("grados")
+  const postTitle = useBreadcrumbLabel()
 
   const subject = useSubject(subjectId)
   const degree = useDegree(degreeId)
@@ -102,7 +104,7 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
       parent === "asignaturas" ? subject.data?.name
       : parent === "grados" ? degree.data?.name
       : parent === "cuestionarios" ? quiz.data?.name
-      : parent === "blog" ? "Entrada"
+      : parent === "blog" ? (postTitle ?? "Entrada")
       : undefined
     return (
       name ??

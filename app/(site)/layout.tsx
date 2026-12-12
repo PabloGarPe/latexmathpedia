@@ -12,6 +12,7 @@ import { ChatWidget } from "@/components/chat-widget"
 import { ProfileCompletionBanner } from "@/components/profile/profile-completion-banner"
 import { ProfileCompletionGuard } from "@/components/profile/profile-completion-guard"
 import { useAuth } from "@/contexts/auth-context"
+import { BreadcrumbLabelProvider } from "@/contexts/breadcrumb-label-context"
 
 export const iframeHeight = "800px"
 
@@ -23,6 +24,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="[--header-height:calc(--spacing(14))]">
       <EditModeProvider>
+        <BreadcrumbLabelProvider>
         <SidebarProvider className="flex flex-col min-h-screen">
           {isAuthenticated && <ProfileCompletionGuard />}
           <SiteHeader />
@@ -40,6 +42,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </SidebarInset>
           </div>
         </SidebarProvider>
+        </BreadcrumbLabelProvider>
       </EditModeProvider>
 
       <ChatWidget />
