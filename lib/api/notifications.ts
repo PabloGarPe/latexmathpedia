@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { components } from "@/lib/api/schema";
+import type { components, paths } from "@/lib/api/schema";
 import { ApiError } from "@/lib/api/errors";
 
 export type NotificationDto = components["schemas"]["NotificationDto"];
@@ -11,14 +11,28 @@ export type CreateAnnouncementDto = components["schemas"]["CreateAnnouncementDto
 // Todas las llamadas comprueban `response.ok` y no `error`: un 401/404 sin cuerpo llega con
 // `error` vacío.
 
+export type UnreadCountDto = components["schemas"]["UnreadCountDto"];
+export type NotificationCategory = NonNullable<
+  NonNullable<
+    paths["/notifications"]["get"]["parameters"]["query"]
+  >["category"]
+>;
+
+// `byCategory` (sin leer por categoría) solo viene con el backend de #168: si falta, la página no
+// ofrece filtros por categoría (un backend antiguo ignoraría `category` y devolvería todo).
 export async function getUnreadCount() {
   const { data, response } = await apiClient.GET("/notifications/unread-count");
   if (!response.ok || !data) throw new ApiError(response.status, "No se pudo cargar el contador de notificaciones");
-  return data.count ?? 0;
+  return { count: data.count ?? 0, byCategory: data.byCategory };
 }
 
 // `page` y `size` son planos en la query (no hay `pageable` anidado en este endpoint).
-export async function getNotifications(params: { unreadOnly: boolean; page: number; size: number }) {
+export async function getNotifications(params: {
+  unreadOnly: boolean;
+  category?: NotificationCategory;
+  page: number;
+  size: number;
+}) {
   const { data, response } = await apiClient.GET("/notifications", {
     params: { query: params },
   });
