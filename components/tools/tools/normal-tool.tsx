@@ -5,7 +5,7 @@ import { NumberField, SelectField } from "@/components/tools/fields"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DistributionChart } from "@/components/tools/distribution-chart"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -127,7 +127,7 @@ export function NormalTool({ initial }: ToolProps) {
                 : `Equivale a un ${formatPercent(result.probability)}`
             }
           />
-          <div className="grid gap-3 sm:grid-cols-3">
+          <StatGrid>
             {mode === "between" && a.ok && b.ok ? (
               <>
                 <Stat label="z de a" value={formatNumber(zScore(mu.value, sigma.value, a.value))} />
@@ -138,7 +138,7 @@ export function NormalTool({ initial }: ToolProps) {
             )}
             <Stat label="Media" value={formatNumber(mu.value)} />
             {mode === "between" && <Stat label="Desviación típica" value={formatNumber(sigma.value)} />}
-          </div>
+          </StatGrid>
           <DistributionChart
             data={{ kind: "continuous", curve, shade: result.shade, marker: result.marker }}
             label={`Campana de la normal N(${mu.value}; ${sigma.value}) con la zona calculada resaltada`}

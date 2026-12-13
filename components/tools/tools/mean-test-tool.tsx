@@ -5,7 +5,7 @@ import { NumberField, SelectField } from "@/components/tools/fields"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DistributionChart } from "@/components/tools/distribution-chart"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -84,12 +84,12 @@ export function MeanTestTool({ initial }: ToolProps) {
             value={result.reject ? "Se rechaza H₀" : "No se rechaza H₀"}
             detail={`p-valor = ${formatNumber(result.pValue)} ${result.reject ? "<" : "≥"} α = ${formatNumber(alpha.value)}`}
           />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <StatGrid>
             <Stat label={result.kind === "z" ? "Estadístico z" : `Estadístico t (${result.df} g. l.)`} value={formatNumber(result.statistic)} />
             <Stat label="p-valor" value={formatNumber(result.pValue)} />
             <Stat label={alternative === "two" ? "Valores críticos" : "Valor crítico"} value={alternative === "two" ? `±${formatNumber(result.critical)}` : formatNumber(result.critical)} />
             <Stat label="Error típico" value={formatNumber(result.standardError)} />
-          </div>
+          </StatGrid>
           <DistributionChart
             data={{ kind: "continuous", curve, shade: result.rejection, marker: result.statistic }}
             label={`${result.df == null ? "Normal estándar" : `t de Student con ${result.df} grados de libertad`} con la región de rechazo sombreada y el estadístico ${formatNumber(result.statistic, 4)} marcado`}

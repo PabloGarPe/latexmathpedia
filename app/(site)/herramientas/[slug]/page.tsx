@@ -1,15 +1,16 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { PageContainer } from "@/components/page-shell"
-import { RelatedContent } from "@/components/related-content"
 import { JsonLd } from "@/components/seo/json-ld"
 import { ToolExplanation } from "@/components/tools/tool-explanation"
+import { ToolContextLine } from "@/components/tools/tool-context"
 import { ToolLoader } from "@/components/tools/tool-loader"
+import { ToolStudy, type StudyResource } from "@/components/tools/tool-study"
 import { BreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
-import { getPublicQuizzes, getPublicSubjects, getSubjectPdfs } from "@/lib/api/server"
+import { getPublicQuizzes, getPublicSubjects, getSubjectPdfs, getToolUnits } from "@/lib/api/server"
 import { pageMetadata } from "@/lib/seo"
 import { breadcrumbJsonLd, webApplicationJsonLd } from "@/lib/seo/json-ld"
-import { getTool, toolHref, TOOLS } from "@/lib/tools/registry"
+import { getTool, toolHref, toolShortTitle, TOOL_CATEGORY_LABELS, TOOLS } from "@/lib/tools/registry"
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -36,19 +37,58 @@ export default async function Page({ params, searchParams }: Props) {
   const tool = getTool((await params).slug)
   if (!tool) notFound()
 
+  // Los temas donde el admin la ha vinculado (#441); si el back falla o no hay ninguno, la ficha sigue como
+  // antes: los primeros apuntes y cuestionarios de sus asignaturas.
+  const toolUnits = await getToolUnits(tool.slug).catch(() => [])
+  const unitIds = new Set(toolUnits.map((unit) => unit.subjectUnitId))
+  const subjectIds = [...new Set([...tool.subjectIds, ...toolUnits.flatMap((unit) => (unit.subjectId != null ? [unit.subjectId] : []))])]
+
   const [subjects, quizzes, pdfsBySubject] = await Promise.all([
     getPublicSubjects().catch(() => []),
     getPublicQuizzes().catch(() => []),
-    Promise.all(tool.subjectIds.map((id) => getSubjectPdfs(id).catch(() => []))),
+    Promise.all(subjectIds.map((id) => getSubjectPdfs(id).catch(() => []))),
   ])
   const subjectNames = new Map(subjects.map((subject) => [subject.id, subject.name]))
-  const linkedSubjects = tool.subjectIds.filter((id) => subjectNames.has(id))
+  const linkedSubjects = subjectIds.filter((id) => subjectNames.has(id))
+  const allPdfs = pdfsBySubject.flat().filter((pdf) => pdf.id != null)
+  const subjectQuizzes = quizzes.filter((quiz) => quiz.subject?.id != null && subjectIds.includes(quiz.subject.id))
+  // Lo de esos temas, si lo hay; si no, lo de las asignaturas (como siempre).
+  const unitPdfs = allPdfs.filter((pdf) => pdf.subjectUnit?.id != null && unitIds.has(pdf.subjectUnit.id))
+  const unitQuizzes = subjectQuizzes.filter((quiz) => quiz.subjectUnit?.id != null && unitIds.has(quiz.subjectUnit.id))
+  const relatedPdfs = unitPdfs.length > 0 ? unitPdfs.slice(0, 6) : pdfsBySubject.flatMap((pdfs) => pdfs.slice(0, 4)).filter((pdf) => pdf.id != null)
+  const relatedQuizzes = unitQuizzes.length > 0 ? unitQuizzes : subjectQuizzes.filter((quiz) => tool.subjectIds.includes(quiz.subject?.id ?? -1))
+  const MAX = 6
+  const units = toolUnits
+    .flatMap((unit) =>
+      unit.subjectUnitId != null && unit.subjectId != null && subjectNames.has(unit.subjectId)
+        ? [{ href: `/asignaturas/${unit.subjectId}?unit=${unit.subjectUnitId}`, label: unit.name ?? "Tema", subject: String(subjectNames.get(unit.subjectId)), subjectId: unit.subjectId }]
+        : [],
+    )
+    .slice(0, MAX)
+  const pdfs: StudyResource[] = relatedPdfs.slice(0, MAX).map((pdf) => ({
+    href: `/apuntes/${pdf.id}`,
+    title: pdf.name ?? "Apuntes",
+    subject: pdf.subject?.name ?? undefined,
+    subjectId: pdf.subject?.id ?? undefined,
+  }))
+  const quizRows: StudyResource[] = relatedQuizzes.slice(0, MAX).map((quiz) => ({
+    href: `/cuestionarios/${quiz.id}`,
+    title: quiz.name ?? "Cuestionario",
+    subject: quiz.subject?.name ?? undefined,
+    subjectId: quiz.subject?.id ?? undefined,
+  }))
   const names = linkedSubjects.map((id) => String(subjectNames.get(id)))
-  // Las de la misma asignatura; las utilidades generales (sin asignatura) se enlazan entre sí.
-  const otherTools = TOOLS.filter(
-    (other) =>
-      other.slug !== tool.slug && (tool.subjectIds.length === 0 ? other.subjectIds.length === 0 : other.subjectIds.some((id) => tool.subjectIds.includes(id))),
-  )
+  // Las demás de la misma área (en el orden del registro), hasta 6 y con enlace a su sección del catálogo.
+  const sameArea = TOOLS.filter((other) => other.category === tool.category)
+  const moreTools = {
+    tools: sameArea
+      .filter((other) => other.slug !== tool.slug)
+      .slice(0, MAX)
+      .map((other) => ({ slug: other.slug, title: toolShortTitle(other.title), summary: other.summary, href: toolHref(other.slug), subjectId: other.subjectIds[0] })),
+    label: TOOL_CATEGORY_LABELS[tool.category],
+    total: sameArea.length,
+    href: `/herramientas#area-${tool.category}`,
+  }
 
   return (
     <PageContainer className="space-y-10">
@@ -64,39 +104,16 @@ export default async function Page({ params, searchParams }: Props) {
       />
 
       <header className="space-y-2">
+        <ToolContextLine category={tool.category} subjects={linkedSubjects.map((id) => ({ id, name: String(subjectNames.get(id)) }))} />
         <h1 className="text-2xl font-bold">{tool.title}</h1>
-        <p className="max-w-prose text-sm text-muted-foreground">{tool.summary} Funciona en tu navegador, sin cuenta: tus datos no salen de tu dispositivo.</p>
+        <p className="max-w-prose text-sm text-muted-foreground">{tool.summary}</p>
       </header>
 
       <ToolLoader slug={tool.slug} initial={firstValues(await searchParams)} />
 
       <ToolExplanation sections={tool.sections} />
 
-      <RelatedContent
-        title="Relacionado"
-        groups={[
-          {
-            title: "Asignaturas",
-            links: linkedSubjects.map((id) => ({ href: `/asignaturas/${id}`, label: String(subjectNames.get(id)) })),
-          },
-          {
-            title: "Apuntes",
-            links: pdfsBySubject.flatMap((pdfs) => pdfs.slice(0, 4)).filter((pdf) => pdf.id != null).map((pdf) => ({
-              href: `/apuntes/${pdf.id}`,
-              label: pdf.name ?? "Apuntes",
-              hint: pdf.subject?.name ?? undefined,
-            })),
-          },
-          {
-            title: "Cuestionarios",
-            links: quizzes
-              .filter((quiz) => quiz.subject?.id != null && tool.subjectIds.includes(quiz.subject.id))
-              .slice(0, 6)
-              .map((quiz) => ({ href: `/cuestionarios/${quiz.id}`, label: quiz.name ?? "Cuestionario", hint: quiz.subject?.name ?? undefined })),
-          },
-          { title: "Otras herramientas", links: otherTools.map((other) => ({ href: toolHref(other.slug), label: other.title })) },
-        ]}
-      />
+      <ToolStudy units={units} pdfs={pdfs} quizzes={quizRows} moreTools={moreTools} />
     </PageContainer>
   )
 }

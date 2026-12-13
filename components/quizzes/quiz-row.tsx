@@ -32,6 +32,7 @@ export function QuizRow({
       state={status ? ((mine?.count ?? 0) > 0 ? "done" : "todo") : undefined}
       meta={meta || undefined}
       hidden={quiz.visible === false}
+      keywords={quiz.keywords}
       actions={actions}
       trailing={
         mine?.best != null ? (

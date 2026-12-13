@@ -5,7 +5,7 @@ import { NumberField, SelectField } from "@/components/tools/fields"
 import { DistributionChart } from "@/components/tools/distribution-chart"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { formatNumber, formatPercent, texNumber } from "@/lib/tools/format"
 import { probabilityBetween, type Continuous } from "@/lib/tools/stats/continuous"
@@ -137,11 +137,11 @@ export function ContinuousResults({
         value={formatNumber(result.value)}
         detail={mode === "quantile" ? `Deja un ${formatPercent(result.probability)} a su izquierda` : `Equivale a un ${formatPercent(result.probability)}`}
       />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatGrid>
         <Stat label="Media" value={distribution.mean == null ? "no existe" : formatNumber(distribution.mean)} />
         <Stat label="Varianza" value={distribution.variance == null ? "no existe" : formatNumber(distribution.variance)} />
         <Stat label="Desviación típica" value={distribution.variance == null ? "no existe" : formatNumber(Math.sqrt(distribution.variance))} />
-      </div>
+      </StatGrid>
       <DistributionChart data={{ kind: "continuous", curve, shade: result.shade, marker: result.marker }} label={chartLabel} />
       <Steps>
         {result.lines.map((line, index) => (

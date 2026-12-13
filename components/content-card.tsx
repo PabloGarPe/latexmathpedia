@@ -21,6 +21,7 @@ export function ContentCard({ item, actions }: { item: ContentItem; actions?: Re
           authors={formatPdfAuthors(item.data.authors)}
           viewCount={item.data.viewCount}
           rating={item.data.rating}
+          keywords={item.data.keywords}
           actions={actions}
         />
       )}

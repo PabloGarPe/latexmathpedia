@@ -4,7 +4,7 @@ import { useMemo } from "react"
 import { TextAreaField, TextField } from "@/components/tools/fields"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
@@ -68,11 +68,11 @@ export function AutomataTool({ initial }: ToolProps) {
               ({automaton.value.alphabet.join(", ")}): sin transición, la lectura se queda sin estados.
             </p>
           )}
-          <div className="grid gap-3 sm:grid-cols-3">
+          <StatGrid>
             <Stat label="Tipo" value={kind(automaton.value)} />
             <Stat label="Estados" value={String(automaton.value.states.length)} />
             <Stat label="Alfabeto" value={`{${automaton.value.alphabet.join(", ")}}`} />
-          </div>
+          </StatGrid>
           <DataTable
             caption={automaton.value.hasEpsilon ? "Lectura paso a paso (el primer paso incluye la clausura-ε del estado inicial)" : "Lectura paso a paso"}
             columns={["Paso", "Símbolo leído", "Estados activos"]}

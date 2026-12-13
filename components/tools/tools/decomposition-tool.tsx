@@ -85,16 +85,14 @@ function Results({ a, method }: { a: Real; method: "lu" | "cholesky" | "qr" }) {
   }
   const { l, u, permutation, swaps, singular } = luDecomposition(a)
   const p = permutation.map((row) => permutation.map((_, j) => (j === row ? 1 : 0)))
-  const product = u.reduce((value, row, i) => value * row[i], swaps % 2 ? -1 : 1)
   return (
     <>
       <ResultCard label="Descomposición LU" value="P·A = L·U" detail={`${swaps === 0 ? "Sin intercambios de filas" : `${swaps} ${swaps === 1 ? "intercambio" : "intercambios"} de filas`}${singular ? " · A es singular" : ""}.`} />
       <MathBlock tex={`P=${realMatrixTex(p)}`} />
       <MathBlock tex={`L=${realMatrixTex(l)}`} />
       <MathBlock tex={`U=${realMatrixTex(u)}`} />
-      <Steps title="Cómo se usa">
+      <Steps title="Cómo se calcula">
         <p>En cada columna se sube como pivote la entrada de mayor valor absoluto y se anulan las de debajo; los multiplicadores forman L.</p>
-        <MathBlock tex={`Ax=b\\iff Ly=Pb,\\ Ux=y\\qquad\\det A=(-1)^{${swaps}}\\prod u_{ii}=${String(Number((singular ? 0 : product).toPrecision(6))).replace(".", "{,}")}`} />
       </Steps>
     </>
   )

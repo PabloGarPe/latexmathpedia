@@ -5,7 +5,7 @@ import { NumberField, SelectField } from "@/components/tools/fields"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { IntervalBar } from "@/components/tools/interval-bar"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -87,11 +87,11 @@ function Result({ result, method, n, level }: { result: ProportionInterval; meth
           El intervalo se salía de [0, 1] y se ha recortado a ese rango.
         </p>
       )}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatGrid>
         <Stat label="Proporción muestral (p̂)" value={formatNumber(result.proportion)} />
         <Stat label="Valor crítico z" value={formatNumber(result.z)} />
         <Stat label={method === "wald" ? "Margen de error" : "Margen de error (Wilson)"} value={formatNumber(chosen.margin)} />
-      </div>
+      </StatGrid>
       <Stat
         label={method === "wald" ? "El mismo cálculo con Wilson" : "El mismo cálculo con la aproximación normal"}
         value={`(${formatNumber(other.lower)} ; ${formatNumber(other.upper)})`}

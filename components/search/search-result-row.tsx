@@ -1,4 +1,5 @@
 import { BookOpen, FileText, ListChecks, Newspaper, Wrench, type LucideIcon } from "lucide-react"
+import { useAuth } from "@/contexts/auth-context"
 import type { SearchKind, SearchResult } from "@/lib/search"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
@@ -31,7 +32,10 @@ export function Highlight({ text, ranges }: { text: string; ranges: [number, num
 
 // Contenido de una fila de resultado (icono con el color de la asignatura, título y contexto).
 // El contenedor (item de la paleta o enlace) lo pone quien la usa.
+// Si el resultado ha entrado por una palabra clave, al admin (y solo a él) se le dice cuál, para revisar
+// qué tiene puesto.
 export function SearchResultRow({ result }: { result: SearchResult }) {
+  const { isAdmin } = useAuth()
   const Icon = SEARCH_KIND_ICONS[result.kind]
   const theme = result.subjectId != null ? getSubjectTheme(result.subjectId) : null
   return (
@@ -50,6 +54,11 @@ export function SearchResultRow({ result }: { result: SearchResult }) {
         </span>
         {result.context && (
           <span className="block truncate text-xs text-muted-foreground">{result.context}</span>
+        )}
+        {isAdmin && result.viaKeywords.length > 0 && (
+          <span className="block truncate text-xs text-muted-foreground/80">
+            por palabra clave: {result.viaKeywords.join(", ")}
+          </span>
         )}
       </span>
     </>

@@ -5,7 +5,7 @@ import { NumberField, SelectField } from "@/components/tools/fields"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DistributionChart } from "@/components/tools/distribution-chart"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -99,10 +99,10 @@ export function StudentTool({ initial }: ToolProps) {
                 : `Equivale a un ${formatPercent(result.probability)}`
             }
           />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <StatGrid>
             <Stat label="Grados de libertad" value={String(df.value)} />
             <Stat label="Varianza de la t" value={df.value > 2 ? formatNumber(df.value / (df.value - 2)) : "no existe (ν ≤ 2)"} />
-          </div>
+          </StatGrid>
           <DistributionChart
             data={{ kind: "continuous", curve, shade: result.shade, marker: result.marker }}
             label={`Curva de la t de Student con ${df.value} grados de libertad con la zona calculada resaltada`}

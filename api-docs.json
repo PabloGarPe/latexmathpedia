@@ -90,6 +90,10 @@
       "description": "Gestión de PDFs (el contenido se obtiene en GET /public/pdf/{pdfId}/content; crear/borrar/actualizar requiere rol ADMIN)"
     },
     {
+      "name": "Herramientas públicas",
+      "description": "Dónde está colocada cada herramienta del frontend, sin necesidad de autenticación. El backend no conoce las herramientas: solo guarda los slugs que el admin vincula a cada tema"
+    },
+    {
       "name": "Option",
       "description": "Gestión de opciones de preguntas; crear/borrar/actualizar requiere rol ADMIN"
     },
@@ -357,6 +361,78 @@
         }
       }
     },
+    "/subject/unit/{id}/tools": {
+      "put": {
+        "tags": ["Subjects"],
+        "summary": "Vincula herramientas del frontend a un tema",
+        "description": "Requiere rol ADMIN. Reemplaza la lista de herramientas del tema (como placements en la asignatura): una lista vacía quita todas y el orden del array es el orden de las herramientas. El backend no conoce las herramientas, solo guarda sus slugs: no se validan contra ninguna lista, el frontend descarta los que no conozca. El 400 lleva un cuerpo { field, message } que dice qué campo falla",
+        "operationId": "setSubjectUnitTools",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID del tema",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSubjectUnitToolsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Herramientas del tema actualizadas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Slug no válido (1 a 80 caracteres: minúsculas, dígitos y guiones, sin repetidos) o más de 30 herramientas",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/FieldErrorDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "El usuario autenticado no tiene rol ADMIN",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe ningún tema con ese ID",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/subject/unit/update/{id}": {
       "put": {
         "tags": ["Subjects"],
@@ -391,7 +467,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubjectUnitDto"
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
                 }
               }
             }
@@ -401,7 +477,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubjectUnitDto"
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
                 }
               }
             }
@@ -411,7 +487,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubjectUnitDto"
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
                 }
               }
             }
@@ -421,7 +497,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubjectUnitDto"
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
                 }
               }
             }
@@ -1716,7 +1792,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubjectUnitDto"
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
                 }
               }
             }
@@ -1726,7 +1802,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubjectUnitDto"
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
                 }
               }
             }
@@ -1736,7 +1812,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubjectUnitDto"
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
                 }
               }
             }
@@ -1746,7 +1822,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubjectUnitDto"
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
                 }
               }
             }
@@ -2656,7 +2732,7 @@
       "get": {
         "tags": ["Quiz Attempts"],
         "summary": "Obtener preguntas para repasar mis fallos",
-        "description": "Preguntas que el usuario autenticado ha respondido mal en cuestionarios visibles (las no respondidas no cuentan como fallo). Con subjectId, solo las de esa asignatura; sin él, de todas. mode=MOST_FAILED (por defecto) devuelve primero las más falladas; mode=ANY_FAILED, una selección aleatoria de las falladas alguna vez. Lista vacía si no hay fallos. Para corregirlo usar POST /attempts/review",
+        "description": "Preguntas que el usuario autenticado ha respondido mal en cuestionarios visibles (las no respondidas no cuentan como fallo). Con subjectId, solo las de esa asignatura; sin él, de todas. mode=MOST_FAILED (por defecto) devuelve primero las más falladas; mode=ANY_FAILED, una selección aleatoria de las falladas alguna vez. Cada pregunta trae el cuestionario del que viene (quizId y quizName). Lista vacía si no hay fallos. Para corregirlo usar POST /attempts/review",
         "operationId": "getReviewQuestions",
         "parameters": [
           {
@@ -2700,7 +2776,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/QuestionForAttemptDto"
+                    "$ref": "#/components/schemas/ReviewQuestionDto"
                   }
                 }
               }
@@ -2713,7 +2789,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/QuestionForAttemptDto"
+                    "$ref": "#/components/schemas/ReviewQuestionDto"
                   }
                 }
               }
@@ -4091,6 +4167,41 @@
         }
       }
     },
+    "/public/tools/{slug}/units": {
+      "get": {
+        "tags": ["Herramientas públicas"],
+        "summary": "Temas en los que está una herramienta",
+        "description": "Para la ficha de la herramienta. Ordenados por asignatura y posición del tema. Lista vacía si no está en ningún tema o si el slug no existe",
+        "operationId": "getToolUnits",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "description": "Slug de la herramienta",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "distribucion-normal"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Temas de la herramienta",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ToolUnitDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/public/subject": {
       "get": {
         "tags": ["Asignaturas públicas"],
@@ -4269,6 +4380,7 @@
       "get": {
         "tags": ["Asignaturas públicas"],
         "summary": "Obtiene los temas de una asignatura",
+        "description": "Cada tema trae los slugs de sus herramientas (tools), así la ficha de la asignatura no necesita una petición por tema",
         "operationId": "getSubjectUnits",
         "parameters": [
           {
@@ -4290,7 +4402,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/SubjectUnitDto"
+                    "$ref": "#/components/schemas/SubjectUnitDetailDto"
                   }
                 }
               }
@@ -4303,7 +4415,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/SubjectUnitDto"
+                    "$ref": "#/components/schemas/SubjectUnitDetailDto"
                   }
                 }
               }
@@ -4405,7 +4517,7 @@
             "content": {
               "*/*": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubjectUnitDto"
+                  "$ref": "#/components/schemas/SubjectUnitDetailDto"
                 }
               }
             }
@@ -5424,6 +5536,16 @@
             }
           },
           {
+            "name": "category",
+            "in": "query",
+            "description": "Si se indica, solo las de esa categoría (CONTENT, PERSONAL o SYSTEM). Se combina con unreadOnly. Sin ella, todas",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["CONTENT", "PERSONAL", "SYSTEM"]
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "description": "Número de página, empezando en 0",
@@ -5457,6 +5579,16 @@
               }
             }
           },
+          "400": {
+            "description": "Categoría desconocida",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageNotificationDto"
+                }
+              }
+            }
+          },
           "401": {
             "description": "No autenticado",
             "content": {
@@ -5478,7 +5610,7 @@
         "operationId": "getUnreadCount",
         "responses": {
           "200": {
-            "description": "Número de notificaciones sin leer",
+            "description": "Número de notificaciones sin leer, en total y por categoría",
             "content": {
               "*/*": {
                 "schema": {
@@ -6521,6 +6653,14 @@
             "items": {
               "$ref": "#/components/schemas/SubjectPlacementDto"
             }
+          },
+          "keywords": {
+            "type": ["array", "null"],
+            "description": "Palabras clave de la asignatura para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En la edición, nulo conserva las actuales y una lista (también vacía) las reemplaza todas.",
+            "example": ["PyE", "Estadística"],
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": ["name"]
@@ -6547,6 +6687,13 @@
             "description": "Grados en los que está colocada la asignatura. Lista vacía si no está en ninguno",
             "items": {
               "$ref": "#/components/schemas/SubjectPlacementInfoDto"
+            }
+          },
+          "keywords": {
+            "type": "array",
+            "description": "Palabras clave de la asignatura para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene",
+            "items": {
+              "type": "string"
             }
           }
         }
@@ -6584,6 +6731,48 @@
           }
         }
       },
+      "SetSubjectUnitToolsDto": {
+        "type": "object",
+        "description": "Slugs de las herramientas del tema, en su orden",
+        "properties": {
+          "toolSlugs": {
+            "type": "array",
+            "description": "Slugs de las herramientas del tema, en el orden en que se mostrarán. Reemplaza la lista actual; una lista vacía quita todas. Obligatorio. Cada slug: de 1 a 80 caracteres, solo minúsculas, dígitos y guiones, sin repetidos. Máximo 30 por tema",
+            "example": ["distribucion-normal", "distribucion-t"],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SubjectUnitDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identificador interno del tema",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Nombre del tema"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Posición del tema dentro del orden de la asignatura"
+          },
+          "tools": {
+            "type": "array",
+            "description": "Slugs de las herramientas del frontend vinculadas al tema, en su orden. El backend no conoce las herramientas: el frontend resuelve el slug y descarta los que no conozca. Lista vacía si no tiene",
+            "example": ["distribucion-normal", "distribucion-t"],
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "UpdateSubjectUnitDto": {
         "type": "object",
         "description": "Datos para actualizar el tema",
@@ -6602,26 +6791,6 @@
           }
         },
         "required": ["name"]
-      },
-      "SubjectUnitDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "Identificador interno del tema",
-            "readOnly": true
-          },
-          "name": {
-            "type": "string",
-            "description": "Nombre del tema"
-          },
-          "position": {
-            "type": "integer",
-            "format": "int32",
-            "description": "Posición del tema dentro del orden de la asignatura"
-          }
-        }
       },
       "UpdateQuizDto": {
         "type": "object",
@@ -6657,6 +6826,14 @@
             "format": "int64",
             "description": "Identificador del tema al que pertenece el cuestionario",
             "example": 1
+          },
+          "keywords": {
+            "type": ["array", "null"],
+            "description": "Palabras clave de la cuestionario para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En la edición, nulo conserva las actuales y una lista (también vacía) las reemplaza todas.",
+            "example": ["PyE", "Estadística"],
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": ["difficulty", "name", "subjectId"]
@@ -6714,6 +6891,13 @@
             "description": "Número total de veces que se ha hecho el cuestionario (todos los usuarios; cada envío cuenta, aunque sea del mismo usuario). 0 si nadie lo ha hecho",
             "example": 128,
             "readOnly": true
+          },
+          "keywords": {
+            "type": "array",
+            "description": "Palabras clave de la cuestionario para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -6733,6 +6917,33 @@
           "description": {
             "type": "string",
             "description": "Descripción opcional de la asignatura"
+          },
+          "keywords": {
+            "type": "array",
+            "description": "Palabras clave de la asignatura para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SubjectUnitDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identificador interno del tema",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Nombre del tema"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Posición del tema dentro del orden de la asignatura"
           }
         }
       },
@@ -6926,6 +7137,14 @@
               "minLength": 1
             },
             "minItems": 1
+          },
+          "keywords": {
+            "type": ["array", "null"],
+            "description": "Palabras clave de la apunte para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En la edición, nulo conserva las actuales y una lista (también vacía) las reemplaza todas.",
+            "example": ["PyE", "Estadística"],
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": ["authorEmails", "name", "subjectId"]
@@ -7050,6 +7269,13 @@
             "format": "int32",
             "description": "Número de páginas. Nulo si el fichero no se ha podido procesar",
             "example": 12
+          },
+          "keywords": {
+            "type": "array",
+            "description": "Palabras clave de la apunte para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -7527,6 +7753,14 @@
             "items": {
               "$ref": "#/components/schemas/SubjectPlacementDto"
             }
+          },
+          "keywords": {
+            "type": ["array", "null"],
+            "description": "Palabras clave de la asignatura para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En el alta, nulo o vacío la deja sin palabras clave.",
+            "example": ["PyE", "Estadística"],
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": ["name"]
@@ -7779,6 +8013,14 @@
             "format": "int64",
             "description": "Identificador del tema al que pertenece el cuestionario",
             "example": 1
+          },
+          "keywords": {
+            "type": ["array", "null"],
+            "description": "Palabras clave de la cuestionario para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En el alta, nulo o vacío la deja sin palabras clave.",
+            "example": ["PyE", "Estadística"],
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": ["difficulty", "name", "subjectId"]
@@ -7982,6 +8224,14 @@
               "minLength": 1
             },
             "minItems": 1
+          },
+          "keywords": {
+            "type": ["array", "null"],
+            "description": "Palabras clave de la apunte para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En el alta, nulo o vacío la deja sin palabras clave.",
+            "example": ["PyE", "Estadística"],
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": ["authorEmails", "name", "subjectId"]
@@ -8031,7 +8281,7 @@
           "link": {
             "type": ["string", "null"],
             "description": "Ruta interna del front a la que llevará el aviso (debe empezar por '/'). Opcional",
-            "example": "/dashboard",
+            "example": "/asignaturas",
             "maxLength": 300,
             "minLength": 0
           },
@@ -8552,6 +8802,16 @@
       "PageableObject": {
         "type": "object",
         "properties": {
+          "unpaged": {
+            "type": "boolean"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sort": {
+            "$ref": "#/components/schemas/SortObject"
+          },
           "paged": {
             "type": "boolean"
           },
@@ -8562,29 +8822,19 @@
           "pageSize": {
             "type": "integer",
             "format": "int32"
-          },
-          "unpaged": {
-            "type": "boolean"
-          },
-          "offset": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
           }
         }
       },
       "SortObject": {
         "type": "object",
         "properties": {
-          "sorted": {
-            "type": "boolean"
-          },
           "unsorted": {
             "type": "boolean"
           },
           "empty": {
+            "type": "boolean"
+          },
+          "sorted": {
             "type": "boolean"
           }
         }
@@ -8870,6 +9120,30 @@
           }
         }
       },
+      "ToolUnitDto": {
+        "type": "object",
+        "properties": {
+          "subjectUnitId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identificador del tema en el que está la herramienta"
+          },
+          "subjectId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Identificador de la asignatura del tema"
+          },
+          "name": {
+            "type": "string",
+            "description": "Nombre del tema"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Posición del tema dentro del orden de su asignatura"
+          }
+        }
+      },
       "QuizDetailDto": {
         "type": "object",
         "properties": {
@@ -8923,6 +9197,13 @@
             "description": "Número total de veces que se ha hecho el cuestionario (todos los usuarios; cada envío cuenta, aunque sea del mismo usuario). 0 si nadie lo ha hecho",
             "example": 128,
             "readOnly": true
+          },
+          "keywords": {
+            "type": "array",
+            "description": "Palabras clave de la cuestionario para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene",
+            "items": {
+              "type": "string"
+            }
           },
           "questionCount": {
             "type": "integer",
@@ -9102,7 +9383,7 @@
           "link": {
             "type": ["string", "null"],
             "description": "Ruta interna del front a la que llevar al usuario. Solo la traen los avisos manuales; el resto se navega con resourceType y resourceId",
-            "example": "/dashboard"
+            "example": "/asignaturas"
           },
           "resourceType": {
             "type": "string",
@@ -9198,6 +9479,19 @@
             "format": "int64",
             "description": "Número de notificaciones sin leer",
             "example": 3
+          },
+          "byCategory": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Sin leer por categoría (siempre vienen las tres, con 0 si no hay). La suma coincide con count",
+            "example": {
+              "CONTENT": 2,
+              "PERSONAL": 1,
+              "SYSTEM": 0
+            }
           }
         }
       },
@@ -9446,6 +9740,43 @@
           },
           "empty": {
             "type": "boolean"
+          }
+        }
+      },
+      "ReviewQuestionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE"]
+          },
+          "position": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quizId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Id del cuestionario de origen de la pregunta",
+            "example": 12
+          },
+          "quizName": {
+            "type": "string",
+            "description": "Nombre del cuestionario de origen de la pregunta",
+            "example": "Matrices y determinantes"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionForAttemptDto"
+            }
           }
         }
       },

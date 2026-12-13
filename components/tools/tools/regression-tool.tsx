@@ -5,7 +5,7 @@ import { DataTable } from "@/components/tools/data-table"
 import { NumberField, TextAreaField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { ScatterChart } from "@/components/tools/scatter-chart"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
@@ -58,7 +58,7 @@ export function RegressionTool({ initial }: ToolProps) {
             value={`y = ${formatNumber(result.intercept)} ${result.slope < 0 ? "−" : "+"} ${formatNumber(Math.abs(result.slope))}·x`}
             detail={x0 == null ? undefined : `Predicción en x₀ = ${formatNumber(x0)}: y = ${formatNumber(result.intercept + result.slope * x0)}`}
           />
-          <div className="grid gap-3 sm:grid-cols-3">
+          <StatGrid>
             <Stat label="Correlación (r)" value={result.r == null ? "—" : formatNumber(result.r)} />
             <Stat label="Determinación (R²)" value={result.r2 == null ? "—" : formatNumber(result.r2)} />
             <Stat label="Error típico residual" value={result.standardError == null ? "—" : formatNumber(result.standardError)} />
@@ -69,7 +69,7 @@ export function RegressionTool({ initial }: ToolProps) {
                 <Stat label="p-valor" value={formatNumber(result.slopeTest.pValue)} />
               </>
             )}
-          </div>
+          </StatGrid>
           <ScatterChart
             points={points}
             slope={result.slope}
@@ -77,12 +77,6 @@ export function RegressionTool({ initial }: ToolProps) {
             prediction={x0 == null ? null : { x: x0, y: result.intercept + result.slope * x0 }}
             label={`Diagrama de dispersión de ${result.n} puntos con la recta de regresión`}
           />
-          <Steps>
-            <MathBlock tex={`n=${result.n},\\quad \\bar x=${texNumber(result.meanX)},\\quad \\bar y=${texNumber(result.meanY)}`} />
-            <MathBlock tex={`S_{xx}=\\sum(x_i-\\bar x)^2=${texNumber(result.sxx)},\\quad S_{yy}=${texNumber(result.syy)},\\quad S_{xy}=\\sum(x_i-\\bar x)(y_i-\\bar y)=${texNumber(result.sxy)}`} />
-            <MathBlock tex={`b=\\frac{S_{xy}}{S_{xx}}=${texNumber(result.slope)},\\qquad a=\\bar y-b\\,\\bar x=${texNumber(result.intercept)}`} />
-            {result.r != null && <MathBlock tex={`r=\\frac{S_{xy}}{\\sqrt{S_{xx}S_{yy}}}=${texNumber(result.r)},\\qquad R^2=${texNumber(result.r2 ?? 0)}`} />}
-          </Steps>
           <DataTable
             caption={points.length > TABLE_ROWS ? `Primeros ${TABLE_ROWS} puntos, con su predicción y su residuo` : "Cada punto con su predicción y su residuo"}
             columns={["x", "y", "ŷ", "Residuo"]}
@@ -91,6 +85,12 @@ export function RegressionTool({ initial }: ToolProps) {
               return { key: i, cells: [formatNumber(point.x), formatNumber(point.y), formatNumber(fitted), formatNumber(point.y - fitted, 4)] }
             })}
           />
+          <Steps>
+            <MathBlock tex={`n=${result.n},\\quad \\bar x=${texNumber(result.meanX)},\\quad \\bar y=${texNumber(result.meanY)}`} />
+            <MathBlock tex={`S_{xx}=\\sum(x_i-\\bar x)^2=${texNumber(result.sxx)},\\quad S_{yy}=${texNumber(result.syy)},\\quad S_{xy}=\\sum(x_i-\\bar x)(y_i-\\bar y)=${texNumber(result.sxy)}`} />
+            <MathBlock tex={`b=\\frac{S_{xy}}{S_{xx}}=${texNumber(result.slope)},\\qquad a=\\bar y-b\\,\\bar x=${texNumber(result.intercept)}`} />
+            {result.r != null && <MathBlock tex={`r=\\frac{S_{xy}}{\\sqrt{S_{xx}S_{yy}}}=${texNumber(result.r)},\\qquad R^2=${texNumber(result.r2 ?? 0)}`} />}
+          </Steps>
         </>
       ) : (
         <InvalidNotice>Corrige los datos para ver el resultado.</InvalidNotice>

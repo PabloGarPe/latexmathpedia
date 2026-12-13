@@ -31,6 +31,13 @@ import {
   topItems,
 } from "@/lib/home";
 import { siteJsonLd } from "@/lib/seo/json-ld";
+import {
+  HOME_FEATURED_TOOLS,
+  TOOL_CATEGORY_LABELS,
+  TOOLS,
+  toolShortTitle,
+  type ToolCategory,
+} from "@/lib/tools/registry";
 
 // Título y descripción de la portada vienen del layout raíz; aquí solo el canonical propio.
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -72,6 +79,18 @@ export default async function HomePage() {
     subjects.flatMap((subject) => (subject.id != null && subject.name ? [[subject.id, subject.name]] : [])),
   );
 
+  // A los componentes cliente solo llega lo mínimo de cada herramienta, no el registro (#463).
+  const homeTools = TOOLS.map((tool) => ({
+    slug: tool.slug,
+    title: toolShortTitle(tool.title),
+    category: tool.category,
+    subjectIds: tool.subjectIds,
+  }));
+  const toolAreas = (Object.keys(TOOL_CATEGORY_LABELS) as ToolCategory[]).flatMap((category) => {
+    const count = TOOLS.filter((tool) => tool.category === category).length;
+    return count > 0 ? [{ category, label: TOOL_CATEGORY_LABELS[category], count }] : [];
+  });
+
   return (
     <>
       <JsonLd data={siteJsonLd()} />
@@ -96,7 +115,13 @@ export default async function HomePage() {
           )}
         </section>
 
-        <ToolsSection subjectNameById={subjectNameById} />
+        <ToolsSection
+          tools={homeTools}
+          featured={[...HOME_FEATURED_TOOLS]}
+          areas={toolAreas}
+          total={TOOLS.length}
+          subjectNameById={subjectNameById}
+        />
         <BlogSection items={blogItems(posts, subjects, HOME_BLOG_LIMIT)} total={posts.length} />
         <CatalogLinks counts={counts} />
       </div>

@@ -7,7 +7,7 @@ import { AlertTriangle, GraduationCap, Plus } from "lucide-react"
 import { AdminMenu } from "@/components/admin/admin-menu"
 import { EditModeToggle } from "@/components/admin/edit-mode-toggle"
 import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
-import { PageContainer, PageHeader, PageIntro } from "@/components/page-shell"
+import { PageContainer, PageHeader } from "@/components/page-shell"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
 import { SubjectFolder } from "@/components/subjects/subject-folder"
 import { SubscribeButton } from "@/components/subscriptions/subscribe-button"
@@ -54,6 +54,8 @@ function SubjectsCatalog() {
   const { editing } = useEditMode()
   const { data: me, isLoading: meLoading } = useMe(isAuthenticated)
   const { data: degrees, isLoading: degreesLoading } = useDegrees()
+  // Las cifras de la cabecera son las del catálogo entero, no las del filtro (la query del servidor).
+  const { data: allSubjects } = useSubjects()
 
   // Filtros en la URL: ?degree=<id|all>&year=<n>&semester=<1|2>. Año y cuatrimestre solo
   // tienen sentido con un grado (el back responde 400 si no), así que sin grado se ignoran.
@@ -121,7 +123,11 @@ function SubjectsCatalog() {
     <PageContainer>
       <PageHeader
         title="Asignaturas"
-        description="Elige una asignatura para ver sus temas, apuntes y cuestionarios."
+        intro="Las asignaturas de los grados de Matemáticas e Informática de la Universidad de Oviedo. Cada una reúne sus temas con los apuntes en PDF, los cuestionarios y los artículos del blog; filtra por grado y curso para quedarte con las tuyas."
+        stats={[
+          { value: allSubjects?.length, one: "asignatura", many: "asignaturas" },
+          { value: degrees?.length, one: "grado", many: "grados" },
+        ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <EditModeToggle />
@@ -134,9 +140,6 @@ function SubjectsCatalog() {
           </div>
         }
       />
-      <PageIntro>
-        Aquí están las asignaturas de los grados de Matemáticas e Informática de la Universidad de Oviedo, organizadas por grado, curso y cuatrimestre. Cada una reúne sus temas con los apuntes en PDF, cuestionarios para practicar y artículos del blog. Usa los filtros para quedarte solo con las de tu grado y tu curso.
-      </PageIntro>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <Select

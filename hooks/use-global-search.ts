@@ -27,12 +27,18 @@ export function useGlobalSearch(query: string, enabled: boolean) {
 
   const items = useMemo<SearchItem[]>(() => {
     const list: SearchItem[] = []
+    // Apuntes y tests heredan las palabras clave de su asignatura (se cruzan por id con el catálogo
+    // de asignaturas; el SubjectDto embebido solo es el respaldo).
+    const subjectKeywords = new Map((subjects.data ?? []).map((subject) => [subject.id, subject.keywords]))
+    const inherited = (subject: { id?: number; keywords?: string[] } | undefined) =>
+      (subject?.id != null ? subjectKeywords.get(subject.id) : undefined) ?? subject?.keywords
     for (const subject of subjects.data ?? []) {
       if (subject.id == null) continue
       list.push({
         kind: "subject",
         key: `subject-${subject.id}`,
         title: subject.name ?? "",
+        keywords: subject.keywords,
         href: `/asignaturas/${subject.id}`,
         subjectId: subject.id,
       })
@@ -44,6 +50,8 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         key: `pdf-${pdf.id}`,
         title: pdf.name ?? "",
         context: joinContext(pdf.subject?.name, pdf.subjectUnit?.name),
+        keywords: pdf.keywords,
+        inheritedKeywords: inherited(pdf.subject),
         href: `/apuntes/${pdf.id}`,
         subjectId: pdf.subject?.id,
       })
@@ -55,6 +63,8 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         key: `quiz-${quiz.id}`,
         title: quiz.name ?? "",
         context: joinContext(quiz.subject?.name, quiz.subjectUnit?.name),
+        keywords: quiz.keywords,
+        inheritedKeywords: inherited(quiz.subject),
         href: `/cuestionarios/${quiz.id}`,
         subjectId: quiz.subject?.id,
       })
@@ -77,6 +87,7 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         key: `blog-${post.slug}`,
         title: post.title,
         context: post.tags.join(" · "),
+        keywords: post.keywords,
         href: `/blog/${post.slug}`,
       })
     }

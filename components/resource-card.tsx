@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { EyeOff } from "lucide-react"
+import { AdminKeywordChips } from "@/components/admin/keyword-chips"
 import { ResourceSheet, type ResourceKind } from "@/components/resource-sheet"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
@@ -22,6 +23,8 @@ type ResourceCardProps = {
   date?: string
   // Test oculto (solo lo ve el admin): atenuado y con «Oculto» bajo el antetítulo.
   hidden?: boolean
+  // Palabras clave del buscador (#365): solo las pinta el modo edición.
+  keywords?: string[]
   // Controles del admin (modo edición), arriba a la derecha y por encima del enlace.
   actions?: React.ReactNode
   // Barra de acción, de una línea: lo que se hace (`verb`), un dato que ocupa el resto (`fill`, se
@@ -44,6 +47,7 @@ export function ResourceCard({
   description,
   date,
   hidden,
+  keywords,
   actions,
   verb,
   fill,
@@ -79,6 +83,7 @@ export function ResourceCard({
             </Link>
           </h3>
           {description && <p className="line-clamp-1 text-[12.5px] leading-[1.4] text-muted-foreground">{description}</p>}
+          <AdminKeywordChips keywords={keywords} className="pt-0.5" />
           {date && <span className="mt-auto pt-1 text-[11.5px] text-muted-foreground">{date}</span>}
         </div>
       </div>

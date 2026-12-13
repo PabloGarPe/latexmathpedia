@@ -21,10 +21,11 @@ type PDFCardProps = {
     viewCount?: number;
     // Votos 👍/👎 del PDF. Solo se pinta el % de 👍 (nunca `score`) y a partir de MIN_VOTES_TO_SHOW votos.
     rating?: { likeCount: number; dislikeCount: number };
+    keywords?: string[];
     actions?: React.ReactNode;
 }
 
-function PDFCard({ title, href, date, description, subjectId, subjectName, subjectUnitName, authors, viewCount = 0, rating, actions }: PDFCardProps) {
+function PDFCard({ title, href, date, description, subjectId, subjectName, subjectUnitName, authors, viewCount = 0, rating, keywords, actions }: PDFCardProps) {
     const { isAuthenticated } = useAuth();
 
     const likePercent = positiveRatio(rating);
@@ -43,6 +44,7 @@ function PDFCard({ title, href, date, description, subjectId, subjectName, subje
             kicker={kicker}
             description={description}
             date={date}
+            keywords={keywords}
             actions={actions}
             verb={
                 isAuthenticated ? (

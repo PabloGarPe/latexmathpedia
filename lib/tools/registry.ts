@@ -117,10 +117,9 @@ export type ToolMeta = {
   // Frase corta para las tarjetas.
   summary: string
   category: ToolCategory
-  // Ids de asignatura del backend de producción (vacío = utilidad general). `unitIds` queda para
-  // colocarlas también en un tema concreto cuando haya temas que las pidan.
+  // Ids de asignatura del backend de producción (vacío = utilidad general). La colocación en un tema
+  // concreto no está aquí: la vincula el admin a mano y la guarda el backend por slug (#441).
   subjectIds: number[]
-  unitIds?: number[]
   // Palabras que cuentan en el buscador (Ctrl K).
   keywords: string[]
   // Última revisión (ISO): la usan el sitemap y los datos estructurados.
@@ -641,12 +640,27 @@ export const TOOLS: ToolMeta[] = [
   },
 ]
 
+// Selección fija de Inicio (#463), una por área: lo que ve quien no tiene sesión o suscripciones.
+export const HOME_FEATURED_TOOLS: ToolSlug[] = [
+  "distribucion-normal",
+  "determinante-inversa-rango",
+  "raices-de-ecuaciones",
+  "ieee-754",
+  "simulador-automatas-finitos",
+  "editor-latex",
+]
+
 export function getTool(slug: string): ToolMeta | undefined {
   return TOOLS.find((tool) => tool.slug === slug)
 }
 
 export function toolsOfSubject(subjectId: number): ToolMeta[] {
   return TOOLS.filter((tool) => tool.subjectIds.includes(subjectId))
+}
+
+// Título corto para listas y filas: sin «Calculadora de la / del / de» y con la inicial en mayúscula.
+export function toolShortTitle(title: string) {
+  return title.replace(/^Calculadora (?:del |de la |de el |de )/, "").replace(/^./, (c) => c.toUpperCase())
 }
 
 export function toolHref(slug: string) {

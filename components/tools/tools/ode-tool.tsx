@@ -7,7 +7,7 @@ import { DirectionField, type Curve } from "@/components/tools/direction-field"
 import { NumberField, SelectField, TextField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -114,9 +114,9 @@ function Results({
 
   return (
     <>
-      <MathBlock tex={`y'=${tex},\\qquad y(${texNumber(x0)})=${texNumber(y0)}`} />
       {exact != null && !exactFits && <p className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-sm">La solución exacta escrita no cumple y(x₀) = y₀: se usa como referencia un RK4 muy fino.</p>}
       <ResultCard
+        statement={<MathBlock tex={`y'=${tex},\\qquad y(${texNumber(x0)})=${texNumber(y0)}`} />}
         label={`y(${formatNumber(xEnd)}) con ${chosen.label} y ${n} pasos`}
         value={chosen.end == null ? "La solución se escapa" : formatNumber(chosen.end, 10)}
         detail={chosen.end == null || !Number.isFinite(reference) ? undefined : `Error ≈ ${formatNumber(Math.abs(chosen.end - reference), 3)}`}
@@ -126,10 +126,10 @@ function Results({
           Ni un RK4 muy fino consigue llegar a x = {formatNumber(xEnd)}: lo más probable es que la solución se dispare antes y no exista en todo el intervalo. Los valores de abajo no son fiables; prueba con un extremo más cercano.
         </p>
       )}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <StatGrid>
         <Stat label="Tamaño de paso h" value={formatNumber(chosen.h)} />
         <Stat label={exactFits ? "Valor exacto" : "Referencia (RK4 fino)"} value={Number.isFinite(reference) ? formatNumber(reference, 10) : "—"} />
-      </div>
+      </StatGrid>
       <DirectionField field={f} curves={curves} label="Campo de direcciones con las soluciones aproximadas" />
       <DataTable
         caption="Valor en el extremo, error y orden observado al dividir el paso por dos"

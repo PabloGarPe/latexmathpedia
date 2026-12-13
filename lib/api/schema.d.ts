@@ -64,6 +64,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/subject/unit/{id}/tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Vincula herramientas del frontend a un tema
+         * @description Requiere rol ADMIN. Reemplaza la lista de herramientas del tema (como placements en la asignatura): una lista vacía quita todas y el orden del array es el orden de las herramientas. El backend no conoce las herramientas, solo guarda sus slugs: no se validan contra ninguna lista, el frontend descarta los que no conozca. El 400 lleva un cuerpo { field, message } que dice qué campo falla
+         */
+        put: operations["setSubjectUnitTools"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/subject/unit/update/{id}": {
         parameters: {
             query?: never;
@@ -685,7 +705,7 @@ export interface paths {
         };
         /**
          * Obtener preguntas para repasar mis fallos
-         * @description Preguntas que el usuario autenticado ha respondido mal en cuestionarios visibles (las no respondidas no cuentan como fallo). Con subjectId, solo las de esa asignatura; sin él, de todas. mode=MOST_FAILED (por defecto) devuelve primero las más falladas; mode=ANY_FAILED, una selección aleatoria de las falladas alguna vez. Lista vacía si no hay fallos. Para corregirlo usar POST /attempts/review
+         * @description Preguntas que el usuario autenticado ha respondido mal en cuestionarios visibles (las no respondidas no cuentan como fallo). Con subjectId, solo las de esa asignatura; sin él, de todas. mode=MOST_FAILED (por defecto) devuelve primero las más falladas; mode=ANY_FAILED, una selección aleatoria de las falladas alguna vez. Cada pregunta trae el cuestionario del que viene (quizId y quizName). Lista vacía si no hay fallos. Para corregirlo usar POST /attempts/review
          */
         get: operations["getReviewQuestions"];
         put?: never;
@@ -1194,6 +1214,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/tools/{slug}/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Temas en los que está una herramienta
+         * @description Para la ficha de la herramienta. Ordenados por asignatura y posición del tema. Lista vacía si no está en ningún tema o si el slug no existe
+         */
+        get: operations["getToolUnits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/subject": {
         parameters: {
             query?: never;
@@ -1258,7 +1298,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Obtiene los temas de una asignatura */
+        /**
+         * Obtiene los temas de una asignatura
+         * @description Cada tema trae los slugs de sus herramientas (tools), así la ficha de la asignatura no necesita una petición por tema
+         */
         get: operations["getSubjectUnits"];
         put?: never;
         post?: never;
@@ -2318,6 +2361,14 @@ export interface components {
             description?: string;
             /** @description Colocaciones de la asignatura en grados (opcional). En la edición, nulo conserva las colocaciones actuales y una lista (también vacía) las reemplaza todas */
             placements?: components["schemas"]["SubjectPlacementDto"][] | null;
+            /**
+             * @description Palabras clave de la asignatura para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En la edición, nulo conserva las actuales y una lista (también vacía) las reemplaza todas.
+             * @example [
+             *       "PyE",
+             *       "Estadística"
+             *     ]
+             */
+            keywords?: string[] | null;
         };
         SubjectDetailDto: {
             /**
@@ -2331,6 +2382,8 @@ export interface components {
             description?: string;
             /** @description Grados en los que está colocada la asignatura. Lista vacía si no está en ninguno */
             placements?: components["schemas"]["SubjectPlacementInfoDto"][];
+            /** @description Palabras clave de la asignatura para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene */
+            keywords?: string[];
         };
         SubjectPlacementInfoDto: {
             /**
@@ -2362,6 +2415,39 @@ export interface components {
              */
             semester?: number | null;
         };
+        /** @description Slugs de las herramientas del tema, en su orden */
+        SetSubjectUnitToolsDto: {
+            /**
+             * @description Slugs de las herramientas del tema, en el orden en que se mostrarán. Reemplaza la lista actual; una lista vacía quita todas. Obligatorio. Cada slug: de 1 a 80 caracteres, solo minúsculas, dígitos y guiones, sin repetidos. Máximo 30 por tema
+             * @example [
+             *       "distribucion-normal",
+             *       "distribucion-t"
+             *     ]
+             */
+            toolSlugs?: string[];
+        };
+        SubjectUnitDetailDto: {
+            /**
+             * Format: int64
+             * @description Identificador interno del tema
+             */
+            readonly id?: number;
+            /** @description Nombre del tema */
+            name?: string;
+            /**
+             * Format: int32
+             * @description Posición del tema dentro del orden de la asignatura
+             */
+            position?: number;
+            /**
+             * @description Slugs de las herramientas del frontend vinculadas al tema, en su orden. El backend no conoce las herramientas: el frontend resuelve el slug y descarta los que no conozca. Lista vacía si no tiene
+             * @example [
+             *       "distribucion-normal",
+             *       "distribucion-t"
+             *     ]
+             */
+            tools?: string[];
+        };
         /** @description Datos para actualizar el tema */
         UpdateSubjectUnitDto: {
             /**
@@ -2373,20 +2459,6 @@ export interface components {
              * Format: int32
              * @description Posición del tema dentro del orden de la asignatura
              * @example 1
-             */
-            position?: number;
-        };
-        SubjectUnitDto: {
-            /**
-             * Format: int64
-             * @description Identificador interno del tema
-             */
-            readonly id?: number;
-            /** @description Nombre del tema */
-            name?: string;
-            /**
-             * Format: int32
-             * @description Posición del tema dentro del orden de la asignatura
              */
             position?: number;
         };
@@ -2420,6 +2492,14 @@ export interface components {
              * @example 1
              */
             subjectUnitId?: number | null;
+            /**
+             * @description Palabras clave de la cuestionario para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En la edición, nulo conserva las actuales y una lista (también vacía) las reemplaza todas.
+             * @example [
+             *       "PyE",
+             *       "Estadística"
+             *     ]
+             */
+            keywords?: string[] | null;
         };
         QuizDto: {
             /**
@@ -2458,6 +2538,8 @@ export interface components {
              * @example 128
              */
             readonly attemptCount?: number;
+            /** @description Palabras clave de la cuestionario para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene */
+            keywords?: string[];
         };
         SubjectDto: {
             /**
@@ -2469,6 +2551,22 @@ export interface components {
             name?: string;
             /** @description Descripción opcional de la asignatura */
             description?: string;
+            /** @description Palabras clave de la asignatura para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene */
+            keywords?: string[];
+        };
+        SubjectUnitDto: {
+            /**
+             * Format: int64
+             * @description Identificador interno del tema
+             */
+            readonly id?: number;
+            /** @description Nombre del tema */
+            name?: string;
+            /**
+             * Format: int32
+             * @description Posición del tema dentro del orden de la asignatura
+             */
+            position?: number;
         };
         /** @description Datos de la pregunta a actualizar */
         UpdateQuestionDto: {
@@ -2625,6 +2723,14 @@ export interface components {
              *     ]
              */
             authorEmails: string[];
+            /**
+             * @description Palabras clave de la apunte para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En la edición, nulo conserva las actuales y una lista (también vacía) las reemplaza todas.
+             * @example [
+             *       "PyE",
+             *       "Estadística"
+             *     ]
+             */
+            keywords?: string[] | null;
         };
         AuthorDto: {
             /**
@@ -2700,6 +2806,8 @@ export interface components {
              * @example 12
              */
             pageCount?: number | null;
+            /** @description Palabras clave de la apunte para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene */
+            keywords?: string[];
         };
         /** @description Datos de la opción a actualizar */
         UpdateOptionDto: {
@@ -3025,6 +3133,14 @@ export interface components {
             description?: string;
             /** @description Colocaciones de la asignatura en grados (opcional). En el alta, nulo o vacío deja la asignatura sin colocaciones */
             placements?: components["schemas"]["SubjectPlacementDto"][] | null;
+            /**
+             * @description Palabras clave de la asignatura para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En el alta, nulo o vacío la deja sin palabras clave.
+             * @example [
+             *       "PyE",
+             *       "Estadística"
+             *     ]
+             */
+            keywords?: string[] | null;
         };
         AttemptAnswerSubmissionDto: {
             /**
@@ -3187,6 +3303,14 @@ export interface components {
              * @example 1
              */
             subjectUnitId?: number | null;
+            /**
+             * @description Palabras clave de la cuestionario para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En el alta, nulo o vacío la deja sin palabras clave.
+             * @example [
+             *       "PyE",
+             *       "Estadística"
+             *     ]
+             */
+            keywords?: string[] | null;
         };
         /** @description Datos de la pregunta a crear */
         CreateQuestionDto: {
@@ -3324,6 +3448,14 @@ export interface components {
              *     ]
              */
             authorEmails: string[];
+            /**
+             * @description Palabras clave de la apunte para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En el alta, nulo o vacío la deja sin palabras clave.
+             * @example [
+             *       "PyE",
+             *       "Estadística"
+             *     ]
+             */
+            keywords?: string[] | null;
         };
         /** @description Datos de la opción a crear */
         CreateOptionDto: {
@@ -3354,7 +3486,7 @@ export interface components {
             message: string;
             /**
              * @description Ruta interna del front a la que llevará el aviso (debe empezar por '/'). Opcional
-             * @example /dashboard
+             * @example /asignaturas
              */
             link?: string | null;
             /** @description Emails de los destinatarios. Si no se indica o está vacío, se envía a todos los usuarios activos */
@@ -3639,20 +3771,20 @@ export interface components {
             empty?: boolean;
         };
         PageableObject: {
+            unpaged?: boolean;
+            /** Format: int64 */
+            offset?: number;
+            sort?: components["schemas"]["SortObject"];
             paged?: boolean;
             /** Format: int32 */
             pageNumber?: number;
             /** Format: int32 */
             pageSize?: number;
-            unpaged?: boolean;
-            /** Format: int64 */
-            offset?: number;
-            sort?: components["schemas"]["SortObject"];
         };
         SortObject: {
-            sorted?: boolean;
             unsorted?: boolean;
             empty?: boolean;
+            sorted?: boolean;
         };
         LeagueStandingDto: {
             /**
@@ -3843,6 +3975,25 @@ export interface components {
             difficulty?: "EASY" | "MEDIUM" | "HARD";
             questions?: components["schemas"]["QuestionForAttemptDto"][];
         };
+        ToolUnitDto: {
+            /**
+             * Format: int64
+             * @description Identificador del tema en el que está la herramienta
+             */
+            subjectUnitId?: number;
+            /**
+             * Format: int64
+             * @description Identificador de la asignatura del tema
+             */
+            subjectId?: number;
+            /** @description Nombre del tema */
+            name?: string;
+            /**
+             * Format: int32
+             * @description Posición del tema dentro del orden de su asignatura
+             */
+            position?: number;
+        };
         QuizDetailDto: {
             /**
              * Format: int64
@@ -3880,6 +4031,8 @@ export interface components {
              * @example 128
              */
             readonly attemptCount?: number;
+            /** @description Palabras clave de la cuestionario para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene */
+            keywords?: string[];
             /**
              * Format: int64
              * @description Número de preguntas del cuestionario
@@ -3983,7 +4136,7 @@ export interface components {
             message?: string;
             /**
              * @description Ruta interna del front a la que llevar al usuario. Solo la traen los avisos manuales; el resto se navega con resourceType y resourceId
-             * @example /dashboard
+             * @example /asignaturas
              */
             link?: string | null;
             /**
@@ -4048,6 +4201,17 @@ export interface components {
              * @example 3
              */
             count?: number;
+            /**
+             * @description Sin leer por categoría (siempre vienen las tres, con 0 si no hay). La suma coincide con count
+             * @example {
+             *       "CONTENT": 2,
+             *       "PERSONAL": 1,
+             *       "SYSTEM": 0
+             *     }
+             */
+            byCategory?: {
+                [key: string]: number;
+            };
         };
         CourseSubscriptionDto: {
             /** @description Grado del curso */
@@ -4184,6 +4348,27 @@ export interface components {
             first?: boolean;
             last?: boolean;
             empty?: boolean;
+        };
+        ReviewQuestionDto: {
+            /** Format: int64 */
+            id?: number;
+            text?: string;
+            /** @enum {string} */
+            type?: "MULTIPLE_CHOICE" | "TRUE_FALSE";
+            /** Format: int32 */
+            position?: number;
+            /**
+             * Format: int64
+             * @description Id del cuestionario de origen de la pregunta
+             * @example 12
+             */
+            quizId?: number;
+            /**
+             * @description Nombre del cuestionario de origen de la pregunta
+             * @example Matrices y determinantes
+             */
+            quizName?: string;
+            options?: components["schemas"]["OptionForAttemptDto"][];
         };
         AdminCommentDto: {
             /** Format: int64 */
@@ -4447,6 +4632,60 @@ export interface operations {
             };
         };
     };
+    setSubjectUnitTools: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID del tema */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetSubjectUnitToolsDto"];
+            };
+        };
+        responses: {
+            /** @description Herramientas del tema actualizadas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
+                };
+            };
+            /** @description Slug no válido (1 a 80 caracteres: minúsculas, dígitos y guiones, sin repetidos) o más de 30 herramientas */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FieldErrorDto"];
+                };
+            };
+            /** @description El usuario autenticado no tiene rol ADMIN */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
+                };
+            };
+            /** @description No existe ningún tema con ese ID */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
+                };
+            };
+        };
+    };
     updateSubjectUnit: {
         parameters: {
             query?: never;
@@ -4469,7 +4708,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
                 };
             };
             /** @description El usuario autenticado no tiene rol ADMIN */
@@ -4478,7 +4717,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
                 };
             };
             /** @description No existe ningún tema con ese ID */
@@ -4487,7 +4726,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
                 };
             };
             /** @description Ya existe un tema con ese nombre para la asignatura */
@@ -4496,7 +4735,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
                 };
             };
         };
@@ -5534,7 +5773,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
                 };
             };
             /** @description El usuario autenticado no tiene rol ADMIN */
@@ -5543,7 +5782,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
                 };
             };
             /** @description No existe ninguna asignatura con ese ID */
@@ -5552,7 +5791,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
                 };
             };
             /** @description Ya existe un tema con ese nombre para la asignatura */
@@ -5561,7 +5800,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
                 };
             };
         };
@@ -6340,7 +6579,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["QuestionForAttemptDto"][];
+                    "*/*": components["schemas"]["ReviewQuestionDto"][];
                 };
             };
             /** @description Usuario no autenticado */
@@ -6349,7 +6588,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["QuestionForAttemptDto"][];
+                    "*/*": components["schemas"]["ReviewQuestionDto"][];
                 };
             };
         };
@@ -7439,6 +7678,32 @@ export interface operations {
             };
         };
     };
+    getToolUnits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Slug de la herramienta
+                 * @example distribucion-normal
+                 */
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Temas de la herramienta */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ToolUnitDto"][];
+                };
+            };
+        };
+    };
     getSubjects: {
         parameters: {
             query?: {
@@ -7568,7 +7833,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"][];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"][];
                 };
             };
             /** @description No existe ninguna asignatura con ese ID */
@@ -7577,7 +7842,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"][];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"][];
                 };
             };
         };
@@ -7644,7 +7909,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["SubjectUnitDto"];
+                    "*/*": components["schemas"]["SubjectUnitDetailDto"];
                 };
             };
         };
@@ -8357,6 +8622,8 @@ export interface operations {
             query?: {
                 /** @description Si es true, solo las no leídas */
                 unreadOnly?: boolean;
+                /** @description Si se indica, solo las de esa categoría (CONTENT, PERSONAL o SYSTEM). Se combina con unreadOnly. Sin ella, todas */
+                category?: "CONTENT" | "PERSONAL" | "SYSTEM";
                 /** @description Número de página, empezando en 0 */
                 page?: number;
                 /** @description Tamaño de página (por defecto 20, máximo 50) */
@@ -8370,6 +8637,15 @@ export interface operations {
         responses: {
             /** @description Página de notificaciones */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageNotificationDto"];
+                };
+            };
+            /** @description Categoría desconocida */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8397,7 +8673,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Número de notificaciones sin leer */
+            /** @description Número de notificaciones sin leer, en total y por categoría */
             200: {
                 headers: {
                     [name: string]: unknown;

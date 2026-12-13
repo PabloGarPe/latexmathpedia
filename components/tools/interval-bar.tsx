@@ -1,13 +1,11 @@
+import { tickCount, ToolFigure } from "@/components/tools/tool-figure"
 import { niceTicks } from "@/lib/tools/stats/discrete-form"
-import { cn } from "@/lib/utils"
 
 // Un intervalo sobre una recta (SVG propio): el tramo [lower, upper] y el valor estimado. El dominio
 // es el de la recta dibujada.
 
-const W = 480
 const H = 96
 const M = { left: 16, right: 16, top: 14, bottom: 30 }
-const INNER_W = W - M.left - M.right
 const format = (value: number) => String(Number(value.toPrecision(4))).replace(".", ",")
 
 export function IntervalBar({
@@ -26,12 +24,14 @@ export function IntervalBar({
   className?: string
 }) {
   const [min, max] = domain
-  const x = (value: number) => M.left + ((Math.min(Math.max(value, min), max) - min) / (max - min)) * INNER_W
   const axisY = M.top + 36
-  const ticks = niceTicks(min, max, 6)
   return (
-    <figure className={cn("rounded-xl border bg-card p-3", className)}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
+    <ToolFigure caption={label} captionHidden className={className}>
+      {({ width: W, compact }) => {
+        const x = (value: number) => M.left + ((Math.min(Math.max(value, min), max) - min) / (max - min)) * (W - M.left - M.right)
+        const ticks = niceTicks(min, max, tickCount(6, compact))
+        return (
+      <svg width={W} height={H} role="img" aria-label={label} className="block max-w-full">
         <title>{label}</title>
         <line x1={M.left} x2={W - M.right} y1={axisY} y2={axisY} className="stroke-border" />
         {ticks.map((tick) => (
@@ -47,6 +47,8 @@ export function IntervalBar({
         <line x1={x(upper)} x2={x(upper)} y1={axisY - 14} y2={axisY + 14} strokeWidth="2" className="stroke-primary" />
         <circle cx={x(estimate)} cy={axisY} r={5} className="fill-foreground" />
       </svg>
-    </figure>
+        )
+      }}
+    </ToolFigure>
   )
 }

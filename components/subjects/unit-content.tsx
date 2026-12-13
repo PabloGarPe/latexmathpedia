@@ -10,6 +10,7 @@ import { useAuth } from "@/contexts/auth-context"
 import type { QuizStatus } from "@/hooks/api/use-quizzes"
 import type { QuizDto } from "@/lib/api/quizzes"
 import { formatPdfAuthors, type DisplayPdf } from "@/lib/content/types"
+import type { UnitToolInfo } from "@/lib/unit-tools"
 import { positiveRatio, ratingVotes } from "@/lib/pdf-rating"
 import type { ProgressFilter } from "@/lib/quiz-catalog"
 
@@ -27,6 +28,7 @@ function PdfRow({ pdf, actions }: { pdf: DisplayPdf; actions?: React.ReactNode }
       title={pdf.title}
       subjectId={pdf.subjectId}
       meta={formatPdfAuthors(pdf.authors) || undefined}
+      keywords={pdf.keywords}
       actions={actions}
       trailing={
         !isAuthenticated ? (
@@ -64,15 +66,21 @@ function Section({ title, count, extra, level = "h4", children }: { title: strin
   )
 }
 
+function ToolRow({ tool, subjectId }: { tool: UnitToolInfo; subjectId?: number }) {
+  return <ContentRow href={`/herramientas/${tool.slug}`} kind="tool" title={tool.title} subjectId={subjectId} meta={tool.summary} />
+}
+
 const LIST = "m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2"
 
-// Contenido de un tema (o de «General»): «Apuntes (N)» y «Cuestionarios (N)», cada una con título y recuento
+// Contenido de un tema (o de «General»): «Apuntes (N)», «Cuestionarios (N)» y «Herramientas (N)» (#441), cada una con título y recuento
 // y sin salir si está vacía, en filas compactas. `status` es el estado personal de los tests (solo con
 // sesión): trae ✓, mejor nota y el filtro Todos / Pendientes / Hechos. Con más de QUIZ_PREVIEW tests salen los
 // primeros y «Ver los N restantes»; los demás siguen en el DOM con `hidden` (también en el HTML del servidor).
 export function UnitContent({
   pdfs,
   quizzes,
+  tools = [],
+  subjectId,
   status,
   pdfActions,
   quizActions,
@@ -80,6 +88,10 @@ export function UnitContent({
 }: {
   pdfs: DisplayPdf[]
   quizzes: QuizDto[]
+  // Herramientas vinculadas al tema por el admin, ya resueltas contra el registro. Sin estado personal (ni ✓
+  // ni nota) y fuera del filtro Todos / Pendientes / Hechos. Salen al final, tras los cuestionarios.
+  tools?: UnitToolInfo[]
+  subjectId?: number
   status?: Map<number, QuizStatus>
   pdfActions?: (pdf: DisplayPdf) => React.ReactNode
   quizActions?: (quiz: QuizDto) => React.ReactNode
@@ -94,7 +106,7 @@ export function UnitContent({
   const shown = !status || filter === "all" ? quizzes : quizzes.filter((quiz) => (filter === "done") === isDone(quiz))
   const hiddenCount = expanded ? 0 : Math.max(0, shown.length - QUIZ_PREVIEW)
 
-  if (materialHeading && pdfs.length === 0 && quizzes.length === 0) return null
+  if (materialHeading && pdfs.length === 0 && quizzes.length === 0 && tools.length === 0) return null
   const level = materialHeading ? "h5" : "h4"
 
   return (
@@ -144,6 +156,18 @@ export function UnitContent({
               Ver los {hiddenCount} restantes
             </Button>
           )}
+        </Section>
+      )}
+
+      {tools.length > 0 && (
+        <Section title="Herramientas" count={tools.length} level={level}>
+          <ul className={LIST}>
+            {tools.map((tool) => (
+              <li key={tool.slug}>
+                <ToolRow tool={tool} subjectId={subjectId} />
+              </li>
+            ))}
+          </ul>
         </Section>
       )}
     </div>
