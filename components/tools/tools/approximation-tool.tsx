@@ -6,7 +6,7 @@ import { DistributionChart } from "@/components/tools/distribution-chart"
 import { NumberField, SelectField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -82,10 +82,10 @@ function Results({ n, p, query }: { n: number; p: number; query: DiscreteQuery }
         value={formatNumber(result.exact)}
         detail={`Normal con corrección por continuidad: ${formatNumber(result.corrected.value)}`}
       />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <StatGrid>
         <Stat label="np y n(1 − p) ≥ 5 (normal)" value={`${formatNumber(n * p)} y ${formatNumber(n * (1 - p))}: ${result.normalOk ? "se cumple" : "no se cumple"}`} />
         <Stat label="n ≥ 30 y p ≤ 0,1 (Poisson)" value={result.poissonOk ? "se cumple" : "no se cumple"} />
-      </div>
+      </StatGrid>
       <DataTable
         caption="Cada aproximación frente al valor exacto de la binomial"
         columns={["Método", "Valor", "Error", "Error relativo"]}

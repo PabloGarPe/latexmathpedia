@@ -12,6 +12,7 @@ import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { RichText } from "@/components/rich-text/rich-text"
 import { download, toMathML, toPngBlob, toSvgText, type Background } from "@/lib/tools/latex/export"
@@ -39,6 +40,9 @@ const BACKGROUNDS = [
   { value: "transparent", label: "Transparente" },
   { value: "white", label: "Blanco" },
 ] as const
+
+// Nombres cortos de las pestañas de la paleta.
+const TAB_LABEL: Record<string, string> = { "Matrices y sistemas": "Matrices", "Letras griegas": "Griegas" }
 
 const DRAFT_KEY = "mathtexpedia:latex-draft"
 const DEFAULTS = { tex: "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}", modo: "display" }
@@ -171,6 +175,7 @@ export function LatexTool({ initial }: ToolProps) {
 
   return (
     <ToolLayout
+      resultsFirst
       inputs={
         <>
           <SelectField
@@ -238,31 +243,6 @@ export function LatexTool({ initial }: ToolProps) {
         </>
       }
     >
-      <div className="space-y-3">
-        {SNIPPET_GROUPS.map((group) => (
-          <fieldset key={group.title} className="rounded-lg border p-2">
-            <legend className="px-1 text-xs text-muted-foreground">{group.title}</legend>
-            <div className="flex flex-wrap gap-1">
-              {group.snippets.map((snippet) => (
-                <Button
-                  key={snippet.title}
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  title={shortcutOf(snippet.title) ? `${snippet.title} (${shortcutOf(snippet.title)})` : snippet.title}
-                  aria-label={snippet.title}
-                  aria-keyshortcuts={shortcutOf(snippet.title) ?? undefined}
-                  onClick={() => insert(snippet.insert)}
-                  className="h-8 min-w-8 cursor-pointer px-2 font-normal"
-                >
-                  {snippet.label}
-                </Button>
-              ))}
-            </div>
-          </fieldset>
-        ))}
-      </div>
-
       <div className="space-y-1.5">
         <Label htmlFor="latex-source">{text ? "Escribe tu texto (Markdown, con fórmulas entre $…$ y $$…$$)" : "Escribe tu LaTeX"}</Label>
         <Textarea
@@ -307,6 +287,35 @@ export function LatexTool({ initial }: ToolProps) {
           <p className="text-sm text-muted-foreground">Escribe algo de LaTeX para verlo aquí.</p>
         )}
       </div>
+
+      <Tabs defaultValue={SNIPPET_GROUPS[0].title} className="rounded-xl border bg-card p-3">
+        <TabsList className="grid w-full grid-cols-4">
+          {SNIPPET_GROUPS.map((group) => (
+            <TabsTrigger key={group.title} value={group.title} className="cursor-pointer px-1 text-[13px] sm:text-sm">
+              {TAB_LABEL[group.title] ?? group.title}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {SNIPPET_GROUPS.map((group) => (
+          <TabsContent key={group.title} value={group.title} className="mt-1 flex flex-wrap gap-1">
+            {group.snippets.map((snippet) => (
+              <Button
+                key={snippet.title}
+                type="button"
+                variant="ghost"
+                size="sm"
+                title={shortcutOf(snippet.title) ? `${snippet.title} (${shortcutOf(snippet.title)})` : snippet.title}
+                aria-label={snippet.title}
+                aria-keyshortcuts={shortcutOf(snippet.title) ?? undefined}
+                onClick={() => insert(snippet.insert)}
+                className="h-8 min-w-8 cursor-pointer px-2 font-normal"
+              >
+                {snippet.label}
+              </Button>
+            ))}
+          </TabsContent>
+        ))}
+      </Tabs>
     </ToolLayout>
   )
 }

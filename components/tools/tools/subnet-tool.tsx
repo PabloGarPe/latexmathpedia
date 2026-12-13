@@ -4,7 +4,7 @@ import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
 import { NumberField, SelectField, TextField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
@@ -70,14 +70,14 @@ function Network({ address, prefix }: { address: number; prefix: number }) {
   return (
     <>
       <ResultCard label="Dirección de red" value={`${toAddress(net.network)}/${prefix}`} detail={`Máscara ${toAddress(net.mask)}`} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <StatGrid>
         <Stat label="Broadcast" value={prefix >= 31 ? "no hay" : toAddress(net.broadcast)} />
         <Stat label="Equipos utilizables" value={formatNumber(net.hosts, 10)} />
         <Stat label="Rango de equipos" value={range(net)} />
         <Stat label="Máscara inversa (wildcard)" value={toAddress(~net.mask >>> 0)} />
         <Stat label="Clase" value={kind.class} />
         <Stat label="Ámbito" value={kind.scope} />
-      </div>
+      </StatGrid>
       <DataTable
         caption="En binario: la red es la dirección AND la máscara"
         columns={["", "Binario"]}

@@ -5,7 +5,7 @@ import { DataTable } from "@/components/tools/data-table"
 import { SelectField, TextField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
@@ -55,11 +55,11 @@ function Results({ value, from, to }: { value: Positional; from: Base; to: Base 
         value={result.text}
         detail={result.periodStart != null ? "Entre paréntesis, las cifras que se repiten indefinidamente." : result.truncated ? "La parte fraccionaria sigue: se ha cortado." : undefined}
       />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <StatGrid>
         {BASES.map((base) => (
           <Stat key={base} label={NAMES[base]} value={convertTo(value, base).text} />
         ))}
-      </div>
+      </StatGrid>
       {from !== 10 && (
         <div className="rounded-xl border p-3">
           <h2 className="text-sm font-semibold">De base {from} a decimal: suma posicional</h2>

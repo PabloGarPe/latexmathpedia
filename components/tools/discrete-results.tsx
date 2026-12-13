@@ -4,7 +4,7 @@ import { useMemo } from "react"
 import { DataTable } from "@/components/tools/data-table"
 import { DistributionChart } from "@/components/tools/distribution-chart"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { formatNumber, formatPercent } from "@/lib/tools/format"
 import type { DiscreteQuery } from "@/lib/tools/stats/binomial"
@@ -82,22 +82,22 @@ export function DiscreteResults({
         value={formatNumber(probability)}
         detail={`Equivale a un ${formatPercent(probability)}`}
       />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatGrid>
         <Stat label="Media" value={formatNumber(mean)} />
         <Stat label="Varianza" value={formatNumber(variance)} />
         <Stat label="Desviación típica" value={formatNumber(sd)} />
-      </div>
+      </StatGrid>
       <DistributionChart data={{ kind: "discrete", bars: chart }} label={chartLabel} />
-      <Steps>
-        {steps.map((line, index) => (
-          <MathBlock key={index} tex={line} />
-        ))}
-      </Steps>
       <DataTable
         caption={`Valores de k = ${table.from} a ${table.to}. En color, los que entran en el cálculo.`}
         columns={["k", "P(X = k)", "P(X ≤ k)", "P(X ≥ k)"]}
         rows={table.rows}
       />
+      <Steps>
+        {steps.map((line, index) => (
+          <MathBlock key={index} tex={line} />
+        ))}
+      </Steps>
     </>
   )
 }

@@ -4,7 +4,7 @@ import { ToolActions } from "@/components/tools/copy-link-button"
 import { SelectField, TextField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -83,10 +83,10 @@ function Results({ bits, format, requested }: { bits: string; format: Format; re
         <p className="font-mono text-sm break-all">{signedZero}</p>
       </div>
       {error && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <StatGrid>
           <Stat label="Error de redondeo (guardado − pedido)" value={error.n === BigInt(0) ? "0: es exacto" : formatNumber(toNumber(error), 6)} />
           <Stat label="Representación" value={error.n === BigInt(0) ? "Exacta" : "Redondeada al par más próximo"} />
-        </div>
+        </StatGrid>
       )}
       <Steps>
         <MathBlock tex={`s=${value.sign},\\qquad E=(${value.exponentBits})_2=${value.stored},\\qquad \\text{sesgo}=${bias}`} />

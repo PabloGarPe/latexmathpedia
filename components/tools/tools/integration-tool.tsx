@@ -7,7 +7,7 @@ import { NumberField, SelectField, TextField } from "@/components/tools/fields"
 import { FunctionChart } from "@/components/tools/function-chart"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -77,12 +77,14 @@ function Results({ fn, tex, a, b, n, rule }: { fn: (x: number) => number; tex: s
 
   return (
     <>
-      <MathBlock tex={`\\int_{${texNumber(a)}}^{${texNumber(b)}}${tex}\\,dx`} />
-      <ResultCard label="Integral aproximada" value={formatNumber(value, 10)} detail={`Con h = ${formatNumber(h)} y ${nodes.length} evaluaciones de f`} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <ResultCard
+        statement={<MathBlock tex={`\\int_{${texNumber(a)}}^{${texNumber(b)}}${tex}\\,dx`} />}
+        label="Integral aproximada"
+        value={formatNumber(value, 10)} detail={`Con h = ${formatNumber(h)} y ${nodes.length} evaluaciones de f`} />
+      <StatGrid>
         <Stat label="Valor de referencia" value={Number.isFinite(reference) ? formatNumber(reference, 10) : "—"} />
         <Stat label="Error absoluto" value={Number.isFinite(reference) ? formatNumber(Math.abs(value - reference), 3) : "—"} />
-      </div>
+      </StatGrid>
       <FunctionChart
         fn={fn}
         fill={approximant(rule, fn, a, b, n)}

@@ -5,7 +5,7 @@ import { NumberField, SelectField } from "@/components/tools/fields"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DistributionChart } from "@/components/tools/distribution-chart"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -75,11 +75,11 @@ export function VarianceIntervalTool({ initial }: ToolProps) {
             value={`(${formatNumber(result.varianceLower)} ; ${formatNumber(result.varianceUpper)})`}
             detail={`Para la desviación típica σ: (${formatNumber(result.sdLower)} ; ${formatNumber(result.sdUpper)})`}
           />
-          <div className="grid gap-3 sm:grid-cols-3">
+          <StatGrid>
             <Stat label="Grados de libertad" value={String(result.df)} />
             <Stat label="χ² inferior (α/2)" value={formatNumber(result.chiLower)} />
             <Stat label="χ² superior (1 − α/2)" value={formatNumber(result.chiUpper)} />
-          </div>
+          </StatGrid>
           <DistributionChart
             data={{ kind: "continuous", curve, shade: [result.chiLower, result.chiUpper] }}
             label={`Curva de la χ² con ${result.df} grados de libertad: la zona central de probabilidad ${formatNumber(level.value, 4)}, entre ${formatNumber(result.chiLower, 4)} y ${formatNumber(result.chiUpper, 4)}`}

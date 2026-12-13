@@ -2,7 +2,7 @@
 
 import { DistributionChart } from "@/components/tools/distribution-chart"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { formatNumber, texNumber } from "@/lib/tools/format"
 import type { TestOutcome } from "@/lib/tools/stats/hypothesis"
@@ -41,7 +41,7 @@ export function TestResults({
         detail={`p-valor = ${formatNumber(outcome.pValue)} ${outcome.reject ? "<" : "≥"} α = ${formatNumber(alpha)}`}
       />
       {warning && <p className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-sm">{warning}</p>}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <StatGrid>
         <Stat label={statisticLabel} value={formatNumber(outcome.statistic)} />
         <Stat label="p-valor" value={formatNumber(outcome.pValue)} />
         <Stat
@@ -51,7 +51,7 @@ export function TestResults({
         {extra.map((item) => (
           <Stat key={item.label} label={item.label} value={item.value} />
         ))}
-      </div>
+      </StatGrid>
       <DistributionChart
         data={{ kind: "continuous", curve, shade: outcome.rejection, marker: outcome.statistic }}
         label={`${distributionName} con la región de rechazo sombreada y el estadístico ${formatNumber(outcome.statistic, 4)} marcado`}

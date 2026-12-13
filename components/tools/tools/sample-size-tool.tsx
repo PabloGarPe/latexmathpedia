@@ -5,7 +5,7 @@ import { NumberField, SelectField } from "@/components/tools/fields"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -102,11 +102,11 @@ export function SampleSizeTool({ initial }: ToolProps) {
                 : `Con la corrección por población finita (N = ${population.value}); sin ella serían ${result.n}`
             }
           />
-          <div className="grid gap-3 sm:grid-cols-3">
+          <StatGrid>
             <Stat label={`Valor crítico z`} value={formatNumber(result.z)} />
             <Stat label="Valor exacto" value={formatNumber(result.exact)} />
             <Stat label="Con población finita" value={result.adjusted == null ? "—" : String(result.adjusted)} />
-          </div>
+          </StatGrid>
           <DataTable
             caption="Tamaño mínimo para otros niveles de confianza (mismos datos)"
             columns={["Confianza", "n", ...(population.value == null ? [] : ["n con N finita"])]}
