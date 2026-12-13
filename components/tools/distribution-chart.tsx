@@ -12,7 +12,12 @@ const INNER_W = W - M.left - M.right
 const INNER_H = H - M.top - M.bottom
 
 export type ShadeRange = [number, number]
-export type DiscreteBars = { kind: "discrete"; bars: { x: number; y: number; active: boolean }[] }
+export type DiscreteBars = {
+  kind: "discrete"
+  bars: { x: number; y: number; active: boolean }[]
+  // Línea superpuesta con un valor por barra (la densidad normal que aproxima a la binomial).
+  line?: number[]
+}
 export type ContinuousCurve = {
   kind: "continuous"
   curve: { x: number; y: number }[]
@@ -29,7 +34,7 @@ export function DistributionChart({ data, label, className }: { data: DiscreteBa
     <figure className={cn("rounded-xl border bg-card p-3", className)}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
         <title>{label}</title>
-        {data.kind === "discrete" ? <Bars bars={data.bars} /> : <Curve {...data} />}
+        {data.kind === "discrete" ? <Bars bars={data.bars} line={data.line} /> : <Curve {...data} />}
       </svg>
     </figure>
   )
@@ -51,9 +56,9 @@ function Axis({ ticks, x }: { ticks: number[]; x: (value: number) => number }) {
   )
 }
 
-function Bars({ bars }: { bars: DiscreteBars["bars"] }) {
+function Bars({ bars, line }: { bars: DiscreteBars["bars"]; line?: number[] }) {
   if (bars.length === 0) return null
-  const maxY = Math.max(...bars.map((bar) => bar.y), 1e-12)
+  const maxY = Math.max(...bars.map((bar) => bar.y), ...(line ?? []), 1e-12)
   const band = INNER_W / bars.length
   const gap = band > 6 ? 1.5 : 0
   const x = (value: number) => M.left + (bars.findIndex((bar) => bar.x === value) + 0.5) * band
@@ -75,6 +80,14 @@ function Bars({ bars }: { bars: DiscreteBars["bars"] }) {
           />
         )
       })}
+      {line && (
+        <polyline
+          points={line.map((value, index) => `${(M.left + (index + 0.5) * band).toFixed(1)},${(M.top + INNER_H - (value / maxY) * INNER_H).toFixed(1)}`).join(" ")}
+          fill="none"
+          strokeWidth="2"
+          className="stroke-foreground/70"
+        />
+      )}
       <Axis ticks={ticks} x={x} />
     </>
   )

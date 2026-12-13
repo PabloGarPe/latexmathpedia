@@ -1,7 +1,9 @@
 "use client"
 
 import { useMemo } from "react"
-import { TextAreaField } from "@/components/tools/fields"
+import { BoxPlot } from "@/components/tools/box-plot"
+import { NumberField, TextAreaField } from "@/components/tools/fields"
+import { HistogramChart } from "@/components/tools/histogram-chart"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
 import { MathBlock } from "@/components/tools/math-block"
@@ -12,9 +14,10 @@ import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
 import { formatNumber, texNumber } from "@/lib/tools/format"
 import { parseNumberList } from "@/lib/tools/parse-number"
-import { describe } from "@/lib/tools/stats/descriptive"
+import { boxPlot, describe, histogram, MAX_BINS, sturges } from "@/lib/tools/stats/descriptive"
+import { parseIntegerIn } from "@/lib/tools/stats/inputs"
 
-const DEFAULTS = { datos: "4 8 6 5 3 7 9 5" }
+const DEFAULTS = { datos: "4 8 6 5 3 7 9 5", clases: "" }
 const MAX_DATA = 5000
 const MAX_LISTED = 12
 
@@ -32,6 +35,11 @@ export function DescriptiveTool({ initial }: ToolProps) {
 
   const sorted = useMemo(() => [...parsed.values].sort((a, b) => a - b), [parsed.values])
 
+  // Vacío = regla de Sturges.
+  const classes = values.clases.trim() === "" ? null : parseIntegerIn(values.clases, "El número de clases", 1, MAX_BINS)
+  const bins = stats ? histogram(parsed.values, classes?.ok ? classes.value : sturges(stats.n)) : []
+  const box = stats ? boxPlot(parsed.values) : null
+
   return (
     <ToolLayout
       inputs={
@@ -44,6 +52,7 @@ export function DescriptiveTool({ initial }: ToolProps) {
             hint="Separados por espacios, saltos de línea o punto y coma. Decimales con coma o punto."
             rows={8}
           />
+          <NumberField label="Clases del histograma (opcional)" value={values.clases} onChange={(v) => setValue("clases", v)} error={classes && !classes.ok ? classes.error : null} hint="Vacío: las de la regla de Sturges." />
           <ToolActions onReset={reset} />
         </>
       }
@@ -72,6 +81,30 @@ export function DescriptiveTool({ initial }: ToolProps) {
               { key: "cv", cells: ["Coeficiente de variación", stats.coefficientOfVariation == null ? "—" : formatNumber(stats.coefficientOfVariation)] },
             ]}
           />
+          {box && (
+            <>
+              <h2 className="text-sm font-semibold">Histograma</h2>
+              <HistogramChart bins={bins} label={`Histograma de ${stats.n} datos en ${bins.length} clases`} />
+              <DataTable
+                caption="Frecuencias por clase: cada una incluye su extremo izquierdo; la última, también el derecho"
+                columns={["Clase", "Frecuencia", "Relativa", "Acumulada"]}
+                rows={bins.map((bin, i) => ({
+                  key: i,
+                  cells: [
+                    `[${formatNumber(bin.from, 4)} ; ${formatNumber(bin.to, 4)}${i === bins.length - 1 ? "]" : ")"}`,
+                    bin.count,
+                    formatNumber(bin.count / stats.n, 3),
+                    bins.slice(0, i + 1).reduce((sum, other) => sum + other.count, 0),
+                  ],
+                }))}
+              />
+              <h2 className="text-sm font-semibold">Diagrama de caja</h2>
+              <BoxPlot box={box} label={`Diagrama de caja: Q1 ${formatNumber(box.q1)}, mediana ${formatNumber(box.median)}, Q3 ${formatNumber(box.q3)}`} />
+              <p className="text-sm text-muted-foreground">
+                Bigotes de {formatNumber(box.low)} a {formatNumber(box.high)}. {box.outliers.length === 0 ? "Sin datos atípicos." : `Atípicos (a más de 1,5 veces el rango intercuartílico de la caja): ${box.outliers.slice(0, 20).map((v) => formatNumber(v)).join("; ")}${box.outliers.length > 20 ? "…" : ""}`}
+              </p>
+            </>
+          )}
           <Steps>
             <MathBlock tex={meanLine(sorted, stats.sum, stats.mean)} />
             <MathBlock tex={varianceLine(stats.populationVariance * stats.n, stats.n, stats.populationVariance, stats.sampleVariance)} />
