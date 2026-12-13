@@ -15,6 +15,10 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "distribucion-poisson": dynamic(() => import("@/components/tools/tools/poisson-tool").then((m) => m.PoissonTool), { loading }),
   "distribucion-normal": dynamic(() => import("@/components/tools/tools/normal-tool").then((m) => m.NormalTool), { loading }),
   "estadistica-descriptiva": dynamic(() => import("@/components/tools/tools/descriptive-tool").then((m) => m.DescriptiveTool), { loading }),
+  "distribucion-t-student": dynamic(() => import("@/components/tools/tools/student-tool").then((m) => m.StudentTool), { loading }),
+  "intervalo-confianza-media": dynamic(() => import("@/components/tools/tools/mean-interval-tool").then((m) => m.MeanIntervalTool), { loading }),
+  "intervalo-confianza-proporcion": dynamic(() => import("@/components/tools/tools/proportion-interval-tool").then((m) => m.ProportionIntervalTool), { loading }),
+  "contraste-hipotesis-media": dynamic(() => import("@/components/tools/tools/mean-test-tool").then((m) => m.MeanTestTool), { loading }),
 }
 
 export function ToolLoader({ slug, initial }: { slug: ToolSlug; initial: ToolProps["initial"] }) {

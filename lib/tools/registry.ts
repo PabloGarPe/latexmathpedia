@@ -1,7 +1,11 @@
 import { binomialContent } from "./content/binomial.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
+import { meanIntervalContent } from "./content/mean-interval.ts"
+import { meanTestContent } from "./content/mean-test.ts"
 import { normalContent } from "./content/normal.ts"
 import { poissonContent } from "./content/poisson.ts"
+import { proportionIntervalContent } from "./content/proportion-interval.ts"
+import { studentContent } from "./content/student.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -17,6 +21,10 @@ export const TOOL_SLUGS = [
   "distribucion-poisson",
   "distribucion-normal",
   "estadistica-descriptiva",
+  "distribucion-t-student",
+  "intervalo-confianza-media",
+  "intervalo-confianza-proporcion",
+  "contraste-hipotesis-media",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
@@ -101,6 +109,54 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["media", "mediana", "moda", "varianza", "desviación típica", "cuartiles", "rango", "muestra", "datos"],
     updated: "2026-12-12",
     sections: descriptiveContent,
+  },
+  {
+    slug: "distribucion-t-student",
+    title: "Calculadora de la distribución t de Student",
+    description:
+      "Calcula probabilidades y cuantiles de la t de Student: P(T≤t), P(T≥t), entre dos valores y el valor t para una probabilidad, con la curva y los pasos.",
+    summary: "Probabilidades y valores críticos de la t de Student con ν grados de libertad, sin tablas.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["t de student", "student", "grados de libertad", "valor crítico", "cuantil", "tabla t", "distribución continua"],
+    updated: "2026-12-13",
+    sections: studentContent,
+  },
+  {
+    slug: "intervalo-confianza-media",
+    title: "Calculadora del intervalo de confianza de una media",
+    description:
+      "Calcula el intervalo de confianza de una media con la normal o la t de Student: introduce x̄, s y n y obtén el margen de error, el valor crítico y los pasos.",
+    summary: "Intervalo de confianza de una media con z o t de Student, margen de error y pasos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["intervalo de confianza", "media", "margen de error", "t de student", "nivel de confianza", "estimación", "inferencia"],
+    updated: "2026-12-13",
+    sections: meanIntervalContent,
+  },
+  {
+    slug: "intervalo-confianza-proporcion",
+    title: "Calculadora del intervalo de confianza de una proporción",
+    description:
+      "Calcula el intervalo de confianza de una proporción con la aproximación normal o el método de Wilson: éxitos y n, margen de error, gráfico y los pasos.",
+    summary: "Intervalo de confianza de una proporción (normal y Wilson) a partir de los éxitos y el tamaño de muestra.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["intervalo de confianza", "proporción", "wilson", "margen de error", "porcentaje", "encuesta", "inferencia"],
+    updated: "2026-12-13",
+    sections: proportionIntervalContent,
+  },
+  {
+    slug: "contraste-hipotesis-media",
+    title: "Calculadora del contraste de hipótesis para una media",
+    description:
+      "Contraste de hipótesis para una media con z o t de Student: estadístico, p-valor, valor crítico y decisión, bilateral o unilateral, con la región de rechazo.",
+    summary: "Contraste de la media (z o t): estadístico, p-valor, región de rechazo y decisión, con pasos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["contraste de hipótesis", "test de hipótesis", "p-valor", "hipótesis nula", "región crítica", "nivel de significación", "media", "inferencia"],
+    updated: "2026-12-13",
+    sections: meanTestContent,
   },
 ]
 

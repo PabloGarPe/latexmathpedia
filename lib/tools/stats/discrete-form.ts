@@ -1,4 +1,5 @@
 import { parseNumber } from "../parse-number.ts"
+import type { Parsed } from "./inputs.ts"
 import type { DiscreteQuery } from "./binomial.ts"
 
 // Formulario de las distribuciones discretas: de los textos de los campos a una consulta, y su
@@ -17,7 +18,7 @@ export type DiscreteMode = (typeof DISCRETE_MODES)[number]["value"]
 
 export const isDiscreteMode = (value: string): value is DiscreteMode => DISCRETE_MODES.some((mode) => mode.value === value)
 
-export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string }
+export type { Parsed }
 
 // Entero entre 0 y `max` (por ejemplo, `n` en la binomial).
 export function parseCount(text: string, max: number, name: string): Parsed<number> {
