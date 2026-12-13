@@ -228,13 +228,13 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "raices-de-ecuaciones",
-    title: "Calculadora de raíces de ecuaciones: bisección, Newton y secante",
+    title: "Calculadora de raíces de ecuaciones: bisección, Newton, secante y punto fijo",
     description:
-      "Resuelve f(x)=0 con bisección, falsa posición, Newton-Raphson o secante: escribe la función y obtén la raíz, la tabla de iteraciones, la gráfica y los pasos.",
-    summary: "Resuelve f(x) = 0 con bisección, falsa posición, Newton o secante, con tabla de iteraciones y gráfica.",
+      "Resuelve f(x)=0 con bisección, falsa posición, Newton, secante o punto fijo: escribe la función y obtén la raíz, la tabla de iteraciones, la gráfica y pasos.",
+    summary: "Resuelve f(x) = 0 con bisección, falsa posición, Newton, secante o punto fijo, con tabla de iteraciones y gráfica.",
     category: "analisis-numerico",
     subjectIds: NUMERICAL_SUBJECTS,
-    keywords: ["raíces", "ceros", "bisección", "newton", "newton-raphson", "secante", "falsa posición", "regula falsi", "métodos numéricos", "ecuaciones no lineales", "bolzano"],
+    keywords: ["raíces", "ceros", "bisección", "newton", "newton-raphson", "secante", "punto fijo", "falsa posición", "regula falsi", "métodos numéricos", "ecuaciones no lineales", "bolzano"],
     updated: "2026-12-14",
     sections: rootsContent,
   },

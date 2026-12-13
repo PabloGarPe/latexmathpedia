@@ -92,3 +92,24 @@ export function applySnippet(text: string, start: number, end: number, insert: s
   const caret = mark === -1 ? from + body.length : from + mark + selected.length
   return { text: text.slice(0, from) + body + text.slice(to), caret }
 }
+
+// Atajos de teclado del editor: Alt + tecla (`KeyboardEvent.code`, no depende de la distribución) inserta
+// el fragmento con ese título. Se evita Ctrl+Alt porque es AltGr en los teclados con él (escribe símbolos).
+export const SHORTCUTS: Record<string, { title: string; key: string }> = {
+  KeyF: { title: "Fracción", key: "F" },
+  KeyR: { title: "Raíz cuadrada", key: "R" },
+  KeyP: { title: "Potencia", key: "P" },
+  KeyB: { title: "Subíndice", key: "B" },
+  KeyS: { title: "Sumatorio", key: "S" },
+  KeyI: { title: "Integral definida", key: "I" },
+  KeyL: { title: "Límite", key: "L" },
+  KeyM: { title: "Matriz 2×2", key: "M" },
+}
+
+export const findSnippet = (title: string): Snippet | undefined => SNIPPET_GROUPS.flatMap((group) => group.snippets).find((snippet) => snippet.title === title)
+
+// Atajo de un fragmento, para enseñarlo en su botón («Alt+F»).
+export const shortcutOf = (title: string): string | null => {
+  const entry = Object.values(SHORTCUTS).find((shortcut) => shortcut.title === title)
+  return entry ? `Alt+${entry.key}` : null
+}

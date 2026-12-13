@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe as suite, test } from "node:test"
-import { applySnippet, SNIPPET_GROUPS } from "./snippets.ts"
+import { applySnippet, findSnippet, SHORTCUTS, shortcutOf, SNIPPET_GROUPS } from "./snippets.ts"
 
 suite("Fragmentos de LaTeX", () => {
   test("sin selección, el cursor queda en la marca", () => {
@@ -28,5 +28,20 @@ suite("Fragmentos de LaTeX", () => {
         assert.ok(snippet.label.length > 0 && snippet.title.length > 0)
         assert.ok(snippet.insert.split("¦").length <= 2, snippet.title)
       }
+  })
+})
+
+suite("Atajos de teclado", () => {
+  test("cada atajo apunta a un fragmento que existe y no hay teclas repetidas", () => {
+    const keys = Object.values(SHORTCUTS).map((shortcut) => shortcut.key)
+    assert.equal(new Set(keys).size, keys.length)
+    for (const [code, shortcut] of Object.entries(SHORTCUTS)) {
+      assert.ok(findSnippet(shortcut.title), shortcut.title)
+      assert.equal(code, `Key${shortcut.key}`)
+    }
+  })
+  test("el botón de la fracción enseña su atajo", () => {
+    assert.equal(shortcutOf("Fracción"), "Alt+F")
+    assert.equal(shortcutOf("Pertenece"), null)
   })
 })

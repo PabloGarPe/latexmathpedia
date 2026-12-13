@@ -8,6 +8,14 @@ export const latexContent: ToolSection[] = [
 Los botones insertan las construcciones más habituales en la posición del cursor —fracciones, raíces, sumatorios, integrales, matrices, sistemas, letras griegas y símbolos—, y si tienes texto seleccionado lo mete dentro (selecciona \`a+b\`, pulsa «fracción» y obtienes \`\\frac{a+b}{}\`). Después puedes copiar el código tal cual, entre \`$…$\` (en línea) o entre \`$$…$$\` (en bloque), que es lo que necesitas para pegarlo en un comentario, un cuestionario o un documento Markdown.`,
   },
   {
+    title: "Exportar, modos y atajos",
+    body: `Tienes tres **modos**: fórmula *en bloque* (centrada), *en línea* (como quedaría dentro de una frase) y *texto con* \`$…$\`, para escribir un párrafo en Markdown con fórmulas dentro, tal como se verá en un comentario o un cuestionario.
+
+La fórmula se puede **exportar** como imagen **PNG** (copiarla al portapapeles o descargarla, con fondo transparente o blanco), como **SVG** (descargar o copiar el código) y como **MathML**, que puedes pegar directamente en un documento de Word para obtener una ecuación editable. El SVG incrusta la fórmula con sus tipografías: lo abre cualquier navegador, pero no es un trazado vectorial puro. La imagen sale siempre en negro, también con la web en modo oscuro.
+
+**Atajos**: con el cursor en el cuadro de texto, \`Alt+F\` fracción, \`Alt+R\` raíz, \`Alt+P\` potencia, \`Alt+B\` subíndice, \`Alt+S\` sumatorio, \`Alt+I\` integral, \`Alt+L\` límite y \`Alt+M\` matriz; \`Ctrl+Intro\` copia el LaTeX. Lo último que escribes se guarda **solo en tu navegador** y se recupera la próxima vez (un enlace compartido tiene prioridad); no se envía a ningún servidor.`,
+  },
+  {
     title: "Órdenes más usadas",
     body: `| Quieres | Escribes | Resultado |
 | --- | --- | --- |

@@ -3,12 +3,13 @@ import type { ToolSection } from "../registry.ts"
 export const rootsContent: ToolSection[] = [
   {
     title: "Qué calcula",
-    body: `Resuelve **ecuaciones $f(x)=0$ de forma numérica** y te enseña cómo: la tabla de todas las iteraciones, la gráfica de $f$ con las aproximaciones marcadas y los pasos. Tienes cuatro métodos:
+    body: `Resuelve **ecuaciones $f(x)=0$ de forma numérica** y te enseña cómo: la tabla de todas las iteraciones, la gráfica de $f$ con las aproximaciones marcadas y los pasos. Tienes cinco métodos:
 
 - **Bisección**: parte en dos un intervalo $[a,b]$ donde $f$ cambia de signo. Siempre converge, pero despacio.
 - **Falsa posición** (regula falsi): como la bisección, pero usa el punto donde la cuerda corta el eje X.
 - **Newton-Raphson**: usa la tangente. Muy rápido cerca de la raíz, pero necesita un buen punto inicial y que $f'\\ne 0$.
 - **Secante**: como Newton, sin necesitar la derivada (usa dos puntos).
+- **Punto fijo**: itera $x_{n+1}=g(x_n)$ para resolver $x=g(x)$; es el esquema más simple, y mostrar $|g'|$ en cada paso te dice si va a converger.
 
 Escribe la función como la escribirías a mano: \`x^3 - 2x - 5\`, \`cos(x) - x\`, \`e^x - 3\`, \`ln(x) + x\`, con \`pi\` y \`e\` como constantes. Newton usa la **derivada exacta** (derivación automática), no una aproximación.`,
   },
@@ -22,6 +23,8 @@ Escribe la función como la escribirías a mano: \`x^3 - 2x - 5\`, \`cos(x) - x\
 
 **Secante.** $x_{n+1}=x_n-f(x_n)\\,\\dfrac{x_n-x_{n-1}}{f(x_n)-f(x_{n-1})}$, con orden de convergencia $\\approx 1{,}618$.
 
+**Punto fijo.** $x_{n+1}=g(x_n)$. Si $g$ es continua y $|g'(x)|\\le k<1$ en un entorno del punto fijo $p$, la iteración converge a $p$ desde cualquier punto de ese entorno y el error se reduce como $|x_n-p|\\le k^{n}|x_0-p|$ (convergencia lineal; cuanto más cerca de 0 esté $|g'(p)|$, más rápido). Si $|g'(p)|>1$ se aleja, y para $|g'(p)|=0$ es de orden 2, como Newton. Una ecuación $f(x)=0$ se puede despejar en varios $g$ distintos: unos convergen y otros no.
+
 El método se detiene cuando el error estimado ($\\tfrac{b_n-a_n}{2}$ en la bisección, $|x_{n+1}-x_n|$ en los demás) baja de la **tolerancia**, o al llegar al máximo de iteraciones.`,
   },
   {
@@ -34,7 +37,9 @@ El método se detiene cuando el error estimado ($\\tfrac{b_n-a_n}{2}$ en la bise
   },
   {
     title: "Cuándo falla cada método",
-    body: `**Bisección y falsa posición** no arrancan si $f(a)$ y $f(b)$ tienen el mismo signo (puede haber raíz, o dos, pero no se puede asegurar) ni encuentran raíces donde $f$ toca el eje sin cruzarlo, como en $(x-1)^2$. **Newton** falla si en algún paso $f'(x_n)=0$ (tangente horizontal) y puede alejarse de la raíz si el punto inicial es malo: con $\\arctan x$ y $x_0=2$ oscila cada vez más lejos. En una **raíz múltiple** converge, pero solo linealmente. La **secante** falla si dos aproximaciones consecutivas dan el mismo valor de $f$.
+    body: `**Punto fijo** diverge si $|g'|\\ge1$ cerca de la solución: para $x=x^2$, con $x_0=2$ se escapa a infinito (la herramienta lo detecta). Y si $g$ se sale del dominio (un logaritmo de un número negativo, por ejemplo), la iteración se para.
+
+**Bisección y falsa posición** no arrancan si $f(a)$ y $f(b)$ tienen el mismo signo (puede haber raíz, o dos, pero no se puede asegurar) ni encuentran raíces donde $f$ toca el eje sin cruzarlo, como en $(x-1)^2$. **Newton** falla si en algún paso $f'(x_n)=0$ (tangente horizontal) y puede alejarse de la raíz si el punto inicial es malo: con $\\arctan x$ y $x_0=2$ oscila cada vez más lejos. En una **raíz múltiple** converge, pero solo linealmente. La **secante** falla si dos aproximaciones consecutivas dan el mismo valor de $f$.
 
 Si no sabes por dónde empezar, mira la gráfica: busca dónde cruza el eje X y toma ahí el intervalo o el punto inicial. Un valor muy pequeño de $|f(x)|$ no garantiza que $x$ esté cerca de la raíz si $f$ es muy plana; por eso la herramienta muestra también el error de la iteración.`,
   },
