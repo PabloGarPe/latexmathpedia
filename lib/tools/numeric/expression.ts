@@ -1,4 +1,4 @@
-// Intérprete de expresiones de una variable (`x`) para las herramientas de métodos numéricos.
+// Intérprete de expresiones de `x` (o de `x` e `y`, para las EDOs) para las herramientas de métodos numéricos.
 // Se escribe a mano porque lo que hace falta es pequeño y concreto: evaluar f(x) y f′(x) *exactas*
 // (derivación automática con números duales, no diferencias finitas) y dar el LaTeX de la función. Las
 // librerías de expresiones que lo resolverían (mathjs) pesan cientos de KB; `expr-eval` no deriva y está
@@ -12,7 +12,7 @@ export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string }
 
 type Node =
   | { type: "num"; value: number }
-  | { type: "var" }
+  | { type: "var"; name: "x" | "y" }
   | { type: "const"; name: "pi" | "e" }
   | { type: "neg"; arg: Node }
   | { type: "bin"; op: "+" | "-" | "*" | "/" | "^"; left: Node; right: Node; implicit?: boolean }
@@ -54,8 +54,10 @@ function tokenize(text: string): Parsed<Token[]> {
 class Parser {
   private position = 0
   private readonly tokens: Token[]
-  constructor(tokens: Token[]) {
+  private readonly variables: readonly string[]
+  constructor(tokens: Token[], variables: readonly string[]) {
     this.tokens = tokens
+    this.variables = variables
   }
 
   parse(): Node {
@@ -140,7 +142,7 @@ class Parser {
       return inner
     }
     const name: string = Object.hasOwn(ALIASES, token.name) ? ALIASES[token.name] : token.name
-    if (name === "x") return { type: "var" }
+    if ((name === "x" || name === "y") && this.variables.includes(name)) return { type: "var", name }
     if (name === "pi" || name === "π") return { type: "const", name: "pi" }
     if (name === "e") return { type: "const", name: "e" }
     if ((FUNCTIONS as readonly string[]).includes(name)) {
@@ -151,7 +153,8 @@ class Parser {
       this.position++
       return { type: "call", name: name as FunctionName, arg }
     }
-    throw new SyntaxError(`No conozco «${token.name}». La variable es x; las constantes, pi y e.`)
+    const variables = this.variables.length > 1 ? `Las variables son ${this.variables.join(" e ")}` : "La variable es x"
+    throw new SyntaxError(`No conozco «${token.name}». ${variables}; las constantes, pi y e.`)
   }
 }
 
@@ -186,19 +189,19 @@ function applyFunction(name: FunctionName, a: Dual): Dual {
   }
 }
 
-function evaluate(node: Node, x: Dual): Dual {
+function evaluate(node: Node, x: Dual, y: Dual = constant(0)): Dual {
   switch (node.type) {
     case "num": return constant(node.value)
-    case "var": return x
+    case "var": return node.name === "x" ? x : y
     case "const": return constant(node.name === "pi" ? Math.PI : Math.E)
     case "neg": {
-      const a = evaluate(node.arg, x)
+      const a = evaluate(node.arg, x, y)
       return { v: -a.v, d: -a.d }
     }
-    case "call": return applyFunction(node.name, evaluate(node.arg, x))
+    case "call": return applyFunction(node.name, evaluate(node.arg, x, y))
     case "bin": {
-      const a = evaluate(node.left, x)
-      const b = evaluate(node.right, x)
+      const a = evaluate(node.left, x, y)
+      const b = evaluate(node.right, x, y)
       switch (node.op) {
         case "+": return { v: a.v + b.v, d: a.d + b.d }
         case "-": return { v: a.v - b.v, d: a.d - b.d }
@@ -235,7 +238,7 @@ function tex(node: Node): string {
   const wrap = (child: Node, minimum: number) => (precedence(child) < minimum ? `\\left(${tex(child)}\\right)` : tex(child))
   switch (node.type) {
     case "num": return texNumberLiteral(node.value)
-    case "var": return "x"
+    case "var": return node.name
     case "const": return node.name === "pi" ? "\\pi" : "e"
     case "neg": return `-${wrap(node.arg, PRECEDENCE.neg)}`
     case "call":
@@ -272,17 +275,22 @@ export type CompiledFunction = {
   tex: string
 }
 
-export function compileFunction(text: string): Parsed<CompiledFunction> {
-  if (text.trim() === "") return { ok: false, error: "Escribe una función de x, por ejemplo x^2 - 2." }
+function parseExpression(text: string, variables: readonly string[], empty: string): Parsed<Node> {
+  if (text.trim() === "") return { ok: false, error: empty }
   if (text.length > 300) return { ok: false, error: "La expresión es demasiado larga." }
   const tokens = tokenize(text)
   if (!tokens.ok) return tokens
-  let node: Node
   try {
-    node = new Parser(tokens.value).parse()
+    return { ok: true, value: new Parser(tokens.value, variables).parse() }
   } catch (error) {
     return { ok: false, error: error instanceof SyntaxError ? error.message : "No se pudo interpretar la expresión." }
   }
+}
+
+export function compileFunction(text: string): Parsed<CompiledFunction> {
+  const parsed = parseExpression(text, ["x"], "Escribe una función de x, por ejemplo x^2 - 2.")
+  if (!parsed.ok) return parsed
+  const node = parsed.value
   return {
     ok: true,
     value: {
@@ -294,4 +302,12 @@ export function compileFunction(text: string): Parsed<CompiledFunction> {
       tex: tex(node),
     },
   }
+}
+
+// f(x, y), para la ecuación y′ = f(x, y).
+export function compileField(text: string): Parsed<{ value: (x: number, y: number) => number; tex: string }> {
+  const parsed = parseExpression(text, ["x", "y"], "Escribe f(x, y), por ejemplo x - y.")
+  if (!parsed.ok) return parsed
+  const node = parsed.value
+  return { ok: true, value: { value: (x, y) => evaluate(node, constant(x), constant(y)).v, tex: tex(node) } }
 }

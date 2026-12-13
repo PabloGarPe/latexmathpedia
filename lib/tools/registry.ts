@@ -2,18 +2,26 @@ import { approximationContent } from "./content/approximation.ts"
 import { automataContent } from "./content/automata.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
+import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
+import { eigenContent } from "./content/eigen.ts"
 import { exponentialContent } from "./content/exponential.ts"
 import { fisherContent } from "./content/fisher.ts"
 import { geometricContent } from "./content/geometric.ts"
 import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
 import { hypergeometricContent } from "./content/hypergeometric.ts"
 import { independenceContent } from "./content/independence.ts"
+import { integrationContent } from "./content/integration.ts"
+import { interpolationContent } from "./content/interpolation.ts"
 import { latexContent } from "./content/latex.ts"
+import { linearSystemContent } from "./content/linear-system.ts"
+import { matrixContent } from "./content/matrix.ts"
 import { meanIntervalContent } from "./content/mean-interval.ts"
 import { meanTestContent } from "./content/mean-test.ts"
 import { negativeBinomialContent } from "./content/negative-binomial.ts"
 import { normalContent } from "./content/normal.ts"
+import { normsContent } from "./content/norms.ts"
+import { odeContent } from "./content/ode.ts"
 import { poissonContent } from "./content/poisson.ts"
 import { proportionIntervalContent } from "./content/proportion-interval.ts"
 import { proportionTestContent } from "./content/proportion-test.ts"
@@ -61,16 +69,25 @@ export const TOOL_SLUGS = [
   "contraste-independencia",
   "regresion-lineal",
   "raices-de-ecuaciones",
+  "determinante-inversa-rango",
+  "sistemas-de-ecuaciones",
+  "autovalores-autovectores",
+  "descomposicion-lu-cholesky-qr",
+  "normas-y-condicionamiento",
+  "interpolacion-polinomica",
+  "integracion-numerica",
+  "ecuaciones-diferenciales-numericas",
   "simulador-automatas-finitos",
   "editor-latex",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "analisis-numerico" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
+  algebra: "Álgebra lineal",
   "analisis-numerico": "Métodos numéricos",
   informatica: "Autómatas y computación",
   utilidades: "Utilidades",
@@ -102,6 +119,11 @@ export type ToolMeta = {
 const STATISTICS_SUBJECTS = [22, 7]
 // Métodos Numéricos.
 const NUMERICAL_SUBJECTS = [21]
+// Álgebra 1 y Análisis Numérico Matricial.
+const ALGEBRA_SUBJECTS = [27, 6]
+const MATRIX_ANALYSIS_SUBJECTS = [6]
+// Resolución Numérica de EDOs y Ecuaciones Diferenciales I.
+const ODE_SUBJECTS = [26, 2]
 // Autómatas y Matemáticas Discretas, y Computabilidad.
 const AUTOMATA_SUBJECTS = [24, 17]
 
@@ -405,6 +427,102 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["raíces", "ceros", "bisección", "newton", "newton-raphson", "secante", "punto fijo", "falsa posición", "regula falsi", "métodos numéricos", "ecuaciones no lineales", "bolzano"],
     updated: "2026-12-14",
     sections: rootsContent,
+  },
+  {
+    slug: "determinante-inversa-rango",
+    title: "Calculadora de matrices: determinante, inversa y rango",
+    description:
+      "Determinante, matriz inversa y rango con fracciones exactas y todas las operaciones por filas (Gauss y Gauss-Jordan) paso a paso, hasta 8×8.",
+    summary: "Determinante, inversa y rango con fracciones exactas y paso a paso.",
+    category: "algebra",
+    subjectIds: ALGEBRA_SUBJECTS,
+    keywords: ["matriz", "determinante", "inversa", "rango", "gauss jordan", "escalonada"],
+    updated: "2026-12-13",
+    sections: matrixContent,
+  },
+  {
+    slug: "sistemas-de-ecuaciones",
+    title: "Sistemas de ecuaciones lineales por Gauss-Jordan",
+    description:
+      "Resuelve y discute sistemas lineales con Gauss-Jordan paso a paso y el teorema de Rouché-Frobenius, con fracciones exactas y solución paramétrica.",
+    summary: "Gauss-Jordan y Rouché-Frobenius: solución única, infinitas o ninguna.",
+    category: "algebra",
+    subjectIds: ALGEBRA_SUBJECTS,
+    keywords: ["sistema de ecuaciones", "rouché frobenius", "gauss", "compatible", "incompatible", "paramétricas"],
+    updated: "2026-12-13",
+    sections: linearSystemContent,
+  },
+  {
+    slug: "autovalores-autovectores",
+    title: "Autovalores, autovectores y diagonalización",
+    description:
+      "Calcula el polinomio característico, los autovalores y autovectores de una matriz y decide si es diagonalizable, con las matrices P y D.",
+    summary: "Polinomio característico, autovalores, autovectores y diagonalización.",
+    category: "algebra",
+    subjectIds: ALGEBRA_SUBJECTS,
+    keywords: ["autovalores", "autovectores", "valores propios", "diagonalizar", "polinomio característico", "eigen"],
+    updated: "2026-12-13",
+    sections: eigenContent,
+  },
+  {
+    slug: "descomposicion-lu-cholesky-qr",
+    title: "Descomposición LU, Cholesky y QR de una matriz",
+    description:
+      "Factoriza una matriz en LU con pivoteo parcial (PA = LU), Cholesky (A = LLᵀ) o QR por Householder, mostrando cada factor y cómo se calcula.",
+    summary: "Factorizaciones LU con pivoteo, Cholesky y QR.",
+    category: "algebra",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["lu", "cholesky", "qr", "householder", "factorización", "pivoteo"],
+    updated: "2026-12-13",
+    sections: decompositionContent,
+  },
+  {
+    slug: "normas-y-condicionamiento",
+    title: "Normas matriciales y número de condición",
+    description:
+      "Calcula las normas 1, infinito, 2 y de Frobenius de una matriz y su número de condición, para saber si un sistema está bien o mal condicionado.",
+    summary: "Normas 1, ∞, 2 y Frobenius y número de condición κ(A).",
+    category: "algebra",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["norma matricial", "número de condición", "condicionamiento", "norma espectral", "frobenius"],
+    updated: "2026-12-13",
+    sections: normsContent,
+  },
+  {
+    slug: "interpolacion-polinomica",
+    title: "Interpolación de Lagrange, Newton y splines",
+    description:
+      "Polinomio interpolador de Lagrange y Newton con diferencias divididas exactas y spline cúbico natural, evaluados en un punto y dibujados juntos.",
+    summary: "Polinomio interpolador y spline cúbico natural a partir de tus puntos.",
+    category: "analisis-numerico",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["interpolación", "lagrange", "newton", "diferencias divididas", "spline", "runge"],
+    updated: "2026-12-13",
+    sections: interpolationContent,
+  },
+  {
+    slug: "integracion-numerica",
+    title: "Integración numérica: trapecio y Simpson",
+    description:
+      "Aproxima integrales definidas con las reglas compuestas del trapecio, Simpson y punto medio, con el error, la tabla de nodos y el área dibujada.",
+    summary: "Trapecio, Simpson y punto medio, con error y gráfico.",
+    category: "analisis-numerico",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["integración numérica", "cuadratura", "trapecio", "simpson", "punto medio", "integral definida"],
+    updated: "2026-12-13",
+    sections: integrationContent,
+  },
+  {
+    slug: "ecuaciones-diferenciales-numericas",
+    title: "EDOs numéricas: Euler, Heun y Runge-Kutta",
+    description:
+      "Resuelve y′ = f(x, y) con Euler, Heun y Runge-Kutta 4, compara el error al reducir el paso y dibuja el campo de direcciones con las soluciones.",
+    summary: "Euler, Heun y RK4 con campo de direcciones y comparación de pasos.",
+    category: "analisis-numerico",
+    subjectIds: ODE_SUBJECTS,
+    keywords: ["euler", "heun", "runge kutta", "rk4", "edo", "problema de valor inicial", "campo de direcciones"],
+    updated: "2026-12-13",
+    sections: odeContent,
   },
   {
     slug: "simulador-automatas-finitos",

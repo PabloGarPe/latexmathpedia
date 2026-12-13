@@ -22,12 +22,18 @@ export function FunctionChart({
   points,
   label,
   className,
+  secondary,
+  fill,
 }: {
   fn: (x: number) => number
   domain: [number, number]
   points: ChartPoint[]
   label: string
   className?: string
+  // Segunda curva, discontinua (otra aproximación).
+  secondary?: (x: number) => number
+  // Área entre el eje X y esta función (la aproximación de una cuadratura).
+  fill?: (x: number) => number
 }) {
   const clipId = useId()
   const [from, to] = domain
@@ -53,19 +59,32 @@ export function FunctionChart({
   const x = (value: number) => M.left + ((value - from) / (to - from)) * INNER_W
   const y = (value: number) => M.top + (1 - (value - low) / (high - low)) * INNER_H
 
-  // Camino con cortes donde la función no existe o se sale de la escala.
-  let path = ""
-  let drawing = false
-  for (const sample of samples) {
-    // Se descartan los valores muy fuera de escala (asíntotas); el resto se recorta con el marco.
-    const visible = Number.isFinite(sample.y) && sample.y >= low - 2 * (high - low) && sample.y <= high + 2 * (high - low)
-    if (!visible) {
-      drawing = false
-      continue
+  // Camino con cortes donde la función no existe o se sale de la escala. Los valores muy fuera de escala
+  // (asíntotas) se descartan; el resto se recorta con el marco.
+  const visible = (value: number) => Number.isFinite(value) && value >= low - 2 * (high - low) && value <= high + 2 * (high - low)
+  const pathOf = (values: { x: number; y: number }[]) => {
+    let path = ""
+    let drawing = false
+    for (const sample of values) {
+      if (!visible(sample.y)) {
+        drawing = false
+        continue
+      }
+      path += `${drawing ? "L" : "M"}${x(sample.x).toFixed(1)} ${y(sample.y).toFixed(1)} `
+      drawing = true
     }
-    path += `${drawing ? "L" : "M"}${x(sample.x).toFixed(1)} ${y(sample.y).toFixed(1)} `
-    drawing = true
+    return path
   }
+  const path = pathOf(samples)
+  const secondaryPath = secondary ? pathOf(samples.map((sample) => ({ x: sample.x, y: secondary(sample.x) }))) : null
+  // Más muestras en el relleno: los escalones del punto medio tienen que verse rectos.
+  const filled = fill
+    ? Array.from({ length: 4 * STEPS + 1 }, (_, i) => {
+        const at = from + ((to - from) * i) / (4 * STEPS)
+        const value = fill(at)
+        return `${x(at).toFixed(1)},${y(visible(value) ? value : 0).toFixed(1)}`
+      }).join(" ")
+    : null
 
   const xTicks = niceTicks(from, to, 6)
   const yTicks = niceTicks(low, high, 5)
@@ -96,7 +115,9 @@ export function FunctionChart({
         <clipPath id={clipId}>
           <rect x={M.left} y={M.top} width={INNER_W} height={INNER_H} />
         </clipPath>
+        {filled && <polygon points={`${x(from)},${y(0)} ${filled} ${x(to)},${y(0)}`} className="fill-primary/25" clipPath={`url(#${clipId})`} />}
         <path d={path} fill="none" strokeWidth="2" className="stroke-primary" clipPath={`url(#${clipId})`} />
+        {secondaryPath && <path d={secondaryPath} fill="none" strokeWidth="2" strokeDasharray="6 4" className="stroke-foreground/70" clipPath={`url(#${clipId})`} />}
         {points
           .filter((point) => point.x >= from && point.x <= to && Number.isFinite(point.y))
           .map((point, index) => (
