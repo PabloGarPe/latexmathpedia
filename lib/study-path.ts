@@ -13,7 +13,8 @@ export const DEFAULT_MIN_SCORE = 5
 export type StepKind = StudyPathStepDto["kind"]
 
 export type PdfInfo = { id: number; title: string; subjectUnitId?: number | null; description?: string | null }
-export type ToolInfo = { slug: string; title: string }
+// `summary` solo viaja cuando la herramienta sale en un tema (#441), que la enseña en su fila.
+export type ToolInfo = { slug: string; title: string; summary?: string }
 
 // Lo que la ficha ya tiene de la asignatura: de ahí salen títulos, dificultad y tema de cada paso.
 export type PathCatalog = {

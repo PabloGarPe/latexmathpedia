@@ -117,10 +117,9 @@ export type ToolMeta = {
   // Frase corta para las tarjetas.
   summary: string
   category: ToolCategory
-  // Ids de asignatura del backend de producción (vacío = utilidad general). `unitIds` queda para
-  // colocarlas también en un tema concreto cuando haya temas que las pidan.
+  // Ids de asignatura del backend de producción (vacío = utilidad general). La colocación en un tema
+  // concreto no está aquí: la vincula el admin a mano y la guarda el backend por slug (#441).
   subjectIds: number[]
-  unitIds?: number[]
   // Palabras que cuentan en el buscador (Ctrl K).
   keywords: string[]
   // Última revisión (ISO): la usan el sitemap y los datos estructurados.

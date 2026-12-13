@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/seo/json-ld"
 import { ToolExplanation } from "@/components/tools/tool-explanation"
 import { ToolLoader } from "@/components/tools/tool-loader"
 import { BreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
-import { getPublicQuizzes, getPublicSubjects, getSubjectPdfs } from "@/lib/api/server"
+import { getPublicQuizzes, getPublicSubjects, getSubjectPdfs, getToolUnits } from "@/lib/api/server"
 import { pageMetadata } from "@/lib/seo"
 import { breadcrumbJsonLd, webApplicationJsonLd } from "@/lib/seo/json-ld"
 import { getTool, toolHref, TOOLS } from "@/lib/tools/registry"
@@ -36,13 +36,31 @@ export default async function Page({ params, searchParams }: Props) {
   const tool = getTool((await params).slug)
   if (!tool) notFound()
 
+  // Los temas donde el admin la ha vinculado (#441); si el back falla o no hay ninguno, la ficha sigue como
+  // antes: los primeros apuntes y cuestionarios de sus asignaturas.
+  const toolUnits = await getToolUnits(tool.slug).catch(() => [])
+  const unitIds = new Set(toolUnits.map((unit) => unit.subjectUnitId))
+  const subjectIds = [...new Set([...tool.subjectIds, ...toolUnits.flatMap((unit) => (unit.subjectId != null ? [unit.subjectId] : []))])]
+
   const [subjects, quizzes, pdfsBySubject] = await Promise.all([
     getPublicSubjects().catch(() => []),
     getPublicQuizzes().catch(() => []),
-    Promise.all(tool.subjectIds.map((id) => getSubjectPdfs(id).catch(() => []))),
+    Promise.all(subjectIds.map((id) => getSubjectPdfs(id).catch(() => []))),
   ])
   const subjectNames = new Map(subjects.map((subject) => [subject.id, subject.name]))
-  const linkedSubjects = tool.subjectIds.filter((id) => subjectNames.has(id))
+  const linkedSubjects = subjectIds.filter((id) => subjectNames.has(id))
+  const allPdfs = pdfsBySubject.flat().filter((pdf) => pdf.id != null)
+  const subjectQuizzes = quizzes.filter((quiz) => quiz.subject?.id != null && subjectIds.includes(quiz.subject.id))
+  // Lo de esos temas, si lo hay; si no, lo de las asignaturas (como siempre).
+  const unitPdfs = allPdfs.filter((pdf) => pdf.subjectUnit?.id != null && unitIds.has(pdf.subjectUnit.id))
+  const unitQuizzes = subjectQuizzes.filter((quiz) => quiz.subjectUnit?.id != null && unitIds.has(quiz.subjectUnit.id))
+  const relatedPdfs = unitPdfs.length > 0 ? unitPdfs.slice(0, 6) : pdfsBySubject.flatMap((pdfs) => pdfs.slice(0, 4)).filter((pdf) => pdf.id != null)
+  const relatedQuizzes = unitQuizzes.length > 0 ? unitQuizzes : subjectQuizzes.filter((quiz) => tool.subjectIds.includes(quiz.subject?.id ?? -1))
+  const unitLinks = toolUnits.flatMap((unit) =>
+    unit.subjectUnitId != null && unit.subjectId != null && subjectNames.has(unit.subjectId)
+      ? [{ href: `/asignaturas/${unit.subjectId}?unit=${unit.subjectUnitId}`, label: unit.name ?? "Tema", hint: String(subjectNames.get(unit.subjectId)) }]
+      : [],
+  )
   const names = linkedSubjects.map((id) => String(subjectNames.get(id)))
   // Las de la misma asignatura; las utilidades generales (sin asignatura) se enlazan entre sí.
   const otherTools = TOOLS.filter(
@@ -79,9 +97,10 @@ export default async function Page({ params, searchParams }: Props) {
             title: "Asignaturas",
             links: linkedSubjects.map((id) => ({ href: `/asignaturas/${id}`, label: String(subjectNames.get(id)) })),
           },
+          { title: "Temas donde se usa", links: unitLinks },
           {
             title: "Apuntes",
-            links: pdfsBySubject.flatMap((pdfs) => pdfs.slice(0, 4)).filter((pdf) => pdf.id != null).map((pdf) => ({
+            links: relatedPdfs.map((pdf) => ({
               href: `/apuntes/${pdf.id}`,
               label: pdf.name ?? "Apuntes",
               hint: pdf.subject?.name ?? undefined,
@@ -89,8 +108,7 @@ export default async function Page({ params, searchParams }: Props) {
           },
           {
             title: "Cuestionarios",
-            links: quizzes
-              .filter((quiz) => quiz.subject?.id != null && tool.subjectIds.includes(quiz.subject.id))
+            links: relatedQuizzes
               .slice(0, 6)
               .map((quiz) => ({ href: `/cuestionarios/${quiz.id}`, label: quiz.name ?? "Cuestionario", hint: quiz.subject?.name ?? undefined })),
           },

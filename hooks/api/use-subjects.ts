@@ -13,6 +13,7 @@ import {
   getSubjectUnits,
   updateSubject,
   sortUnits,
+  setSubjectUnitTools,
   updateSubjectUnit,
   type CreateSubjectDto,
   type SubjectFilters,
@@ -144,6 +145,18 @@ export function useUpdateSubjectUnit() {
       queryClient.invalidateQueries({ queryKey: queryKeys.subjects.units(variables.subjectId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.pdfs.all() });
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.all() });
+    },
+  });
+}
+
+// Vincular herramientas a un tema (#441): reemplaza la lista. La ficha lee los slugs de los temas.
+export function useSetSubjectUnitTools() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, toolSlugs }: { id: number; subjectId: number; toolSlugs: string[] }) =>
+      setSubjectUnitTools(id, toolSlugs),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.subjects.units(variables.subjectId) });
     },
   });
 }
