@@ -4,15 +4,18 @@ import { useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import { HomeLeagueCard } from "@/components/league/home-league-card";
 import { PdfFeedbackCard } from "@/components/pdf-feedback-card";
+import { RouteProgressLine } from "@/components/subjects/study-path";
 import { StudyStreakCard } from "@/components/streak/streak-card";
 import { useAuth } from "@/contexts/auth-context";
 import { useMyTopPdfs, useRecentSubscribedPdfs } from "@/hooks/api/use-pdfs";
 import { useMe } from "@/hooks/api/use-profile";
 import { useMyAttempts, usePublicQuizzes, useRecentSubscribedQuizzes } from "@/hooks/api/use-quizzes";
 import { useMySubscriptions } from "@/hooks/api/use-subscriptions";
+import { useMyRoutes } from "@/hooks/api/use-study-path";
 import { formatYearLong } from "@/lib/degrees";
 import { countsLabel, type HomeSubjectStats } from "@/lib/home";
 import { formatScore } from "@/lib/quiz-score";
+import { routesInProgress } from "@/lib/study-path";
 import { getSubjectTheme } from "@/lib/subject-theme";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +40,7 @@ export function HomeEntry({ anon, stats }: { anon: ReactNode; stats: HomeSubject
           <HomeLeagueCard />
         </div>
       </div>
+      <RouteSection />
       <ContinueSection />
       <MySubjects stats={stats} />
     </>
@@ -71,6 +75,40 @@ function Greeting() {
           </Link>
         )
       )}
+    </section>
+  );
+}
+
+// «Sigue tu ruta» (#391): hasta tres asignaturas suscritas con la ruta a medias, la más avanzada primero. Cada
+// tarjeta abre el tema donde toca seguir. Sin rutas por terminar, o si el back no responde, no se pinta.
+function RouteSection() {
+  const subscriptions = useMySubscriptions();
+  const routes = useMyRoutes();
+  const names = useMemo(
+    () => new Map((subscriptions.data ?? []).flatMap((s) => (s.subject?.id != null && s.subject.name ? [[s.subject.id, s.subject.name] as const] : []))),
+    [subscriptions.data],
+  );
+  const pending = useMemo(() => routesInProgress(routes.values()).filter((route) => names.has(route.subjectId)), [routes, names]);
+
+  if (pending.length === 0) return null;
+  return (
+    <section aria-labelledby="home-route-title" className="flex flex-col gap-3.5">
+      <h2 id="home-route-title" className="text-xl font-semibold">
+        Sigue tu ruta
+      </h2>
+      <ul className="grid list-none gap-3 md:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
+        {pending.map((route) => (
+          <li key={route.subjectId}>
+            <Link href={route.href} className={cn(CARD, "h-full gap-2.5")}>
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", getSubjectTheme(route.subjectId).accent)} />
+                <span className="leading-snug font-semibold">{names.get(route.subjectId)}</span>
+              </span>
+              <RouteProgressLine route={route} linked={false} />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

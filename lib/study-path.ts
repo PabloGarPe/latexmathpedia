@@ -2,7 +2,7 @@
 // el siguiente, lo que queda fuera de la ruta («Más material») y la propuesta de orden del editor.
 // Sin dependencias del navegador, con imports relativos para poder probarla con `node --test`.
 import type { QuizDto } from "./api/quizzes.ts"
-import type { SaveStudyPathStepDto, StudyPathDto, StudyPathProgressDto, StudyPathStepDto } from "./api/study-path.ts"
+import type { SaveStudyPathStepDto, StudyPathDto, StudyPathProgressDto, StudyPathStepDto, StudyPathSummaryDto } from "./api/study-path.ts"
 
 // Límites del back (backend#175): 30 pasos por tema y 15 en el cierre; la nota, 140 caracteres.
 export const MAX_UNIT_STEPS = 30
@@ -123,6 +123,34 @@ export function findNextStep(path: StudyPathDto | undefined, progress: StudyPath
   }
   const step = (path.closing ?? []).find((candidate) => candidate.id === next.stepId)
   return step ? { step, unitId: null } : undefined
+}
+
+// «Sigue tu ruta» (Inicio y «Mis asignaturas»): resumen de cada asignatura con ruta, listo para pintar.
+export type RouteSummary = { subjectId: number; done: number; total: number; complete: boolean; href: string }
+
+// Enlace al paso siguiente sin conocer el contenido: abre el tema donde está (o baja al cierre de la asignatura).
+export function routeHref(subjectId: number, next: StudyPathSummaryDto["next"]): string {
+  if (!next) return `/asignaturas/${subjectId}`
+  return next.subjectUnitId != null ? `/asignaturas/${subjectId}?unit=${next.subjectUnitId}#ruta-${next.subjectUnitId}` : `/asignaturas/${subjectId}#cierre-ruta`
+}
+
+export function summarizeRoutes(summaries: StudyPathSummaryDto[] | undefined): Map<number, RouteSummary> {
+  const map = new Map<number, RouteSummary>()
+  for (const summary of summaries ?? []) {
+    const total = summary.total ?? 0
+    if (summary.subjectId == null || total <= 0) continue
+    const done = Math.min(summary.done ?? 0, total)
+    map.set(summary.subjectId, { subjectId: summary.subjectId, done, total, complete: done >= total || !summary.next, href: routeHref(summary.subjectId, summary.next) })
+  }
+  return map
+}
+
+// Rutas por terminar para Inicio: empezadas primero (la más avanzada delante), luego las sin empezar.
+export function routesInProgress(routes: Iterable<RouteSummary>, limit = 3): RouteSummary[] {
+  return [...routes]
+    .filter((route) => !route.complete)
+    .sort((a, b) => Number(b.done > 0) - Number(a.done > 0) || b.done / b.total - a.done / a.total || a.subjectId - b.subjectId)
+    .slice(0, limit)
 }
 
 // Lo que queda fuera de la ruta de un tema («Más material del tema»): su contenido sin los pasos.

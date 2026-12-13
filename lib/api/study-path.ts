@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api/errors";
 export type StudyPathDto = components["schemas"]["StudyPathDto"];
 export type StudyPathStepDto = components["schemas"]["StudyPathStepDto"];
 export type StudyPathProgressDto = components["schemas"]["StudyPathProgressDto"];
+export type StudyPathSummaryDto = components["schemas"]["StudyPathSummaryDto"];
 export type SaveStudyPathStepDto = components["schemas"]["SaveStudyPathStepDto"];
 
 // Ruta de estudio de una asignatura (#391): la monta el admin tema a tema y el back calcula el progreso.
@@ -32,6 +33,16 @@ export async function getStudyPathProgress(subjectId: number) {
     params: { path: { subjectId } },
   });
   if (error || !response.ok || data === undefined) throw new ApiError(response.status, "No se pudo cargar tu progreso en la ruta");
+  return data;
+}
+
+// Resumen de la ruta de varias asignaturas a la vez (Inicio y «Mis asignaturas»): una entrada por cada una que
+// tenga ruta. Solo con sesión.
+export async function getMyStudyPaths(subjectIds: number[]) {
+  const { data, error, response } = await apiClient.GET("/me/study-paths", {
+    params: { query: { subjectIds } },
+  });
+  if (error || !response.ok || data === undefined) throw new ApiError(response.status, "No se pudo cargar tu progreso en las rutas");
   return data;
 }
 

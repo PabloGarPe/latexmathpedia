@@ -75,6 +75,8 @@ export const queryKeys = {
     admin: (subjectId: number) => ["study-path", subjectId, "admin"] as const,
     progress: (subjectId: number) => ["study-path", subjectId, "progress"] as const,
     progressAll: () => ["study-path"] as const,
+    // Resumen de varias asignaturas. El tercer elemento es «progress» para que lo invalide lo mismo que al progreso.
+    mine: (subjectIds: number[]) => ["study-path", "mine", "progress", subjectIds.join(",")] as const,
   },
   badges: {
     all: () => ["badges"] as const,

@@ -8,8 +8,11 @@ import {
   pathTotals,
   progressByStep,
   proposeOrder,
+  routeHref,
+  routesInProgress,
   resolveSteps,
   splitMaterial,
+  summarizeRoutes,
   stepState,
   toSavePayload,
   validateDrafts,
@@ -108,5 +111,31 @@ suite("proposeOrder y guardado", () => {
       { kind: "PDF", pdfId: 1, quizId: null, toolSlug: null, note: null, optional: false, minScore: null },
       { kind: "QUIZ", pdfId: null, quizId: 10, toolSlug: null, note: "hola", optional: true, minScore: 6.5 },
     ])
+  })
+})
+
+suite("sigue tu ruta", () => {
+  test("routeHref abre el tema del paso siguiente o el cierre", () => {
+    assert.equal(routeHref(3, { stepId: 1, subjectUnitId: 142 }), "/asignaturas/3?unit=142#ruta-142")
+    assert.equal(routeHref(3, { stepId: 1, subjectUnitId: null }), "/asignaturas/3#cierre-ruta")
+    assert.equal(routeHref(3, null), "/asignaturas/3")
+  })
+
+  test("summarizeRoutes descarta las asignaturas sin pasos y acota lo hecho", () => {
+    const map = summarizeRoutes([
+      { subjectId: 3, done: 2, total: 6, next: { stepId: 9, subjectUnitId: 142 } },
+      { subjectId: 4, done: 0, total: 0, next: null },
+      { subjectId: 5, done: 7, total: 6, next: null },
+    ])
+    assert.deepEqual([...map.keys()], [3, 5])
+    assert.equal(map.get(3)?.complete, false)
+    assert.deepEqual([map.get(5)?.done, map.get(5)?.complete], [6, true])
+    assert.equal(summarizeRoutes(undefined).size, 0)
+  })
+
+  test("routesInProgress deja fuera las terminadas y pone delante las empezadas, la más avanzada primero", () => {
+    const route = (subjectId: number, done: number, total: number) => ({ subjectId, done, total, complete: done >= total, href: "" })
+    const result = routesInProgress([route(1, 0, 5), route(2, 1, 10), route(3, 5, 5), route(4, 4, 5), route(5, 0, 2)], 3)
+    assert.deepEqual(result.map((r) => r.subjectId), [4, 2, 1])
   })
 })
