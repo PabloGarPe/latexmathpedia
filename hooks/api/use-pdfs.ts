@@ -7,6 +7,7 @@ import {
   getMyPdfVotes,
   getMyTopPdfs,
   getPdfContent,
+  getPdfPreview,
   getPdfs,
   getRecentPdfs,
   getPdfRating,
@@ -106,6 +107,16 @@ export function usePdfs(enabled = true) {
     queryKey: queryKeys.pdfs.all(),
     queryFn: getPdfs,
     enabled,
+  });
+}
+
+// Vista previa pública (ficha del PDF sin sesión).
+export function usePdfPreview(pdfId: number, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.pdfs.preview(pdfId),
+    queryFn: () => getPdfPreview(pdfId),
+    enabled,
+    staleTime: ROW_STALE_TIME,
   });
 }
 

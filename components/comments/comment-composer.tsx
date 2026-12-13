@@ -12,6 +12,7 @@ import { UserAvatar } from "@/components/user-avatar"
 import { useCommentConfig, useCreateComment } from "@/hooks/api/use-comments"
 import { useMe } from "@/hooks/api/use-profile"
 import { useAuth } from "@/contexts/auth-context"
+import { loginHref } from "@/lib/auth-links"
 import { useToast } from "@/hooks/use-toast"
 import {
   commentCreateErrorMessage,
@@ -153,6 +154,17 @@ export function CommentComposer({
         onCancel?.()
       }
     : onCancel
+
+  if (!isAuthenticated) {
+    return (
+      <p className={cn("text-sm text-muted-foreground", className)}>
+        <Link href={loginHref(`/apuntes/${pdfId}`)} className="font-medium text-foreground underline underline-offset-2">
+          Inicia sesión
+        </Link>{" "}
+        para comentar.
+      </p>
+    )
+  }
 
   if (!expanded) {
     return (

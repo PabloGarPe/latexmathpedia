@@ -50,6 +50,10 @@ export async function getSubjectPdfs(id: number) {
   return (await fetchPublic<PublicPdf[]>(`/public/subject/${id}/pdfs`)) ?? [];
 }
 
+export async function getPdf(id: number) {
+  return fetchPublic<PublicPdf>(`/public/pdf/${id}`);
+}
+
 export async function getDegree(id: number) {
   return fetchPublic<PublicDegree>(`/public/degree/${id}`);
 }
@@ -88,14 +92,9 @@ export async function getPublicQuizzes() {
   return (await fetchPublic<PublicQuiz[]>("/public/quiz")) ?? [];
 }
 
-// Un PDF o cuestionario por id, sacado de los listados públicos (que ya están en la caché de datos
-// de Next: no suman peticiones). Es un apaño hasta que el backend tenga `GET /public/pdf/{id}` y
-// `GET /public/quiz/{id}` (mathtexpedia-backend#158, #396): sirve para enriquecer (datos
-// estructurados, imagen de vista previa), no para decidir si la página existe.
-export async function findPublicPdf(id: number) {
-  return (await getPublicPdfs()).find((pdf) => pdf.id === id) ?? null;
-}
-
+// Un cuestionario por id, sacado del listado público (que ya está en la caché de datos de Next: no
+// suma peticiones). Es un apaño hasta usar `GET /public/quiz/{id}` (#396): sirve para enriquecer
+// (datos estructurados, imagen de vista previa), no para decidir si la página existe.
 export async function findPublicQuiz(id: number) {
   return (await getPublicQuizzes()).find((quiz) => quiz.id === id) ?? null;
 }

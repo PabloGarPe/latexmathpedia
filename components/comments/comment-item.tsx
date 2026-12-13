@@ -57,7 +57,7 @@ export function CommentMeta({
 export function CommentItem({ comment, pdfId, liked, highlighted = false, isReply = false }: CommentItemProps) {
   const toast = useToast()
   const pageRefs = useCommentPageRefs()
-  const { isAdmin, isOwn } = useCommentViewer()
+  const { isAuthenticated, isAdmin, isOwn } = useCommentViewer()
   const { mutate: toggleLike, isPending: likePending } = useToggleCommentLike()
   const [replying, setReplying] = useState(false)
 
@@ -140,7 +140,7 @@ export function CommentItem({ comment, pdfId, liked, highlighted = false, isRepl
           <CommentActionsMenu
             commentId={id}
             pdfId={pdfId}
-            canReport={!own}
+            canReport={isAuthenticated && !own}
             canDelete={own || isAdmin}
             authorLabel={username ?? undefined}
           />
@@ -153,29 +153,39 @@ export function CommentItem({ comment, pdfId, liked, highlighted = false, isRepl
           className="mt-0.5 text-sm leading-relaxed"
         />
 
-        <div className="-ml-1.5 mt-1 flex items-center gap-1">
-          {own ? (
-            // Un botón disabled no dispara eventos de puntero: el trigger es un wrapper enfocable.
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span tabIndex={0} className="rounded-md">
-                  {likeButton}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>No puedes dar me gusta a tus comentarios</TooltipContent>
-            </Tooltip>
-          ) : (
-            likeButton
-          )}
-          <button
-            type="button"
-            aria-expanded={replying}
-            className={ACTION_CLASS}
-            onClick={() => setReplying((open) => !open)}
-          >
-            Responder
-          </button>
-        </div>
+        {/* Sin sesión solo se lee: queda el número de me gusta. */}
+        {!isAuthenticated && likeCount > 0 && (
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Heart className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="tabular-nums">{likeCount}</span>
+            <span className="sr-only">me gusta</span>
+          </p>
+        )}
+        {isAuthenticated && (
+          <div className="-ml-1.5 mt-1 flex items-center gap-1">
+            {own ? (
+              // Un botón disabled no dispara eventos de puntero: el trigger es un wrapper enfocable.
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span tabIndex={0} className="rounded-md">
+                    {likeButton}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>No puedes dar me gusta a tus comentarios</TooltipContent>
+              </Tooltip>
+            ) : (
+              likeButton
+            )}
+            <button
+              type="button"
+              aria-expanded={replying}
+              className={ACTION_CLASS}
+              onClick={() => setReplying((open) => !open)}
+            >
+              Responder
+            </button>
+          </div>
+        )}
 
         {replying && (
           <CommentComposer

@@ -10,15 +10,16 @@ import { ContentUnavailable } from "@/components/content-unavailable"
 import { UserAvatar } from "@/components/user-avatar"
 import { PdfComments, parseCommentParam, useCommentTotal } from "@/components/comments/pdf-comments"
 import { CommentPageRefsProvider, type CommentPageRefs } from "@/components/comments/page-refs-context"
-import { PdfDetails, formatPdfDate } from "@/components/pdf-view/pdf-details"
+import { PdfDetails } from "@/components/pdf-view/pdf-details"
 import { EndOfDocumentCard, RatingNudge } from "@/components/pdf-view/pdf-rating"
 import { PdfSidePanel, type PdfPanelTab } from "@/components/pdf-view/pdf-side-panel"
 import { useAuth } from "@/contexts/auth-context"
 import { ApiError } from "@/lib/api/errors"
-import { useProtectedRoute } from "@/hooks/use-protected-route"
 import { useInvalidatePdfViews, usePdfContent, usePdfs } from "@/hooks/api/use-pdfs"
 import { useToast } from "@/hooks/use-toast"
+import type { PDFDto } from "@/lib/api/pdfs"
 import { authorLabel } from "@/lib/content/types"
+import { formatPdfDate } from "@/lib/format-date"
 import { rememberOpenedPdf } from "@/lib/pdf-feedback-storage"
 import { positiveRatio } from "@/lib/pdf-rating"
 import { getSubjectTheme } from "@/lib/subject-theme"
@@ -42,23 +43,21 @@ function CommentArrival({ onArrive }: { onArrive: () => void }) {
   return null
 }
 
-export default function PdfViewerPage() {
+// Visor completo, para quien tiene sesión (ver PdfAccess). `initialPdf` son los metadatos del
+// servidor y `planView` lo que se enseña si el PDF es de pago y no hay plan.
+export default function PdfViewerPage({ initialPdf, planView }: { initialPdf?: PDFDto; planView?: React.ReactNode }) {
   const params = useParams<{ pdfId: string }>()
   const pdfId = Number(params.pdfId)
   const toast = useToast()
   const { email } = useAuth()
 
-  // La página pide sesión siempre (sin ella, el hook redirige al login con ?redirect), aunque el
-  // back ya sirve sin cuenta los PDFs PUBLIC.
-  const { isAuthenticated, loading: authLoading } = useProtectedRoute()
-
-  // No hay endpoint de metadatos de un solo PDF: se sacan del catálogo (normalmente ya en
-  // caché si se llega desde el feed o la ficha de asignatura).
+  // El catálogo se refresca al votar o abrir (vistas y valoración al día); hasta que llega, sirven
+  // los metadatos del servidor.
   const { data: pdfs } = usePdfs()
-  const pdf = pdfs?.find((p) => p.id === pdfId)
+  const pdf = pdfs?.find((p) => p.id === pdfId) ?? initialPdf
   const authors = pdf?.authors ?? []
 
-  const { data: content, isLoading, isError, error: contentError } = usePdfContent(pdfId, isAuthenticated)
+  const { data: content, isLoading, isError, error: contentError } = usePdfContent(pdfId, true)
   const notFound = contentError instanceof ApiError && contentError.status === 404
   const planRequired = contentError instanceof ApiError && contentError.code === "PLAN_REQUIRED"
   const hasContent = content != null
@@ -130,20 +129,12 @@ export default function PdfViewerPage() {
     [numPages],
   )
 
-  if (authLoading || !isAuthenticated) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
-      </div>
-    )
-  }
-
   if (notFound) {
     return <ContentUnavailable backHref="/asignaturas" backLabel="Ver asignaturas" />
   }
 
   if (planRequired) {
-    return (
+    return planView ?? (
       <ContentUnavailable
         title="Este documento requiere un plan"
         description="Forma parte del contenido de pago de Mathtexpedia. Los planes todavía no están disponibles."

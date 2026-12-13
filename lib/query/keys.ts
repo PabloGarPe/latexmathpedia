@@ -24,6 +24,7 @@ export const queryKeys = {
   pdfs: {
     all: () => ["pdfs"] as const,
     content: (pdfId: number) => ["pdfs", pdfId, "content"] as const,
+    preview: (pdfId: number) => ["pdfs", pdfId, "preview"] as const,
     // Hileras del feed. "top" es prefijo de "top/me": invalidar ["pdfs","top"] cubre ambas.
     recent: (limit: number) => ["pdfs", "recent", limit] as const,
     // De mis asignaturas (por usuario). Cuelga de ["pdfs"]: lo cubren las invalidaciones de vistas.
