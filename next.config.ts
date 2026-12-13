@@ -1,5 +1,29 @@
 import type { NextConfig } from "next";
 
+// Páginas públicas cuyo HTML no cambia según quién lo pide (sin `cookies()`/`headers()` en el servidor).
+// Fuera, a propósito: lo privado (`/perfil`, `/admin`, `/notificaciones`, `/facturacion`, `/auth`), lo que
+// lleva estado de usuario (`/cuestionarios/:id/intento`, `/cuestionarios/repaso`, `/asignaturas/:id/liga`)
+// y `/buscar`. Los ids van restringidos a dígitos (`(\d+)`) para no alcanzar a `/cuestionarios/repaso` ni a las subrutas de arriba.
+const PUBLIC_HTML_PATHS = [
+  '/',
+  '/asignaturas',
+  '/asignaturas/:subjectId(\\d+)',
+  '/grados',
+  '/grados/:degreeId(\\d+)',
+  '/apuntes',
+  '/apuntes/:pdfId(\\d+)',
+  '/cuestionarios',
+  '/cuestionarios/:quizId(\\d+)',
+  '/herramientas',
+  '/herramientas/:slug',
+  '/blog',
+  '/blog/:slug',
+  '/sobre-nosotros',
+  '/preguntas-frecuentes',
+  '/contacto',
+  '/legal/:page',
+]
+
 const nextConfig: NextConfig = {
   /* config options here */
 
@@ -31,6 +55,18 @@ const nextConfig: NextConfig = {
         source: '/:all*(png|jpg|jpeg|webp|svg|ttf)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
       },
+      // HTML de las páginas públicas para la caché de Cloudflare: el servidor nunca lee cookies ni
+      // cabeceras (lo personal lo pone el cliente), así que el HTML solo depende de la URL y es el mismo
+      // para todos. Las páginas son `force-dynamic` (render por petición) y Next les pone `no-store`, que
+      // Cloudflare respeta; aquí se sustituye por 60 s en el borde (+30 s sirviendo la copia vieja mientras
+      // se renueva). Es corto a propósito: tras un despliegue, el HTML guardado apunta a los JS de la versión
+      // anterior, que ya no existen, y esa ventana (~90 s) es lo máximo que puede durar el desajuste. El
+      // navegador no la guarda (`max-age=0`): vuelve a preguntar y Cloudflare contesta.
+      // Solo si hay una regla de caché en Cloudflare que respete la cabecera del origen (ver CLAUDE.md).
+      ...PUBLIC_HTML_PATHS.map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=0, s-maxage=60, stale-while-revalidate=30' }],
+      })),
     ]
   },
 
