@@ -128,3 +128,22 @@ export function getSubjectTheme(subjectId: number | undefined): SubjectTheme {
   const index = Math.abs(subjectId ?? 0) % THEMES.length
   return THEMES[index]
 }
+
+// Palabras que no cuentan en la abreviatura de una asignatura.
+const ABBREVIATION_STOP_WORDS = new Set(["de", "del", "la", "las", "los", "el", "y", "e", "en", "a"])
+
+// Abreviatura de la pestaña de la carpeta (#429), calculada del nombre: sin palabras vacías, con varias
+// palabras las iniciales y con una sola sus 3 primeras letras, conservando un numeral final (romano o
+// arábigo) y en mayúsculas. «Ecuaciones Diferenciales I» → «ED I», «Análisis III» → «ANÁ III».
+export function subjectAbbreviation(name: string | null | undefined): string {
+  const words = (name ?? "")
+    .normalize("NFC")
+    .split(/\s+/)
+    .filter((word) => word && !ABBREVIATION_STOP_WORDS.has(word.toLowerCase()))
+  const isNumeral = (word: string) => /^(\d+|[IVX]+)$/.test(word)
+  // Un nombre que es solo un numeral no tiene nada con lo que acompañarlo.
+  const tail = words.length > 1 && isNumeral(words[words.length - 1]) ? words.pop() : undefined
+  const initial = (word: string) => word.match(/[\p{L}\p{N}]/u)?.[0] ?? ""
+  const head = words.length === 1 ? [...words[0]].slice(0, 3).join("") : words.map(initial).join("")
+  return (head + (tail ? ` ${tail}` : "")).toUpperCase()
+}
