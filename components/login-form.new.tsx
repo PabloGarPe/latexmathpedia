@@ -6,15 +6,19 @@ import { Button } from "@/components/ui/button"
 import { FaGoogle } from "react-icons/fa";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
-import { AlertCircleIcon, LoaderIcon } from "lucide-react"
+import { AlertCircleIcon, LoaderIcon, WifiOffIcon } from "lucide-react"
 import {
   Alert,
   AlertDescription,
   AlertTitle,
 } from "@/components/ui/alert"
+
+// Si la redirección a Keycloak no ha empezado a responder pasado este tiempo, se avisa de un
+// posible bloqueo de la red (#480). La página sigue visible mientras el navegador espera.
+const SLOW_REDIRECT_MS = 8000;
 
 export function LoginForm({
   className,
@@ -22,6 +26,7 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
+  const [isSlow, setIsSlow] = useState(false);
   const { login } = useAuth();
   const toast = useToast();
 
@@ -29,6 +34,15 @@ export function LoginForm({
   const authError = searchParams.get("error");
   const redirect = searchParams.get("redirect");
   const redirectTo = isInternalPath(redirect) ? redirect : "/";
+
+  useEffect(() => {
+    if (!isLoading) {
+      setIsSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setIsSlow(true), SLOW_REDIRECT_MS);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
 
   const handleLogin = async (idpHint?: string) => {
     setIsLoading(true);
@@ -52,7 +66,7 @@ export function LoginForm({
       <div className="grid gap-6 max-w-xs mx-auto w-full">
         <Button
           className="w-full cursor-pointer"
-          disabled={isLoading}
+          disabled={isLoading && !isSlow}
           onClick={() => handleLogin()}
         >
           {isLoading ? (
@@ -70,7 +84,7 @@ export function LoginForm({
         <Button
           variant="outline"
           className="w-full cursor-pointer"
-          disabled={isLoading}
+          disabled={isLoading && !isSlow}
           onClick={() => handleLogin("google")}
         >
           <FaGoogle className="mr-2" />
@@ -84,6 +98,20 @@ export function LoginForm({
         </Link>
       </div>
 
+      {isSlow && !authError && (
+        <Alert role="status">
+          <WifiOffIcon />
+          <AlertTitle>Está tardando más de lo normal</AlertTitle>
+          <AlertDescription>
+            <p>
+              Si estás en España, puede que tu operador esté bloqueando la conexión: en
+              los partidos de LaLiga se cortan direcciones de Cloudflare, que es lo que usamos.
+              La web no está caída. Prueba con una VPN o con los datos del móvil.
+            </p>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {authError && (
         <Alert variant="destructive">
           <AlertCircleIcon />
@@ -93,6 +121,11 @@ export function LoginForm({
             <ul className="list-inside list-disc text-sm">
               <li>El servidor de autenticación no está disponible.</li>
               <li>Has cancelado el inicio de sesión.</li>
+              <li>
+                Tu conexión está bloqueada. Desde España, LaLiga corta algunas direcciones de
+                Cloudflare los días de partido: la web no está caída, prueba con una VPN o con
+                los datos del móvil.
+              </li>
               <li>Si tenías una cuenta en la página antigua, ya no existe, debes volver a crearla.</li>
             </ul>
           </AlertDescription>
