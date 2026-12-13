@@ -17,6 +17,7 @@ export function ContentCard({ item, actions }: { item: ContentItem; actions?: Re
           subjectId={item.data.subjectId}
           subjectName={item.data.subjectName}
           subjectUnitName={item.data.subjectUnitName}
+          description={item.data.description}
           authors={formatPdfAuthors(item.data.authors)}
           viewCount={item.data.viewCount}
           rating={item.data.rating}
@@ -30,7 +31,6 @@ export function ContentCard({ item, actions }: { item: ContentItem; actions?: Re
           description={item.data.description}
           date={item.data.date}
           estimatedReadTime={item.data.estimatedReadTime}
-          tags={item.data.tags}
           link={item.data.slug}
           subject={item.data.subject}
         />

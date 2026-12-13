@@ -114,7 +114,6 @@ export function BlogExplorer({ posts }: { posts: BlogPostMeta[] }) {
                   description={entry.post.description}
                   date={entry.post.date}
                   estimatedReadTime={entry.post.estimatedReadTime}
-                  tags={entry.post.tags}
                   link={entry.post.slug}
                   subject={entry.post.subject}
                   subjectId={idOf(entry.post.subject)}
