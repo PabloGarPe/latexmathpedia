@@ -1,11 +1,14 @@
+import { automataContent } from "./content/automata.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
+import { latexContent } from "./content/latex.ts"
 import { meanIntervalContent } from "./content/mean-interval.ts"
 import { meanTestContent } from "./content/mean-test.ts"
 import { normalContent } from "./content/normal.ts"
 import { poissonContent } from "./content/poisson.ts"
 import { proportionIntervalContent } from "./content/proportion-interval.ts"
+import { rootsContent } from "./content/roots.ts"
 import { sampleSizeContent } from "./content/sample-size.ts"
 import { studentContent } from "./content/student.ts"
 import { twoMeansContent } from "./content/two-means.ts"
@@ -33,14 +36,19 @@ export const TOOL_SLUGS = [
   "intervalo-confianza-varianza",
   "comparacion-dos-medias",
   "tamano-de-muestra",
+  "raices-de-ecuaciones",
+  "simulador-automatas-finitos",
+  "editor-latex",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "utilidades"
+export type ToolCategory = "estadistica" | "analisis-numerico" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
+  "analisis-numerico": "Métodos numéricos",
+  informatica: "Autómatas y computación",
   utilidades: "Utilidades",
 }
 
@@ -68,6 +76,10 @@ export type ToolMeta = {
 
 // Probabilidad y Estadística, e Inferencia Estadística.
 const STATISTICS_SUBJECTS = [22, 7]
+// Métodos Numéricos.
+const NUMERICAL_SUBJECTS = [21]
+// Autómatas y Matemáticas Discretas, y Computabilidad.
+const AUTOMATA_SUBJECTS = [24, 17]
 
 export const TOOLS: ToolMeta[] = [
   {
@@ -213,6 +225,42 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["tamaño de muestra", "tamaño muestral", "margen de error", "encuesta", "población finita", "nivel de confianza", "muestreo", "inferencia"],
     updated: "2026-12-14",
     sections: sampleSizeContent,
+  },
+  {
+    slug: "raices-de-ecuaciones",
+    title: "Calculadora de raíces de ecuaciones: bisección, Newton y secante",
+    description:
+      "Resuelve f(x)=0 con bisección, falsa posición, Newton-Raphson o secante: escribe la función y obtén la raíz, la tabla de iteraciones, la gráfica y los pasos.",
+    summary: "Resuelve f(x) = 0 con bisección, falsa posición, Newton o secante, con tabla de iteraciones y gráfica.",
+    category: "analisis-numerico",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["raíces", "ceros", "bisección", "newton", "newton-raphson", "secante", "falsa posición", "regula falsi", "métodos numéricos", "ecuaciones no lineales", "bolzano"],
+    updated: "2026-12-14",
+    sections: rootsContent,
+  },
+  {
+    slug: "simulador-automatas-finitos",
+    title: "Simulador de autómatas finitos (AFD y AFND)",
+    description:
+      "Simula un autómata finito AFD, AFND o con transiciones ε: lee una palabra paso a paso, di si se acepta y obtén el AFD equivalente por subconjuntos.",
+    summary: "Simula AFD y AFND (con ε) sobre una palabra y calcula el AFD equivalente por subconjuntos.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["autómata", "autómatas finitos", "afd", "afnd", "dfa", "nfa", "transiciones épsilon", "subconjuntos", "lenguajes formales", "palabra", "computabilidad"],
+    updated: "2026-12-14",
+    sections: automataContent,
+  },
+  {
+    slug: "editor-latex",
+    title: "Editor de LaTeX con vista previa en directo",
+    description:
+      "Escribe fórmulas en LaTeX y míralas al instante: fracciones, sumatorios, integrales, matrices y letras griegas, con errores señalados y copia en un clic.",
+    summary: "Escribe LaTeX y mira la fórmula al momento, con botones para fracciones, matrices e integrales y copia en un clic.",
+    category: "utilidades",
+    subjectIds: [],
+    keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
+    updated: "2026-12-14",
+    sections: latexContent,
   },
 ]
 

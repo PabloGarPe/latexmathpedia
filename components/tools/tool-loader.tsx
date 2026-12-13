@@ -23,6 +23,9 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "intervalo-confianza-varianza": dynamic(() => import("@/components/tools/tools/variance-interval-tool").then((m) => m.VarianceIntervalTool), { loading }),
   "comparacion-dos-medias": dynamic(() => import("@/components/tools/tools/two-means-tool").then((m) => m.TwoMeansTool), { loading }),
   "tamano-de-muestra": dynamic(() => import("@/components/tools/tools/sample-size-tool").then((m) => m.SampleSizeTool), { loading }),
+  "raices-de-ecuaciones": dynamic(() => import("@/components/tools/tools/roots-tool").then((m) => m.RootsTool), { loading }),
+  "simulador-automatas-finitos": dynamic(() => import("@/components/tools/tools/automata-tool").then((m) => m.AutomataTool), { loading }),
+  "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 
 export function ToolLoader({ slug, initial }: { slug: ToolSlug; initial: ToolProps["initial"] }) {

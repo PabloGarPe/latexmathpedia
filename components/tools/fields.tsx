@@ -62,6 +62,44 @@ export function NumberField({
   )
 }
 
+// Texto libre de una línea (una función, un nombre de estado…): sin teclado numérico en el móvil.
+export function TextField({
+  label,
+  value,
+  onChange,
+  hint,
+  error,
+  placeholder,
+  className,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  hint?: string
+  error?: string | null
+  placeholder?: string
+  className?: string
+}) {
+  const id = useId()
+  return (
+    <FieldFrame id={id} label={label} hint={hint} error={error} className={className}>
+      <Input
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        autoComplete="off"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        className="font-mono"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error || hint ? `${id}-msg` : undefined}
+      />
+    </FieldFrame>
+  )
+}
+
 export function SelectField<T extends string>({
   label,
   value,
