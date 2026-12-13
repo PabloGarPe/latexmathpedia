@@ -1,6 +1,9 @@
 import { approximationContent } from "./content/approximation.ts"
 import { automataContent } from "./content/automata.ts"
+import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
+import { booleanContent } from "./content/boolean.ts"
+import { cacheContent } from "./content/cache.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
 import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
@@ -10,6 +13,7 @@ import { fisherContent } from "./content/fisher.ts"
 import { geometricContent } from "./content/geometric.ts"
 import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
 import { hypergeometricContent } from "./content/hypergeometric.ts"
+import { ieee754Content } from "./content/ieee754.ts"
 import { independenceContent } from "./content/independence.ts"
 import { integrationContent } from "./content/integration.ts"
 import { interpolationContent } from "./content/interpolation.ts"
@@ -28,7 +32,9 @@ import { proportionTestContent } from "./content/proportion-test.ts"
 import { regressionContent } from "./content/regression.ts"
 import { rootsContent } from "./content/roots.ts"
 import { sampleSizeContent } from "./content/sample-size.ts"
+import { signedIntegerContent } from "./content/signed-integer.ts"
 import { studentContent } from "./content/student.ts"
+import { subnetContent } from "./content/subnet.ts"
 import { twoMeansContent } from "./content/two-means.ts"
 import { uniformContent } from "./content/uniform.ts"
 import { varianceIntervalContent } from "./content/variance-interval.ts"
@@ -77,18 +83,25 @@ export const TOOL_SLUGS = [
   "interpolacion-polinomica",
   "integracion-numerica",
   "ecuaciones-diferenciales-numericas",
+  "conversor-de-bases",
+  "enteros-con-signo",
+  "ieee-754",
+  "algebra-de-boole-karnaugh",
+  "calculadora-de-subredes",
+  "simulador-de-cache",
   "simulador-automatas-finitos",
   "editor-latex",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "arquitectura" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
   algebra: "Álgebra lineal",
   "analisis-numerico": "Métodos numéricos",
+  arquitectura: "Arquitectura y redes",
   informatica: "Autómatas y computación",
   utilidades: "Utilidades",
 }
@@ -124,6 +137,12 @@ const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
 // Resolución Numérica de EDOs y Ecuaciones Diferenciales I.
 const ODE_SUBJECTS = [26, 2]
+// Fundamentos de Computadores y Redes (20), Tecnología Electrónica (12) y Arquitectura (4).
+const BINARY_SUBJECTS = [20, 12]
+const INTEGER_SUBJECTS = [20, 4]
+const LOGIC_SUBJECTS = [12, 20]
+const NETWORK_SUBJECTS = [20]
+const CACHE_SUBJECTS = [4, 20]
 // Autómatas y Matemáticas Discretas, y Computabilidad.
 const AUTOMATA_SUBJECTS = [24, 17]
 
@@ -523,6 +542,78 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["euler", "heun", "runge kutta", "rk4", "edo", "problema de valor inicial", "campo de direcciones"],
     updated: "2026-12-13",
     sections: odeContent,
+  },
+  {
+    slug: "conversor-de-bases",
+    title: "Conversor de binario, octal, decimal y hexadecimal",
+    description:
+      "Convierte entre binario, octal, decimal y hexadecimal, con parte fraccionaria y cifras periódicas, mostrando las divisiones y la suma posicional.",
+    summary: "Cambio de base con parte fraccionaria, paso a paso.",
+    category: "arquitectura",
+    subjectIds: BINARY_SUBJECTS,
+    keywords: ["binario", "hexadecimal", "octal", "cambio de base", "conversor", "bases numéricas"],
+    updated: "2026-12-13",
+    sections: baseConverterContent,
+  },
+  {
+    slug: "enteros-con-signo",
+    title: "Complemento a 2 y enteros con signo",
+    description:
+      "Representa enteros en signo y magnitud, complemento a 1, complemento a 2 y exceso a K, con rangos, suma en C2 y detección de desbordamiento.",
+    summary: "C1, C2, signo-magnitud y exceso a K, con desbordamiento.",
+    category: "arquitectura",
+    subjectIds: INTEGER_SUBJECTS,
+    keywords: ["complemento a 2", "complemento a 1", "signo magnitud", "exceso", "desbordamiento", "overflow"],
+    updated: "2026-12-13",
+    sections: signedIntegerContent,
+  },
+  {
+    slug: "ieee-754",
+    title: "Conversor IEEE 754 de 32 y 64 bits",
+    description:
+      "Codifica y decodifica números en coma flotante IEEE 754 simple y doble: signo, exponente, mantisa, hexadecimal, valor exacto y error de redondeo.",
+    summary: "Coma flotante simple y doble: codificar y decodificar.",
+    category: "arquitectura",
+    subjectIds: INTEGER_SUBJECTS,
+    keywords: ["ieee 754", "coma flotante", "punto flotante", "float", "double", "mantisa", "exponente"],
+    updated: "2026-12-13",
+    sections: ieee754Content,
+  },
+  {
+    slug: "algebra-de-boole-karnaugh",
+    title: "Mapas de Karnaugh y álgebra de Boole",
+    description:
+      "Tabla de verdad, mapa de Karnaugh y simplificación mínima (suma de productos y producto de sumas) de una expresión booleana o de sus minterminos.",
+    summary: "Tabla de verdad, Karnaugh y simplificación de funciones lógicas.",
+    category: "arquitectura",
+    subjectIds: LOGIC_SUBJECTS,
+    keywords: ["karnaugh", "boole", "tabla de verdad", "simplificar", "minterminos", "quine mccluskey"],
+    updated: "2026-12-13",
+    sections: booleanContent,
+  },
+  {
+    slug: "calculadora-de-subredes",
+    title: "Calculadora de subredes IPv4 y VLSM",
+    description:
+      "Calcula red, broadcast, máscara y rango de equipos de una dirección IPv4, divide en subredes iguales y reparte direcciones con VLSM, paso a paso.",
+    summary: "Máscara, red, broadcast, rango de equipos y VLSM.",
+    category: "arquitectura",
+    subjectIds: NETWORK_SUBJECTS,
+    keywords: ["subred", "subnetting", "ipv4", "máscara", "cidr", "vlsm", "broadcast"],
+    updated: "2026-12-13",
+    sections: subnetContent,
+  },
+  {
+    slug: "simulador-de-cache",
+    title: "Simulador de memoria caché",
+    description:
+      "Divide direcciones en etiqueta, índice y desplazamiento y simula aciertos y fallos de una caché directa o asociativa con reemplazo LRU o FIFO.",
+    summary: "Etiqueta, índice y desplazamiento, con simulación de accesos.",
+    category: "arquitectura",
+    subjectIds: CACHE_SUBJECTS,
+    keywords: ["caché", "memoria", "etiqueta", "índice", "asociativa", "correspondencia directa", "lru", "fifo"],
+    updated: "2026-12-13",
+    sections: cacheContent,
   },
   {
     slug: "simulador-automatas-finitos",

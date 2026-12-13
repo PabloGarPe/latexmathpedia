@@ -52,7 +52,7 @@ export function toNumber(a: Fraction): number {
   return Number(n) / Number(d)
 }
 
-const PLAIN = /^([+-]?)(\d*)(?:[.,](\d*))?(?:[eE]([+-]?\d{1,2}))?$/
+const PLAIN = /^([+-]?)(\d*)(?:[.,](\d*))?(?:[eE]([+-]?\d{1,3}))?$/
 
 function parsePlain(text: string): Fraction | null {
   const match = PLAIN.exec(text)
@@ -60,7 +60,8 @@ function parsePlain(text: string): Fraction | null {
   const [, signText, whole, decimals = "", exponentText = "0"] = match
   if (whole + decimals === "" || whole.length + decimals.length > 30) return null
   const exponent = Number(exponentText) - decimals.length
-  if (Math.abs(exponent) > 40) return null
+  // Hasta donde llega un `double` (y algo más).
+  if (Math.abs(exponent) > 400) return null
   let n = BigInt(whole + decimals)
   if (signText === "-") n = -n
   const scale = BigInt("1" + "0".repeat(Math.abs(exponent)))

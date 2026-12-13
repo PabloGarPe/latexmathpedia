@@ -44,6 +44,12 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "interpolacion-polinomica": dynamic(() => import("@/components/tools/tools/interpolation-tool").then((m) => m.InterpolationTool), { loading }),
   "integracion-numerica": dynamic(() => import("@/components/tools/tools/integration-tool").then((m) => m.IntegrationTool), { loading }),
   "ecuaciones-diferenciales-numericas": dynamic(() => import("@/components/tools/tools/ode-tool").then((m) => m.OdeTool), { loading }),
+  "conversor-de-bases": dynamic(() => import("@/components/tools/tools/base-converter-tool").then((m) => m.BaseConverterTool), { loading }),
+  "enteros-con-signo": dynamic(() => import("@/components/tools/tools/signed-integer-tool").then((m) => m.SignedIntegerTool), { loading }),
+  "ieee-754": dynamic(() => import("@/components/tools/tools/ieee754-tool").then((m) => m.Ieee754Tool), { loading }),
+  "algebra-de-boole-karnaugh": dynamic(() => import("@/components/tools/tools/boolean-tool").then((m) => m.BooleanTool), { loading }),
+  "calculadora-de-subredes": dynamic(() => import("@/components/tools/tools/subnet-tool").then((m) => m.SubnetTool), { loading }),
+  "simulador-de-cache": dynamic(() => import("@/components/tools/tools/cache-tool").then((m) => m.CacheTool), { loading }),
   "simulador-automatas-finitos": dynamic(() => import("@/components/tools/tools/automata-tool").then((m) => m.AutomataTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
