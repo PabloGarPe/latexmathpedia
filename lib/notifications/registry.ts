@@ -10,6 +10,8 @@ type CategoryMeta = {
   // Título de sección en la pantalla de preferencias.
   sectionTitle: string
   sectionDescription: string
+  // Nombre del filtro en /notificaciones (#414); si falta, el de la sección.
+  filterLabel?: string
   icon: LucideIcon
   // Clases completas (Tailwind las necesita escritas tal cual).
   toneClass: string
@@ -25,15 +27,22 @@ const CATEGORIES: Record<string, CategoryMeta> = {
   PERSONAL: {
     sectionTitle: "Para ti",
     sectionDescription: "Avisos que te afectan directamente.",
+    filterLabel: "Para ti",
     icon: UserRound,
     toneClass: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
   },
   SYSTEM: {
     sectionTitle: "Sistema",
     sectionDescription: "Avisos de la plataforma.",
+    filterLabel: "Avisos del equipo",
     icon: Megaphone,
     toneClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
   },
+}
+
+export function categoryFilterLabel(category?: string | null): string {
+  const meta = categoryMeta(category)
+  return meta.filterLabel ?? meta.sectionTitle
 }
 
 const FALLBACK_CATEGORY: CategoryMeta = {

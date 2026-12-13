@@ -120,7 +120,8 @@ export const queryKeys = {
     lists: () => ["notifications", "list"] as const,
     list: (unreadOnly: boolean, size: number) => ["notifications", "list", unreadOnly, size] as const,
     // Página completa (scroll infinito).
-    infinite: (unreadOnly: boolean) => ["notifications", "list", "infinite", unreadOnly] as const,
+    infinite: (unreadOnly: boolean, category?: string) =>
+      ["notifications", "list", "infinite", unreadOnly, category ?? null] as const,
     preferences: () => ["notifications", "preferences"] as const,
   },
   // Comentarios de PDFs. Todo lo público de un PDF cuelga de pdf(pdfId): invalidarlo refresca

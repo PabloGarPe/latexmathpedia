@@ -19,12 +19,14 @@ import {
   markNotificationUnread,
   updateNotificationPreferences,
   type CreateAnnouncementDto,
+  type NotificationCategory,
   type NotificationDto,
   type NotificationPreferenceDto,
   type PageNotificationDto,
   type UpdateNotificationPreferenceItem,
 } from "@/lib/api/notifications";
 import { ApiError } from "@/lib/api/errors";
+import { emptyUnreadSummary } from "@/lib/notifications/filters";
 import { queryKeys } from "@/lib/query/keys";
 
 export const NOTIFICATIONS_PAGE_SIZE = 20;
@@ -39,16 +41,25 @@ const retryUnlessUnauthorized = (failures: number, error: unknown) =>
 
 // Contador de la campanita. Barato (no toca la cuenta): cada 60 s solo con la pestaña visible,
 // y se refresca al volver a ella.
+const unreadCountOptions = (enabled: boolean) => ({
+  queryKey: queryKeys.notifications.unreadCount(),
+  queryFn: getUnreadCount,
+  enabled,
+  refetchInterval: UNREAD_POLL_MS,
+  refetchIntervalInBackground: false,
+  refetchOnWindowFocus: true,
+  retry: retryUnlessUnauthorized,
+});
+
+// Solo el total (campanita).
 export function useUnreadCount(enabled = true) {
-  return useQuery({
-    queryKey: queryKeys.notifications.unreadCount(),
-    queryFn: getUnreadCount,
-    enabled,
-    refetchInterval: UNREAD_POLL_MS,
-    refetchIntervalInBackground: false,
-    refetchOnWindowFocus: true,
-    retry: retryUnlessUnauthorized,
-  });
+  return useQuery({ ...unreadCountOptions(enabled), select: (summary) => summary.count });
+}
+
+// Total y sin leer por categoría (`byCategory`, solo con el backend de #168): los números de los
+// filtros de /notificaciones. Misma consulta que `useUnreadCount`, así que no pide nada de más.
+export function useUnreadSummary(enabled = true) {
+  return useQuery(unreadCountOptions(enabled));
 }
 
 // Primera página (desplegable). Se pide solo cuando se abre (`enabled`).
@@ -64,11 +75,15 @@ export function useNotifications(unreadOnly: boolean, size: number, enabled = tr
 }
 
 // Página completa: scroll infinito.
-export function useInfiniteNotifications(unreadOnly: boolean, enabled = true) {
+export function useInfiniteNotifications(
+  filter: { unreadOnly: boolean; category?: NotificationCategory },
+  enabled = true,
+) {
+  const { unreadOnly, category } = filter;
   return useInfiniteQuery({
-    queryKey: queryKeys.notifications.infinite(unreadOnly),
+    queryKey: queryKeys.notifications.infinite(unreadOnly, category),
     queryFn: ({ pageParam }) =>
-      getNotifications({ unreadOnly, page: pageParam, size: NOTIFICATIONS_PAGE_SIZE }),
+      getNotifications({ unreadOnly, category, page: pageParam, size: NOTIFICATIONS_PAGE_SIZE }),
     initialPageParam: 0,
     getNextPageParam: (last) => (last.last === false ? (last.number ?? 0) + 1 : undefined),
     enabled,
@@ -132,7 +147,10 @@ export function useMarkAllRead() {
     () => markAllNotificationsRead(),
     (qc) => {
       patchCachedLists(qc, (n) => ({ ...n, read: true }));
-      qc.setQueryData(queryKeys.notifications.unreadCount(), 0);
+      qc.setQueryData<Awaited<ReturnType<typeof getUnreadCount>>>(
+        queryKeys.notifications.unreadCount(),
+        (previous) => emptyUnreadSummary(previous),
+      );
     },
   );
 }

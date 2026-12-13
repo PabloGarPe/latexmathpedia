@@ -12,30 +12,46 @@ import {
   NotificationsSkeleton,
 } from "@/components/notifications/notification-states"
 import { Button } from "@/components/ui/button"
-import { useInfiniteNotifications, useMarkAllRead, useUnreadCount } from "@/hooks/api/use-notifications"
+import { useInfiniteNotifications, useMarkAllRead, useUnreadSummary } from "@/hooks/api/use-notifications"
 import { useProtectedRoute } from "@/hooks/use-protected-route"
+import {
+  CATEGORY_FILTERS,
+  categoryUnread,
+  filterHref,
+  filterQuery,
+  parseFilter,
+  type NotificationFilter,
+} from "@/lib/notifications/filters"
 import { sortNotifications } from "@/lib/notifications/order"
+import { categoryFilterLabel } from "@/lib/notifications/registry"
 import { cn } from "@/lib/utils"
 
-// El filtro va en la URL (`?filtro=UNREAD`). Hoy solo hay «Todas» y «No leídas»: filtrar por
-// categoría (`?filtro=PERSONAL`…) necesita que `GET /notifications` acepte `category`
-// (mathtexpedia-backend#168), porque con la lista paginada no se puede hacer en el cliente. Cuando
-// exista, cada categoría de `CATEGORIES` (lib/notifications/registry.ts) es un filtro más aquí.
-type Filter = "ALL" | "UNREAD"
-
-const FILTERS: { value: Filter; label: string; href: string }[] = [
-  { value: "ALL", label: "Todas", href: "/notificaciones" },
-  { value: "UNREAD", label: "No leídas", href: "/notificaciones?filtro=UNREAD" },
+// El filtro va en la URL (`?filtro=UNREAD`, `?filtro=PERSONAL`…; lógica en lib/notifications/
+// filters.ts). Las categorías necesitan `GET /notifications?category=` y `byCategory` en
+// `unread-count` (backend#168): si el backend no los trae, solo salen «Todas» y «No leídas».
+const BASE_FILTERS: { value: NotificationFilter; label: string }[] = [
+  { value: "ALL", label: "Todas" },
+  { value: "UNREAD", label: "No leídas" },
 ]
 
 function NotificationsView() {
   const { isAuthenticated, loading: authLoading } = useProtectedRoute()
-  const filter: Filter = useSearchParams().get("filtro") === "UNREAD" ? "UNREAD" : "ALL"
-  const unreadOnly = filter === "UNREAD"
+  const { data: summary, isLoading: summaryLoading } = useUnreadSummary(isAuthenticated)
+  const unreadCount = summary?.count ?? 0
+  const byCategory = summary?.byCategory
+  // Sin respuesta del contador no se sabe si hay categorías: se da por hecho y se espera a ella.
+  const categoriesAvailable = !summary || summary.byCategory != null
+  const filter = parseFilter(useSearchParams().get("filtro"), categoriesAvailable)
+  const { unreadOnly, category } = filterQuery(filter)
+  const filters = [
+    ...BASE_FILTERS,
+    ...(summary?.byCategory
+      ? CATEGORY_FILTERS.map((value) => ({ value: value as NotificationFilter, label: categoryFilterLabel(value) }))
+      : []),
+  ]
 
-  const { data: unreadCount = 0 } = useUnreadCount(isAuthenticated)
   const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useInfiniteNotifications(unreadOnly, isAuthenticated)
+    useInfiniteNotifications({ unreadOnly, category }, isAuthenticated && !summaryLoading)
   const markAllRead = useMarkAllRead()
   const items = sortNotifications(data?.pages.flatMap((page) => page.content ?? []) ?? [])
 
@@ -96,12 +112,19 @@ function NotificationsView() {
           aria-label="Filtrar notificaciones"
           className="relative -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-col md:gap-0.5 md:overflow-visible md:px-0 md:pb-0"
         >
-          {FILTERS.map((option) => {
+          {filters.map((option) => {
             const current = option.value === filter
+            // «Todas» no lleva número (el total no es el de sin leer); las demás, los sin leer.
+            const count =
+              option.value === "UNREAD"
+                ? unreadCount
+                : option.value === "ALL"
+                  ? 0
+                  : categoryUnread(byCategory, option.value)
             return (
               <Link
                 key={option.value}
-                href={option.href}
+                href={filterHref(option.value)}
                 scroll={false}
                 aria-current={current ? "page" : undefined}
                 className={cn(
@@ -110,8 +133,11 @@ function NotificationsView() {
                 )}
               >
                 <span className="flex-1">{option.label}</span>
-                {option.value === "UNREAD" && unreadCount > 0 && (
-                  <span className="text-xs text-muted-foreground">{unreadCount}</span>
+                {count > 0 && (
+                  <span className="text-xs text-muted-foreground">
+                    {count}
+                    <span className="sr-only"> sin leer</span>
+                  </span>
                 )}
               </Link>
             )
@@ -129,7 +155,10 @@ function NotificationsView() {
             </div>
           ) : items.length === 0 ? (
             <div className="rounded-xl border bg-card p-1">
-              <NotificationsEmpty unreadOnly={unreadOnly} />
+              <NotificationsEmpty
+                unreadOnly={unreadOnly}
+                categoryLabel={category ? categoryFilterLabel(category) : undefined}
+              />
             </div>
           ) : (
             <>

@@ -18,17 +18,28 @@ export function NotificationsSkeleton({ rows = 4 }: { rows?: number }) {
   )
 }
 
-export function NotificationsEmpty({ unreadOnly }: { unreadOnly?: boolean }) {
+export function NotificationsEmpty({
+  unreadOnly,
+  categoryLabel,
+}: {
+  unreadOnly?: boolean
+  // Filtro por categoría activo (#414): «Para ti», «Avisos del equipo»…
+  categoryLabel?: string
+}) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-10 text-center">
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
         <BellOff className="h-6 w-6" />
       </span>
-      <p className="text-sm font-medium">{unreadOnly ? "Estás al día" : "No tienes notificaciones"}</p>
+      <p className="text-sm font-medium">
+        {categoryLabel ? "Nada por aquí" : unreadOnly ? "Estás al día" : "No tienes notificaciones"}
+      </p>
       <p className="text-xs text-muted-foreground">
-        {unreadOnly
-          ? "No tienes notificaciones sin leer."
-          : "Aquí aparecerán las novedades de contenido y los avisos."}
+        {categoryLabel
+          ? `No tienes notificaciones de «${categoryLabel}».`
+          : unreadOnly
+            ? "No tienes notificaciones sin leer."
+            : "Aquí aparecerán las novedades de contenido y los avisos."}
       </p>
     </div>
   )
