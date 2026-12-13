@@ -6,11 +6,9 @@ import { getPublicQuizzes, getStudyPath, getSubject, getSubjectPdfs, getSubjectU
 import { queryKeys } from "@/lib/query/keys"
 import { prefetchQueries } from "@/lib/query/server"
 import { PageContainer } from "@/components/page-shell"
-import { RelatedContent } from "@/components/related-content"
-import { ToolCard } from "@/components/tools/tool-card"
+import { SubjectAboutCard, SubjectPostsSection, SubjectToolsSection } from "@/components/subjects/subject-footer"
 import { getTool, toolsOfSubject } from "@/lib/tools/registry"
 import { linkedSlugs, unplacedTools } from "@/lib/unit-tools"
-import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
 import { getAllBlogPosts } from "@/lib/content/posts"
 import { postsOfSubject } from "@/lib/content/related"
 import { formatYearLong } from "@/lib/degrees"
@@ -143,50 +141,11 @@ export default async function Page({ params }: Props) {
         <SubjectDetailPage tools={toolInfo} />
       </ServerHydration>
       <PageContainer className="space-y-6 pt-0">
-        <section className="space-y-2">
-          <h2 className="text-lg font-semibold">Sobre {subject.name}</h2>
-          <p className="max-w-prose text-sm text-muted-foreground">
-            {subjectSummary(subject, { units: units.length, pdfs: pdfs.length, quizzes: quizzes.length, posts: posts.length })}
-          </p>
-        </section>
-        {looseTools.length > 0 && (
-          <section aria-labelledby="subject-tools" className="space-y-3">
-            <h2 id="subject-tools" className="text-lg font-semibold">
-              Herramientas
-            </h2>
-            <ul className="grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {looseTools.map((tool) => (
-                <li key={tool.slug}>
-                  <ToolCard tool={tool} subjectId={id} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <RelatedContent
-          title={`Más sobre ${subject.name}`}
-          groups={[
-            {
-              title: "Cuestionarios",
-              links: quizzes.slice(0, 8).map((quiz) => ({
-                href: `/cuestionarios/${quiz.id}`,
-                label: quiz.name ?? "Cuestionario",
-                hint: quiz.difficulty ? DIFFICULTY_LABEL[quiz.difficulty] : undefined,
-              })),
-            },
-            {
-              title: "Artículos del blog",
-              links: posts.slice(0, 8).map((post) => ({ href: `/blog/${post.slug}`, label: post.title })),
-            },
-            {
-              title: "Se cursa en",
-              links: (subject.placements ?? []).map((placement) => ({
-                href: `/grados/${placement.degreeId}`,
-                label: placement.degreeName ?? "Grado",
-                hint: placement.year != null ? formatYearLong(placement.year) : undefined,
-              })),
-            },
-          ]}
+        <SubjectToolsSection tools={looseTools} subjectId={id} />
+        <SubjectPostsSection posts={posts} subjectId={id} />
+        <SubjectAboutCard
+          subject={subject}
+          summary={subjectSummary(subject, { units: units.length, pdfs: pdfs.length, quizzes: quizzes.length, posts: posts.length })}
         />
       </PageContainer>
     </>
