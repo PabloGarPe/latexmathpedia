@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe as suite, test } from "node:test"
 import { formatNumber, formatPercent, texNumber } from "./format.ts"
 import { parseNumber, parseNumberList } from "./parse-number.ts"
-import { TOOLS, TOOL_SLUGS } from "./registry.ts"
+import { toolShortTitle, TOOLS, TOOL_SLUGS } from "./registry.ts"
 import { buildDiscreteQuery, discreteWindow, niceTicks, queryRange, queryTex } from "./stats/discrete-form.ts"
 
 suite("parseNumber", () => {
@@ -109,5 +109,14 @@ suite("formulario discreto", () => {
   test("marcas del eje", () => {
     assert.deepEqual(niceTicks(0, 10, 6), [0, 2, 4, 6, 8, 10])
     assert.deepEqual(niceTicks(-4, 4, 5), [-4, -2, 0, 2, 4])
+  })
+})
+
+suite("toolShortTitle", () => {
+  test("quita «Calculadora de la / del / de» y pone la inicial en mayúscula", () => {
+    assert.equal(toolShortTitle("Calculadora de la distribución binomial"), "Distribución binomial")
+    assert.equal(toolShortTitle("Calculadora del tamaño de muestra"), "Tamaño de muestra")
+    assert.equal(toolShortTitle("Calculadora de estadística descriptiva"), "Estadística descriptiva")
+    assert.equal(toolShortTitle("Conversor IEEE 754"), "Conversor IEEE 754")
   })
 })

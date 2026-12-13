@@ -648,6 +648,11 @@ export function toolsOfSubject(subjectId: number): ToolMeta[] {
   return TOOLS.filter((tool) => tool.subjectIds.includes(subjectId))
 }
 
+// Título corto para listas y filas: sin «Calculadora de la / del / de» y con la inicial en mayúscula.
+export function toolShortTitle(title: string) {
+  return title.replace(/^Calculadora (?:del |de la |de el |de )/, "").replace(/^./, (c) => c.toUpperCase())
+}
+
 export function toolHref(slug: string) {
   return `/herramientas/${slug}`
 }

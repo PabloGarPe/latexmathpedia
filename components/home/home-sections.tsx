@@ -6,7 +6,7 @@ import {
   type HomeTopItem,
 } from "@/lib/home";
 import { getSubjectTheme } from "@/lib/subject-theme";
-import { toolHref, TOOLS } from "@/lib/tools/registry";
+import { toolHref, toolShortTitle, TOOLS } from "@/lib/tools/registry";
 import { cn, formatCompactCount, formatRecentDate } from "@/lib/utils";
 
 // Bloques de la portada (#348) sin estado ni hooks: sirven igual desde el servidor y desde los
@@ -116,7 +116,7 @@ export function ToolsSection({ subjectNameById }: { subjectNameById: Record<numb
           return (
             <li key={tool.slug} className="w-50 shrink-0 md:w-auto">
               <Link href={toolHref(tool.slug)} className="flex h-full flex-col gap-1 rounded-xl border p-3 hover:bg-muted/50 md:p-3.5">
-                <span className="font-semibold">{tool.title.replace(/^Calculadora de (la |el )?/, "").replace(/^./, (c) => c.toUpperCase())}</span>
+                <span className="font-semibold">{toolShortTitle(tool.title)}</span>
                 <span className="text-[13px] text-muted-foreground">{tool.summary}</span>
                 <span
                   className={cn(
