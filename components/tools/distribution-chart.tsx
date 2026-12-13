@@ -1,15 +1,18 @@
+import { tickCount, ToolFigure } from "@/components/tools/tool-figure"
 import { niceTicks } from "@/lib/tools/stats/discrete-form"
-import { cn } from "@/lib/utils"
 
 // Gráfico de una distribución en SVG propio (sin librería: unos pocos elementos y nada de JS extra).
 // Discreta: barras, con las del cálculo en el color de la marca. Continua: curva con la zona calculada
-// rellena. Se escala con el ancho del contenedor (`viewBox`).
+// rellena. Se dibuja al ancho real del contenedor (`ToolFigure`), con el texto a 12 px.
 
-const W = 480
-const H = 220
 const M = { left: 12, right: 12, top: 12, bottom: 30 }
-const INNER_W = W - M.left - M.right
-const INNER_H = H - M.top - M.bottom
+
+// Medidas del gráfico para un ancho dado: más bajo y con menos marcas por debajo de 400 px.
+type Geometry = { W: number; H: number; INNER_W: number; INNER_H: number; compact: boolean }
+const geometry = (W: number, compact: boolean): Geometry => {
+  const H = compact ? 180 : 220
+  return { W, H, INNER_W: W - M.left - M.right, INNER_H: H - M.top - M.bottom, compact }
+}
 
 export type ShadeRange = [number, number]
 export type DiscreteBars = {
@@ -31,16 +34,22 @@ const format = (value: number) => String(Number(value.toPrecision(6))).replace("
 
 export function DistributionChart({ data, label, className }: { data: DiscreteBars | ContinuousCurve; label: string; className?: string }) {
   return (
-    <figure className={cn("rounded-xl border bg-card p-3", className)}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
-        <title>{label}</title>
-        {data.kind === "discrete" ? <Bars bars={data.bars} line={data.line} /> : <Curve {...data} />}
-      </svg>
-    </figure>
+    <ToolFigure caption={label} captionHidden className={className}>
+      {({ width, compact }) => {
+        const g = geometry(width, compact)
+        return (
+          <svg width={g.W} height={g.H} role="img" aria-label={label} className="block max-w-full">
+            <title>{label}</title>
+            {data.kind === "discrete" ? <Bars g={g} bars={data.bars} line={data.line} /> : <Curve g={g} {...data} />}
+          </svg>
+        )
+      }}
+    </ToolFigure>
   )
 }
 
-function Axis({ ticks, x }: { ticks: number[]; x: (value: number) => number }) {
+function Axis({ g, ticks, x }: { g: Geometry; ticks: number[]; x: (value: number) => number }) {
+  const { W, H, INNER_H } = g
   return (
     <g>
       <line x1={M.left} x2={W - M.right} y1={M.top + INNER_H} y2={M.top + INNER_H} className="stroke-border" />
@@ -56,14 +65,15 @@ function Axis({ ticks, x }: { ticks: number[]; x: (value: number) => number }) {
   )
 }
 
-function Bars({ bars, line }: { bars: DiscreteBars["bars"]; line?: number[] }) {
+function Bars({ g, bars, line }: { g: Geometry; bars: DiscreteBars["bars"]; line?: number[] }) {
   if (bars.length === 0) return null
+  const { INNER_W, INNER_H } = g
   const maxY = Math.max(...bars.map((bar) => bar.y), ...(line ?? []), 1e-12)
   const band = INNER_W / bars.length
   const gap = band > 6 ? 1.5 : 0
   const x = (value: number) => M.left + (bars.findIndex((bar) => bar.x === value) + 0.5) * band
   // Una etiqueta cada pocas barras para que no se pisen.
-  const every = Math.max(1, Math.ceil(bars.length / 10))
+  const every = Math.max(1, Math.ceil(bars.length / tickCount(10, g.compact)))
   const ticks = bars.filter((_, index) => index % every === 0).map((bar) => bar.x)
   return (
     <>
@@ -88,13 +98,14 @@ function Bars({ bars, line }: { bars: DiscreteBars["bars"]; line?: number[] }) {
           className="stroke-foreground/70"
         />
       )}
-      <Axis ticks={ticks} x={x} />
+      <Axis g={g} ticks={ticks} x={x} />
     </>
   )
 }
 
-function Curve({ curve, shade, marker }: Omit<ContinuousCurve, "kind">) {
+function Curve({ g, curve, shade, marker }: Omit<ContinuousCurve, "kind"> & { g: Geometry }) {
   if (curve.length < 2) return null
+  const { INNER_W, INNER_H } = g
   const minX = curve[0].x
   const maxX = curve[curve.length - 1].x
   const maxY = Math.max(...curve.map((point) => point.y), 1e-12)
@@ -113,7 +124,7 @@ function Curve({ curve, shade, marker }: Omit<ContinuousCurve, "kind">) {
     const points = [{ x: from, y: at(from) }, ...inside, { x: to, y: at(to) }]
     return [`M${x(from).toFixed(1)},${base} ${points.map((point) => `L${x(point.x).toFixed(1)},${y(point.y).toFixed(1)}`).join(" ")} L${x(to).toFixed(1)},${base} Z`]
   })
-  const ticks = niceTicks(minX, maxX, 7)
+  const ticks = niceTicks(minX, maxX, tickCount(7, g.compact))
   return (
     <>
       {areas.map((area, index) => (
@@ -123,7 +134,7 @@ function Curve({ curve, shade, marker }: Omit<ContinuousCurve, "kind">) {
       {marker != null && marker >= minX && marker <= maxX && (
         <line x1={x(marker)} x2={x(marker)} y1={M.top} y2={M.top + INNER_H} strokeDasharray="4 3" className="stroke-primary" />
       )}
-      <Axis ticks={ticks} x={x} />
+      <Axis g={g} ticks={ticks} x={x} />
     </>
   )
 }
