@@ -88,7 +88,7 @@ export function DiscreteResults({
         ))}
       </Steps>
       <DataTable
-        caption={`Valores de k = ${table.from} a ${table.to}$. En color, los que entran en el cálculo.`}
+        caption={`Valores de k = ${table.from} a ${table.to}. En color, los que entran en el cálculo.`}
         columns={["k", "P(X = k)", "P(X ≤ k)", "P(X ≥ k)"]}
         rows={table.rows}
       />
