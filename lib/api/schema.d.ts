@@ -98,7 +98,7 @@ export interface paths {
         get: operations["getRating"];
         /**
          * Voto un PDF o cambio mi voto
-         * @description Idempotente: votar de nuevo sustituye el voto anterior. Solo puede votar quien haya abierto el PDF (GET /pdf/{pdfId}) al menos una vez y no sea su autor. Devuelve la valoración recalculada
+         * @description Idempotente: votar de nuevo sustituye el voto anterior. Solo puede votar quien haya abierto el PDF (GET /public/pdf/{pdfId}/content con JWT) al menos una vez y no sea su autor. Devuelve la valoración recalculada
          */
         put: operations["rate"];
         post?: never;
@@ -1178,6 +1178,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/pdf/{pdfId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ficha pública de un PDF
+         * @description Metadatos, resumen, índice, número de páginas y nivel de acceso. Sin el contenido
+         */
+        get: operations["getPDF"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/pdf/{pdfId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vista previa de un PDF
+         * @description PDF con las primeras 'previewPages' páginas (nunca el documento entero), sin autenticación. Cacheable un día; el ETag cambia al regenerarse
+         */
+        get: operations["getPreview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/pdf/{pdfId}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtiene el contenido del PDF para visualizarlo
+         * @description Devuelve el binario (application/pdf) servido desde el back, pensado para renderizarlo con pdf.js. Nunca se expone la URL de S3. El JWT es opcional y se exige según el 'accessLevel' del PDF: PUBLIC no lo requiere, REGISTERED sí, y PREMIUM requiere además un plan (todavía no existen: solo pasan administradores y autores). Las aperturas sin JWT no cuentan como vistas
+         */
+        get: operations["getContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/pdf/{pdfId}/comments": {
         parameters: {
             query?: never;
@@ -1267,7 +1327,7 @@ export interface paths {
         };
         /**
          * Lista el catálogo de PDFs
-         * @description Solo metadatos (incluidos el nombre del autor, los de los coautores y el número de vistas); el contenido se obtiene autenticado en GET /pdf/{pdfId}/content. Cada PDF incluye el resumen público de valoraciones ('rating'). Sin 'sort' se devuelve en el orden por defecto
+         * @description Solo metadatos (incluidos el nombre del autor, los de los coautores y el número de vistas); el contenido se obtiene en GET /public/pdf/{pdfId}/content. Cada PDF incluye el resumen público de valoraciones ('rating'). Sin 'sort' se devuelve en el orden por defecto
          */
         get: operations["getPDFs"];
         put?: never;
@@ -1407,26 +1467,6 @@ export interface paths {
          * @description Extrae el email y el rol a partir del JWT enviado en la petición
          */
         get: operations["getProfile"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/pdf/{pdfId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Obtiene el contenido del PDF para visualizarlo
-         * @description Devuelve el binario (application/pdf) servido desde el back, pensado para renderizarlo con pdf.js. Nunca se expone la URL de S3.
-         */
-        get: operations["getPDF"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2361,6 +2401,19 @@ export interface components {
              */
             subjectUnitId?: number | null;
             /**
+             * @description Quién puede ver el PDF completo. Si se omite, no cambia
+             * @enum {string|null}
+             */
+            accessLevel?: "PUBLIC" | "REGISTERED" | "PREMIUM" | null;
+            /**
+             * Format: int32
+             * @description Páginas de la vista previa pública (0 = sin vista previa). Nunca se muestra el documento entero. Si se omite, no cambia
+             * @example 3
+             */
+            previewPages?: number | null;
+            /** @description Resumen público de 2 a 4 frases (Markdown + LaTeX). Si se omite, no cambia; vacío lo borra */
+            summary?: string | null;
+            /**
              * @description Emails de los usuarios autores. El primero es el autor principal (obligatorio); el resto, coautores (opcionales)
              * @example [
              *       "autor@mathtexpedia.es",
@@ -2389,6 +2442,11 @@ export interface components {
              */
             avatarUpdatedAt?: string | null;
         };
+        OutlineEntry: {
+            title?: string;
+            /** Format: int32 */
+            level?: number;
+        };
         PDFDto: {
             /** Format: int64 */
             id?: number;
@@ -2415,6 +2473,29 @@ export interface components {
             viewCount?: number;
             /** @description Resumen público de valoraciones (👍/👎). Nunca dice quién votó */
             rating?: components["schemas"]["PdfRatingSummaryDto"];
+            /**
+             * @description Quién puede ver el PDF completo
+             * @enum {string}
+             */
+            accessLevel?: "PUBLIC" | "REGISTERED" | "PREMIUM";
+            /**
+             * Format: int32
+             * @description Páginas de vista previa configuradas; 0 = sin vista previa
+             * @example 3
+             */
+            previewPages?: number;
+            /** @description Si GET /public/pdf/{id}/preview devuelve algo. Es false con previewPages = 0, en PDFs de una página o si el fichero no se ha podido procesar */
+            hasPreview?: boolean;
+            /** @description Resumen público (Markdown + LaTeX) */
+            summary?: string | null;
+            /** @description Índice del documento, sacado de los marcadores del PDF. Vacío si no tiene */
+            outline?: components["schemas"]["OutlineEntry"][];
+            /**
+             * Format: int32
+             * @description Número de páginas. Nulo si el fichero no se ha podido procesar
+             * @example 12
+             */
+            pageCount?: number | null;
         };
         /** @description Datos de la opción a actualizar */
         UpdateOptionDto: {
@@ -3011,6 +3092,19 @@ export interface components {
             subjectUnitId?: number | null;
             /** @description Descripción opcional del contenido del PDF */
             description?: string;
+            /**
+             * @description Quién puede ver el PDF completo. Por defecto REGISTERED
+             * @enum {string|null}
+             */
+            accessLevel?: "PUBLIC" | "REGISTERED" | "PREMIUM" | null;
+            /**
+             * Format: int32
+             * @description Páginas de la vista previa pública (0 = sin vista previa). Nunca se muestra el documento entero. Por defecto 3
+             * @example 3
+             */
+            previewPages?: number | null;
+            /** @description Resumen público de 2 a 4 frases (Markdown + LaTeX). Opcional */
+            summary?: string | null;
             /**
              * @description Emails de los usuarios autores. El primero es el autor principal (obligatorio); el resto, coautores (opcionales)
              * @example [
@@ -6838,6 +6932,129 @@ export interface operations {
             };
         };
     };
+    getPDF: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id del PDF */
+                pdfId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ficha del PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PDFDto"];
+                };
+            };
+            /** @description No existe ningún PDF con ese id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PDFDto"];
+                };
+            };
+        };
+    };
+    getPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id del PDF */
+                pdfId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Contenido de la vista previa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description No ha cambiado respecto al ETag de 'If-None-Match' */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description No existe el PDF o no tiene vista previa */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    getContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id del PDF */
+                pdfId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Contenido del PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description El PDF no es PUBLIC y no hay token, o el token no es válido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description El PDF es PREMIUM y el usuario no tiene plan (cuerpo con 'code': PLAN_REQUIRED) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+            /** @description No existe ningún PDF con ese id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
     getRoots: {
         parameters: {
             query?: {
@@ -7170,38 +7387,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserProfile"];
-                };
-            };
-        };
-    };
-    getPDF: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Id del PDF */
-                pdfId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Contenido del PDF */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": string;
-                };
-            };
-            /** @description No existe ningún PDF con ese id */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": string;
                 };
             };
         };

@@ -48,7 +48,8 @@ export default function PdfViewerPage() {
   const toast = useToast()
   const { email } = useAuth()
 
-  // GET /pdf/{pdfId} requiere JWT; sin sesión, el hook redirige al login con ?redirect.
+  // La página pide sesión siempre (sin ella, el hook redirige al login con ?redirect), aunque el
+  // back ya sirve sin cuenta los PDFs PUBLIC.
   const { isAuthenticated, loading: authLoading } = useProtectedRoute()
 
   // No hay endpoint de metadatos de un solo PDF: se sacan del catálogo (normalmente ya en
@@ -59,6 +60,7 @@ export default function PdfViewerPage() {
 
   const { data: content, isLoading, isError, error: contentError } = usePdfContent(pdfId, isAuthenticated)
   const notFound = contentError instanceof ApiError && contentError.status === 404
+  const planRequired = contentError instanceof ApiError && contentError.code === "PLAN_REQUIRED"
   const hasContent = content != null
 
   // Abrir el PDF suma una vista: al llegar el binario se marcan como obsoletos el viewCount
@@ -73,7 +75,7 @@ export default function PdfViewerPage() {
   }, [hasContent, pdfId])
 
   useEffect(() => {
-    if (isError && !notFound) toast.error("Error al cargar el PDF.")
+    if (isError && !notFound && !planRequired) toast.error("Error al cargar el PDF.")
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isError])
 
@@ -138,6 +140,17 @@ export default function PdfViewerPage() {
 
   if (notFound) {
     return <ContentUnavailable backHref="/asignaturas" backLabel="Ver asignaturas" />
+  }
+
+  if (planRequired) {
+    return (
+      <ContentUnavailable
+        title="Este documento requiere un plan"
+        description="Forma parte del contenido de pago de Mathtexpedia. Los planes todavía no están disponibles."
+        backHref="/asignaturas"
+        backLabel="Ver asignaturas"
+      />
+    )
   }
 
   const subjectId = pdf?.subject?.id

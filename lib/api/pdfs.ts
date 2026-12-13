@@ -68,14 +68,18 @@ export async function getRecentSubscribedPdfs(limit: number) {
 }
 
 // Binario del PDF (application/pdf), servido por el back desde S3 sin exponer la URL.
-// Requiere JWT: lo añade el middleware de apiClient.
+// El JWT (lo añade el middleware de apiClient) solo hace falta si el accessLevel del PDF no es
+// PUBLIC; sin él, el back no registra la vista.
 export async function getPdfContent(pdfId: number) {
-  const { data, response } = await apiClient.GET("/pdf/{pdfId}", {
+  const { data, error, response } = await apiClient.GET("/public/pdf/{pdfId}/content", {
     params: { path: { pdfId } },
     parseAs: "arrayBuffer",
   });
-  // Con status para distinguir el 404 (borrado) de otros fallos.
-  if (!response.ok || data === undefined) throw new ApiError(response.status, "No se pudo cargar el PDF");
+  // Con status para distinguir el 404 (borrado) de otros fallos, y con code para el 403 de un PDF de pago.
+  if (!response.ok || data === undefined) {
+    const code = (error as { code?: string } | undefined)?.code;
+    throw new ApiError(response.status, "No se pudo cargar el PDF", code);
+  }
   return data;
 }
 
