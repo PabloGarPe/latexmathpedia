@@ -9,6 +9,8 @@ const MAX_LISTED_TERMS = 6
 export function discreteSteps(options: {
   query: DiscreteQuery
   probability: number
+  // Primer valor posible (0 salvo al contar ensayos).
+  min?: number
   // Mayor valor posible (n en la binomial, Infinity en la Poisson).
   max: number
   // P(X = k) y P(lo ≤ X ≤ hi).
@@ -18,9 +20,10 @@ export function discreteSteps(options: {
   general: string
   substituted: (k: number) => string
 }): string[] {
-  const { query, probability, max, pmf, rangeProbability, general, substituted } = options
+  const { query, probability, min = 0, max, pmf, rangeProbability, general, substituted } = options
   const label = queryTex(query)
-  const [lo, hi] = queryRange(query, max)
+  const [first, hi] = queryRange(query, max)
+  const lo = Math.max(min, first)
   const value = texNumber(probability)
 
   if (hi < lo) return [`${label}=0`]
@@ -36,8 +39,8 @@ export function discreteSteps(options: {
     lines.push(`=${value}${Number.isFinite(hi) ? `\\quad\\text{(suma de ${count} términos)}` : ""}`)
   }
   // «Mayor que» se resuelve a mano con la complementaria: es lo que se hace con las tablas.
-  if ((query.type === "ge" || query.type === "gt") && lo > 0) {
-    const complement = rangeProbability(0, lo - 1)
+  if ((query.type === "ge" || query.type === "gt") && lo > min) {
+    const complement = rangeProbability(min, lo - 1)
     lines.push(`${label}=1-P(X\\le ${lo - 1})=1-${texNumber(complement)}=${value}`)
   }
   return lines

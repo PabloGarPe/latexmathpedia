@@ -1,0 +1,151 @@
+"use client"
+
+import { useState } from "react"
+import { Lock, ThumbsUp } from "lucide-react"
+import { ContentRow } from "@/components/content-row"
+import { Button } from "@/components/ui/button"
+import { QuizRow } from "@/components/quizzes/quiz-row"
+import { PROGRESS_OPTIONS, Segmented } from "@/components/quizzes/segmented"
+import { useAuth } from "@/contexts/auth-context"
+import type { QuizStatus } from "@/hooks/api/use-quizzes"
+import type { QuizDto } from "@/lib/api/quizzes"
+import { formatPdfAuthors, type DisplayPdf } from "@/lib/content/types"
+import { positiveRatio, ratingVotes } from "@/lib/pdf-rating"
+import type { ProgressFilter } from "@/lib/quiz-catalog"
+
+// Cuántos tests salen antes de «Ver los N restantes».
+export const QUIZ_PREVIEW = 10
+
+function PdfRow({ pdf, actions }: { pdf: DisplayPdf; actions?: React.ReactNode }) {
+  const href = `/apuntes/${pdf.id}`
+  const { isAuthenticated } = useAuth()
+  const likePercent = positiveRatio(pdf.rating)
+  return (
+    <ContentRow
+      href={href}
+      kind="pdf"
+      title={pdf.title}
+      subjectId={pdf.subjectId}
+      meta={formatPdfAuthors(pdf.authors) || undefined}
+      actions={actions}
+      trailing={
+        !isAuthenticated ? (
+          <span className="inline-flex items-center text-muted-foreground" title="Vista previa: inicia sesión para leerlo entero">
+            <Lock className="size-3.5" aria-hidden="true" />
+            <span className="sr-only">Vista previa: inicia sesión para leerlo entero</span>
+          </span>
+        ) : likePercent !== null ? (
+          <span
+            className="inline-flex items-center gap-1 font-normal text-muted-foreground"
+            title={`${likePercent} % de valoraciones positivas (${ratingVotes(pdf.rating)} votos)`}
+          >
+            <ThumbsUp className="size-3.5" aria-hidden="true" />
+            <span aria-hidden="true">{likePercent} %</span>
+            <span className="sr-only">{likePercent} % de valoraciones positivas</span>
+          </span>
+        ) : undefined
+      }
+    />
+  )
+}
+
+function Section({ title, count, extra, level = "h4", children }: { title: string; count: number; extra?: React.ReactNode; level?: "h4" | "h5"; children: React.ReactNode }) {
+  const Heading = level
+  return (
+    <section className="space-y-2.5">
+      <div className="flex flex-wrap items-center gap-3">
+        <Heading className={level === "h4" ? "text-[15px] font-semibold" : "text-[13.5px] font-semibold text-foreground/80"}>
+          {title} ({count})
+        </Heading>
+        {extra}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+const LIST = "m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2"
+
+// Contenido de un tema (o de «General»): «Apuntes (N)» y «Cuestionarios (N)», cada una con título y recuento
+// y sin salir si está vacía, en filas compactas. `status` es el estado personal de los tests (solo con
+// sesión): trae ✓, mejor nota y el filtro Todos / Pendientes / Hechos. Con más de QUIZ_PREVIEW tests salen los
+// primeros y «Ver los N restantes»; los demás siguen en el DOM con `hidden` (también en el HTML del servidor).
+export function UnitContent({
+  pdfs,
+  quizzes,
+  status,
+  pdfActions,
+  quizActions,
+  materialHeading,
+}: {
+  pdfs: DisplayPdf[]
+  quizzes: QuizDto[]
+  status?: Map<number, QuizStatus>
+  pdfActions?: (pdf: DisplayPdf) => React.ReactNode
+  quizActions?: (quiz: QuizDto) => React.ReactNode
+  // En un tema con ruta (#391) esto es «Más material del tema»: lo que no está en la ruta, con este título.
+  // Sin nada que enseñar no sale.
+  materialHeading?: string
+}) {
+  const [filter, setFilter] = useState<ProgressFilter>("all")
+  const [expanded, setExpanded] = useState(false)
+
+  const isDone = (quiz: QuizDto) => quiz.id != null && (status?.get(quiz.id)?.count ?? 0) > 0
+  const shown = !status || filter === "all" ? quizzes : quizzes.filter((quiz) => (filter === "done") === isDone(quiz))
+  const hiddenCount = expanded ? 0 : Math.max(0, shown.length - QUIZ_PREVIEW)
+
+  if (materialHeading && pdfs.length === 0 && quizzes.length === 0) return null
+  const level = materialHeading ? "h5" : "h4"
+
+  return (
+    <div className="space-y-6">
+      {materialHeading && (
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h4 className="text-[15px] font-semibold">{materialHeading}</h4>
+          <span className="text-[13px] text-muted-foreground">Lo que no está en la ruta, para practicar más</span>
+        </div>
+      )}
+      {pdfs.length > 0 && (
+        <Section title="Apuntes" count={pdfs.length} level={level}>
+          <ul className={LIST}>
+            {pdfs.map((pdf) => (
+              <li key={pdf.id}>
+                <PdfRow pdf={pdf} actions={pdfActions?.(pdf)} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {quizzes.length > 0 && (
+        <Section
+          title="Cuestionarios"
+          count={quizzes.length}
+          level={level}
+          extra={
+            status && <Segmented label="Filtrar cuestionarios" value={filter} onChange={setFilter} options={PROGRESS_OPTIONS} />
+          }
+        >
+          {shown.length > 0 ? (
+            <ul className={LIST}>
+              {shown.map((quiz, index) => (
+                <li key={quiz.id} hidden={!expanded && index >= QUIZ_PREVIEW}>
+                  <QuizRow quiz={quiz} status={status} actions={quizActions?.(quiz)} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {filter === "done" ? "Todavía no has hecho ningún cuestionario de este tema." : "No te queda ningún cuestionario pendiente en este tema."}
+            </p>
+          )}
+          {hiddenCount > 0 && (
+            <Button type="button" size="sm" variant="outline" className="cursor-pointer" onClick={() => setExpanded(true)}>
+              Ver los {hiddenCount} restantes
+            </Button>
+          )}
+        </Section>
+      )}
+    </div>
+  )
+}

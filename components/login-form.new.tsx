@@ -1,6 +1,7 @@
 "use client";
 
 import { cn, isInternalPath } from "@/lib/utils"
+import { registerHref } from "@/lib/auth-links"
 import { Button } from "@/components/ui/button"
 import { FaGoogle } from "react-icons/fa";
 import Link from "next/link";
@@ -78,7 +79,7 @@ export function LoginForm({
       </div>
       <div className="text-center text-sm">
         ¿No tienes una cuenta?{" "}
-        <Link href="/auth/register" className="underline underline-offset-4">
+        <Link href={redirectTo !== "/" ? registerHref(redirectTo) : "/auth/register"} className="underline underline-offset-4">
           Registrarse
         </Link>
       </div>

@@ -4,15 +4,10 @@ import Link from "next/link"
 import { UserAvatar } from "@/components/user-avatar"
 import type { PDFDto } from "@/lib/api/pdfs"
 import { authorLabel } from "@/lib/content/types"
+import { formatPdfDate } from "@/lib/format-date"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
 import { PdfRatingCard } from "./pdf-rating"
-
-export const formatPdfDate = (iso?: string | null, options: Intl.DateTimeFormatOptions = { dateStyle: "medium" }) => {
-  if (!iso) return null
-  const date = new Date(iso)
-  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString("es-ES", options)
-}
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (

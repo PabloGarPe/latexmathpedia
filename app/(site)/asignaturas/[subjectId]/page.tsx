@@ -2,13 +2,13 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { formatDegree } from "@/lib/degrees"
 import { ServerHydration } from "@/components/providers/server-hydration"
-import { getPublicQuizzes, getSubject, getSubjectPdfs, getSubjectUnits, parseId, type PublicSubject } from "@/lib/api/server"
+import { getPublicQuizzes, getStudyPath, getSubject, getSubjectPdfs, getSubjectUnits, parseId, type PublicSubject } from "@/lib/api/server"
 import { queryKeys } from "@/lib/query/keys"
 import { prefetchQueries } from "@/lib/query/server"
 import { PageContainer } from "@/components/page-shell"
 import { RelatedContent } from "@/components/related-content"
 import { ToolCard } from "@/components/tools/tool-card"
-import { toolsOfSubject } from "@/lib/tools/registry"
+import { getTool, toolsOfSubject } from "@/lib/tools/registry"
 import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
 import { getAllBlogPosts } from "@/lib/content/posts"
 import { postsOfSubject } from "@/lib/content/related"
@@ -84,19 +84,36 @@ export default async function Page({ params }: Props) {
   if (!found) notFound()
   const { id, subject } = found
 
-  // Cabecera, temas y PDFs (públicos). Los cuestionarios de la asignatura piden sesión y se
-  // quedan en el cliente, igual que las suscripciones.
-  // Cuestionarios públicos de la asignatura para el bloque de enlaces (los que lista la ficha los pide
-  // el cliente con sesión). Si falla el backend, el bloque sale sin ellos.
-  const quizzes = (await getPublicQuizzes().catch(() => [])).filter((quiz) => quiz.subject?.id === id)
+  // Cabecera, temas, PDFs y cuestionarios públicos de la asignatura (los de quien no tiene sesión: con
+  // sesión el cliente pide `GET /subject/{id}/quizzes`, que incluye los ocultos al admin). Si falla el
+  // backend, la página sale sin cuestionarios y el cliente los pide.
+  const publicQuizzes = await getPublicQuizzes().catch(() => null)
+  const quizzes = (publicQuizzes ?? []).filter((quiz) => quiz.subject?.id === id)
   const posts = postsOfSubject(getAllBlogPosts(), subject.name)
   const tools = toolsOfSubject(id)
   const [units, pdfs] = await Promise.all([getSubjectUnits(id), getSubjectPdfs(id)])
+  // Ruta de estudio (#391). Si falla, la ficha sale sin ella y el cliente la pide.
+  const studyPath = await getStudyPath(id).catch(() => null)
+  // Títulos de las herramientas de la asignatura y de las que salen en la ruta (el cliente no importa el
+  // registro: pesa). Es lo que necesita el editor del admin y los pasos de tipo herramienta.
+  const toolSlugs = new Set([
+    ...tools.map((tool) => tool.slug),
+    ...[...(studyPath?.units ?? []).flatMap((unit) => unit.steps ?? []), ...(studyPath?.closing ?? [])]
+      .map((step) => step.toolSlug)
+      .filter((slug): slug is string => !!slug),
+  ])
+  const toolInfo = [...toolSlugs].flatMap((slug) => {
+    const tool = getTool(slug)
+    return tool ? [{ slug, title: tool.title }] : []
+  })
 
   const state = await prefetchQueries([
     [queryKeys.subjects.detail(id), () => Promise.resolve(subject)],
     [queryKeys.subjects.units(id), () => Promise.resolve(units)],
     [queryKeys.subjects.pdfs(id), () => Promise.resolve(pdfs)],
+    // Si el backend falló no se precarga (una lista vacía se tomaría por buena): lo pide el cliente.
+    [queryKeys.subjects.publicQuizzes(id), () => (publicQuizzes ? Promise.resolve(quizzes) : Promise.reject(new Error("sin cuestionarios")))],
+    [queryKeys.studyPath.public(id), () => (studyPath ? Promise.resolve(studyPath) : Promise.reject(new Error("sin ruta")))],
   ])
 
   return (
@@ -116,7 +133,7 @@ export default async function Page({ params }: Props) {
         ]}
       />
       <ServerHydration state={state}>
-        <SubjectDetailPage />
+        <SubjectDetailPage tools={toolInfo} />
       </ServerHydration>
       <PageContainer className="space-y-6 pt-0">
         <section className="space-y-2">

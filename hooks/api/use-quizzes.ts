@@ -1,7 +1,8 @@
 "use client";
 
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import { groupAttempts } from "@/lib/activity";
 import {
   createQuiz,
   deleteQuiz,
@@ -119,6 +120,8 @@ export function useSubmitQuizAttempt(quizId: number) {
       queryClient.invalidateQueries({ queryKey: queryKeys.subjects.all() });
       // Entregar un cuestionario cuenta como estudio de hoy
       queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
+      // Y mueve el progreso de la ruta de estudio (mejor nota ≥ la mínima del paso).
+      queryClient.invalidateQueries({ queryKey: queryKeys.studyPath.progressAll(), predicate: (query) => query.queryKey[2] === "progress" });
       // Y puede dar insignias (se conceden al consultarlas): `BadgeWatcher` avisa de las nuevas.
       queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
       // Y mueve las ligas del mes (tu puesto y la clasificación).
@@ -169,8 +172,10 @@ export function useMyAttempts(page: number, size = 10) {
 export const ATTEMPTS_HISTORY_PAGE_SIZE = 50;
 export const ATTEMPTS_HISTORY_MAX_PAGES = 10;
 
-export function useAttemptsHistory() {
+// `enabled` en false (sin sesión: la ficha de asignatura es pública) no pide nada.
+export function useAttemptsHistory(enabled = true) {
   const query = useInfiniteQuery({
+    enabled,
     queryKey: [...queryKeys.attempts.all(), "history", ATTEMPTS_HISTORY_PAGE_SIZE],
     queryFn: ({ pageParam }) => getMyAttempts(pageParam, ATTEMPTS_HISTORY_PAGE_SIZE),
     initialPageParam: 0,
@@ -182,7 +187,8 @@ export function useAttemptsHistory() {
     if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
   }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
 
-  const attempts = query.data?.pages.flatMap((page) => page.content ?? []) ?? [];
+  const pages = query.data?.pages;
+  const attempts = useMemo(() => pages?.flatMap((page) => page.content ?? []) ?? [], [pages]);
   const total = query.data?.pages[0]?.totalElements ?? 0;
   return {
     attempts,
@@ -193,6 +199,21 @@ export function useAttemptsHistory() {
     isError: query.isError,
     refetch: query.refetch,
   };
+}
+
+// Estado personal de cada cuestionario (intentos y mejor nota). Provisional: sale de agrupar el historial
+// de intentos en el cliente, igual que /perfil/actividad, hasta que exista `GET /me/quiz-stats`
+// (mathtexpedia-backend#154); entonces solo cambia este hook. `status` no tiene entrada de un cuestionario
+// sin intentos. Si el historial viene truncado se usa lo que hay.
+export type QuizStatus = { best: number | null; count: number };
+
+export function useQuizStatus(enabled = true) {
+  const { attempts, isLoading, isError, truncated } = useAttemptsHistory(enabled);
+  const status = useMemo(
+    () => new Map<number, QuizStatus>(groupAttempts(attempts).map((item) => [item.quizId, { best: item.best, count: item.count }])),
+    [attempts],
+  );
+  return { status, isLoading: enabled && isLoading, isError, truncated };
 }
 
 export function useMyStats(enabled = true) {

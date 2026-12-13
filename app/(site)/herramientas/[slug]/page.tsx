@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { PageContainer } from "@/components/page-shell"
 import { RelatedContent } from "@/components/related-content"
-import { RichText } from "@/components/rich-text/rich-text"
 import { JsonLd } from "@/components/seo/json-ld"
+import { ToolExplanation } from "@/components/tools/tool-explanation"
 import { ToolLoader } from "@/components/tools/tool-loader"
 import { BreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
 import { getPublicQuizzes, getPublicSubjects, getSubjectPdfs } from "@/lib/api/server"
@@ -44,7 +44,11 @@ export default async function Page({ params, searchParams }: Props) {
   const subjectNames = new Map(subjects.map((subject) => [subject.id, subject.name]))
   const linkedSubjects = tool.subjectIds.filter((id) => subjectNames.has(id))
   const names = linkedSubjects.map((id) => String(subjectNames.get(id)))
-  const otherTools = TOOLS.filter((other) => other.slug !== tool.slug && other.subjectIds.some((id) => tool.subjectIds.includes(id)))
+  // Las de la misma asignatura; las utilidades generales (sin asignatura) se enlazan entre sí.
+  const otherTools = TOOLS.filter(
+    (other) =>
+      other.slug !== tool.slug && (tool.subjectIds.length === 0 ? other.subjectIds.length === 0 : other.subjectIds.some((id) => tool.subjectIds.includes(id))),
+  )
 
   return (
     <PageContainer className="space-y-10">
@@ -66,14 +70,7 @@ export default async function Page({ params, searchParams }: Props) {
 
       <ToolLoader slug={tool.slug} initial={firstValues(await searchParams)} />
 
-      <article className="max-w-prose space-y-8">
-        {tool.sections.map((section) => (
-          <section key={section.title} className="space-y-2">
-            <h2 className="text-lg font-semibold">{section.title}</h2>
-            <RichText content={section.body} variant="full" className="text-sm leading-relaxed [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1" />
-          </section>
-        ))}
-      </article>
+      <ToolExplanation sections={tool.sections} />
 
       <RelatedContent
         title="Relacionado"

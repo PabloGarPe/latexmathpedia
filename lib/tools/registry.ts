@@ -1,7 +1,44 @@
+import { approximationContent } from "./content/approximation.ts"
+import { automataContent } from "./content/automata.ts"
+import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
+import { booleanContent } from "./content/boolean.ts"
+import { cacheContent } from "./content/cache.ts"
+import { chiSquareContent } from "./content/chi-square.ts"
+import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
+import { eigenContent } from "./content/eigen.ts"
+import { exponentialContent } from "./content/exponential.ts"
+import { fisherContent } from "./content/fisher.ts"
+import { geometricContent } from "./content/geometric.ts"
+import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
+import { hypergeometricContent } from "./content/hypergeometric.ts"
+import { ieee754Content } from "./content/ieee754.ts"
+import { independenceContent } from "./content/independence.ts"
+import { integrationContent } from "./content/integration.ts"
+import { interpolationContent } from "./content/interpolation.ts"
+import { latexContent } from "./content/latex.ts"
+import { linearSystemContent } from "./content/linear-system.ts"
+import { matrixContent } from "./content/matrix.ts"
+import { meanIntervalContent } from "./content/mean-interval.ts"
+import { meanTestContent } from "./content/mean-test.ts"
+import { negativeBinomialContent } from "./content/negative-binomial.ts"
 import { normalContent } from "./content/normal.ts"
+import { normsContent } from "./content/norms.ts"
+import { odeContent } from "./content/ode.ts"
 import { poissonContent } from "./content/poisson.ts"
+import { proportionIntervalContent } from "./content/proportion-interval.ts"
+import { proportionTestContent } from "./content/proportion-test.ts"
+import { regressionContent } from "./content/regression.ts"
+import { rootsContent } from "./content/roots.ts"
+import { sampleSizeContent } from "./content/sample-size.ts"
+import { signedIntegerContent } from "./content/signed-integer.ts"
+import { studentContent } from "./content/student.ts"
+import { subnetContent } from "./content/subnet.ts"
+import { twoMeansContent } from "./content/two-means.ts"
+import { uniformContent } from "./content/uniform.ts"
+import { varianceIntervalContent } from "./content/variance-interval.ts"
+import { varianceTestContent } from "./content/variance-test.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -17,14 +54,55 @@ export const TOOL_SLUGS = [
   "distribucion-poisson",
   "distribucion-normal",
   "estadistica-descriptiva",
+  "distribucion-t-student",
+  "intervalo-confianza-media",
+  "intervalo-confianza-proporcion",
+  "contraste-hipotesis-media",
+  "distribucion-chi-cuadrado",
+  "intervalo-confianza-varianza",
+  "comparacion-dos-medias",
+  "tamano-de-muestra",
+  "distribucion-geometrica",
+  "distribucion-binomial-negativa",
+  "distribucion-hipergeometrica",
+  "distribucion-exponencial",
+  "distribucion-uniforme",
+  "distribucion-f-fisher",
+  "aproximaciones-binomial",
+  "contraste-hipotesis-proporcion",
+  "contraste-hipotesis-varianza",
+  "contraste-bondad-de-ajuste",
+  "contraste-independencia",
+  "regresion-lineal",
+  "raices-de-ecuaciones",
+  "determinante-inversa-rango",
+  "sistemas-de-ecuaciones",
+  "autovalores-autovectores",
+  "descomposicion-lu-cholesky-qr",
+  "normas-y-condicionamiento",
+  "interpolacion-polinomica",
+  "integracion-numerica",
+  "ecuaciones-diferenciales-numericas",
+  "conversor-de-bases",
+  "enteros-con-signo",
+  "ieee-754",
+  "algebra-de-boole-karnaugh",
+  "calculadora-de-subredes",
+  "simulador-de-cache",
+  "simulador-automatas-finitos",
+  "editor-latex",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "arquitectura" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
+  algebra: "Álgebra lineal",
+  "analisis-numerico": "Métodos numéricos",
+  arquitectura: "Arquitectura y redes",
+  informatica: "Autómatas y computación",
   utilidades: "Utilidades",
 }
 
@@ -52,6 +130,21 @@ export type ToolMeta = {
 
 // Probabilidad y Estadística, e Inferencia Estadística.
 const STATISTICS_SUBJECTS = [22, 7]
+// Métodos Numéricos.
+const NUMERICAL_SUBJECTS = [21]
+// Álgebra 1 y Análisis Numérico Matricial.
+const ALGEBRA_SUBJECTS = [27, 6]
+const MATRIX_ANALYSIS_SUBJECTS = [6]
+// Resolución Numérica de EDOs y Ecuaciones Diferenciales I.
+const ODE_SUBJECTS = [26, 2]
+// Fundamentos de Computadores y Redes (20), Tecnología Electrónica (12) y Arquitectura (4).
+const BINARY_SUBJECTS = [20, 12]
+const INTEGER_SUBJECTS = [20, 4]
+const LOGIC_SUBJECTS = [12, 20]
+const NETWORK_SUBJECTS = [20]
+const CACHE_SUBJECTS = [4, 20]
+// Autómatas y Matemáticas Discretas, y Computabilidad.
+const AUTOMATA_SUBJECTS = [24, 17]
 
 export const TOOLS: ToolMeta[] = [
   {
@@ -101,6 +194,450 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["media", "mediana", "moda", "varianza", "desviación típica", "cuartiles", "rango", "muestra", "datos"],
     updated: "2026-12-12",
     sections: descriptiveContent,
+  },
+  {
+    slug: "distribucion-t-student",
+    title: "Calculadora de la distribución t de Student",
+    description:
+      "Calcula probabilidades y cuantiles de la t de Student: P(T≤t), P(T≥t), entre dos valores y el valor t para una probabilidad, con la curva y los pasos.",
+    summary: "Probabilidades y valores críticos de la t de Student con ν grados de libertad, sin tablas.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["t de student", "student", "grados de libertad", "valor crítico", "cuantil", "tabla t", "distribución continua"],
+    updated: "2026-12-13",
+    sections: studentContent,
+  },
+  {
+    slug: "intervalo-confianza-media",
+    title: "Calculadora del intervalo de confianza de una media",
+    description:
+      "Calcula el intervalo de confianza de una media con la normal o la t de Student: introduce x̄, s y n y obtén el margen de error, el valor crítico y los pasos.",
+    summary: "Intervalo de confianza de una media con z o t de Student, margen de error y pasos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["intervalo de confianza", "media", "margen de error", "t de student", "nivel de confianza", "estimación", "inferencia"],
+    updated: "2026-12-13",
+    sections: meanIntervalContent,
+  },
+  {
+    slug: "intervalo-confianza-proporcion",
+    title: "Calculadora del intervalo de confianza de una proporción",
+    description:
+      "Calcula el intervalo de confianza de una proporción con la aproximación normal o el método de Wilson: éxitos y n, margen de error, gráfico y los pasos.",
+    summary: "Intervalo de confianza de una proporción (normal y Wilson) a partir de los éxitos y el tamaño de muestra.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["intervalo de confianza", "proporción", "wilson", "margen de error", "porcentaje", "encuesta", "inferencia"],
+    updated: "2026-12-13",
+    sections: proportionIntervalContent,
+  },
+  {
+    slug: "contraste-hipotesis-media",
+    title: "Calculadora del contraste de hipótesis para una media",
+    description:
+      "Contraste de hipótesis para una media con z o t de Student: estadístico, p-valor, valor crítico y decisión, bilateral o unilateral, con la región de rechazo.",
+    summary: "Contraste de la media (z o t): estadístico, p-valor, región de rechazo y decisión, con pasos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["contraste de hipótesis", "test de hipótesis", "p-valor", "hipótesis nula", "región crítica", "nivel de significación", "media", "inferencia"],
+    updated: "2026-12-13",
+    sections: meanTestContent,
+  },
+  {
+    slug: "distribucion-chi-cuadrado",
+    title: "Calculadora de la distribución χ² (ji cuadrado)",
+    description:
+      "Calcula probabilidades y cuantiles de la distribución χ²: P(X≤x), P(X≥x), entre dos valores y el valor para una probabilidad, con la curva y los pasos.",
+    summary: "Probabilidades y valores críticos de la χ² con ν grados de libertad, sin tablas.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["chi cuadrado", "ji cuadrado", "χ²", "grados de libertad", "valor crítico", "cuantil", "tabla chi", "distribución continua"],
+    updated: "2026-12-14",
+    sections: chiSquareContent,
+  },
+  {
+    slug: "intervalo-confianza-varianza",
+    title: "Calculadora del intervalo de confianza de la varianza",
+    description:
+      "Calcula el intervalo de confianza de la varianza y de la desviación típica con la χ²: introduce s o s², n y el nivel de confianza, con los pasos.",
+    summary: "Intervalo de confianza de σ² y σ con la χ², a partir de la cuasivarianza y el tamaño de muestra.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["intervalo de confianza", "varianza", "desviación típica", "chi cuadrado", "ji cuadrado", "dispersión", "inferencia"],
+    updated: "2026-12-14",
+    sections: varianceIntervalContent,
+  },
+  {
+    slug: "comparacion-dos-medias",
+    title: "Calculadora de la comparación de dos medias",
+    description:
+      "Compara las medias de dos muestras independientes: intervalo de confianza de la diferencia y contraste con Welch, varianzas iguales o σ conocidas, con pasos.",
+    summary: "Intervalo y contraste de la diferencia de dos medias (Welch, varianza combinada o normal), con pasos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["dos medias", "diferencia de medias", "welch", "muestras independientes", "contraste de hipótesis", "intervalo de confianza", "t de student", "inferencia"],
+    updated: "2026-12-14",
+    sections: twoMeansContent,
+  },
+  {
+    slug: "tamano-de-muestra",
+    title: "Calculadora del tamaño de muestra",
+    description:
+      "Calcula el tamaño de muestra mínimo para estimar una media o una proporción con un margen de error y un nivel de confianza dados, con población finita y pasos.",
+    summary: "Cuántos datos necesitas para estimar una media o una proporción con un margen de error dado.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["tamaño de muestra", "tamaño muestral", "margen de error", "encuesta", "población finita", "nivel de confianza", "muestreo", "inferencia"],
+    updated: "2026-12-14",
+    sections: sampleSizeContent,
+  },
+  {
+    slug: "distribucion-geometrica",
+    title: "Calculadora de la distribución geométrica",
+    description:
+      "Calcula probabilidades de la distribución geométrica contando ensayos o fracasos: P(X=k), acumuladas y rangos, con media, varianza, gráfico y pasos.",
+    summary: "Probabilidad del primer éxito en el ensayo k, acumuladas y rangos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["geométrica", "primer éxito", "bernoulli", "distribución discreta", "sin memoria", "probabilidad"],
+    updated: "2026-12-13",
+    sections: geometricContent,
+  },
+  {
+    slug: "distribucion-binomial-negativa",
+    title: "Calculadora de la distribución binomial negativa",
+    description:
+      "Calcula probabilidades de la binomial negativa (Pascal): cuántos ensayos o fracasos hasta el r-ésimo éxito, con acumuladas, tabla, gráfico y los pasos.",
+    summary: "Cuántos ensayos o fracasos hasta el r-ésimo éxito, con acumuladas y rangos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["binomial negativa", "pascal", "r éxitos", "distribución discreta", "probabilidad"],
+    updated: "2026-12-13",
+    sections: negativeBinomialContent,
+  },
+  {
+    slug: "distribucion-hipergeometrica",
+    title: "Calculadora de la distribución hipergeométrica",
+    description:
+      "Calcula probabilidades de la distribución hipergeométrica (muestreo sin reemplazamiento): P(X=k), acumuladas y rangos, con gráfico, tabla y los pasos.",
+    summary: "Muestreo sin reemplazamiento: éxitos en n extracciones de una población de N.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["hipergeométrica", "sin reemplazamiento", "urna", "cartas", "lote", "distribución discreta"],
+    updated: "2026-12-13",
+    sections: hypergeometricContent,
+  },
+  {
+    slug: "distribucion-exponencial",
+    title: "Calculadora de la distribución exponencial",
+    description:
+      "Calcula probabilidades y cuantiles de la distribución exponencial de tasa λ: P(X≤x), P(X≥x) y entre dos valores, con la densidad dibujada y los pasos.",
+    summary: "Tiempos de espera: probabilidades y cuantiles de una exponencial de tasa λ.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["exponencial", "tiempo de espera", "tiempo de vida", "lambda", "distribución continua", "sin memoria"],
+    updated: "2026-12-13",
+    sections: exponentialContent,
+  },
+  {
+    slug: "distribucion-uniforme",
+    title: "Calculadora de la distribución uniforme continua",
+    description:
+      "Calcula probabilidades y cuantiles de la distribución uniforme continua en un intervalo: P(X≤x), entre dos valores, media, varianza, gráfico y pasos.",
+    summary: "Probabilidades y cuantiles de una uniforme continua entre α y β.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["uniforme", "rectangular", "distribución continua", "intervalo", "probabilidad"],
+    updated: "2026-12-13",
+    sections: uniformContent,
+  },
+  {
+    slug: "distribucion-f-fisher",
+    title: "Calculadora de la distribución F de Fisher-Snedecor",
+    description:
+      "Calcula probabilidades y valores críticos de la F de Fisher-Snedecor con ν₁ y ν₂ grados de libertad: las dos colas, la curva sombreada y los pasos.",
+    summary: "Probabilidades y valores críticos de la F con ν₁ y ν₂ grados de libertad, sin tablas.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["f de fisher", "snedecor", "anova", "cociente de varianzas", "valor crítico", "tabla f"],
+    updated: "2026-12-13",
+    sections: fisherContent,
+  },
+  {
+    slug: "aproximaciones-binomial",
+    title: "Aproximaciones de la binomial por la normal y la Poisson",
+    description:
+      "Compara la binomial exacta con la aproximación normal, con y sin corrección por continuidad, y con la de Poisson: errores, condiciones, gráfico y pasos.",
+    summary: "Binomial exacta frente a normal (con corrección por continuidad) y Poisson.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["aproximación normal", "corrección por continuidad", "teorema de moivre", "poisson", "binomial"],
+    updated: "2026-12-13",
+    sections: approximationContent,
+  },
+  {
+    slug: "contraste-hipotesis-proporcion",
+    title: "Contraste de hipótesis para proporciones",
+    description:
+      "Contraste de hipótesis para una proporción o para la diferencia de dos: estadístico z, p-valor, región de rechazo dibujada, decisión y pasos.",
+    summary: "Contraste z de una proporción o de dos, con p-valor y región de rechazo.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["contraste de proporciones", "proporción", "p-valor", "test z", "pruebas a/b", "inferencia"],
+    updated: "2026-12-13",
+    sections: proportionTestContent,
+  },
+  {
+    slug: "contraste-hipotesis-varianza",
+    title: "Contraste de hipótesis para la varianza (χ²)",
+    description:
+      "Contraste de hipótesis para la varianza de una población normal con la χ²: estadístico, p-valor, valores críticos, región de rechazo, decisión y pasos.",
+    summary: "Contraste χ² de la varianza o la desviación típica de una población normal.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["contraste de la varianza", "desviación típica", "chi cuadrado", "ji cuadrado", "p-valor", "inferencia"],
+    updated: "2026-12-13",
+    sections: varianceTestContent,
+  },
+  {
+    slug: "contraste-bondad-de-ajuste",
+    title: "Contraste χ² de bondad de ajuste",
+    description:
+      "Contraste χ² de bondad de ajuste: pega las frecuencias observadas y las proporciones teóricas y obtén las esperadas, el p-valor y la decisión, con pasos.",
+    summary: "¿Encajan las frecuencias observadas con un modelo? Contraste χ² de Pearson.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["bondad de ajuste", "chi cuadrado", "ji cuadrado", "pearson", "frecuencias", "mendel"],
+    updated: "2026-12-13",
+    sections: goodnessOfFitContent,
+  },
+  {
+    slug: "contraste-independencia",
+    title: "Contraste χ² de independencia en tablas de contingencia",
+    description:
+      "Contraste χ² de independencia u homogeneidad en una tabla de contingencia: frecuencias esperadas, estadístico, p-valor, V de Cramér y decisión.",
+    summary: "¿Están relacionadas dos variables? Tabla de contingencia, χ² y V de Cramér.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["independencia", "homogeneidad", "tabla de contingencia", "chi cuadrado", "cramer", "asociación"],
+    updated: "2026-12-13",
+    sections: independenceContent,
+  },
+  {
+    slug: "regresion-lineal",
+    title: "Calculadora de regresión lineal simple",
+    description:
+      "Ajusta una recta por mínimos cuadrados: pendiente, ordenada, correlación r, R², contraste de la pendiente, predicciones, diagrama de dispersión y pasos.",
+    summary: "Recta de mínimos cuadrados, r, R² y diagrama de dispersión a partir de tus puntos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["regresión lineal", "mínimos cuadrados", "correlación", "r cuadrado", "recta de ajuste", "dispersión"],
+    updated: "2026-12-13",
+    sections: regressionContent,
+  },
+  {
+    slug: "raices-de-ecuaciones",
+    title: "Calculadora de raíces de ecuaciones: bisección, Newton, secante y punto fijo",
+    description:
+      "Resuelve f(x)=0 con bisección, falsa posición, Newton, secante o punto fijo: escribe la función y obtén la raíz, la tabla de iteraciones, la gráfica y pasos.",
+    summary: "Resuelve f(x) = 0 con bisección, falsa posición, Newton, secante o punto fijo, con tabla de iteraciones y gráfica.",
+    category: "analisis-numerico",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["raíces", "ceros", "bisección", "newton", "newton-raphson", "secante", "punto fijo", "falsa posición", "regula falsi", "métodos numéricos", "ecuaciones no lineales", "bolzano"],
+    updated: "2026-12-14",
+    sections: rootsContent,
+  },
+  {
+    slug: "determinante-inversa-rango",
+    title: "Calculadora de matrices: determinante, inversa y rango",
+    description:
+      "Determinante, matriz inversa y rango con fracciones exactas y todas las operaciones por filas (Gauss y Gauss-Jordan) paso a paso, hasta 8×8.",
+    summary: "Determinante, inversa y rango con fracciones exactas y paso a paso.",
+    category: "algebra",
+    subjectIds: ALGEBRA_SUBJECTS,
+    keywords: ["matriz", "determinante", "inversa", "rango", "gauss jordan", "escalonada"],
+    updated: "2026-12-13",
+    sections: matrixContent,
+  },
+  {
+    slug: "sistemas-de-ecuaciones",
+    title: "Sistemas de ecuaciones lineales por Gauss-Jordan",
+    description:
+      "Resuelve y discute sistemas lineales con Gauss-Jordan paso a paso y el teorema de Rouché-Frobenius, con fracciones exactas y solución paramétrica.",
+    summary: "Gauss-Jordan y Rouché-Frobenius: solución única, infinitas o ninguna.",
+    category: "algebra",
+    subjectIds: ALGEBRA_SUBJECTS,
+    keywords: ["sistema de ecuaciones", "rouché frobenius", "gauss", "compatible", "incompatible", "paramétricas"],
+    updated: "2026-12-13",
+    sections: linearSystemContent,
+  },
+  {
+    slug: "autovalores-autovectores",
+    title: "Autovalores, autovectores y diagonalización",
+    description:
+      "Calcula el polinomio característico, los autovalores y autovectores de una matriz y decide si es diagonalizable, con las matrices P y D.",
+    summary: "Polinomio característico, autovalores, autovectores y diagonalización.",
+    category: "algebra",
+    subjectIds: ALGEBRA_SUBJECTS,
+    keywords: ["autovalores", "autovectores", "valores propios", "diagonalizar", "polinomio característico", "eigen"],
+    updated: "2026-12-13",
+    sections: eigenContent,
+  },
+  {
+    slug: "descomposicion-lu-cholesky-qr",
+    title: "Descomposición LU, Cholesky y QR de una matriz",
+    description:
+      "Factoriza una matriz en LU con pivoteo parcial (PA = LU), Cholesky (A = LLᵀ) o QR por Householder, mostrando cada factor y cómo se calcula.",
+    summary: "Factorizaciones LU con pivoteo, Cholesky y QR.",
+    category: "algebra",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["lu", "cholesky", "qr", "householder", "factorización", "pivoteo"],
+    updated: "2026-12-13",
+    sections: decompositionContent,
+  },
+  {
+    slug: "normas-y-condicionamiento",
+    title: "Normas matriciales y número de condición",
+    description:
+      "Calcula las normas 1, infinito, 2 y de Frobenius de una matriz y su número de condición, para saber si un sistema está bien o mal condicionado.",
+    summary: "Normas 1, ∞, 2 y Frobenius y número de condición κ(A).",
+    category: "algebra",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["norma matricial", "número de condición", "condicionamiento", "norma espectral", "frobenius"],
+    updated: "2026-12-13",
+    sections: normsContent,
+  },
+  {
+    slug: "interpolacion-polinomica",
+    title: "Interpolación de Lagrange, Newton y splines",
+    description:
+      "Polinomio interpolador de Lagrange y Newton con diferencias divididas exactas y spline cúbico natural, evaluados en un punto y dibujados juntos.",
+    summary: "Polinomio interpolador y spline cúbico natural a partir de tus puntos.",
+    category: "analisis-numerico",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["interpolación", "lagrange", "newton", "diferencias divididas", "spline", "runge"],
+    updated: "2026-12-13",
+    sections: interpolationContent,
+  },
+  {
+    slug: "integracion-numerica",
+    title: "Integración numérica: trapecio y Simpson",
+    description:
+      "Aproxima integrales definidas con las reglas compuestas del trapecio, Simpson y punto medio, con el error, la tabla de nodos y el área dibujada.",
+    summary: "Trapecio, Simpson y punto medio, con error y gráfico.",
+    category: "analisis-numerico",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["integración numérica", "cuadratura", "trapecio", "simpson", "punto medio", "integral definida"],
+    updated: "2026-12-13",
+    sections: integrationContent,
+  },
+  {
+    slug: "ecuaciones-diferenciales-numericas",
+    title: "EDOs numéricas: Euler, Heun y Runge-Kutta",
+    description:
+      "Resuelve y′ = f(x, y) con Euler, Heun y Runge-Kutta 4, compara el error al reducir el paso y dibuja el campo de direcciones con las soluciones.",
+    summary: "Euler, Heun y RK4 con campo de direcciones y comparación de pasos.",
+    category: "analisis-numerico",
+    subjectIds: ODE_SUBJECTS,
+    keywords: ["euler", "heun", "runge kutta", "rk4", "edo", "problema de valor inicial", "campo de direcciones"],
+    updated: "2026-12-13",
+    sections: odeContent,
+  },
+  {
+    slug: "conversor-de-bases",
+    title: "Conversor de binario, octal, decimal y hexadecimal",
+    description:
+      "Convierte entre binario, octal, decimal y hexadecimal, con parte fraccionaria y cifras periódicas, mostrando las divisiones y la suma posicional.",
+    summary: "Cambio de base con parte fraccionaria, paso a paso.",
+    category: "arquitectura",
+    subjectIds: BINARY_SUBJECTS,
+    keywords: ["binario", "hexadecimal", "octal", "cambio de base", "conversor", "bases numéricas"],
+    updated: "2026-12-13",
+    sections: baseConverterContent,
+  },
+  {
+    slug: "enteros-con-signo",
+    title: "Complemento a 2 y enteros con signo",
+    description:
+      "Representa enteros en signo y magnitud, complemento a 1, complemento a 2 y exceso a K, con rangos, suma en C2 y detección de desbordamiento.",
+    summary: "C1, C2, signo-magnitud y exceso a K, con desbordamiento.",
+    category: "arquitectura",
+    subjectIds: INTEGER_SUBJECTS,
+    keywords: ["complemento a 2", "complemento a 1", "signo magnitud", "exceso", "desbordamiento", "overflow"],
+    updated: "2026-12-13",
+    sections: signedIntegerContent,
+  },
+  {
+    slug: "ieee-754",
+    title: "Conversor IEEE 754 de 32 y 64 bits",
+    description:
+      "Codifica y decodifica números en coma flotante IEEE 754 simple y doble: signo, exponente, mantisa, hexadecimal, valor exacto y error de redondeo.",
+    summary: "Coma flotante simple y doble: codificar y decodificar.",
+    category: "arquitectura",
+    subjectIds: INTEGER_SUBJECTS,
+    keywords: ["ieee 754", "coma flotante", "punto flotante", "float", "double", "mantisa", "exponente"],
+    updated: "2026-12-13",
+    sections: ieee754Content,
+  },
+  {
+    slug: "algebra-de-boole-karnaugh",
+    title: "Mapas de Karnaugh y álgebra de Boole",
+    description:
+      "Tabla de verdad, mapa de Karnaugh y simplificación mínima (suma de productos y producto de sumas) de una expresión booleana o de sus minterminos.",
+    summary: "Tabla de verdad, Karnaugh y simplificación de funciones lógicas.",
+    category: "arquitectura",
+    subjectIds: LOGIC_SUBJECTS,
+    keywords: ["karnaugh", "boole", "tabla de verdad", "simplificar", "minterminos", "quine mccluskey"],
+    updated: "2026-12-13",
+    sections: booleanContent,
+  },
+  {
+    slug: "calculadora-de-subredes",
+    title: "Calculadora de subredes IPv4 y VLSM",
+    description:
+      "Calcula red, broadcast, máscara y rango de equipos de una dirección IPv4, divide en subredes iguales y reparte direcciones con VLSM, paso a paso.",
+    summary: "Máscara, red, broadcast, rango de equipos y VLSM.",
+    category: "arquitectura",
+    subjectIds: NETWORK_SUBJECTS,
+    keywords: ["subred", "subnetting", "ipv4", "máscara", "cidr", "vlsm", "broadcast"],
+    updated: "2026-12-13",
+    sections: subnetContent,
+  },
+  {
+    slug: "simulador-de-cache",
+    title: "Simulador de memoria caché",
+    description:
+      "Divide direcciones en etiqueta, índice y desplazamiento y simula aciertos y fallos de una caché directa o asociativa con reemplazo LRU o FIFO.",
+    summary: "Etiqueta, índice y desplazamiento, con simulación de accesos.",
+    category: "arquitectura",
+    subjectIds: CACHE_SUBJECTS,
+    keywords: ["caché", "memoria", "etiqueta", "índice", "asociativa", "correspondencia directa", "lru", "fifo"],
+    updated: "2026-12-13",
+    sections: cacheContent,
+  },
+  {
+    slug: "simulador-automatas-finitos",
+    title: "Simulador de autómatas finitos (AFD y AFND)",
+    description:
+      "Simula un autómata finito AFD, AFND o con transiciones ε: lee una palabra paso a paso, di si se acepta y obtén el AFD equivalente por subconjuntos.",
+    summary: "Simula AFD y AFND (con ε) sobre una palabra y calcula el AFD equivalente por subconjuntos.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["autómata", "autómatas finitos", "afd", "afnd", "dfa", "nfa", "transiciones épsilon", "subconjuntos", "lenguajes formales", "palabra", "computabilidad"],
+    updated: "2026-12-14",
+    sections: automataContent,
+  },
+  {
+    slug: "editor-latex",
+    title: "Editor de LaTeX con vista previa en directo",
+    description:
+      "Escribe fórmulas en LaTeX y míralas al instante: fracciones, sumatorios, integrales, matrices y letras griegas, con errores señalados y copia en un clic.",
+    summary: "Escribe LaTeX y mira la fórmula al momento, con botones para fracciones, matrices e integrales y copia en un clic.",
+    category: "utilidades",
+    subjectIds: [],
+    keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
+    updated: "2026-12-14",
+    sections: latexContent,
   },
 ]
 

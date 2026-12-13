@@ -13,6 +13,7 @@ export function useCommentViewer() {
   const userId = me?.id ?? null
   return {
     userId,
+    isAuthenticated,
     isAdmin,
     isOwn: (comment: Pick<CommentDto, "author">) => userId !== null && comment.author?.id === userId,
   }

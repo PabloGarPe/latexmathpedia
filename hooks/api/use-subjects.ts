@@ -21,6 +21,7 @@ import {
   type UpdateSubjectDto,
   type UpdateSubjectUnitDto,
 } from "@/lib/api/subjects";
+import { getPublicQuizzes } from "@/lib/api/quizzes";
 import { queryKeys } from "@/lib/query/keys";
 
 // Sin filtros (o con todos vacíos), el catálogo completo bajo ["subjects"]; con filtros, su
@@ -67,6 +68,16 @@ export function useSubjectQuizzes(subjectId: number | null | undefined, enabled 
   return useQuery({
     queryKey: queryKeys.subjects.quizzes(subjectId ?? -1),
     queryFn: () => getSubjectQuizzes(subjectId as number),
+    enabled: subjectId != null && enabled,
+  });
+}
+
+// Cuestionarios públicos de una asignatura, para quien no tiene sesión: el catálogo público
+// (`GET /public/quiz`) filtrado. Con sesión se usa `useSubjectQuizzes`, que además trae los ocultos al admin.
+export function usePublicSubjectQuizzes(subjectId: number | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.subjects.publicQuizzes(subjectId ?? -1),
+    queryFn: async () => (await getPublicQuizzes()).filter((quiz) => quiz.subject?.id === subjectId),
     enabled: subjectId != null && enabled,
   });
 }

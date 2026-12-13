@@ -1,10 +1,8 @@
 "use client";
 
-import { EyeIcon, FileText, Lock, ThumbsUp } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { BookOpen, EyeIcon, Lock, ThumbsUp } from "lucide-react";
 import { ResourceCard } from "@/components/resource-card";
 import { useAuth } from '@/contexts/auth-context';
-import { useToast } from "@/hooks/use-toast";
 import { positiveRatio, ratingVotes } from "@/lib/pdf-rating";
 import { formatCompactCount } from "@/lib/utils";
 
@@ -12,6 +10,8 @@ type PDFCardProps = {
     title: string;
     href: string;
     date: string;
+    // Descripción del PDF; sale a una línea bajo el título.
+    description?: string;
     subjectId?: number;
     subjectName?: string;
     subjectUnitName?: string;
@@ -24,47 +24,42 @@ type PDFCardProps = {
     actions?: React.ReactNode;
 }
 
-function PDFCard({ title, href, date, subjectId, subjectName, subjectUnitName, authors, viewCount = 0, rating, actions }: PDFCardProps) {
+function PDFCard({ title, href, date, description, subjectId, subjectName, subjectUnitName, authors, viewCount = 0, rating, actions }: PDFCardProps) {
     const { isAuthenticated } = useAuth();
-    const toast = useToast();
-    const router = useRouter();
 
     const likePercent = positiveRatio(rating);
     const ratingLabel = likePercent === null
         ? ""
         : `${likePercent} % de valoraciones positivas (${ratingVotes(rating)} ${ratingVotes(rating) === 1 ? "voto" : "votos"})`;
 
-    function handleNavigate(e: React.MouseEvent) {
-        if (!isAuthenticated) {
-            e.preventDefault();
-            toast.error("Debes iniciar sesión para acceder a los archivos PDF. Los blogs son de acceso libre.");
-            router.push(`/auth/login?redirect=${encodeURIComponent(href)}`);
-        }
-    }
+    const kicker = [subjectName, subjectUnitName].filter(Boolean).join(" · ");
 
     return (
         <ResourceCard
             href={href}
-            onNavigate={handleNavigate}
-            icon={FileText}
-            kind="PDF"
+            kind="pdf"
             title={title}
             subjectId={subjectId}
-            subjectName={subjectName}
-            subjectUnitName={subjectUnitName}
+            kicker={kicker}
+            description={description}
+            date={date}
             actions={actions}
-            badges={
-                !isAuthenticated && (
-                    <span className="inline-flex shrink-0 items-center text-muted-foreground" title="Inicia sesión para verlo">
+            verb={
+                isAuthenticated ? (
+                    <>
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                        Leer
+                    </>
+                ) : (
+                    <>
                         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span className="sr-only">Inicia sesión para verlo</span>
-                    </span>
+                        <span className="font-medium">Ver vista previa</span>
+                    </>
                 )
             }
-            footer={
+            fill={isAuthenticated && authors ? <span title={authors}>{authors}</span> : undefined}
+            aside={
                 <>
-                    {authors && <span className="min-w-0 truncate" title={authors}>{authors}</span>}
-                    <span className="shrink-0">{date}</span>
                     <span
                         className="inline-flex shrink-0 items-center gap-1"
                         title={`${viewCount} ${viewCount === 1 ? "vista" : "vistas"}`}

@@ -7,6 +7,7 @@ import {
   getMyPdfVotes,
   getMyTopPdfs,
   getPdfContent,
+  getPdfPreview,
   getPdfs,
   getRecentPdfs,
   getPdfRating,
@@ -109,6 +110,16 @@ export function usePdfs(enabled = true) {
   });
 }
 
+// Vista previa pública (ficha del PDF sin sesión).
+export function usePdfPreview(pdfId: number, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.pdfs.preview(pdfId),
+    queryFn: () => getPdfPreview(pdfId),
+    enabled,
+    staleTime: ROW_STALE_TIME,
+  });
+}
+
 // El binario no se cachea más allá de la vista: gcTime 0 lo suelta en cuanto se desmonta
 // el visor, para no dejar copias del PDF en memoria del QueryClient.
 export function usePdfContent(pdfId: number, enabled = true) {
@@ -117,8 +128,10 @@ export function usePdfContent(pdfId: number, enabled = true) {
     queryKey: queryKeys.pdfs.content(pdfId),
     queryFn: async () => {
       const content = await getPdfContent(pdfId);
-      // GET /pdf/{pdfId} registra la vista, y abrir un PDF cuenta como estudio de hoy
+      // Pedir el binario con sesión registra la vista, y abrir un PDF cuenta como estudio de hoy
       void queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
+      // Y da por leído el paso de la ruta de estudio.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.studyPath.progressAll(), predicate: (query) => query.queryKey[2] === "progress" });
       // Los apuntes abiertos cuentan para las insignias (se conceden al consultarlas).
       void queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
       return content;
@@ -130,8 +143,9 @@ export function usePdfContent(pdfId: number, enabled = true) {
 }
 
 // Valoración del PDF y mi voto (requiere sesión). Se activa solo cuando ha llegado el binario:
-// GET /pdf/{pdfId} es lo que registra la vista y, si rating se pidiera antes, llegaría con
-// cannotVoteReason NOT_VIEWED. Sin reintentos largos: en modo mock el back responde 401.
+// GET /public/pdf/{pdfId}/content (con sesión) es lo que registra la vista y, si rating se
+// pidiera antes, llegaría con cannotVoteReason NOT_VIEWED. Sin reintentos largos: en modo mock
+// el back responde 401.
 export function usePdfRating(pdfId: number, enabled = true) {
   return useQuery({
     queryKey: queryKeys.pdfs.rating(pdfId),

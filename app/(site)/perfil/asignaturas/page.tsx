@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useMemo, useState } from "react"
 import { GraduationCap, Plus, RefreshCw, Search } from "lucide-react"
 import { SettingsPageHeader } from "@/components/settings/settings-page-header"
+import { RouteProgressLine } from "@/components/subjects/study-path"
 import { CourseSubscribeButton } from "@/components/subscriptions/course-subscribe-button"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -14,6 +15,7 @@ import { useMe } from "@/hooks/api/use-profile"
 import { usePdfs } from "@/hooks/api/use-pdfs"
 import { usePublicQuizzes } from "@/hooks/api/use-quizzes"
 import { useSubjects } from "@/hooks/api/use-subjects"
+import { useMyRoutes } from "@/hooks/api/use-study-path"
 import {
   useMyCourseSubscriptions,
   useMySubscriptions,
@@ -25,6 +27,7 @@ import { curriculumHref, formatSemesterLong, formatYearLong } from "@/lib/degree
 import { normalizeForSearch } from "@/lib/pdf-search"
 import { degreeShortName, groupSubscribed, subscribedMeta } from "@/lib/profile"
 import { subjectCounts } from "@/lib/subject-stats"
+import type { RouteSummary } from "@/lib/study-path"
 import { getSubjectTheme } from "@/lib/subject-theme"
 
 const SEARCH_RESULTS_LIMIT = 8
@@ -249,6 +252,8 @@ export default function ProfileSubjectsPage() {
   const pdfs = usePdfs()
   const quizzes = usePublicQuizzes()
   const toggle = useToggleSubscription()
+  // «Sigue tu ruta» (#391): progreso de la ruta de cada asignatura que tenga una. Si falla, no se enseña.
+  const routes = useMyRoutes()
   // Id de la asignatura cuya alta o baja está en curso, para deshabilitar solo ese botón.
   const pendingId = toggle.isPending ? toggle.variables?.subjectId : undefined
 
@@ -339,12 +344,15 @@ export default function ProfileSubjectsPage() {
               {group.subjects.map((subject) => (
                 <li key={subject.id} className="flex items-center gap-3 border-b px-4.5 py-2.5 last:border-b-0">
                   <SubjectDot subjectId={subject.id} />
-                  <Link href={`/asignaturas/${subject.id}`} className="min-w-0 flex-1 space-y-px">
-                    <span className="block font-medium">{subject.name}</span>
-                    {subscribedMeta(subject) && (
-                      <span className="block text-xs text-muted-foreground">{subscribedMeta(subject)}</span>
-                    )}
-                  </Link>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <Link href={`/asignaturas/${subject.id}`} className="block space-y-px">
+                      <span className="block font-medium">{subject.name}</span>
+                      {subscribedMeta(subject) && (
+                        <span className="block text-xs text-muted-foreground">{subscribedMeta(subject)}</span>
+                      )}
+                    </Link>
+                    {routes.has(subject.id) && <RouteProgressLine route={routes.get(subject.id) as RouteSummary} />}
+                  </div>
                   <Button
                     type="button"
                     variant="ghost"

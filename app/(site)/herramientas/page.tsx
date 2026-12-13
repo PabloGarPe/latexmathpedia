@@ -65,7 +65,7 @@ export default async function Page() {
         {(general.length > 0 || unplaced.length > 0) && (
           <section aria-labelledby="general-tools" className="space-y-3">
             <h2 id="general-tools" className="text-lg font-semibold">
-              {unplaced.length > 0 ? TOOL_CATEGORY_LABELS.estadistica : TOOL_CATEGORY_LABELS.utilidades}
+              {unplaced.length > 0 ? "Todas las herramientas" : TOOL_CATEGORY_LABELS.utilidades}
             </h2>
             <ul className="grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {[...general, ...unplaced].map((tool) => (

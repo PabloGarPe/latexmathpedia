@@ -23,6 +23,14 @@ import { useToast } from "@/hooks/use-toast"
 import { useUpdatePdf } from "@/hooks/api/use-pdfs"
 import { pdfMutationErrorMessage, type PDFDto } from "@/lib/api/pdfs"
 import { formatPdfAuthors } from "@/lib/content/types"
+import { PdfVisibilityFields } from "@/components/admin/pdf-visibility-fields"
+import {
+  ACCESS_LEVELS,
+  DEFAULT_PREVIEW_PAGES,
+  previewPagesSchema,
+  summarySchema,
+} from "@/lib/pdf-access"
+import { Textarea } from "@/components/ui/textarea"
 
 const updatePdfSchema = z
   .object({
@@ -33,6 +41,9 @@ const updatePdfSchema = z
     subjectId: z.number().nullable(),
     subjectUnitId: z.number().nullable(),
     authors: authorsSchema,
+    accessLevel: z.enum(ACCESS_LEVELS),
+    previewPages: previewPagesSchema,
+    summary: summarySchema,
   })
   .refine((data) => data.subjectId != null, {
     message: "Selecciona una asignatura",
@@ -72,6 +83,9 @@ export function PdfEditForm({
       // PDFDto solo trae usernames (sin email) y el back pide emails (y los sustituye enteros
       // en cada update), así que hay que volver a elegirlos en el buscador al editar.
       authors: emptyAuthors,
+      accessLevel: pdf.accessLevel ?? "REGISTERED",
+      previewPages: pdf.previewPages ?? DEFAULT_PREVIEW_PAGES,
+      summary: pdf.summary ?? "",
     },
   })
 
@@ -79,6 +93,8 @@ export function PdfEditForm({
   const file = watch("file")
   const subjectId = watch("subjectId")
   const subjectUnitId = watch("subjectUnitId")
+  const accessLevel = watch("accessLevel")
+  const outline = pdf.outline ?? []
 
   const onSubmit = async (values: UpdatePdfValues) => {
     if (pdf.id == null) return
@@ -94,6 +110,10 @@ export function PdfEditForm({
           subjectId: values.subjectId as number,
           subjectUnitId: values.subjectUnitId,
           authorEmails: toAuthorEmails(values.authors),
+          accessLevel: values.accessLevel,
+          previewPages: values.previewPages,
+          // Vacío borra el resumen.
+          summary: values.summary,
         },
         file,
         onProgress: (fraction) => setProgress(Math.round(fraction * 100)),
@@ -133,6 +153,44 @@ export function PdfEditForm({
         <div className="grid gap-2">
           <Label htmlFor="edit-pdf-description">Descripción</Label>
           <Input id="edit-pdf-description" {...register("description")} />
+        </div>
+
+        <div className="grid gap-2">
+          <Label htmlFor="edit-pdf-summary">Resumen público</Label>
+          <Textarea id="edit-pdf-summary" rows={3} {...register("summary")} />
+          {errors.summary ? (
+            <p className="text-sm text-destructive">{errors.summary.message}</p>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              De 2 a 4 frases (admite Markdown y LaTeX). Se ve sin cuenta y es lo que indexa Google.
+            </p>
+          )}
+        </div>
+
+        <PdfVisibilityFields
+          idPrefix="edit-pdf"
+          accessLevel={accessLevel}
+          onAccessLevelChange={(level) => setValue("accessLevel", level)}
+          previewPagesProps={register("previewPages", { valueAsNumber: true })}
+          previewPagesError={errors.previewPages?.message}
+        />
+
+        <div className="grid gap-2">
+          <p className="text-sm font-medium">Índice</p>
+          {outline.length > 0 ? (
+            <ul className="max-h-40 space-y-0.5 overflow-y-auto rounded-md border p-2 text-sm">
+              {outline.map((entry, index) => (
+                <li key={index} style={{ paddingLeft: ((entry.level ?? 1) - 1) * 12 }}>
+                  {entry.title}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">Sin índice.</p>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Sale de los marcadores del PDF: para cambiarlo, sustituye el fichero.
+          </p>
         </div>
 
         <div className="grid gap-2">

@@ -11,12 +11,18 @@ const M = { left: 12, right: 12, top: 12, bottom: 30 }
 const INNER_W = W - M.left - M.right
 const INNER_H = H - M.top - M.bottom
 
-export type DiscreteBars = { kind: "discrete"; bars: { x: number; y: number; active: boolean }[] }
+export type ShadeRange = [number, number]
+export type DiscreteBars = {
+  kind: "discrete"
+  bars: { x: number; y: number; active: boolean }[]
+  // Línea superpuesta con un valor por barra (la densidad normal que aproxima a la binomial).
+  line?: number[]
+}
 export type ContinuousCurve = {
   kind: "continuous"
   curve: { x: number; y: number }[]
-  // Zona rellena [desde, hasta] (admite ±Infinity).
-  shade?: [number, number]
+  // Zona rellena [desde, hasta] (admite ±Infinity), o varias (las dos colas de un contraste bilateral).
+  shade?: ShadeRange | ShadeRange[]
   // Marca vertical (media, cuantil…).
   marker?: number
 }
@@ -28,7 +34,7 @@ export function DistributionChart({ data, label, className }: { data: DiscreteBa
     <figure className={cn("rounded-xl border bg-card p-3", className)}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
         <title>{label}</title>
-        {data.kind === "discrete" ? <Bars bars={data.bars} /> : <Curve {...data} />}
+        {data.kind === "discrete" ? <Bars bars={data.bars} line={data.line} /> : <Curve {...data} />}
       </svg>
     </figure>
   )
@@ -50,9 +56,9 @@ function Axis({ ticks, x }: { ticks: number[]; x: (value: number) => number }) {
   )
 }
 
-function Bars({ bars }: { bars: DiscreteBars["bars"] }) {
+function Bars({ bars, line }: { bars: DiscreteBars["bars"]; line?: number[] }) {
   if (bars.length === 0) return null
-  const maxY = Math.max(...bars.map((bar) => bar.y), 1e-12)
+  const maxY = Math.max(...bars.map((bar) => bar.y), ...(line ?? []), 1e-12)
   const band = INNER_W / bars.length
   const gap = band > 6 ? 1.5 : 0
   const x = (value: number) => M.left + (bars.findIndex((bar) => bar.x === value) + 0.5) * band
@@ -74,6 +80,14 @@ function Bars({ bars }: { bars: DiscreteBars["bars"] }) {
           />
         )
       })}
+      {line && (
+        <polyline
+          points={line.map((value, index) => `${(M.left + (index + 0.5) * band).toFixed(1)},${(M.top + INNER_H - (value / maxY) * INNER_H).toFixed(1)}`).join(" ")}
+          fill="none"
+          strokeWidth="2"
+          className="stroke-foreground/70"
+        />
+      )}
       <Axis ticks={ticks} x={x} />
     </>
   )
@@ -88,22 +102,23 @@ function Curve({ curve, shade, marker }: Omit<ContinuousCurve, "kind">) {
   const y = (value: number) => M.top + INNER_H - (value / maxY) * INNER_H * 0.95
   const line = curve.map((point, index) => `${index === 0 ? "M" : "L"}${x(point.x).toFixed(1)},${y(point.y).toFixed(1)}`).join(" ")
 
-  let area = ""
-  if (shade) {
-    const from = Math.max(shade[0], minX)
-    const to = Math.min(shade[1], maxX)
-    if (to > from) {
-      const inside = curve.filter((point) => point.x > from && point.x < to)
-      const at = (value: number) => curve.reduce((best, point) => (Math.abs(point.x - value) < Math.abs(best.x - value) ? point : best)).y
-      const points = [{ x: from, y: at(from) }, ...inside, { x: to, y: at(to) }]
-      const base = M.top + INNER_H
-      area = `M${x(from).toFixed(1)},${base} ${points.map((point) => `L${x(point.x).toFixed(1)},${y(point.y).toFixed(1)}`).join(" ")} L${x(to).toFixed(1)},${base} Z`
-    }
-  }
+  const ranges: ShadeRange[] = !shade ? [] : typeof shade[0] === "number" ? [shade as ShadeRange] : (shade as ShadeRange[])
+  const base = M.top + INNER_H
+  const at = (value: number) => curve.reduce((best, point) => (Math.abs(point.x - value) < Math.abs(best.x - value) ? point : best)).y
+  const areas = ranges.flatMap(([start, end]) => {
+    const from = Math.max(start, minX)
+    const to = Math.min(end, maxX)
+    if (!(to > from)) return []
+    const inside = curve.filter((point) => point.x > from && point.x < to)
+    const points = [{ x: from, y: at(from) }, ...inside, { x: to, y: at(to) }]
+    return [`M${x(from).toFixed(1)},${base} ${points.map((point) => `L${x(point.x).toFixed(1)},${y(point.y).toFixed(1)}`).join(" ")} L${x(to).toFixed(1)},${base} Z`]
+  })
   const ticks = niceTicks(minX, maxX, 7)
   return (
     <>
-      {area && <path d={area} className="fill-primary/35" />}
+      {areas.map((area, index) => (
+        <path key={index} d={area} className="fill-primary/35" />
+      ))}
       <path d={line} fill="none" strokeWidth="2" className="stroke-foreground/70" />
       {marker != null && marker >= minX && marker <= maxX && (
         <line x1={x(marker)} x2={x(marker)} y1={M.top} y2={M.top + INNER_H} strokeDasharray="4 3" className="stroke-primary" />

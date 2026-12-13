@@ -12,6 +12,7 @@ export const queryKeys = {
     units: (subjectId: number) => ["subjects", subjectId, "units"] as const,
     pdfs: (subjectId: number) => ["subjects", subjectId, "pdfs"] as const,
     quizzes: (subjectId: number) => ["subjects", subjectId, "quizzes"] as const,
+    publicQuizzes: (subjectId: number) => ["subjects", subjectId, "quizzes", "public"] as const,
   },
   // Grados y planes de estudio (públicos). El plan embebe SubjectDto, así que los cambios de
   // asignatura invalidan también ["degrees"].
@@ -24,6 +25,7 @@ export const queryKeys = {
   pdfs: {
     all: () => ["pdfs"] as const,
     content: (pdfId: number) => ["pdfs", pdfId, "content"] as const,
+    preview: (pdfId: number) => ["pdfs", pdfId, "preview"] as const,
     // Hileras del feed. "top" es prefijo de "top/me": invalidar ["pdfs","top"] cubre ambas.
     recent: (limit: number) => ["pdfs", "recent", limit] as const,
     // De mis asignaturas (por usuario). Cuelga de ["pdfs"]: lo cubren las invalidaciones de vistas.
@@ -65,6 +67,17 @@ export const queryKeys = {
     me: () => ["streak", "me"] as const,
   },
   // Insignias y nivel (requieren sesión). Se refrescan al entregar un cuestionario, abrir o votar un PDF.
+  // Ruta de estudio por asignatura (#391). `progress` es el del usuario (requiere sesión) y se refresca al
+  // entregar un cuestionario o abrir un PDF; `progressAll` los cubre todos.
+  studyPath: {
+    all: () => ["study-path"] as const,
+    public: (subjectId: number) => ["study-path", subjectId, "public"] as const,
+    admin: (subjectId: number) => ["study-path", subjectId, "admin"] as const,
+    progress: (subjectId: number) => ["study-path", subjectId, "progress"] as const,
+    progressAll: () => ["study-path"] as const,
+    // Resumen de varias asignaturas. El tercer elemento es «progress» para que lo invalide lo mismo que al progreso.
+    mine: (subjectIds: number[]) => ["study-path", "mine", "progress", subjectIds.join(",")] as const,
+  },
   badges: {
     all: () => ["badges"] as const,
     me: () => ["badges", "me"] as const,

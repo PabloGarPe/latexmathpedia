@@ -14,12 +14,18 @@ export type SubjectTheme = {
   bar: string
   // Color del texto al pasar el ratón por el título.
   hoverText: string
-  // Color sólido de acento (raya superior de las tarjetas de contenido).
+  // Color sólido de acento (la franja y las marcas de la hojita de las tarjetas, #368).
   accent: string
   // Texto en el color de la asignatura (antetítulos).
   text: string
   // Fondo muy suave para resaltar una fila (la tuya en la liga).
   soft: string
+  // Barra de acción sólida de las tarjetas de test (tono 700, texto blanco: pasa AA en todos).
+  solid: string
+  // Tarjeta de test teñida: fondo al 7 % (10 % en oscuro) y borde al 40 %.
+  tint: string
+  // Borde al pasar el ratón por una tarjeta de test.
+  hoverBorder: string
   // El mismo color de acento en hexadecimal, para sitios donde no hay Tailwind: las imágenes
   // de vista previa (`ImageResponse`, #375).
   hex: string
@@ -36,6 +42,9 @@ const THEMES: SubjectTheme[] = [
     accent: "bg-violet-500",
     text: "text-violet-700 dark:text-violet-300",
     soft: "bg-violet-500/10",
+    solid: "bg-violet-700 text-white",
+    tint: "border-violet-500/40 bg-violet-500/7 dark:bg-violet-500/10",
+    hoverBorder: "hover:border-violet-500",
     hex: "#8b5cf6",
   },
   {
@@ -48,6 +57,9 @@ const THEMES: SubjectTheme[] = [
     accent: "bg-sky-500",
     text: "text-sky-700 dark:text-sky-300",
     soft: "bg-sky-500/10",
+    solid: "bg-sky-700 text-white",
+    tint: "border-sky-500/40 bg-sky-500/7 dark:bg-sky-500/10",
+    hoverBorder: "hover:border-sky-500",
     hex: "#0ea5e9",
   },
   {
@@ -60,6 +72,9 @@ const THEMES: SubjectTheme[] = [
     accent: "bg-emerald-500",
     text: "text-emerald-700 dark:text-emerald-300",
     soft: "bg-emerald-500/10",
+    solid: "bg-emerald-700 text-white",
+    tint: "border-emerald-500/40 bg-emerald-500/7 dark:bg-emerald-500/10",
+    hoverBorder: "hover:border-emerald-500",
     hex: "#10b981",
   },
   {
@@ -72,6 +87,9 @@ const THEMES: SubjectTheme[] = [
     accent: "bg-amber-500",
     text: "text-amber-700 dark:text-amber-300",
     soft: "bg-amber-500/10",
+    solid: "bg-amber-700 text-white",
+    tint: "border-amber-500/40 bg-amber-500/7 dark:bg-amber-500/10",
+    hoverBorder: "hover:border-amber-500",
     hex: "#f59e0b",
   },
   {
@@ -84,6 +102,9 @@ const THEMES: SubjectTheme[] = [
     accent: "bg-rose-500",
     text: "text-rose-700 dark:text-rose-300",
     soft: "bg-rose-500/10",
+    solid: "bg-rose-700 text-white",
+    tint: "border-rose-500/40 bg-rose-500/7 dark:bg-rose-500/10",
+    hoverBorder: "hover:border-rose-500",
     hex: "#f43f5e",
   },
   {
@@ -96,6 +117,9 @@ const THEMES: SubjectTheme[] = [
     accent: "bg-cyan-500",
     text: "text-cyan-700 dark:text-cyan-300",
     soft: "bg-cyan-500/10",
+    solid: "bg-cyan-700 text-white",
+    tint: "border-cyan-500/40 bg-cyan-500/7 dark:bg-cyan-500/10",
+    hoverBorder: "hover:border-cyan-500",
     hex: "#06b6d4",
   },
 ]
@@ -103,4 +127,23 @@ const THEMES: SubjectTheme[] = [
 export function getSubjectTheme(subjectId: number | undefined): SubjectTheme {
   const index = Math.abs(subjectId ?? 0) % THEMES.length
   return THEMES[index]
+}
+
+// Palabras que no cuentan en la abreviatura de una asignatura.
+const ABBREVIATION_STOP_WORDS = new Set(["de", "del", "la", "las", "los", "el", "y", "e", "en", "a"])
+
+// Abreviatura de la pestaña de la carpeta (#429), calculada del nombre: sin palabras vacías, con varias
+// palabras las iniciales y con una sola sus 3 primeras letras, conservando un numeral final (romano o
+// arábigo) y en mayúsculas. «Ecuaciones Diferenciales I» → «ED I», «Análisis III» → «ANÁ III».
+export function subjectAbbreviation(name: string | null | undefined): string {
+  const words = (name ?? "")
+    .normalize("NFC")
+    .split(/\s+/)
+    .filter((word) => word && !ABBREVIATION_STOP_WORDS.has(word.toLowerCase()))
+  const isNumeral = (word: string) => /^(\d+|[IVX]+)$/.test(word)
+  // Un nombre que es solo un numeral no tiene nada con lo que acompañarlo.
+  const tail = words.length > 1 && isNumeral(words[words.length - 1]) ? words.pop() : undefined
+  const initial = (word: string) => word.match(/[\p{L}\p{N}]/u)?.[0] ?? ""
+  const head = words.length === 1 ? [...words[0]].slice(0, 3).join("") : words.map(initial).join("")
+  return (head + (tail ? ` ${tail}` : "")).toUpperCase()
 }

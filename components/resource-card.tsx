@@ -1,81 +1,102 @@
 "use client"
 
 import Link from "next/link"
-import type { LucideIcon } from "lucide-react"
+import { EyeOff } from "lucide-react"
+import { ResourceSheet, type ResourceKind } from "@/components/resource-sheet"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
+
+const KIND_LABEL: Record<ResourceKind, string> = { pdf: "PDF", quiz: "Cuestionario", blog: "Artículo" }
 
 type ResourceCardProps = {
   href: string
   // Se llama antes de navegar; con preventDefault() la tarjeta no navega (p. ej. sin sesión).
   onNavigate?: (event: React.MouseEvent<HTMLAnchorElement>) => void
-  icon: LucideIcon
-  // Tipo de recurso para lectores de pantalla ("PDF", "Cuestionario").
-  kind: string
+  // Qué dibuja la hojita y cómo es la barra de acción: gris (apuntes, artículos) o sólida (tests).
+  kind: ResourceKind
   title: string
   subjectId?: number
-  subjectName?: string
-  subjectUnitName?: string
+  // Antetítulo ya compuesto ("Asignatura · Tema", o "Blog · Asignatura"); en el color de la asignatura.
+  kicker?: string
   description?: string | null
-  // Insignias junto al antetítulo (oculto, nuevo…).
-  badges?: React.ReactNode
-  // Controles del admin (modo edición), por encima del enlace.
+  date?: string
+  // Test oculto (solo lo ve el admin): atenuado y con «Oculto» bajo el antetítulo.
+  hidden?: boolean
+  // Controles del admin (modo edición), arriba a la derecha y por encima del enlace.
   actions?: React.ReactNode
-  footer: React.ReactNode
-  dimmed?: boolean
+  // Barra de acción, de una línea: lo que se hace (`verb`), un dato que ocupa el resto (`fill`, se
+  // trunca) y lo que va pegado a la derecha (`aside`).
+  verb: React.ReactNode
+  fill?: React.ReactNode
+  aside?: React.ReactNode
 }
 
-// Tarjeta compacta de un recurso (PDF, cuestionario): raya e icono con el color de la asignatura,
-// "Asignatura · Tema" como antetítulo, el título y un pie de metadatos. Toda la tarjeta es el
-// enlace (el del título se estira con after:), salvo los controles de `actions`.
+// Tarjeta de un recurso (#368, B + H): arriba la hojita dibujada (qué es) y el texto; abajo la barra
+// de acción (qué se hace). Los tests van teñidos con el color de la asignatura y la barra sólida.
+// Toda la tarjeta es el enlace (el del título se estira con after:), salvo los controles de `actions`.
 export function ResourceCard({
   href,
   onNavigate,
-  icon: Icon,
   kind,
   title,
   subjectId,
-  subjectName,
-  subjectUnitName,
+  kicker,
   description,
-  badges,
+  date,
+  hidden,
   actions,
-  footer,
-  dimmed,
+  verb,
+  fill,
+  aside,
 }: ResourceCardProps) {
   const theme = getSubjectTheme(subjectId)
-  const kicker = [subjectName, subjectUnitName].filter(Boolean).join(" · ")
+  const quiz = kind === "quiz"
+  // El blog sin asignatura no tiene color propio.
+  const kickerClass = kind === "blog" && subjectId == null ? "text-muted-foreground" : theme.text
 
   return (
     <div
       className={cn(
-        "group relative flex h-full min-h-36 flex-col gap-2.5 rounded-xl border bg-card px-4 pb-3 pt-3.5 text-card-foreground shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring",
-        dimmed && "opacity-70",
+        "group relative flex h-full min-h-[150px] flex-col overflow-hidden rounded-[10px] border bg-card text-card-foreground transition-colors has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring",
+        quiz ? [theme.tint, theme.hoverBorder] : "hover:border-foreground/30",
+        hidden && "opacity-70",
       )}
     >
-      <span aria-hidden="true" className={cn("absolute inset-x-4 -top-px h-[3px] rounded-b-full", theme.accent)} />
+      <div className="flex min-w-0 flex-1 gap-3 px-3 pb-2.5 pt-3">
+        <ResourceSheet kind={kind} subjectId={subjectId} />
+        <div className={cn("flex min-w-0 flex-1 flex-col gap-[3px]", actions && "pr-7")}>
+          {kicker && <span className={cn("truncate text-xs font-medium", kickerClass)}>{kicker}</span>}
+          {hidden && (
+            <span className="inline-flex w-fit items-center gap-1 rounded-md bg-muted px-[7px] py-px text-[11px] font-medium text-muted-foreground">
+              <EyeOff className="size-3" aria-hidden="true" />
+              Oculto
+            </span>
+          )}
+          <h3 className="line-clamp-2 text-[14.5px] font-semibold leading-[1.3]">
+            <Link href={href} onClick={onNavigate} className="outline-none after:absolute after:inset-0">
+              <span className="sr-only">{KIND_LABEL[kind]}: </span>
+              {title}
+            </Link>
+          </h3>
+          {description && <p className="line-clamp-1 text-[12.5px] leading-[1.4] text-muted-foreground">{description}</p>}
+          {date && <span className="mt-auto pt-1 text-[11.5px] text-muted-foreground">{date}</span>}
+        </div>
+      </div>
 
-      <div className="flex min-w-0 items-center gap-2">
-        <span className={cn("grid size-7 shrink-0 place-items-center rounded-lg", theme.chip)}>
-          <Icon className="size-4" aria-hidden="true" />
+      <div
+        className={cn(
+          "flex min-w-0 items-center gap-2.5 whitespace-nowrap px-3 py-2 text-[12.5px]",
+          quiz ? cn(theme.solid, "text-white/85") : "border-t text-muted-foreground",
+        )}
+      >
+        <span className={cn("inline-flex shrink-0 items-center gap-[5px]", quiz ? "font-semibold text-white" : "font-semibold text-foreground")}>
+          {verb}
         </span>
-        <span className={cn("min-w-0 flex-1 truncate text-xs font-semibold", theme.text)}>{kicker}</span>
-        {badges}
-        {actions && <div className="relative z-10 -my-1 shrink-0">{actions}</div>}
+        {fill && <span className="min-w-0 truncate">{fill}</span>}
+        {aside && <span className="ml-auto inline-flex shrink-0 items-center gap-2.5">{aside}</span>}
       </div>
 
-      <h3 className={cn("line-clamp-2 text-[0.9375rem] font-semibold leading-snug transition-colors", theme.hoverText)}>
-        <Link href={href} onClick={onNavigate} className="outline-none after:absolute after:inset-0 after:rounded-xl">
-          <span className="sr-only">{kind}: </span>
-          {title}
-        </Link>
-      </h3>
-
-      {description && <p className="line-clamp-2 text-sm text-muted-foreground">{description}</p>}
-
-      <div className="mt-auto flex min-w-0 items-center gap-3 whitespace-nowrap pt-1 text-xs text-muted-foreground">
-        {footer}
-      </div>
+      {actions && <div className="absolute right-2 top-2 z-10">{actions}</div>}
     </div>
   )
 }
