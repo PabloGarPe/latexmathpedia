@@ -35,7 +35,6 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import ContentCard from "@/components/content-card"
 import { PageContainer } from "@/components/page-shell"
 import { AdminMenu } from "@/components/admin/admin-menu"
 import { ConfirmDialog } from "@/components/admin/confirm-dialog"
@@ -45,6 +44,7 @@ import { PdfSheet, type PdfSheetTarget } from "@/components/admin/pdf-sheet"
 import { QuizFormDialog } from "@/components/admin/quiz-form-dialog"
 import { ReviewButton } from "@/components/quizzes/review-button"
 import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
+import { UnitContent } from "@/components/subjects/unit-content"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
 import { SubscribeButton } from "@/components/subscriptions/subscribe-button"
 import { Button } from "@/components/ui/button"
@@ -57,13 +57,14 @@ import {
 import { useAuth } from "@/contexts/auth-context"
 import { useEditMode } from "@/contexts/edit-mode-context"
 import { useDeletePdf } from "@/hooks/api/use-pdfs"
-import { useDeleteQuiz } from "@/hooks/api/use-quizzes"
+import { useDeleteQuiz, useQuizStatus, type QuizStatus } from "@/hooks/api/use-quizzes"
 import { useToast } from "@/hooks/use-toast"
 import {
   useCreateSubjectUnit,
   useDeleteSubject,
   useDeleteSubjectUnit,
   useReorderSubjectUnits,
+  usePublicSubjectQuizzes,
   useSubject,
   useSubjectPdfs,
   useSubjectQuizzes,
@@ -122,6 +123,8 @@ type UnitItemProps = {
   index?: number
   pdfs: DisplayPdf[]
   quizzes: QuizDto[]
+  // Estado personal de los tests (solo con sesión y con el historial ya cargado).
+  status?: Map<number, QuizStatus>
   loading: boolean
   theme: SubjectTheme
   general?: boolean
@@ -140,6 +143,7 @@ function UnitItem({
   index,
   pdfs,
   quizzes,
+  status,
   loading,
   theme,
   general = false,
@@ -151,6 +155,8 @@ function UnitItem({
   dragging,
 }: UnitItemProps) {
   const hasItems = pdfs.length > 0 || quizzes.length > 0
+  // Con sesión, «3/16 hechos» (tests con algún intento / tests del tema); sin ella, los recuentos.
+  const doneCount = status ? quizzes.filter((quiz) => quiz.id != null && (status.get(quiz.id)?.count ?? 0) > 0).length : 0
 
   return (
     <AccordionItem
@@ -179,16 +185,25 @@ function UnitItem({
         </span>
         {!editing && !loading && hasItems && (
           <span className="mr-1 hidden shrink-0 items-center gap-4 font-normal text-muted-foreground sm:flex">
-            {pdfs.length > 0 && (
-              <Counter icon={FileText} count={pdfs.length} singular="PDF" plural="PDFs" />
-            )}
-            {quizzes.length > 0 && (
-              <Counter
-                icon={ListChecks}
-                count={quizzes.length}
-                singular="cuestionario"
-                plural="cuestionarios"
-              />
+            {status && quizzes.length > 0 ? (
+              <span className="inline-flex items-center gap-1.5 text-xs tabular-nums">
+                <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+                {doneCount}/{quizzes.length} hechos
+              </span>
+            ) : (
+              <>
+                {pdfs.length > 0 && (
+                  <Counter icon={FileText} count={pdfs.length} singular="PDF" plural="PDFs" />
+                )}
+                {quizzes.length > 0 && (
+                  <Counter
+                    icon={ListChecks}
+                    count={quizzes.length}
+                    singular="cuestionario"
+                    plural="cuestionarios"
+                  />
+                )}
+              </>
             )}
           </span>
         )}
@@ -259,14 +274,7 @@ function UnitItem({
         {loading ? (
           <p className="text-sm text-muted-foreground">Cargando contenido...</p>
         ) : hasItems ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {pdfs.map((pdf) => (
-              <ContentCard key={`pdf-${pdf.id}`} item={{ kind: "pdf", data: pdf }} actions={pdfActions?.(pdf)} />
-            ))}
-            {quizzes.map((quiz) => (
-              <ContentCard key={`quiz-${quiz.id}`} item={{ kind: "quiz", data: quiz }} actions={quizActions?.(quiz)} />
-            ))}
-          </div>
+          <UnitContent pdfs={pdfs} quizzes={quizzes} status={status} pdfActions={pdfActions} quizActions={quizActions} />
         ) : (
           // Puede tener contenido que el usuario anónimo no ve (cuestionarios), así que el
           // tema se muestra igual en vez de ocultarse.
@@ -334,10 +342,17 @@ export default function SubjectDetailPage() {
   // muestra la subsección de cuestionarios -- anónimo solo ve PDFs, igual que en el resto
   // de la app. En modo mock sin JWT real puede devolver 401 aunque isAuthenticated sea
   // true; es un límite ya conocido, no se "arregla" aquí.
-  const { data: rawQuizzes, isLoading: quizzesLoading } = useSubjectQuizzes(
+  const { data: authQuizzes, isLoading: authQuizzesLoading } = useSubjectQuizzes(
     subjectId,
     isAuthenticated,
   )
+  // Sin sesión, los cuestionarios públicos de la asignatura (el catálogo es público, como /cuestionarios).
+  const { data: publicQuizzes, isLoading: publicQuizzesLoading } = usePublicSubjectQuizzes(subjectId, !isAuthenticated)
+  const rawQuizzes = isAuthenticated ? authQuizzes : publicQuizzes
+  const quizzesLoading = isAuthenticated ? authQuizzesLoading : publicQuizzesLoading
+  // Estado personal (✓, mejor nota, «N/M hechos»): solo con sesión y cuando ya se conoce.
+  const { status: quizStatus, isLoading: statusLoading, isError: statusError } = useQuizStatus(isAuthenticated)
+  const status = isAuthenticated && !statusLoading && !statusError ? quizStatus : undefined
 
   const deleteSubject = useDeleteSubject()
   const createUnit = useCreateSubjectUnit()
@@ -534,7 +549,7 @@ export default function SubjectDetailPage() {
         }
       : undefined
 
-  const contentLoading = pdfsLoading || (isAuthenticated && quizzesLoading)
+  const contentLoading = pdfsLoading || quizzesLoading
   const isLoading = subjectLoading || unitsLoading
 
   if (isLoading) {
@@ -639,12 +654,10 @@ export default function SubjectDetailPage() {
                     <FileText className="h-3 w-3" />
                     {pdfs.length} {pdfs.length === 1 ? "PDF" : "PDFs"}
                   </span>
-                  {isAuthenticated && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-background/70 px-2.5 py-0.5 text-xs">
-                      <ListChecks className="h-3 w-3" />
-                      {quizzes.length} {quizzes.length === 1 ? "cuestionario" : "cuestionarios"}
-                    </span>
-                  )}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-background/70 px-2.5 py-0.5 text-xs">
+                    <ListChecks className="h-3 w-3" />
+                    {quizzes.length} {quizzes.length === 1 ? "cuestionario" : "cuestionarios"}
+                  </span>
                 </>
               )}
             </div>
@@ -682,6 +695,7 @@ export default function SubjectDetailPage() {
                   general
                   pdfs={generalPdfs}
                   quizzes={generalQuizzes}
+                  status={status}
                   loading={contentLoading}
                   theme={theme}
                   editing={editingFor(null)}
@@ -715,6 +729,7 @@ export default function SubjectDetailPage() {
                       index: index + 1,
                       pdfs: pdfsByUnit.get(key) ?? [],
                       quizzes: quizzesByUnit.get(key) ?? [],
+                      status,
                       loading: contentLoading,
                       theme,
                       pdfActions,

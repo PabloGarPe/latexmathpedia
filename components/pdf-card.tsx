@@ -1,10 +1,8 @@
 "use client";
 
 import { BookOpen, EyeIcon, Lock, ThumbsUp } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { ResourceCard } from "@/components/resource-card";
-import { useAuth } from '@/contexts/auth-context';
-import { useToast } from "@/hooks/use-toast";
+import { usePdfGate } from "@/hooks/use-pdf-gate";
 import { positiveRatio, ratingVotes } from "@/lib/pdf-rating";
 import { formatCompactCount } from "@/lib/utils";
 
@@ -27,29 +25,19 @@ type PDFCardProps = {
 }
 
 function PDFCard({ title, href, date, description, subjectId, subjectName, subjectUnitName, authors, viewCount = 0, rating, actions }: PDFCardProps) {
-    const { isAuthenticated } = useAuth();
-    const toast = useToast();
-    const router = useRouter();
+    const { isAuthenticated, onNavigate } = usePdfGate(href);
 
     const likePercent = positiveRatio(rating);
     const ratingLabel = likePercent === null
         ? ""
         : `${likePercent} % de valoraciones positivas (${ratingVotes(rating)} ${ratingVotes(rating) === 1 ? "voto" : "votos"})`;
 
-    function handleNavigate(e: React.MouseEvent) {
-        if (!isAuthenticated) {
-            e.preventDefault();
-            toast.error("Debes iniciar sesión para acceder a los archivos PDF. Los blogs son de acceso libre.");
-            router.push(`/auth/login?redirect=${encodeURIComponent(href)}`);
-        }
-    }
-
     const kicker = [subjectName, subjectUnitName].filter(Boolean).join(" · ");
 
     return (
         <ResourceCard
             href={href}
-            onNavigate={handleNavigate}
+            onNavigate={onNavigate}
             kind="pdf"
             title={title}
             subjectId={subjectId}
