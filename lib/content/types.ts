@@ -10,6 +10,8 @@ export type DisplayPdf = {
   id: number;
   title: string;
   lastTimeEdited: string;
+  // Descripción opcional; sale a una línea en la tarjeta.
+  description?: string;
   subjectId?: number;
   subjectUnitId?: number;
   // Posición del tema dentro de la asignatura (orden de los temas en el catálogo).
@@ -38,6 +40,7 @@ export function toDisplayPdf(pdf: components["schemas"]["PDFDto"], fallbackId: n
     id: pdf.id ?? fallbackId,
     title: pdf.name ?? "",
     lastTimeEdited: pdf.lastTimeEdited ?? "",
+    description: pdf.description || undefined,
     subjectId: pdf.subject?.id,
     subjectUnitId: pdf.subjectUnit?.id,
     subjectUnitPosition: pdf.subjectUnit?.position,
