@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { PageContainer } from "@/components/page-shell"
 import { RelatedContent } from "@/components/related-content"
-import { RichText } from "@/components/rich-text/rich-text"
 import { JsonLd } from "@/components/seo/json-ld"
+import { ToolExplanation } from "@/components/tools/tool-explanation"
 import { ToolLoader } from "@/components/tools/tool-loader"
 import { BreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
 import { getPublicQuizzes, getPublicSubjects, getSubjectPdfs } from "@/lib/api/server"
@@ -70,14 +70,7 @@ export default async function Page({ params, searchParams }: Props) {
 
       <ToolLoader slug={tool.slug} initial={firstValues(await searchParams)} />
 
-      <article className="max-w-prose space-y-8">
-        {tool.sections.map((section) => (
-          <section key={section.title} className="space-y-2">
-            <h2 className="text-lg font-semibold">{section.title}</h2>
-            <RichText content={section.body} variant="full" className="text-sm leading-relaxed [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1" />
-          </section>
-        ))}
-      </article>
+      <ToolExplanation sections={tool.sections} />
 
       <RelatedContent
         title="Relacionado"
