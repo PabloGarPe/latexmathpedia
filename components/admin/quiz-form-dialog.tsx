@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { z } from "zod"
 import { FileJson, ListChecks, Loader2 } from "lucide-react"
 import { DifficultyPicker } from "@/components/admin/difficulty-picker"
@@ -13,12 +13,14 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { QUIZ_DIFFICULTIES } from "@/components/ui/quiz-difficulty-badge"
 import { SubjectUnitPicker } from "@/components/ui/subject-unit-picker"
+import { KeywordsField } from "@/components/ui/keywords-field"
 import { Textarea } from "@/components/ui/textarea"
 import { useCreateQuiz, useUpdateQuiz } from "@/hooks/api/use-quizzes"
 import { useSubjects, useSubjectUnits } from "@/hooks/api/use-subjects"
 import { useToast } from "@/hooks/use-toast"
 import { ApiError } from "@/lib/api/errors"
 import type { QuizDto } from "@/lib/api/quizzes"
+import { cleanKeywords } from "@/lib/keywords"
 import { quizImportHref } from "@/lib/quiz-import"
 
 const schema = z
@@ -26,6 +28,7 @@ const schema = z
     name: z.string().trim().min(1, "El nombre es obligatorio"),
     description: z.string().optional(),
     difficulty: z.enum(QUIZ_DIFFICULTIES),
+    keywords: z.array(z.string()),
     subjectId: z.number().nullable(),
     subjectUnitId: z.number().nullable(),
   })
@@ -95,6 +98,7 @@ function QuizForm({
     handleSubmit,
     watch,
     setValue,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -102,6 +106,7 @@ function QuizForm({
       name: quiz?.name ?? "",
       description: quiz?.description ?? "",
       difficulty: (quiz?.difficulty as Values["difficulty"]) ?? "EASY",
+      keywords: quiz?.keywords ?? [],
       subjectId: quiz?.subject?.id ?? initialSubjectId,
       subjectUnitId: quiz?.subjectUnit?.id ?? initialSubjectUnitId,
     },
@@ -116,6 +121,8 @@ function QuizForm({
       name: values.name,
       description: values.description || undefined,
       difficulty: values.difficulty,
+      // La lista completa: en el update, una lista reemplaza las actuales.
+      keywords: cleanKeywords(values.keywords),
       subjectId: values.subjectId as number,
       subjectUnitId: values.subjectUnitId,
     }
@@ -169,6 +176,18 @@ function QuizForm({
             {...register("description")}
           />
         </div>
+
+        <Controller
+          control={control}
+          name="keywords"
+          render={({ field }) => (
+            <KeywordsField
+              value={field.value}
+              onChange={field.onChange}
+              hint="Casos puntuales: «parcial 2023», «examen resuelto». Hereda las de su asignatura."
+            />
+          )}
+        />
 
         <div className="grid gap-2">
           <Label>Dificultad</Label>

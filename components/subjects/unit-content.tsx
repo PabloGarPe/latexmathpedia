@@ -27,6 +27,7 @@ function PdfRow({ pdf, actions }: { pdf: DisplayPdf; actions?: React.ReactNode }
       title={pdf.title}
       subjectId={pdf.subjectId}
       meta={formatPdfAuthors(pdf.authors) || undefined}
+      keywords={pdf.keywords}
       actions={actions}
       trailing={
         !isAuthenticated ? (

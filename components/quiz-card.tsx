@@ -24,6 +24,7 @@ export function QuizCard({ quiz, actions }: { quiz: QuizDto; actions?: React.Rea
       date={formatRecentDate(quiz.lastTimeEdited)}
       // Solo el admin recibe cuestionarios ocultos: se distinguen de los publicados.
       hidden={quiz.visible === false}
+      keywords={quiz.keywords}
       actions={actions}
       verb={
         <>

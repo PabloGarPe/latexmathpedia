@@ -45,6 +45,7 @@ import { QuizFormDialog } from "@/components/admin/quiz-form-dialog"
 import { ReviewButton } from "@/components/quizzes/review-button"
 import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
 import { StudyPathEditor, type StudyPathTarget } from "@/components/admin/study-path-editor"
+import { AdminKeywordChips } from "@/components/admin/keyword-chips"
 import { StudyPathClosing, StudyPathHero, UnitPathSection, UnitRouteBadge } from "@/components/subjects/study-path"
 import { UnitContent } from "@/components/subjects/unit-content"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
@@ -756,6 +757,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
         {subject.description && <p className="max-w-prose text-muted-foreground wrap-anywhere">{subject.description}</p>}
         {/* Enlazadas al plan de estudios del grado, ancladas al curso. */}
         <PlacementBadges placements={subject.placements} variant="full" linked />
+        <AdminKeywordChips keywords={subject.keywords} wrap />
         <div className="flex flex-wrap items-center gap-2 pt-2">
           <SubscribeButton subjectId={subject.id} subjectName={subject.name} />
           {isAuthenticated && (
