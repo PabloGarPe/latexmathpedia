@@ -12,6 +12,7 @@ export const queryKeys = {
     units: (subjectId: number) => ["subjects", subjectId, "units"] as const,
     pdfs: (subjectId: number) => ["subjects", subjectId, "pdfs"] as const,
     quizzes: (subjectId: number) => ["subjects", subjectId, "quizzes"] as const,
+    publicQuizzes: (subjectId: number) => ["subjects", subjectId, "quizzes", "public"] as const,
   },
   // Grados y planes de estudio (públicos). El plan embebe SubjectDto, así que los cambios de
   // asignatura invalidan también ["degrees"].
