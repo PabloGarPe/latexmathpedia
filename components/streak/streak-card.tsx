@@ -33,16 +33,17 @@ function streakCopy(streak: StudyStreakDto) {
 
 // Casillas de los últimos días: rellena = hubo actividad, aro = hoy. El texto de la casilla (título y
 // lectura de pantalla) no depende solo del color.
-function DayStrip({ streak, count, showWeekdays }: { streak: StudyStreakDto; count: number; showWeekdays?: boolean }) {
+function DayStrip({ streak, count, showWeekdays, large }: { streak: StudyStreakDto; count: number; showWeekdays?: boolean; large?: boolean }) {
   const days = lastDays(streak.today ?? "", streak.activeDaysLast30 ?? [], count)
   return (
     <ol className={cn("grid gap-1.5", count === 7 ? "grid-cols-7" : "grid-cols-10 sm:grid-cols-15")} aria-label={`Actividad de los últimos ${count} días`}>
       {days.map((day) => (
         <li key={day.date} className="flex flex-col items-center gap-1" title={`${dayTitle(day.date)}${day.active ? ": estudiaste" : ""}`}>
-          {showWeekdays && <span className="text-[10px] text-muted-foreground">{weekdayInitial(day.date)}</span>}
+          {showWeekdays && <span className={cn("text-muted-foreground", large ? "text-xs" : "text-[10px]")}>{weekdayInitial(day.date)}</span>}
           <span
             className={cn(
-              "h-6 w-full max-w-8 rounded-md border",
+              "w-full rounded-md border",
+              large ? "h-7 max-w-12 md:h-8" : "h-6 max-w-8",
               day.active ? "border-orange-500 bg-orange-500" : "border-border bg-muted/40",
               day.today && "ring-2 ring-orange-500/50 ring-offset-1 ring-offset-background",
             )}
@@ -58,7 +59,7 @@ function DayStrip({ streak, count, showWeekdays }: { streak: StudyStreakDto; cou
 }
 
 // Racha de estudio. `full` (perfil → Actividad): cifra grande, mejor racha y calendario de 30 días.
-// `compact` (Inicio): una fila con la cifra, el mensaje y la última semana. Sin sesión, mientras carga o si
+// `compact` (Inicio): la cifra y el mensaje a la izquierda y la última semana a la derecha (apiladas en móvil). Sin sesión, mientras carga o si
 // el back no responde (p. ej. modo mock, que da 401) no pinta nada.
 export function StudyStreakCard({ variant = "full", className }: { variant?: "full" | "compact"; className?: string }) {
   const { isAuthenticated } = useAuth()
@@ -72,46 +73,57 @@ export function StudyStreakCard({ variant = "full", className }: { variant?: "fu
   const { title, text, atRisk } = streakCopy(streak)
   const active = (streak.currentStreak ?? 0) > 0
 
+  const compact = variant === "compact"
+
+  const summary = (
+    <div className="flex min-w-0 flex-wrap items-center gap-4 md:flex-1">
+      <span
+        className={cn(
+          "flex h-12 w-12 shrink-0 items-center justify-center rounded-full",
+          active ? "bg-orange-500/15 text-orange-600 dark:text-orange-400" : "bg-muted text-muted-foreground",
+        )}
+      >
+        <Flame className={cn("h-6 w-6", active && streak.studiedToday && "fill-orange-500")} aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <h2 className="text-lg font-semibold leading-tight">{title}</h2>
+        <p className="text-sm text-muted-foreground">{text}</p>
+        {variant === "full" && (
+          <p className="text-xs text-muted-foreground">
+            Mejor racha: <span className="font-medium text-foreground">{daysLabel(streak.longestStreak ?? 0)}</span>
+          </p>
+        )}
+        {variant === "full" && nextBadge && (
+          <p className="text-xs text-muted-foreground">
+            <Link href={BADGES_HREF} className="underline underline-offset-2 hover:text-foreground">
+              {nextBadge.remaining === 1 ? "Te falta 1 día" : `Te faltan ${nextBadge.remaining} días`} para la insignia de{" "}
+              {nextBadge.target}
+            </Link>
+          </p>
+        )}
+      </div>
+      {atRisk && (
+        <Button asChild size="sm" className="shrink-0">
+          <Link href="/cuestionarios">Salvar mi racha</Link>
+        </Button>
+      )}
+    </div>
+  )
+
   return (
     <section
       aria-label="Racha de estudio"
-      className={cn("rounded-xl border bg-card p-4", variant === "compact" && "mb-6", className)}
+      className={cn(
+        "rounded-xl border bg-card p-4",
+        // En Inicio, con ancho de sobra, el resumen y la semana van en la misma fila en vez de dejar la
+        // mitad derecha vacía (#444).
+        compact && "mb-6 md:flex md:items-center md:justify-between md:gap-8 md:px-5",
+        className,
+      )}
     >
-      <div className="flex flex-wrap items-center gap-4">
-        <span
-          className={cn(
-            "flex h-12 w-12 shrink-0 items-center justify-center rounded-full",
-            active ? "bg-orange-500/15 text-orange-600 dark:text-orange-400" : "bg-muted text-muted-foreground",
-          )}
-        >
-          <Flame className={cn("h-6 w-6", active && streak.studiedToday && "fill-orange-500")} aria-hidden />
-        </span>
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <h2 className="text-lg font-semibold leading-tight">{title}</h2>
-          <p className="text-sm text-muted-foreground">{text}</p>
-          {variant === "full" && (
-            <p className="text-xs text-muted-foreground">
-              Mejor racha: <span className="font-medium text-foreground">{daysLabel(streak.longestStreak ?? 0)}</span>
-            </p>
-          )}
-          {variant === "full" && nextBadge && (
-            <p className="text-xs text-muted-foreground">
-              <Link href={BADGES_HREF} className="underline underline-offset-2 hover:text-foreground">
-                {nextBadge.remaining === 1 ? "Te falta 1 día" : `Te faltan ${nextBadge.remaining} días`} para la insignia de{" "}
-                {nextBadge.target}
-              </Link>
-            </p>
-          )}
-        </div>
-        {atRisk && (
-          <Button asChild size="sm" className="shrink-0">
-            <Link href="/cuestionarios">Salvar mi racha</Link>
-          </Button>
-        )}
-      </div>
-
-      <div className={cn("mt-4", variant === "compact" && "max-w-sm")}>
-        {variant === "full" ? <DayStrip streak={streak} count={30} /> : <DayStrip streak={streak} count={7} showWeekdays />}
+      {summary}
+      <div className={cn("mt-4", compact && "md:mt-0 md:w-80 md:shrink-0 lg:w-96")}>
+        {compact ? <DayStrip streak={streak} count={7} showWeekdays large /> : <DayStrip streak={streak} count={30} />}
       </div>
     </section>
   )
