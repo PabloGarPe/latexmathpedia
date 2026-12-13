@@ -12,6 +12,7 @@ import {
   ListChecks,
   Pencil,
   Plus,
+  Route,
   Trash,
   Trophy,
   Upload,
@@ -43,6 +44,8 @@ import { PdfSheet, type PdfSheetTarget } from "@/components/admin/pdf-sheet"
 import { QuizFormDialog } from "@/components/admin/quiz-form-dialog"
 import { ReviewButton } from "@/components/quizzes/review-button"
 import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
+import { StudyPathEditor, type StudyPathTarget } from "@/components/admin/study-path-editor"
+import { StudyPathClosing, StudyPathHero, UnitPathSection, UnitRouteBadge } from "@/components/subjects/study-path"
 import { UnitContent } from "@/components/subjects/unit-content"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
 import { SubjectFolder } from "@/components/subjects/subject-folder"
@@ -71,7 +74,21 @@ import {
   useSubjectUnits,
   useUpdateSubjectUnit,
 } from "@/hooks/api/use-subjects"
+import { useAdminStudyPath, useStudyPath, useStudyPathProgress } from "@/hooks/api/use-study-path"
 import { toDisplayPdf, type DisplayPdf } from "@/lib/content/types"
+import {
+  countsForProgress,
+  findNextStep,
+  hasPath,
+  pathTotals,
+  progressByStep,
+  resolveSteps,
+  splitMaterial,
+  type PathCatalog,
+  type ResolvedStep,
+  type StepProgress,
+  type ToolInfo,
+} from "@/lib/study-path"
 import { quizImportHref } from "@/lib/quiz-import"
 import { ApiError } from "@/lib/api/errors"
 import type { QuizDto } from "@/lib/api/quizzes"
@@ -115,6 +132,18 @@ type UnitEditing = {
   onRename?: () => void
   onDelete?: () => void
   dragHandle?: React.ReactNode
+  // Ruta de estudio del tema (#391): solo en temas reales y cuando ya se ha cargado la ruta del admin.
+  onEditPath?: () => void
+  hasPath?: boolean
+}
+
+// Ruta de estudio de un tema ya resuelta contra el catálogo (#391).
+type UnitRoute = {
+  steps: ResolvedStep[]
+  // Con sesión y con el progreso cargado: pasos hechos de los que cuentan.
+  done?: number
+  total: number
+  nextStepId?: number
 }
 
 type UnitItemProps = {
@@ -127,6 +156,10 @@ type UnitItemProps = {
   status?: Map<number, QuizStatus>
   loading: boolean
   theme: SubjectTheme
+  subjectId: number
+  route?: UnitRoute
+  routeProgress?: ReadonlyMap<number, StepProgress>
+  authenticated: boolean
   general?: boolean
   editing?: UnitEditing
   pdfActions?: (pdf: DisplayPdf) => React.ReactNode
@@ -146,6 +179,10 @@ function UnitItem({
   status,
   loading,
   theme,
+  subjectId,
+  route,
+  routeProgress,
+  authenticated,
   general = false,
   editing,
   pdfActions,
@@ -154,7 +191,11 @@ function UnitItem({
   style,
   dragging,
 }: UnitItemProps) {
-  const hasItems = pdfs.length > 0 || quizzes.length > 0
+  const routeSteps = route?.steps ?? []
+  const hasRoute = routeSteps.length > 0
+  const hasItems = pdfs.length > 0 || quizzes.length > 0 || hasRoute
+  // Con ruta, lo que ya es un paso no se repite en «Más material del tema».
+  const material = hasRoute ? splitMaterial(pdfs, quizzes, routeSteps.map((item) => item.step)) : { pdfs, quizzes }
   // Con sesión, «3/16 hechos» (tests con algún intento / tests del tema); sin ella, los recuentos.
   const doneCount = status ? quizzes.filter((quiz) => quiz.id != null && (status.get(quiz.id)?.count ?? 0) > 0).length : 0
 
@@ -185,7 +226,9 @@ function UnitItem({
         </span>
         {!editing && !loading && hasItems && (
           <span className="mr-1 hidden shrink-0 items-center gap-4 font-normal text-muted-foreground sm:flex">
-            {status && quizzes.length > 0 ? (
+            {hasRoute && route ? (
+              <UnitRouteBadge subjectId={subjectId} done={route.done} total={route.total} authenticated={authenticated} stepCount={routeSteps.length} />
+            ) : status && quizzes.length > 0 ? (
               <span className="inline-flex items-center gap-1.5 text-xs tabular-nums">
                 <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
                 {doneCount}/{quizzes.length} hechos
@@ -256,6 +299,12 @@ function UnitItem({
                 Importar JSON
               </Link>
             </Button>
+            {editing.onEditPath && hasRoute && (
+              <Button type="button" size="sm" className="cursor-pointer" onClick={editing.onEditPath}>
+                <Route className="h-4 w-4" />
+                Editar ruta
+              </Button>
+            )}
             {/* En pantallas estrechas no caben en la fila del tema (ahí solo queda el asa). */}
             {editing.onRename && (
               <Button type="button" size="sm" variant="outline" className="cursor-pointer sm:hidden" onClick={editing.onRename}>
@@ -271,10 +320,40 @@ function UnitItem({
             )}
           </div>
         )}
+        {editing?.onEditPath && !hasRoute && !loading && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-[10px] border border-dashed px-3.5 py-3 text-[13px] text-foreground/80">
+            <Route className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="min-w-0 flex-1 basis-56">Este tema no tiene ruta: los alumnos ven el contenido por secciones. Crea una para decirles por dónde empezar.</span>
+            <Button type="button" size="sm" className="cursor-pointer" onClick={editing.onEditPath}>
+              Crear ruta
+            </Button>
+          </div>
+        )}
         {loading ? (
           <p className="text-sm text-muted-foreground">Cargando contenido...</p>
         ) : hasItems ? (
-          <UnitContent pdfs={pdfs} quizzes={quizzes} status={status} pdfActions={pdfActions} quizActions={quizActions} />
+          <div className="space-y-6">
+            {hasRoute && route && (
+              <UnitPathSection
+                id={`ruta-${value}`}
+                steps={routeSteps}
+                progress={routeProgress}
+                subjectId={subjectId}
+                nextStepId={route.nextStepId}
+                authenticated={authenticated}
+                done={route.done}
+                total={route.total}
+              />
+            )}
+            <UnitContent
+              pdfs={material.pdfs}
+              quizzes={material.quizzes}
+              status={status}
+              pdfActions={pdfActions}
+              quizActions={quizActions}
+              materialHeading={hasRoute ? "Más material del tema" : undefined}
+            />
+          </div>
         ) : (
           // Puede tener contenido que el usuario anónimo no ve (cuestionarios), así que el
           // tema se muestra igual en vez de ocultarse.
@@ -323,7 +402,7 @@ function conflict(error: unknown) {
   return error instanceof ApiError && error.status === 409
 }
 
-export default function SubjectDetailPage() {
+export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
   const params = useParams<{ subjectId: string }>()
   const subjectId = Number(params.subjectId)
   const searchParams = useSearchParams()
@@ -393,6 +472,55 @@ export default function SubjectDetailPage() {
     }
     return map
   }, [quizzes])
+
+  // Ruta de estudio (#391). La pública llega precargada del servidor; el admin en modo edición pide la suya,
+  // con los tests ocultos. El progreso es del usuario (solo con sesión, y si el back no responde, se ignora).
+  const { data: publicPath } = useStudyPath(subjectId)
+  const { data: adminPath } = useAdminStudyPath(subjectId, editMode)
+  const path = editMode && adminPath ? adminPath : publicPath
+  const { data: progress, isError: progressError } = useStudyPathProgress(subjectId, isAuthenticated)
+  const progressSteps = useMemo(() => (isAuthenticated && !progressError ? progressByStep(progress) : undefined), [isAuthenticated, progressError, progress])
+  const catalog: PathCatalog = useMemo(() => {
+    const pdfById = new Map(pdfs.map((pdf) => [pdf.id, pdf]))
+    const quizById = new Map(quizzes.flatMap((quiz) => (quiz.id != null ? [[quiz.id, quiz] as const] : [])))
+    const unitNames = new Map((units ?? []).map((unit) => [unit.id, unit.name]))
+    return {
+      pdf: (id) => pdfById.get(id),
+      quiz: (id) => quizById.get(id),
+      tool: (slug) => tools.find((tool) => tool.slug === slug),
+      unitName: (unitId) => (unitId == null ? "General" : (unitNames.get(unitId) ?? undefined)),
+    }
+  }, [pdfs, quizzes, units, tools])
+  const resolvedByUnit = useMemo(() => {
+    const map = new Map<number, ResolvedStep[]>()
+    for (const unit of path?.units ?? []) {
+      if (unit.subjectUnitId != null) map.set(unit.subjectUnitId, resolveSteps(unit.steps ?? [], catalog, unit.subjectUnitId))
+    }
+    return map
+  }, [path, catalog])
+  const closingSteps = useMemo(() => resolveSteps(path?.closing ?? [], catalog, null), [path, catalog])
+  const next = findNextStep(path, isAuthenticated && !progressError ? progress : undefined)
+  const nextItem = next ? resolveSteps([next.step], catalog, next.unitId)[0] : undefined
+  const routeFor = (unitId: number): UnitRoute | undefined => {
+    const steps = resolvedByUnit.get(unitId)
+    if (!steps || steps.length === 0) return undefined
+    const counted = steps.filter((item) => countsForProgress(item.step)).length
+    const mine = isAuthenticated && !progressError ? progress?.units?.find((unit) => unit.subjectUnitId === unitId) : undefined
+    return {
+      steps,
+      done: mine && (mine.total ?? 0) > 0 ? mine.done : undefined,
+      total: mine && (mine.total ?? 0) > 0 ? (mine.total ?? 0) : counted,
+      nextStepId: next?.unitId === unitId ? next.step.id : undefined,
+    }
+  }
+  const [pathEditor, setPathEditor] = useState<StudyPathTarget | null>(null)
+  const editorSteps = pathEditor
+    ? pathEditor.unitId == null
+      ? (adminPath?.closing ?? [])
+      : ((adminPath?.units ?? []).find((unit) => unit.subjectUnitId === pathEditor.unitId)?.steps ?? [])
+    : []
+  const firstUnit = (units ?? []).find((unit) => (resolvedByUnit.get(unit.id ?? -1) ?? []).length > 0)
+  const firstStep = firstUnit?.id != null ? resolvedByUnit.get(firstUnit.id)?.[0] : undefined
 
   const generalPdfs = pdfsByUnit.get(GENERAL_KEY) ?? []
   const generalQuizzes = quizzesByUnit.get(GENERAL_KEY) ?? []
@@ -545,6 +673,11 @@ export default function SubjectDetailPage() {
           ...(unit && {
             onRename: () => setUnitDialog({ unit }),
             onDelete: () => setUnitToDelete(unit),
+            // Hace falta la ruta del admin cargada: guardar reemplaza la ruta entera.
+            ...(unit.id != null && adminPath && {
+              onEditPath: () => setPathEditor({ unitId: unit.id ?? null, title: unit.name ?? "el tema" }),
+              hasPath: (resolvedByUnit.get(unit.id) ?? []).length > 0,
+            }),
           }),
         }
       : undefined
@@ -637,6 +770,20 @@ export default function SubjectDetailPage() {
           {isAuthenticated && quizzes.length > 0 && <ReviewButton subjectId={subject.id} subjectName={subject.name} />}
           <span className="text-[13px] text-muted-foreground sm:ml-auto">{heroCounts}</span>
         </div>
+        {hasPath(path) && (
+          <StudyPathHero
+            subjectId={subjectId}
+            authenticated={isAuthenticated}
+            progress={isAuthenticated && !progressError && progress && (progress.total ?? 0) > 0 ? { done: progress.done ?? 0, total: progress.total ?? 0 } : undefined}
+            totals={pathTotals(path)}
+            next={
+              nextItem && next
+                ? { href: nextItem.href, label: `${next.unitId == null ? "Cierre" : (catalog.unitName(next.unitId) ?? "Tema")} · ${nextItem.title}`, kind: nextItem.kind, started: progressSteps?.get(next.step.id)?.state === "STARTED" }
+                : undefined
+            }
+            first={firstStep && firstUnit ? { href: firstStep.href, unitName: firstUnit.name ?? "el primer tema" } : undefined}
+          />
+        )}
       </SubjectFolder>
 
       <section className="space-y-3">
@@ -672,6 +819,8 @@ export default function SubjectDetailPage() {
                   status={status}
                   loading={contentLoading}
                   theme={theme}
+                  subjectId={subjectId}
+                  authenticated={isAuthenticated}
                   editing={editingFor(null)}
                   pdfActions={pdfActions}
                   quizActions={quizActions}
@@ -706,6 +855,10 @@ export default function SubjectDetailPage() {
                       status,
                       loading: contentLoading,
                       theme,
+                      subjectId,
+                      authenticated: isAuthenticated,
+                      route: unit.id != null ? routeFor(unit.id) : undefined,
+                      routeProgress: progressSteps,
                       pdfActions,
                       quizActions,
                     }
@@ -724,6 +877,40 @@ export default function SubjectDetailPage() {
           <p className="text-muted-foreground">Esta asignatura todavía no tiene temas.</p>
         )}
       </section>
+
+      {/* Cierre de la asignatura (#391): pasos después del último tema. El admin lo crea o lo edita aquí. */}
+      <StudyPathClosing
+        steps={closingSteps}
+        progress={progressSteps}
+        subjectId={subjectId}
+        nextStepId={next?.unitId == null ? next?.step.id : undefined}
+        authenticated={isAuthenticated}
+        actions={
+          editMode && adminPath ? (
+            <Button type="button" size="sm" className="cursor-pointer" onClick={() => setPathEditor({ unitId: null, title: "el cierre" })}>
+              <Route className="h-4 w-4" />
+              Editar cierre
+            </Button>
+          ) : undefined
+        }
+      />
+      {editMode && adminPath && closingSteps.length === 0 && (
+        <Button type="button" size="sm" variant="outline" className="cursor-pointer" onClick={() => setPathEditor({ unitId: null, title: "el cierre" })}>
+          <Route className="h-4 w-4" />
+          Crear el cierre de la asignatura
+        </Button>
+      )}
+
+      <StudyPathEditor
+        open={pathEditor != null && adminPath != null}
+        onOpenChange={(open) => !open && setPathEditor(null)}
+        subjectId={subjectId}
+        target={pathEditor}
+        steps={editorSteps}
+        pdfs={pdfs}
+        quizzes={quizzes}
+        tools={tools}
+      />
 
       <PdfSheet target={pdfSheet} onOpenChange={(open) => !open && setPdfSheet(null)} />
 

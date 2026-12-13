@@ -2,13 +2,13 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { formatDegree } from "@/lib/degrees"
 import { ServerHydration } from "@/components/providers/server-hydration"
-import { getPublicQuizzes, getSubject, getSubjectPdfs, getSubjectUnits, parseId, type PublicSubject } from "@/lib/api/server"
+import { getPublicQuizzes, getStudyPath, getSubject, getSubjectPdfs, getSubjectUnits, parseId, type PublicSubject } from "@/lib/api/server"
 import { queryKeys } from "@/lib/query/keys"
 import { prefetchQueries } from "@/lib/query/server"
 import { PageContainer } from "@/components/page-shell"
 import { RelatedContent } from "@/components/related-content"
 import { ToolCard } from "@/components/tools/tool-card"
-import { toolsOfSubject } from "@/lib/tools/registry"
+import { getTool, toolsOfSubject } from "@/lib/tools/registry"
 import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
 import { getAllBlogPosts } from "@/lib/content/posts"
 import { postsOfSubject } from "@/lib/content/related"
@@ -92,6 +92,20 @@ export default async function Page({ params }: Props) {
   const posts = postsOfSubject(getAllBlogPosts(), subject.name)
   const tools = toolsOfSubject(id)
   const [units, pdfs] = await Promise.all([getSubjectUnits(id), getSubjectPdfs(id)])
+  // Ruta de estudio (#391). Si falla, la ficha sale sin ella y el cliente la pide.
+  const studyPath = await getStudyPath(id).catch(() => null)
+  // Títulos de las herramientas de la asignatura y de las que salen en la ruta (el cliente no importa el
+  // registro: pesa). Es lo que necesita el editor del admin y los pasos de tipo herramienta.
+  const toolSlugs = new Set([
+    ...tools.map((tool) => tool.slug),
+    ...[...(studyPath?.units ?? []).flatMap((unit) => unit.steps ?? []), ...(studyPath?.closing ?? [])]
+      .map((step) => step.toolSlug)
+      .filter((slug): slug is string => !!slug),
+  ])
+  const toolInfo = [...toolSlugs].flatMap((slug) => {
+    const tool = getTool(slug)
+    return tool ? [{ slug, title: tool.title }] : []
+  })
 
   const state = await prefetchQueries([
     [queryKeys.subjects.detail(id), () => Promise.resolve(subject)],
@@ -99,6 +113,7 @@ export default async function Page({ params }: Props) {
     [queryKeys.subjects.pdfs(id), () => Promise.resolve(pdfs)],
     // Si el backend falló no se precarga (una lista vacía se tomaría por buena): lo pide el cliente.
     [queryKeys.subjects.publicQuizzes(id), () => (publicQuizzes ? Promise.resolve(quizzes) : Promise.reject(new Error("sin cuestionarios")))],
+    [queryKeys.studyPath.public(id), () => (studyPath ? Promise.resolve(studyPath) : Promise.reject(new Error("sin ruta")))],
   ])
 
   return (
@@ -118,7 +133,7 @@ export default async function Page({ params }: Props) {
         ]}
       />
       <ServerHydration state={state}>
-        <SubjectDetailPage />
+        <SubjectDetailPage tools={toolInfo} />
       </ServerHydration>
       <PageContainer className="space-y-6 pt-0">
         <section className="space-y-2">

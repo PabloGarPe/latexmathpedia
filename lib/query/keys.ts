@@ -67,6 +67,15 @@ export const queryKeys = {
     me: () => ["streak", "me"] as const,
   },
   // Insignias y nivel (requieren sesión). Se refrescan al entregar un cuestionario, abrir o votar un PDF.
+  // Ruta de estudio por asignatura (#391). `progress` es el del usuario (requiere sesión) y se refresca al
+  // entregar un cuestionario o abrir un PDF; `progressAll` los cubre todos.
+  studyPath: {
+    all: () => ["study-path"] as const,
+    public: (subjectId: number) => ["study-path", subjectId, "public"] as const,
+    admin: (subjectId: number) => ["study-path", subjectId, "admin"] as const,
+    progress: (subjectId: number) => ["study-path", subjectId, "progress"] as const,
+    progressAll: () => ["study-path"] as const,
+  },
   badges: {
     all: () => ["badges"] as const,
     me: () => ["badges", "me"] as const,
