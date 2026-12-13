@@ -51,15 +51,28 @@ function AccordionContent({
   children,
   ...props
 }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+  // Con forceMount el contenido cerrado sigue en el DOM (y en el HTML del servidor), así que
+  // Radix no tiene nada que desmontar y la animación de cierre por keyframes no llega a verse.
+  // Se anima con una transición: la fila del grid pasa de 1fr a 0fr y `visibility` cambia al
+  // final (queda fuera del orden de tabulación y del árbol de accesibilidad). Como es una
+  // transición y no un keyframe, un tema que ya está cerrado al cargar no reproduce nada.
+  // La transición va en un div interior y no en el nodo de Radix: Radix pone en ese nodo
+  // `transition-duration: 0s` mientras mide y la transición no llegaría a correr.
+  if (props.forceMount) {
+    return (
+      <AccordionPrimitive.Content data-slot="accordion-content" className="group/acc text-sm" {...props}>
+        <div className="grid grid-rows-[1fr] transition-[grid-template-rows,visibility] duration-200 ease-out group-data-[state=closed]/acc:invisible group-data-[state=closed]/acc:grid-rows-[0fr] motion-reduce:transition-none">
+          <div className="min-h-0 overflow-hidden">
+            <div className={cn("pt-0 pb-4", className)}>{children}</div>
+          </div>
+        </div>
+      </AccordionPrimitive.Content>
+    )
+  }
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className={cn(
-        "overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down",
-        // Con forceMount el contenido cerrado sigue en el DOM (y en el HTML del servidor): se
-        // oculta con CSS, sin la animación de cierre porque ya no hay desmontaje que esperar.
-        props.forceMount && "data-[state=closed]:hidden",
-      )}
+      className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
       {...props}
     >
       <div className={cn("pt-0 pb-4", className)}>{children}</div>
