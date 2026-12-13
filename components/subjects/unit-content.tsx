@@ -4,24 +4,17 @@ import { useState } from "react"
 import { Lock, ThumbsUp } from "lucide-react"
 import { ContentRow } from "@/components/content-row"
 import { Button } from "@/components/ui/button"
-import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
+import { QuizRow } from "@/components/quizzes/quiz-row"
+import { PROGRESS_OPTIONS, Segmented } from "@/components/quizzes/segmented"
 import { useAuth } from "@/contexts/auth-context"
 import type { QuizStatus } from "@/hooks/api/use-quizzes"
 import type { QuizDto } from "@/lib/api/quizzes"
 import { formatPdfAuthors, type DisplayPdf } from "@/lib/content/types"
 import { positiveRatio, ratingVotes } from "@/lib/pdf-rating"
-import { BEST_SCORE_PILL, bestScoreTone, formatScore } from "@/lib/quiz-score"
-import { cn } from "@/lib/utils"
+import type { ProgressFilter } from "@/lib/quiz-catalog"
 
 // Cuántos tests salen antes de «Ver los N restantes».
 export const QUIZ_PREVIEW = 10
-
-type QuizFilter = "all" | "todo" | "done"
-const FILTERS: { value: QuizFilter; label: string }[] = [
-  { value: "all", label: "Todos" },
-  { value: "todo", label: "Pendientes" },
-  { value: "done", label: "Hechos" },
-]
 
 function PdfRow({ pdf, actions }: { pdf: DisplayPdf; actions?: React.ReactNode }) {
   const href = `/apuntes/${pdf.id}`
@@ -49,30 +42,6 @@ function PdfRow({ pdf, actions }: { pdf: DisplayPdf; actions?: React.ReactNode }
             <ThumbsUp className="size-3.5" aria-hidden="true" />
             <span aria-hidden="true">{likePercent} %</span>
             <span className="sr-only">{likePercent} % de valoraciones positivas</span>
-          </span>
-        ) : undefined
-      }
-    />
-  )
-}
-
-function QuizRow({ quiz, status, actions }: { quiz: QuizDto; status?: Map<number, QuizStatus>; actions?: React.ReactNode }) {
-  const mine = quiz.id != null ? status?.get(quiz.id) : undefined
-  return (
-    <ContentRow
-      href={`/cuestionarios/${quiz.id}`}
-      kind="quiz"
-      title={quiz.name ?? ""}
-      subjectId={quiz.subject?.id}
-      state={status ? ((mine?.count ?? 0) > 0 ? "done" : "todo") : undefined}
-      meta={quiz.difficulty ? (DIFFICULTY_LABEL[quiz.difficulty] ?? quiz.difficulty) : undefined}
-      hidden={quiz.visible === false}
-      actions={actions}
-      trailing={
-        mine?.best != null ? (
-          <span className={cn("rounded-md px-1.5 py-0.5", BEST_SCORE_PILL[bestScoreTone(mine.best)])} title="Tu mejor nota">
-            <span className="sr-only">Tu mejor nota: </span>
-            {formatScore(mine.best)}
           </span>
         ) : undefined
       }
@@ -113,7 +82,7 @@ export function UnitContent({
   pdfActions?: (pdf: DisplayPdf) => React.ReactNode
   quizActions?: (quiz: QuizDto) => React.ReactNode
 }) {
-  const [filter, setFilter] = useState<QuizFilter>("all")
+  const [filter, setFilter] = useState<ProgressFilter>("all")
   const [expanded, setExpanded] = useState(false)
 
   const isDone = (quiz: QuizDto) => quiz.id != null && (status?.get(quiz.id)?.count ?? 0) > 0
@@ -139,24 +108,7 @@ export function UnitContent({
           title="Cuestionarios"
           count={quizzes.length}
           extra={
-            status && (
-              <span role="group" aria-label="Filtrar cuestionarios" className="inline-flex gap-0.5 rounded-[9px] bg-muted p-[3px]">
-                {FILTERS.map(({ value, label }) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={filter === value}
-                    onClick={() => setFilter(value)}
-                    className={cn(
-                      "h-[26px] cursor-pointer rounded-[7px] px-2.5 text-[12.5px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                      filter === value ? "bg-card font-semibold text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </span>
-            )
+            status && <Segmented label="Filtrar cuestionarios" value={filter} onChange={setFilter} options={PROGRESS_OPTIONS} />
           }
         >
           {shown.length > 0 ? (
