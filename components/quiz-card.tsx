@@ -1,50 +1,37 @@
 "use client";
 
-import { EyeOff, ListChecks, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ResourceCard } from "@/components/resource-card";
-import { Badge } from "@/components/ui/badge";
-import { QuizDifficultyBadge } from "@/components/ui/quiz-difficulty-badge";
+import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge";
 import type { QuizDto } from "@/lib/api/quizzes";
 import { formatCompactCount, formatRecentDate } from "@/lib/utils";
 
-// Misma estructura que la tarjeta de PDF (ResourceCard); el icono indica el tipo. Cuenta envíos de
-// todos los usuarios (no personas distintas), de ahí "intentos" en el copy.
+// Tarjeta de test (#368): teñida con el color de la asignatura y barra sólida «Hacer test →». Cuenta
+// envíos de todos los usuarios (no personas distintas), de ahí "intentos" en el copy. La dificultad
+// va como texto, no como el badge de color.
 export function QuizCard({ quiz, actions }: { quiz: QuizDto; actions?: React.ReactNode }) {
   const attempts = quiz.attemptCount ?? 0;
-  // Solo el admin recibe cuestionarios ocultos: se distinguen de los publicados.
-  const hidden = quiz.visible === false;
+  const difficulty = quiz.difficulty ? DIFFICULTY_LABEL[quiz.difficulty] ?? quiz.difficulty : null;
+  const attemptsLabel = attempts === 0 ? "sin intentos aún" : `${formatCompactCount(attempts)} ${attempts === 1 ? "intento" : "intentos"}`;
   return (
     <ResourceCard
       href={`/cuestionarios/${quiz.id}`}
-      icon={ListChecks}
-      kind="Cuestionario"
+      kind="quiz"
       title={quiz.name ?? ""}
       subjectId={quiz.subject?.id}
-      subjectName={quiz.subject?.name}
-      subjectUnitName={quiz.subjectUnit?.name}
+      kicker={[quiz.subject?.name, quiz.subjectUnit?.name].filter(Boolean).join(" · ")}
       description={quiz.description}
-      dimmed={hidden}
+      date={formatRecentDate(quiz.lastTimeEdited)}
+      // Solo el admin recibe cuestionarios ocultos: se distinguen de los publicados.
+      hidden={quiz.visible === false}
       actions={actions}
-      badges={
-        hidden && (
-          <Badge variant="secondary" className="shrink-0 gap-1">
-            <EyeOff className="h-3 w-3" />
-            Oculto
-          </Badge>
-        )
-      }
-      footer={
+      verb={
         <>
-          <QuizDifficultyBadge difficulty={quiz.difficulty} />
-          <span className="inline-flex shrink-0 items-center gap-1" title={`${attempts} en total`}>
-            <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="tabular-nums">
-              {formatCompactCount(attempts)} {attempts === 1 ? "intento" : "intentos"}
-            </span>
-          </span>
-          <span className="shrink-0">{formatRecentDate(quiz.lastTimeEdited)}</span>
+          Hacer test
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </>
       }
+      fill={<span title={`${attempts} en total`}>{[difficulty, attemptsLabel].filter(Boolean).join(" · ")}</span>}
     />
   );
 }
