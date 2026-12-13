@@ -102,8 +102,8 @@ export function courseJsonLd(subject: { id: number; name: string; description: s
   });
 }
 
-// Apuntes. Mostrarlos enteros pide cuenta gratuita: se declara, con el selector de la parte
-// restringida (el visor), para que la vista previa pública no se considere cloaking.
+// Apuntes. Si verlos enteros pide cuenta o plan se declara, con el selector de la parte restringida
+// (el visor), para que la vista previa pública no se considere cloaking.
 export function learningResourceJsonLd(pdf: {
   id: number;
   name: string;
@@ -111,6 +111,7 @@ export function learningResourceJsonLd(pdf: {
   subjectName?: string;
   authors?: string[];
   dateModified?: string;
+  free: boolean;
   viewerSelector: string;
 }): JsonLdData {
   return compact({
@@ -125,8 +126,8 @@ export function learningResourceJsonLd(pdf: {
     about: pdf.subjectName,
     author: pdf.authors?.map((name) => ({ "@type": "Person", name })),
     dateModified: pdf.dateModified,
-    isAccessibleForFree: false,
-    hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: pdf.viewerSelector },
+    isAccessibleForFree: pdf.free,
+    hasPart: pdf.free ? undefined : { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: pdf.viewerSelector },
     publisher: organizationRef,
   });
 }

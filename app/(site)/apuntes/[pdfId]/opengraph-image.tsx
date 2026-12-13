@@ -1,4 +1,4 @@
-import { findPublicPdf, parseId } from "@/lib/api/server"
+import { getPdf, parseId } from "@/lib/api/server"
 import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/seo/og-image"
 import { getSubjectTheme } from "@/lib/subject-theme"
 
@@ -9,8 +9,8 @@ export const contentType = OG_CONTENT_TYPE
 export default async function Image({ params }: { params: Promise<{ pdfId: string }> }) {
   const id = parseId((await params).pdfId)
   return ogImage(async () => {
-    const pdf = id == null ? null : await findPublicPdf(id)
-    // La página responde 200 con cualquier id numérico (#396): sin PDF en el listado, tarjeta genérica.
+    const pdf = id == null ? null : await getPdf(id)
+    // Sin PDF (id inexistente), tarjeta genérica.
     if (!pdf) return { kind: "Apuntes", title: "Apuntes universitarios en PDF", subtitle: "Universidad de Oviedo" }
     // Los PDFs se llaman «Tema I», «Completos»…: lo que identifica los apuntes es la asignatura.
     const subjectName = pdf.subject?.name

@@ -2,7 +2,7 @@
 
 import { BookOpen, EyeIcon, Lock, ThumbsUp } from "lucide-react";
 import { ResourceCard } from "@/components/resource-card";
-import { usePdfGate } from "@/hooks/use-pdf-gate";
+import { useAuth } from '@/contexts/auth-context';
 import { positiveRatio, ratingVotes } from "@/lib/pdf-rating";
 import { formatCompactCount } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ type PDFCardProps = {
 }
 
 function PDFCard({ title, href, date, description, subjectId, subjectName, subjectUnitName, authors, viewCount = 0, rating, actions }: PDFCardProps) {
-    const { isAuthenticated, onNavigate } = usePdfGate(href);
+    const { isAuthenticated } = useAuth();
 
     const likePercent = positiveRatio(rating);
     const ratingLabel = likePercent === null
@@ -37,7 +37,6 @@ function PDFCard({ title, href, date, description, subjectId, subjectName, subje
     return (
         <ResourceCard
             href={href}
-            onNavigate={onNavigate}
             kind="pdf"
             title={title}
             subjectId={subjectId}
@@ -54,7 +53,7 @@ function PDFCard({ title, href, date, description, subjectId, subjectName, subje
                 ) : (
                     <>
                         <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span className="font-medium">Inicia sesión para leer</span>
+                        <span className="font-medium">Ver vista previa</span>
                     </>
                 )
             }

@@ -5,7 +5,7 @@ import { Lock, ThumbsUp } from "lucide-react"
 import { ContentRow } from "@/components/content-row"
 import { Button } from "@/components/ui/button"
 import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
-import { usePdfGate } from "@/hooks/use-pdf-gate"
+import { useAuth } from "@/contexts/auth-context"
 import type { QuizStatus } from "@/hooks/api/use-quizzes"
 import type { QuizDto } from "@/lib/api/quizzes"
 import { formatPdfAuthors, type DisplayPdf } from "@/lib/content/types"
@@ -25,12 +25,11 @@ const FILTERS: { value: QuizFilter; label: string }[] = [
 
 function PdfRow({ pdf, actions }: { pdf: DisplayPdf; actions?: React.ReactNode }) {
   const href = `/apuntes/${pdf.id}`
-  const { isAuthenticated, onNavigate } = usePdfGate(href)
+  const { isAuthenticated } = useAuth()
   const likePercent = positiveRatio(pdf.rating)
   return (
     <ContentRow
       href={href}
-      onNavigate={onNavigate}
       kind="pdf"
       title={pdf.title}
       subjectId={pdf.subjectId}
@@ -38,9 +37,9 @@ function PdfRow({ pdf, actions }: { pdf: DisplayPdf; actions?: React.ReactNode }
       actions={actions}
       trailing={
         !isAuthenticated ? (
-          <span className="inline-flex items-center text-muted-foreground" title="Inicia sesión para leer">
+          <span className="inline-flex items-center text-muted-foreground" title="Vista previa: inicia sesión para leerlo entero">
             <Lock className="size-3.5" aria-hidden="true" />
-            <span className="sr-only">Inicia sesión para leer</span>
+            <span className="sr-only">Vista previa: inicia sesión para leerlo entero</span>
           </span>
         ) : likePercent !== null ? (
           <span

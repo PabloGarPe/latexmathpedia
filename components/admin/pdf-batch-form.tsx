@@ -24,6 +24,14 @@ import { SheetFooter } from "@/components/ui/sheet"
 import { useToast } from "@/hooks/use-toast"
 import { useCreatePdf } from "@/hooks/api/use-pdfs"
 import { pdfMutationErrorMessage } from "@/lib/api/pdfs"
+import { PdfVisibilityFields } from "@/components/admin/pdf-visibility-fields"
+import {
+  ACCESS_LEVELS,
+  DEFAULT_PREVIEW_PAGES,
+  previewPagesSchema,
+  summarySchema,
+} from "@/lib/pdf-access"
+import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 
 const itemSchema = z.object({
@@ -34,6 +42,7 @@ const itemSchema = z.object({
   description: z.string().optional(),
   subjectUnitId: z.number().nullable(),
   authors: ownAuthorsSchema,
+  summary: summarySchema,
 })
 
 const batchSchema = z
@@ -41,6 +50,8 @@ const batchSchema = z
     subjectId: z.number().nullable(),
     subjectUnitId: z.number().nullable(),
     authors: authorsSchema,
+    accessLevel: z.enum(ACCESS_LEVELS),
+    previewPages: previewPagesSchema,
     items: z.array(itemSchema).min(1, "Añade al menos un PDF"),
   })
   .refine((data) => data.subjectId != null, {
@@ -157,6 +168,8 @@ export function PdfBatchForm({
       subjectId: initialSubjectId,
       subjectUnitId: initialSubjectUnitId,
       authors: emptyAuthors,
+      accessLevel: "REGISTERED",
+      previewPages: DEFAULT_PREVIEW_PAGES,
       items: [],
     },
   })
@@ -165,6 +178,7 @@ export function PdfBatchForm({
   const subjectId = useWatch({ control, name: "subjectId" })
   const subjectUnitId = useWatch({ control, name: "subjectUnitId" })
   const items = useWatch({ control, name: "items" })
+  const accessLevel = useWatch({ control, name: "accessLevel" })
 
   const setUpload = (key: string, state: UploadState) =>
     setUploads((prev) => ({ ...prev, [key]: state }))
@@ -187,6 +201,7 @@ export function PdfBatchForm({
         description: "",
         subjectUnitId: currentUnit,
         authors: [],
+        summary: "",
       })),
     )
   }
@@ -206,6 +221,9 @@ export function PdfBatchForm({
             subjectId: values.subjectId as number,
             subjectUnitId: item.subjectUnitId,
             authorEmails: toAuthorEmails(item.authors.length > 0 ? item.authors : values.authors),
+            accessLevel: values.accessLevel,
+            previewPages: values.previewPages,
+            summary: item.summary || undefined,
           },
           file: item.file,
           onProgress: (fraction) =>
@@ -263,6 +281,13 @@ export function PdfBatchForm({
             El tema se aplica a todos los ficheros de la lista; después puedes cambiarlo en cada uno.
           </p>
           <AuthorEmailsField control={control} errors={errors.authors} idPrefix="batch" />
+          <PdfVisibilityFields
+            idPrefix="batch"
+            accessLevel={accessLevel}
+            onAccessLevelChange={(level) => setValue("accessLevel", level)}
+            previewPagesProps={register("previewPages", { valueAsNumber: true })}
+            previewPagesError={errors.previewPages?.message}
+          />
         </section>
 
         <Separator />
@@ -331,6 +356,14 @@ export function PdfBatchForm({
                       </Label>
                       <Input id={`item-${field.id}-desc`} {...register(`items.${index}.description`)} />
                     </div>
+                  </div>
+
+                  <div className="grid gap-1.5">
+                    <Label htmlFor={`item-${field.id}-summary`} className="text-xs font-normal text-muted-foreground">
+                      Resumen público (opcional)
+                    </Label>
+                    <Textarea id={`item-${field.id}-summary`} rows={2} {...register(`items.${index}.summary`)} />
+                    {itemErrors?.summary && <p className="text-sm text-destructive">{itemErrors.summary.message}</p>}
                   </div>
 
                   {ownAuthors.length > 0 || customAuthors[field.key] ? (
