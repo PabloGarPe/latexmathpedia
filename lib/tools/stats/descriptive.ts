@@ -67,3 +67,53 @@ export function describe(data: number[]): Descriptive | null {
     coefficientOfVariation: mean === 0 ? null : populationSd / Math.abs(mean),
   }
 }
+
+export type Bin = { from: number; to: number; count: number }
+
+export const MAX_BINS = 50
+
+// Número de clases de la regla de Sturges.
+export const sturges = (n: number) => Math.ceil(Math.log2(Math.max(1, n))) + 1
+
+// Clases de igual anchura entre el mínimo y el máximo: [from, to), y la última también incluye el máximo.
+export function histogram(data: number[], classes = sturges(data.length)): Bin[] {
+  if (data.length === 0) return []
+  const min = Math.min(...data)
+  const max = Math.max(...data)
+  if (min === max) return [{ from: min - 0.5, to: max + 0.5, count: data.length }]
+  const k = Math.min(MAX_BINS, Math.max(1, Math.trunc(classes)))
+  const width = (max - min) / k
+  const edge = (i: number) => (i === k ? max : min + i * width)
+  const bins = Array.from({ length: k }, (_, i) => ({ from: edge(i), to: edge(i + 1), count: 0 }))
+  for (const value of data) {
+    let index = Math.min(k - 1, Math.floor((value - min) / width))
+    // El redondeo puede dejar un dato que cae justo en un borde en la clase de al lado.
+    if (value < bins[index].from) index--
+    else if (index < k - 1 && value >= bins[index].to) index++
+    bins[index].count++
+  }
+  return bins
+}
+
+// Diagrama de caja: los bigotes llegan al dato más extremo dentro de 1,5·RIC; lo de fuera son atípicos.
+export function boxPlot(data: number[]) {
+  const sorted = [...data].sort((a, b) => a - b)
+  const q1 = percentile(sorted, 0.25)
+  const median = percentile(sorted, 0.5)
+  const q3 = percentile(sorted, 0.75)
+  const lowerFence = q1 - 1.5 * (q3 - q1)
+  const upperFence = q3 + 1.5 * (q3 - q1)
+  const inside = sorted.filter((value) => value >= lowerFence && value <= upperFence)
+  return {
+    q1,
+    median,
+    q3,
+    lowerFence,
+    upperFence,
+    low: Math.min(q1, inside[0]),
+    high: Math.max(q3, inside[inside.length - 1]),
+    min: sorted[0],
+    max: sorted[sorted.length - 1],
+    outliers: sorted.filter((value) => value < lowerFence || value > upperFence),
+  }
+}

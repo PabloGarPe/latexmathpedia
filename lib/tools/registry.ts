@@ -1,18 +1,30 @@
+import { approximationContent } from "./content/approximation.ts"
 import { automataContent } from "./content/automata.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
+import { exponentialContent } from "./content/exponential.ts"
+import { fisherContent } from "./content/fisher.ts"
+import { geometricContent } from "./content/geometric.ts"
+import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
+import { hypergeometricContent } from "./content/hypergeometric.ts"
+import { independenceContent } from "./content/independence.ts"
 import { latexContent } from "./content/latex.ts"
 import { meanIntervalContent } from "./content/mean-interval.ts"
 import { meanTestContent } from "./content/mean-test.ts"
+import { negativeBinomialContent } from "./content/negative-binomial.ts"
 import { normalContent } from "./content/normal.ts"
 import { poissonContent } from "./content/poisson.ts"
 import { proportionIntervalContent } from "./content/proportion-interval.ts"
+import { proportionTestContent } from "./content/proportion-test.ts"
+import { regressionContent } from "./content/regression.ts"
 import { rootsContent } from "./content/roots.ts"
 import { sampleSizeContent } from "./content/sample-size.ts"
 import { studentContent } from "./content/student.ts"
 import { twoMeansContent } from "./content/two-means.ts"
+import { uniformContent } from "./content/uniform.ts"
 import { varianceIntervalContent } from "./content/variance-interval.ts"
+import { varianceTestContent } from "./content/variance-test.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -36,6 +48,18 @@ export const TOOL_SLUGS = [
   "intervalo-confianza-varianza",
   "comparacion-dos-medias",
   "tamano-de-muestra",
+  "distribucion-geometrica",
+  "distribucion-binomial-negativa",
+  "distribucion-hipergeometrica",
+  "distribucion-exponencial",
+  "distribucion-uniforme",
+  "distribucion-f-fisher",
+  "aproximaciones-binomial",
+  "contraste-hipotesis-proporcion",
+  "contraste-hipotesis-varianza",
+  "contraste-bondad-de-ajuste",
+  "contraste-independencia",
+  "regresion-lineal",
   "raices-de-ecuaciones",
   "simulador-automatas-finitos",
   "editor-latex",
@@ -225,6 +249,150 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["tamaño de muestra", "tamaño muestral", "margen de error", "encuesta", "población finita", "nivel de confianza", "muestreo", "inferencia"],
     updated: "2026-12-14",
     sections: sampleSizeContent,
+  },
+  {
+    slug: "distribucion-geometrica",
+    title: "Calculadora de la distribución geométrica",
+    description:
+      "Calcula probabilidades de la distribución geométrica contando ensayos o fracasos: P(X=k), acumuladas y rangos, con media, varianza, gráfico y pasos.",
+    summary: "Probabilidad del primer éxito en el ensayo k, acumuladas y rangos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["geométrica", "primer éxito", "bernoulli", "distribución discreta", "sin memoria", "probabilidad"],
+    updated: "2026-12-13",
+    sections: geometricContent,
+  },
+  {
+    slug: "distribucion-binomial-negativa",
+    title: "Calculadora de la distribución binomial negativa",
+    description:
+      "Calcula probabilidades de la binomial negativa (Pascal): cuántos ensayos o fracasos hasta el r-ésimo éxito, con acumuladas, tabla, gráfico y los pasos.",
+    summary: "Cuántos ensayos o fracasos hasta el r-ésimo éxito, con acumuladas y rangos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["binomial negativa", "pascal", "r éxitos", "distribución discreta", "probabilidad"],
+    updated: "2026-12-13",
+    sections: negativeBinomialContent,
+  },
+  {
+    slug: "distribucion-hipergeometrica",
+    title: "Calculadora de la distribución hipergeométrica",
+    description:
+      "Calcula probabilidades de la distribución hipergeométrica (muestreo sin reemplazamiento): P(X=k), acumuladas y rangos, con gráfico, tabla y los pasos.",
+    summary: "Muestreo sin reemplazamiento: éxitos en n extracciones de una población de N.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["hipergeométrica", "sin reemplazamiento", "urna", "cartas", "lote", "distribución discreta"],
+    updated: "2026-12-13",
+    sections: hypergeometricContent,
+  },
+  {
+    slug: "distribucion-exponencial",
+    title: "Calculadora de la distribución exponencial",
+    description:
+      "Calcula probabilidades y cuantiles de la distribución exponencial de tasa λ: P(X≤x), P(X≥x) y entre dos valores, con la densidad dibujada y los pasos.",
+    summary: "Tiempos de espera: probabilidades y cuantiles de una exponencial de tasa λ.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["exponencial", "tiempo de espera", "tiempo de vida", "lambda", "distribución continua", "sin memoria"],
+    updated: "2026-12-13",
+    sections: exponentialContent,
+  },
+  {
+    slug: "distribucion-uniforme",
+    title: "Calculadora de la distribución uniforme continua",
+    description:
+      "Calcula probabilidades y cuantiles de la distribución uniforme continua en un intervalo: P(X≤x), entre dos valores, media, varianza, gráfico y pasos.",
+    summary: "Probabilidades y cuantiles de una uniforme continua entre α y β.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["uniforme", "rectangular", "distribución continua", "intervalo", "probabilidad"],
+    updated: "2026-12-13",
+    sections: uniformContent,
+  },
+  {
+    slug: "distribucion-f-fisher",
+    title: "Calculadora de la distribución F de Fisher-Snedecor",
+    description:
+      "Calcula probabilidades y valores críticos de la F de Fisher-Snedecor con ν₁ y ν₂ grados de libertad: las dos colas, la curva sombreada y los pasos.",
+    summary: "Probabilidades y valores críticos de la F con ν₁ y ν₂ grados de libertad, sin tablas.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["f de fisher", "snedecor", "anova", "cociente de varianzas", "valor crítico", "tabla f"],
+    updated: "2026-12-13",
+    sections: fisherContent,
+  },
+  {
+    slug: "aproximaciones-binomial",
+    title: "Aproximaciones de la binomial por la normal y la Poisson",
+    description:
+      "Compara la binomial exacta con la aproximación normal, con y sin corrección por continuidad, y con la de Poisson: errores, condiciones, gráfico y pasos.",
+    summary: "Binomial exacta frente a normal (con corrección por continuidad) y Poisson.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["aproximación normal", "corrección por continuidad", "teorema de moivre", "poisson", "binomial"],
+    updated: "2026-12-13",
+    sections: approximationContent,
+  },
+  {
+    slug: "contraste-hipotesis-proporcion",
+    title: "Contraste de hipótesis para proporciones",
+    description:
+      "Contraste de hipótesis para una proporción o para la diferencia de dos: estadístico z, p-valor, región de rechazo dibujada, decisión y pasos.",
+    summary: "Contraste z de una proporción o de dos, con p-valor y región de rechazo.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["contraste de proporciones", "proporción", "p-valor", "test z", "pruebas a/b", "inferencia"],
+    updated: "2026-12-13",
+    sections: proportionTestContent,
+  },
+  {
+    slug: "contraste-hipotesis-varianza",
+    title: "Contraste de hipótesis para la varianza (χ²)",
+    description:
+      "Contraste de hipótesis para la varianza de una población normal con la χ²: estadístico, p-valor, valores críticos, región de rechazo, decisión y pasos.",
+    summary: "Contraste χ² de la varianza o la desviación típica de una población normal.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["contraste de la varianza", "desviación típica", "chi cuadrado", "ji cuadrado", "p-valor", "inferencia"],
+    updated: "2026-12-13",
+    sections: varianceTestContent,
+  },
+  {
+    slug: "contraste-bondad-de-ajuste",
+    title: "Contraste χ² de bondad de ajuste",
+    description:
+      "Contraste χ² de bondad de ajuste: pega las frecuencias observadas y las proporciones teóricas y obtén las esperadas, el p-valor y la decisión, con pasos.",
+    summary: "¿Encajan las frecuencias observadas con un modelo? Contraste χ² de Pearson.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["bondad de ajuste", "chi cuadrado", "ji cuadrado", "pearson", "frecuencias", "mendel"],
+    updated: "2026-12-13",
+    sections: goodnessOfFitContent,
+  },
+  {
+    slug: "contraste-independencia",
+    title: "Contraste χ² de independencia en tablas de contingencia",
+    description:
+      "Contraste χ² de independencia u homogeneidad en una tabla de contingencia: frecuencias esperadas, estadístico, p-valor, V de Cramér y decisión.",
+    summary: "¿Están relacionadas dos variables? Tabla de contingencia, χ² y V de Cramér.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["independencia", "homogeneidad", "tabla de contingencia", "chi cuadrado", "cramer", "asociación"],
+    updated: "2026-12-13",
+    sections: independenceContent,
+  },
+  {
+    slug: "regresion-lineal",
+    title: "Calculadora de regresión lineal simple",
+    description:
+      "Ajusta una recta por mínimos cuadrados: pendiente, ordenada, correlación r, R², contraste de la pendiente, predicciones, diagrama de dispersión y pasos.",
+    summary: "Recta de mínimos cuadrados, r, R² y diagrama de dispersión a partir de tus puntos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["regresión lineal", "mínimos cuadrados", "correlación", "r cuadrado", "recta de ajuste", "dispersión"],
+    updated: "2026-12-13",
+    sections: regressionContent,
   },
   {
     slug: "raices-de-ecuaciones",

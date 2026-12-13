@@ -20,6 +20,7 @@ const CHART_BARS = 160
 export function DiscreteResults({
   query,
   probability,
+  min = 0,
   max,
   mean,
   variance,
@@ -31,6 +32,8 @@ export function DiscreteResults({
 }: {
   query: DiscreteQuery
   probability: number
+  // Primer valor posible de la variable (1 o r al contar ensayos).
+  min?: number
   max: number
   mean: number
   variance: number
@@ -41,18 +44,21 @@ export function DiscreteResults({
   chartLabel: string
 }) {
   const sd = Math.sqrt(variance)
-  const [lo, hi] = queryRange(query, max)
+  const [first, hi] = queryRange(query, max)
+  const lo = Math.max(min, first)
   const focus = Number.isFinite(hi) ? (lo + hi) / 2 : lo
 
   const chart = useMemo(() => {
-    const [from, to] = discreteWindow({ max, mean, sd, focus: mean, limit: CHART_BARS })
+    const [start, to] = discreteWindow({ max, mean, sd, focus: mean, limit: CHART_BARS })
+    const from = Math.max(min, start)
     const bars = []
     for (let k = from; k <= to; k++) bars.push({ x: k, y: pmf(k), active: k >= lo && k <= hi })
     return bars
-  }, [max, mean, sd, pmf, lo, hi])
+  }, [min, max, mean, sd, pmf, lo, hi])
 
   const table = useMemo(() => {
-    const [from, to] = discreteWindow({ max, mean, sd, focus, limit: TABLE_ROWS })
+    const [start, to] = discreteWindow({ max, mean, sd, focus, limit: TABLE_ROWS })
+    const from = Math.max(min, start)
     const rows = []
     for (let k = from; k <= to; k++) {
       rows.push({
@@ -62,11 +68,11 @@ export function DiscreteResults({
       })
     }
     return { rows, from, to }
-  }, [max, mean, sd, focus, pmf, rangeProbability, lo, hi])
+  }, [min, max, mean, sd, focus, pmf, rangeProbability, lo, hi])
 
   const steps = useMemo(
-    () => discreteSteps({ query, probability, max, pmf, rangeProbability, general, substituted }),
-    [query, probability, max, pmf, rangeProbability, general, substituted],
+    () => discreteSteps({ query, probability, min, max, pmf, rangeProbability, general, substituted }),
+    [query, probability, min, max, pmf, rangeProbability, general, substituted],
   )
 
   return (
