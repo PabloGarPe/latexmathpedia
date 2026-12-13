@@ -6,7 +6,7 @@ import { ApuntesToolbar } from "./apuntes-client"
 import { ApuntesPagination } from "@/components/apuntes/apuntes-pagination"
 import { SubjectBlockView } from "@/components/apuntes/subject-block"
 import ContentCard from "@/components/content-card"
-import { PageContainer, PageHeader, PageIntro } from "@/components/page-shell"
+import { PageContainer, PageHeader } from "@/components/page-shell"
 import { JsonLd } from "@/components/seo/json-ld"
 import { Button } from "@/components/ui/button"
 import { getPublicDegrees, getPublicPdfs, getPublicQuizzes, getPublicSubjects } from "@/lib/api/server"
@@ -105,11 +105,14 @@ export default async function ApuntesPageRoute({ searchParams }: { searchParams:
   return (
     <PageContainer>
       <JsonLd data={breadcrumbJsonLd([{ name: "Apuntes", path: "/apuntes" }])} />
-      <PageHeader title="Apuntes" />
-      <PageIntro className="max-w-190 text-base">
-        {page.catalog.pdfs} apuntes en PDF de {page.catalog.subjects} asignaturas de Matemáticas e Informática de la Universidad de
-        Oviedo, ordenados por tema. La ficha de cada apunte es pública; para leerlo entero necesitas una cuenta gratuita.
-      </PageIntro>
+      <PageHeader
+        title="Apuntes"
+        intro="Apuntes en PDF de las asignaturas de Matemáticas e Informática de la Universidad de Oviedo, ordenados por tema. La ficha de cada apunte es pública; para leerlo entero necesitas una cuenta gratuita."
+        stats={[
+          { value: page.catalog.pdfs, one: "apunte", many: "apuntes" },
+          { value: page.catalog.subjects, one: "asignatura", many: "asignaturas" },
+        ]}
+      />
 
       <ApuntesToolbar query={query} degrees={degreeOptions} subjects={page.subjectOptions} />
 
