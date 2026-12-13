@@ -7,6 +7,9 @@ export { ApiError };
 export type QuizDto = components["schemas"]["QuizDto"];
 export type QuizForAttemptDto = components["schemas"]["QuizForAttemptDto"];
 export type QuestionForAttemptDto = components["schemas"]["QuestionForAttemptDto"];
+// Pregunta del repaso de fallos (#423): igual que la de un intento, más el cuestionario del que viene
+// (`quizId`, `quizName`), porque el repaso mezcla varios.
+export type ReviewQuestionDto = components["schemas"]["ReviewQuestionDto"];
 export type OptionForAttemptDto = components["schemas"]["OptionForAttemptDto"];
 export type SubmitQuizAttemptDto = components["schemas"]["SubmitQuizAttemptDto"];
 export type AttemptAnswerSubmissionDto = components["schemas"]["AttemptAnswerSubmissionDto"];

@@ -3,6 +3,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { RichText } from "@/components/rich-text"
 import type { AttemptQuestion } from "@/components/quizzes/attempt-form"
+import { QuestionOrigin } from "@/components/quizzes/question-origin"
 import type { AttemptAnswerResultDto } from "@/lib/api/quizzes"
 import { SCORE_TONE_TEXT, scoreTone } from "@/lib/quiz-score"
 import { cn } from "@/lib/utils"
@@ -41,9 +42,12 @@ export function AttemptReview({
                 <CircleX className="h-5 w-5 text-destructive mt-0.5 shrink-0" />
               )}
               {/* No es un CardTitle (<h3>): el enunciado puede traer párrafos, listas o fórmulas en bloque. */}
-              <div role="heading" aria-level={3} className="flex min-w-0 flex-1 items-start gap-1.5 text-base font-medium leading-snug">
-                <span className="shrink-0">{index + 1}.</span>
-                <RichText variant="full" content={question.text ?? ""} className="min-w-0 flex-1" />
+              <div className="min-w-0 flex-1">
+                <QuestionOrigin question={question} />
+                <div role="heading" aria-level={3} className="flex items-start gap-1.5 text-base font-medium leading-snug">
+                  <span className="shrink-0">{index + 1}.</span>
+                  <RichText variant="full" content={question.text ?? ""} className="min-w-0 flex-1" />
+                </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">

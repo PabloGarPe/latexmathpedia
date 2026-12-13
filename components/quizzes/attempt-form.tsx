@@ -12,10 +12,12 @@ import { QuestionNavigator } from "@/components/quizzes/question-navigator"
 import { Progress } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
-import type { QuestionForAttemptDto } from "@/lib/api/quizzes"
+import { QuestionOrigin } from "@/components/quizzes/question-origin"
+import type { ReviewQuestionDto } from "@/lib/api/quizzes"
 import { cn } from "@/lib/utils"
 
-export type AttemptQuestion = QuestionForAttemptDto
+// Una pregunta de un intento; la del repaso de fallos trae además el cuestionario de origen (#423).
+export type AttemptQuestion = ReviewQuestionDto
 
 export type AttemptFormProps = {
   title: string
@@ -171,8 +173,11 @@ export function AttemptForm({ title, meta, questions, answers, onAnswer, onSubmi
                     {index + 1}
                   </span>
                   {/* No es un CardTitle (<h3>): el enunciado puede traer párrafos, listas o fórmulas en bloque. */}
-                  <div role="heading" aria-level={3} className="min-w-0 flex-1 pt-0.5 text-base font-medium leading-snug">
-                    <RichText variant="full" content={question.text ?? ""} />
+                  <div className="min-w-0 flex-1">
+                    <QuestionOrigin question={question} />
+                    <div role="heading" aria-level={3} className="pt-0.5 text-base font-medium leading-snug">
+                      <RichText variant="full" content={question.text ?? ""} />
+                    </div>
                   </div>
                   {questionId != null && (
                     <Button
