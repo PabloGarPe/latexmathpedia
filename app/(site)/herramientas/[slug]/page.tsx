@@ -44,7 +44,11 @@ export default async function Page({ params, searchParams }: Props) {
   const subjectNames = new Map(subjects.map((subject) => [subject.id, subject.name]))
   const linkedSubjects = tool.subjectIds.filter((id) => subjectNames.has(id))
   const names = linkedSubjects.map((id) => String(subjectNames.get(id)))
-  const otherTools = TOOLS.filter((other) => other.slug !== tool.slug && other.subjectIds.some((id) => tool.subjectIds.includes(id)))
+  // Las de la misma asignatura; las utilidades generales (sin asignatura) se enlazan entre sí.
+  const otherTools = TOOLS.filter(
+    (other) =>
+      other.slug !== tool.slug && (tool.subjectIds.length === 0 ? other.subjectIds.length === 0 : other.subjectIds.some((id) => tool.subjectIds.includes(id))),
+  )
 
   return (
     <PageContainer className="space-y-10">
