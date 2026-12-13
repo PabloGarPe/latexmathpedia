@@ -83,6 +83,16 @@ export async function getPdfContent(pdfId: number) {
   return data;
 }
 
+// Primeras páginas del PDF, sin sesión (404 si no tiene vista previa).
+export async function getPdfPreview(pdfId: number) {
+  const { data, response } = await apiClient.GET("/public/pdf/{pdfId}/preview", {
+    params: { path: { pdfId } },
+    parseAs: "arrayBuffer",
+  });
+  if (!response.ok || data === undefined) throw new ApiError(response.status, "No se pudo cargar la vista previa");
+  return data as ArrayBuffer;
+}
+
 // Valoración del PDF y mi voto (requiere JWT). Si todavía no se ha pedido el binario con
 // getPdfContent llega con cannotVoteReason NOT_VIEWED: es esa petición la que registra la vista.
 export async function getPdfRating(pdfId: number) {

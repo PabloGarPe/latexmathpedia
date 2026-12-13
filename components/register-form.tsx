@@ -1,13 +1,14 @@
 "use client"
 
-import { cn } from "@/lib/utils"
+import { cn, isInternalPath } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { FaGoogle } from "react-icons/fa";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LoaderIcon } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
+import { loginHref } from "@/lib/auth-links";
 
 export function RegisterForm({
   className,
@@ -16,6 +17,14 @@ export function RegisterForm({
   const [isLoading, setIsLoading] = useState(false);
   const { register, login } = useAuth();
   const toast = useToast();
+  // `?redirect=` (p. ej. desde la ficha de un PDF): a dónde volver tras registrarse. Se lee tras
+  // montar para no necesitar useSearchParams (y su Suspense).
+  const [redirectTo, setRedirectTo] = useState<string>();
+
+  useEffect(() => {
+    const redirect = new URLSearchParams(window.location.search).get("redirect");
+    if (isInternalPath(redirect)) setRedirectTo(redirect);
+  }, []);
 
   const run = async (action: () => Promise<void>) => {
     setIsLoading(true);
@@ -40,7 +49,7 @@ export function RegisterForm({
         <Button
           className="w-full cursor-pointer"
           disabled={isLoading}
-          onClick={() => run(() => register())}
+          onClick={() => run(() => register({ redirectTo }))}
         >
           {isLoading ? (
             <>
@@ -58,7 +67,7 @@ export function RegisterForm({
           variant="outline"
           className="w-full cursor-pointer"
           disabled={isLoading}
-          onClick={() => run(() => login({ idpHint: "google" }))}
+          onClick={() => run(() => login({ idpHint: "google", redirectTo }))}
         >
           <FaGoogle />
           Inicia sesión con Google
@@ -66,7 +75,7 @@ export function RegisterForm({
       </div>
       <div className="text-center text-sm">
         ¿Ya tienes una cuenta?{" "}
-        <Link href="/auth/login" className="underline underline-offset-4">
+        <Link href={redirectTo ? loginHref(redirectTo) : "/auth/login"} className="underline underline-offset-4">
           Inicia sesión
         </Link>
       </div>
