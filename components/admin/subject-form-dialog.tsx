@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { KeywordsField } from "@/components/ui/keywords-field"
 import { Textarea } from "@/components/ui/textarea"
 import { useDegrees } from "@/hooks/api/use-degrees"
 import { useCreateSubject, useUpdateSubject } from "@/hooks/api/use-subjects"
@@ -25,6 +26,7 @@ import { useToast } from "@/hooks/use-toast"
 import type { DegreeDto } from "@/lib/api/degrees"
 import { ApiError } from "@/lib/api/errors"
 import type { SubjectDetailDto, SubjectDto } from "@/lib/api/subjects"
+import { cleanKeywords } from "@/lib/keywords"
 import {
   degreeYears,
   formatDegree,
@@ -53,6 +55,7 @@ function buildSchema(degrees: DegreeDto[] | undefined, withPlacements: boolean) 
     .object({
       name: z.string().trim().min(1, "El nombre es obligatorio"),
       description: z.string(),
+      keywords: z.array(z.string()),
       placements: z.array(placementSchema),
     })
     .superRefine((data, ctx) => {
@@ -89,6 +92,7 @@ function buildSchema(degrees: DegreeDto[] | undefined, withPlacements: boolean) 
 type Values = {
   name: string
   description: string
+  keywords: string[]
   placements: PlacementValues[]
 }
 
@@ -131,6 +135,7 @@ function SubjectForm({
     defaultValues: {
       name: subject?.name ?? "",
       description: subject?.description ?? "",
+      keywords: subject?.keywords ?? [],
       placements: (existingPlacements ?? []).flatMap((placement) =>
         placement.degreeId != null && placement.year != null
           ? [
@@ -158,6 +163,8 @@ function SubjectForm({
     const body = {
       name: values.name,
       description: values.description.trim() || undefined,
+      // Siempre la lista completa: en el update, una lista reemplaza las actuales (y [] las borra).
+      keywords: cleanKeywords(values.keywords),
       ...(withPlacements
         ? {
             placements: values.placements.map((placement) => ({
@@ -197,6 +204,18 @@ function SubjectForm({
         <Label htmlFor="subject-description">Descripción (opcional)</Label>
         <Textarea id="subject-description" rows={3} className="resize-none" {...register("description")} />
       </div>
+
+      <Controller
+        control={control}
+        name="keywords"
+        render={({ field }) => (
+          <KeywordsField
+            value={field.value}
+            onChange={field.onChange}
+            hint="Abreviaturas (PyE), variantes del nombre (Cálculo 1) y profesores. Los apuntes y cuestionarios de la asignatura también salen con ellas."
+          />
+        )}
+      />
 
       <div className="grid gap-3">
         <div className="grid gap-1">

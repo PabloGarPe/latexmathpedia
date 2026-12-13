@@ -31,6 +31,9 @@ import {
   summarySchema,
 } from "@/lib/pdf-access"
 import { Textarea } from "@/components/ui/textarea"
+import { KeywordsField } from "@/components/ui/keywords-field"
+import { cleanKeywords } from "@/lib/keywords"
+import { Controller } from "react-hook-form"
 
 const updatePdfSchema = z
   .object({
@@ -44,6 +47,7 @@ const updatePdfSchema = z
     accessLevel: z.enum(ACCESS_LEVELS),
     previewPages: previewPagesSchema,
     summary: summarySchema,
+    keywords: z.array(z.string()),
   })
   .refine((data) => data.subjectId != null, {
     message: "Selecciona una asignatura",
@@ -86,6 +90,7 @@ export function PdfEditForm({
       accessLevel: pdf.accessLevel ?? "REGISTERED",
       previewPages: pdf.previewPages ?? DEFAULT_PREVIEW_PAGES,
       summary: pdf.summary ?? "",
+      keywords: pdf.keywords ?? [],
     },
   })
 
@@ -114,6 +119,8 @@ export function PdfEditForm({
           previewPages: values.previewPages,
           // Vacío borra el resumen.
           summary: values.summary,
+          // La lista completa: en el update, una lista reemplaza las actuales.
+          keywords: cleanKeywords(values.keywords),
         },
         file,
         onProgress: (fraction) => setProgress(Math.round(fraction * 100)),
@@ -166,6 +173,18 @@ export function PdfEditForm({
             </p>
           )}
         </div>
+
+        <Controller
+          control={control}
+          name="keywords"
+          render={({ field }) => (
+            <KeywordsField
+              value={field.value}
+              onChange={field.onChange}
+              hint="Casos puntuales: «parcial 2023», «examen resuelto», «Fourier». Hereda las de su asignatura."
+            />
+          )}
+        />
 
         <PdfVisibilityFields
           idPrefix="edit-pdf"

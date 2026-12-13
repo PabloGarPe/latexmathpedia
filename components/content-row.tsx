@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { Check, ChevronRight } from "lucide-react"
+import { AdminKeywordChips } from "@/components/admin/keyword-chips"
 import { ResourceSheet, type ResourceKind } from "@/components/resource-sheet"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
@@ -24,6 +25,8 @@ type ContentRowProps = {
   note?: React.ReactNode
   // Detrás, antes del chevron: la nota de un test, el % de 👍, el candado…
   trailing?: React.ReactNode
+  // Palabras clave del buscador (#365): solo las pinta el modo edición, una línea bajo lo demás.
+  keywords?: string[]
   // Controles del admin (modo edición): a la derecha, fuera del enlace.
   actions?: React.ReactNode
   // Test oculto (solo lo ve el admin): atenuado y con «Oculto» en la línea de meta.
@@ -46,6 +49,7 @@ export function ContentRow({
   meta,
   note,
   trailing,
+  keywords,
   actions,
   hidden,
   highlighted,
@@ -91,6 +95,7 @@ export function ContentRow({
           </span>
         )}
         {note && <span className="truncate text-[12.5px] text-muted-foreground">{note}</span>}
+        <AdminKeywordChips keywords={keywords} />
       </div>
       {trailing && <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold tabular-nums">{trailing}</span>}
       {actions && <div className="relative z-10 shrink-0">{actions}</div>}

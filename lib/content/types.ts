@@ -23,6 +23,8 @@ export type DisplayPdf = {
   viewCount: number;
   // Resumen público de votos. `score` es solo para ordenar (ver lib/pdf-rating.ts).
   rating: { likeCount: number; dislikeCount: number; score: number };
+  // Palabras clave del buscador (#365): solo las enseña el modo edición del admin.
+  keywords?: string[];
 };
 
 // Unión discriminada que homogeneiza los tres tipos de recurso que hoy mezcla el feed
@@ -48,6 +50,7 @@ export function toDisplayPdf(pdf: components["schemas"]["PDFDto"], fallbackId: n
     subjectUnitName: pdf.subjectUnit?.name,
     authors: pdf.authors ?? [],
     viewCount: pdf.viewCount ?? 0,
+    keywords: pdf.keywords,
     rating: {
       likeCount: pdf.rating?.likeCount ?? 0,
       dislikeCount: pdf.rating?.dislikeCount ?? 0,

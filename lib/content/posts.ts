@@ -14,6 +14,8 @@ export type BlogPostMeta = {
   updated?: string;
   estimatedReadTime: string;
   tags: string[];
+  // Palabras clave solo para el buscador (frontmatter `keywords`, #365): abreviaturas, variantes… No se pintan.
+  keywords: string[];
   // Nombre exacto de la asignatura del catálogo (frontmatter `subject`); sin él, post general.
   subject?: string;
   // Serie a la que pertenece (frontmatter `series`, `seriesTitle` y `part`, que ordena las partes).
@@ -51,6 +53,7 @@ function readAllBlogPosts(): BlogPostMeta[] {
       ...(typeof data.updated === "string" && { updated: data.updated }),
       estimatedReadTime,
       tags: (data.tags as string[]) || [],
+      keywords: Array.isArray(data.keywords) ? data.keywords.filter((keyword): keyword is string => typeof keyword === "string") : [],
       ...(typeof data.subject === "string" && { subject: data.subject }),
       ...(typeof data.series === "string" && {
         series: {
