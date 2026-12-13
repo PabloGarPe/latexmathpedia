@@ -19,7 +19,8 @@ Frontend de Mathtexpedia (repositorio de apuntes universitarios de la UniOvi: PD
 ## Estado de la migración
 La migración al backend nuevo (Subjects/Units, PDFs, Quizzes, perfil, Keycloak) está
 **completa**, incluidos los PDFs servidos desde S3: el catálogo (`GET /public/pdf/no-link`)
-solo trae metadatos y el binario se pide autenticado a `GET /pdf/{pdfId}`, que se pinta en
+solo trae metadatos y el binario se pide a `GET /public/pdf/{pdfId}/content` (JWT opcional: se
+exige según el `accessLevel` del PDF; un `PREMIUM` sin plan da 403 `PLAN_REQUIRED`), que se pinta en
 `<canvas>` con pdf.js en `/apuntes/[pdfId]` (`components/pdf-viewer.tsx`). El visor
 no ofrece descarga ni impresión; es disuasorio, no DRM (los bytes llegan al navegador).
 

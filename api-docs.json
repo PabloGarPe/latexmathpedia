@@ -43,18 +43,13 @@
       "description": "Consulta de cuestionarios sin necesidad de autenticación"
     },
     {
-      "name": "Perfil",
-      "description": "Perfil de usuario autenticado. Requiere JWT, no requiere rol ADMIN"
-    },
-    {
       "name": "Option",
       "description": "Gestión de opciones de preguntas; crear/borrar/actualizar requiere rol ADMIN"
     },
     {
       "name": "PDFs",
-      "description": "Gestión de PDFs (consulta requiere estar autenticado; crear/borrar/actualizar requiere rol ADMIN)"
+      "description": "Gestión de PDFs (el contenido se obtiene en GET /public/pdf/{pdfId}/content; crear/borrar/actualizar requiere rol ADMIN)"
     },
-    { "name": "Perfil", "description": "Datos del usuario autenticado" },
     {
       "name": "Moderación de comentarios",
       "description": "Cola de revisión de comentarios. Requiere JWT con rol ADMIN. Para borrar se usa DELETE /comments/{commentId}"
@@ -67,6 +62,11 @@
       "name": "Mail",
       "description": "Envío de correos en nombre del usuario autenticado"
     },
+    {
+      "name": "Perfil",
+      "description": "Perfil de usuario autenticado. Requiere JWT, no requiere rol ADMIN"
+    },
+    { "name": "Perfil", "description": "Datos del usuario autenticado" },
     {
       "name": "Perfil",
       "description": "Fotos de perfil de los usuarios. Requiere JWT, no requiere rol ADMIN"
@@ -408,7 +408,7 @@
       "put": {
         "tags": ["Valoraciones de PDFs"],
         "summary": "Voto un PDF o cambio mi voto",
-        "description": "Idempotente: votar de nuevo sustituye el voto anterior. Solo puede votar quien haya abierto el PDF (GET /pdf/{pdfId}) al menos una vez y no sea su autor. Devuelve la valoración recalculada",
+        "description": "Idempotente: votar de nuevo sustituye el voto anterior. Solo puede votar quien haya abierto el PDF (GET /public/pdf/{pdfId}/content con JWT) al menos una vez y no sea su autor. Devuelve la valoración recalculada",
         "operationId": "rate",
         "parameters": [
           {
@@ -3144,6 +3144,117 @@
         }
       }
     },
+    "/public/pdf/{pdfId}": {
+      "get": {
+        "tags": ["PDFs públicos"],
+        "summary": "Ficha pública de un PDF",
+        "description": "Metadatos, resumen, índice, número de páginas y nivel de acceso. Sin el contenido",
+        "operationId": "getPDF",
+        "parameters": [
+          {
+            "name": "pdfId",
+            "in": "path",
+            "description": "Id del PDF",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ficha del PDF",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/PDFDto" } }
+            }
+          },
+          "404": {
+            "description": "No existe ningún PDF con ese id",
+            "content": {
+              "*/*": { "schema": { "$ref": "#/components/schemas/PDFDto" } }
+            }
+          }
+        }
+      }
+    },
+    "/public/pdf/{pdfId}/preview": {
+      "get": {
+        "tags": ["PDFs públicos"],
+        "summary": "Vista previa de un PDF",
+        "description": "PDF con las primeras 'previewPages' páginas (nunca el documento entero), sin autenticación. Cacheable un día; el ETag cambia al regenerarse",
+        "operationId": "getPreview",
+        "parameters": [
+          {
+            "name": "pdfId",
+            "in": "path",
+            "description": "Id del PDF",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contenido de la vista previa",
+            "content": {
+              "*/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "304": {
+            "description": "No ha cambiado respecto al ETag de 'If-None-Match'",
+            "content": {
+              "*/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "404": {
+            "description": "No existe el PDF o no tiene vista previa",
+            "content": {
+              "*/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          }
+        }
+      }
+    },
+    "/public/pdf/{pdfId}/content": {
+      "get": {
+        "tags": ["PDFs públicos"],
+        "summary": "Obtiene el contenido del PDF para visualizarlo",
+        "description": "Devuelve el binario (application/pdf) servido desde el back, pensado para renderizarlo con pdf.js. Nunca se expone la URL de S3. El JWT es opcional y se exige según el 'accessLevel' del PDF: PUBLIC no lo requiere, REGISTERED sí, y PREMIUM requiere además un plan (todavía no existen: solo pasan administradores y autores). Las aperturas sin JWT no cuentan como vistas",
+        "operationId": "getContent",
+        "parameters": [
+          {
+            "name": "pdfId",
+            "in": "path",
+            "description": "Id del PDF",
+            "required": true,
+            "schema": { "type": "integer", "format": "int64" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Contenido del PDF",
+            "content": {
+              "*/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "401": {
+            "description": "El PDF no es PUBLIC y no hay token, o el token no es válido",
+            "content": {
+              "*/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "403": {
+            "description": "El PDF es PREMIUM y el usuario no tiene plan (cuerpo con 'code': PLAN_REQUIRED)",
+            "content": {
+              "*/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          },
+          "404": {
+            "description": "No existe ningún PDF con ese id",
+            "content": {
+              "*/*": { "schema": { "type": "string", "format": "binary" } }
+            }
+          }
+        }
+      }
+    },
     "/public/pdf/{pdfId}/comments": {
       "get": {
         "tags": ["Comentarios públicos"],
@@ -3287,7 +3398,7 @@
       "get": {
         "tags": ["PDFs públicos"],
         "summary": "Lista el catálogo de PDFs",
-        "description": "Solo metadatos (incluidos el nombre del autor, los de los coautores y el número de vistas); el contenido se obtiene autenticado en GET /pdf/{pdfId}/content. Cada PDF incluye el resumen público de valoraciones ('rating'). Sin 'sort' se devuelve en el orden por defecto",
+        "description": "Solo metadatos (incluidos el nombre del autor, los de los coautores y el número de vistas); el contenido se obtiene en GET /public/pdf/{pdfId}/content. Cada PDF incluye el resumen público de valoraciones ('rating'). Sin 'sort' se devuelve en el orden por defecto",
         "operationId": "getPDFs",
         "parameters": [
           {
@@ -3539,37 +3650,6 @@
               "*/*": {
                 "schema": { "$ref": "#/components/schemas/UserProfile" }
               }
-            }
-          }
-        }
-      }
-    },
-    "/pdf/{pdfId}": {
-      "get": {
-        "tags": ["PDFs"],
-        "summary": "Obtiene el contenido del PDF para visualizarlo",
-        "description": "Devuelve el binario (application/pdf) servido desde el back, pensado para renderizarlo con pdf.js. Nunca se expone la URL de S3.",
-        "operationId": "getPDF",
-        "parameters": [
-          {
-            "name": "pdfId",
-            "in": "path",
-            "description": "Id del PDF",
-            "required": true,
-            "schema": { "type": "integer", "format": "int64" }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Contenido del PDF",
-            "content": {
-              "*/*": { "schema": { "type": "string", "format": "binary" } }
-            }
-          },
-          "404": {
-            "description": "No existe ningún PDF con ese id",
-            "content": {
-              "*/*": { "schema": { "type": "string", "format": "binary" } }
             }
           }
         }
@@ -5182,6 +5262,25 @@
             "format": "int64",
             "description": "Identificador de la unidad temática a la que pertenece el PDF. En caso de que el PDF sea general para toda la asignatura, este campo puede ser nulo."
           },
+          "accessLevel": {
+            "type": ["string", "null"],
+            "description": "Quién puede ver el PDF completo. Si se omite, no cambia",
+            "enum": ["PUBLIC", "REGISTERED", "PREMIUM"]
+          },
+          "previewPages": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Páginas de la vista previa pública (0 = sin vista previa). Nunca se muestra el documento entero. Si se omite, no cambia",
+            "example": 3,
+            "maximum": 20,
+            "minimum": 0
+          },
+          "summary": {
+            "type": ["string", "null"],
+            "description": "Resumen público de 2 a 4 frases (Markdown + LaTeX). Si se omite, no cambia; vacío lo borra",
+            "maxLength": 2000,
+            "minLength": 0
+          },
           "authorEmails": {
             "type": "array",
             "description": "Emails de los usuarios autores. El primero es el autor principal (obligatorio); el resto, coautores (opcionales)",
@@ -5217,6 +5316,13 @@
           }
         }
       },
+      "OutlineEntry": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "level": { "type": "integer", "format": "int32" }
+        }
+      },
       "PDFDto": {
         "type": "object",
         "properties": {
@@ -5250,6 +5356,36 @@
           "rating": {
             "$ref": "#/components/schemas/PdfRatingSummaryDto",
             "description": "Resumen público de valoraciones (👍/👎). Nunca dice quién votó"
+          },
+          "accessLevel": {
+            "type": "string",
+            "description": "Quién puede ver el PDF completo",
+            "enum": ["PUBLIC", "REGISTERED", "PREMIUM"]
+          },
+          "previewPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Páginas de vista previa configuradas; 0 = sin vista previa",
+            "example": 3
+          },
+          "hasPreview": {
+            "type": "boolean",
+            "description": "Si GET /public/pdf/{id}/preview devuelve algo. Es false con previewPages = 0, en PDFs de una página o si el fichero no se ha podido procesar"
+          },
+          "summary": {
+            "type": ["string", "null"],
+            "description": "Resumen público (Markdown + LaTeX)"
+          },
+          "outline": {
+            "type": "array",
+            "description": "Índice del documento, sacado de los marcadores del PDF. Vacío si no tiene",
+            "items": { "$ref": "#/components/schemas/OutlineEntry" }
+          },
+          "pageCount": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Número de páginas. Nulo si el fichero no se ha podido procesar",
+            "example": 12
           }
         }
       },
@@ -6082,6 +6218,25 @@
           "description": {
             "type": "string",
             "description": "Descripción opcional del contenido del PDF"
+          },
+          "accessLevel": {
+            "type": ["string", "null"],
+            "description": "Quién puede ver el PDF completo. Por defecto REGISTERED",
+            "enum": ["PUBLIC", "REGISTERED", "PREMIUM"]
+          },
+          "previewPages": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Páginas de la vista previa pública (0 = sin vista previa). Nunca se muestra el documento entero. Por defecto 3",
+            "example": 3,
+            "maximum": 20,
+            "minimum": 0
+          },
+          "summary": {
+            "type": ["string", "null"],
+            "description": "Resumen público de 2 a 4 frases (Markdown + LaTeX). Opcional",
+            "maxLength": 2000,
+            "minLength": 0
           },
           "authorEmails": {
             "type": "array",

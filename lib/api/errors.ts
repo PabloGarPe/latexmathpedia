@@ -3,11 +3,14 @@
 // (p. ej. un 409 de conflicto) es el status HTTP de la respuesta, así que lo llevamos aquí.
 export class ApiError extends Error {
   status: number;
+  // Solo cuando el back manda un cuerpo con `code` (p. ej. PLAN_REQUIRED).
+  code?: string;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
