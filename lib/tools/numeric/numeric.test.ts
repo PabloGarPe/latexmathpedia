@@ -4,7 +4,7 @@
 import assert from "node:assert/strict"
 import { describe as suite, test } from "node:test"
 import { compileFunction } from "./expression.ts"
-import { bisection, bisectionIterations, falsePosition, newton, secant } from "./roots.ts"
+import { bisection, bisectionIterations, falsePosition, fixedPoint, newton, secant } from "./roots.ts"
 
 function close(actual: number, expected: number, relative = 1e-12) {
   const tolerance = Math.abs(expected) * relative
@@ -155,5 +155,32 @@ suite("Secante", () => {
   test("puntos iguales y secante horizontal", () => {
     assert.match(secant(square.value, 1, 1, options).problem ?? "", /distintos/)
     assert.match(secant(compile("x^2").value, -1, 1, options).problem ?? "", /horizontal/)
+  })
+})
+
+suite("Punto fijo", () => {
+  const strict = { tolerance: 1e-9, maxIterations: 100 }
+  test("cos x converge al número de Dottie (referencia: Python, 1e-9 desde 1)", () => {
+    const r = fixedPoint(compile("cos(x)").withDerivative, 1, strict)
+    assert.ok(r.converged)
+    assert.equal(r.rows.length, 52)
+    close(r.root ?? NaN, 0.7390851332151607, 1e-8)
+    close(r.rows[0][2], Math.cos(1))
+    close(r.rows[0][3], Math.sin(1)) // |g′(1)| = |−sin 1|
+  })
+  test("(x + 2/x)/2 reproduce 3/2 y 17/12 (Newton para x² − 2)", () => {
+    const r = fixedPoint(compile("(x + 2/x)/2").withDerivative, 1, strict)
+    close(r.rows[0][2], 3 / 2)
+    close(r.rows[1][2], 17 / 12)
+    close(r.root ?? NaN, Math.SQRT2, 1e-9)
+  })
+  test("si |g′| ≥ 1 no converge y lo explica", () => {
+    const r = fixedPoint(compile("-1.5*x").withDerivative, 1, { tolerance: 1e-9, maxIterations: 20 })
+    assert.equal(r.converged, false)
+    assert.match(r.problem ?? "", /No converge/)
+  })
+  test("diverge a infinito y sale del dominio", () => {
+    assert.match(fixedPoint(compile("x^2").withDerivative, 2, { tolerance: 1e-9, maxIterations: 200 }).problem ?? "", /diverge/)
+    assert.match(fixedPoint(compile("ln(x - 5)").withDerivative, 1, strict).problem ?? "", /dominio/)
   })
 })

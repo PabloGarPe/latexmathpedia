@@ -1,13 +1,13 @@
-// Métodos iterativos para resolver f(x) = 0: bisección, falsa posición, Newton-Raphson y secante.
+// Métodos iterativos para resolver f(x) = 0 (bisección, falsa posición, Newton-Raphson y secante) o x = g(x) (punto fijo).
 // Cada uno devuelve la tabla de iteraciones (para enseñarla) y por qué se paró: llegó a la tolerancia,
 // se agotaron las iteraciones o el método no puede seguir (con el motivo en español).
 
-export type RootMethod = "biseccion" | "falsa-posicion" | "newton" | "secante"
+export type RootMethod = "biseccion" | "falsa-posicion" | "newton" | "secante" | "punto-fijo"
 
 export type RootResult = {
   method: RootMethod
   columns: string[]
-  // Una fila por iteración, con los números de las columnas (la primera es el nº de iteración).
+  // Una fila por iteración, con los números de las columnas (la primera es el nº de iteración y la última el error).
   rows: number[][]
   // Valores sucesivos de la aproximación (para dibujarlos).
   iterates: number[]
@@ -170,6 +170,33 @@ export function secant(f: F, x0: number, x1: number, { tolerance, maxIterations 
     if (fCurrent === 0 || error < tolerance) return done("secante", SECANT_COLUMNS, rows, iterates, f, current, true)
   }
   return done("secante", SECANT_COLUMNS, rows, iterates, f, current, false)
+}
+
+const FIXED_POINT_COLUMNS = ["n", "xₙ", "xₙ₊₁ = g(xₙ)", "|g′(xₙ)|", "Error"]
+
+// Punto fijo: se itera xₙ₊₁ = g(xₙ) y se busca x = g(x). Converge si |g′| < 1 cerca del punto fijo
+// (teorema del punto fijo), por eso se enseña |g′(xₙ)| en cada paso. Se devuelve como «raíz» el punto
+// fijo, y el residuo es |g(x) − x|.
+export function fixedPoint(g: FWithDerivative, x0: number, { tolerance, maxIterations }: RootOptions): RootResult {
+  const rows: number[][] = []
+  const iterates: number[] = [x0]
+  const residual: F = (x) => g(x).value - x
+  let x = x0
+  let slope = NaN
+  for (let n = 1; n <= maxIterations; n++) {
+    const { value: next, derivative } = g(x)
+    if (!Number.isFinite(next)) return fail("punto-fijo", FIXED_POINT_COLUMNS, rows, iterates, `g no está definida en x${n - 1} = ${x}: la iteración se sale del dominio. Cambia el punto inicial.`)
+    slope = Math.abs(derivative)
+    const error = Math.abs(next - x)
+    rows.push([n, x, next, slope, error])
+    iterates.push(next)
+    x = next
+    if (Math.abs(x) > 1e12) return fail("punto-fijo", FIXED_POINT_COLUMNS, rows, iterates, "Las aproximaciones se escapan a infinito: la iteración diverge (|g′| > 1). Prueba otra forma de despejar x o otro punto inicial.")
+    if (error < tolerance) return done("punto-fijo", FIXED_POINT_COLUMNS, rows, iterates, residual, x, true)
+  }
+  const result = done("punto-fijo", FIXED_POINT_COLUMNS, rows, iterates, residual, x, false)
+  if (slope >= 1) result.problem = `No converge: en las últimas iteraciones |g′(x)| = ${Number.isFinite(slope) ? slope.toPrecision(3) : "∞"} ≥ 1, así que la iteración se aleja del punto fijo en lugar de acercarse. Prueba otra forma de despejar x (por ejemplo, con la inversa de g).`
+  return result
 }
 
 export { BRACKET_COLUMNS }
