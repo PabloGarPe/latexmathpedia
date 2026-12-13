@@ -120,6 +120,8 @@ export function useSubmitQuizAttempt(quizId: number) {
       queryClient.invalidateQueries({ queryKey: queryKeys.subjects.all() });
       // Entregar un cuestionario cuenta como estudio de hoy
       queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
+      // Y mueve el progreso de la ruta de estudio (mejor nota ≥ la mínima del paso).
+      queryClient.invalidateQueries({ queryKey: queryKeys.studyPath.progressAll(), predicate: (query) => query.queryKey[2] === "progress" });
       // Y puede dar insignias (se conceden al consultarlas): `BadgeWatcher` avisa de las nuevas.
       queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
       // Y mueve las ligas del mes (tu puesto y la clasificación).

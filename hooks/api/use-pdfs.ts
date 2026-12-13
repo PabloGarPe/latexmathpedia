@@ -130,6 +130,8 @@ export function usePdfContent(pdfId: number, enabled = true) {
       const content = await getPdfContent(pdfId);
       // Pedir el binario con sesión registra la vista, y abrir un PDF cuenta como estudio de hoy
       void queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
+      // Y da por leído el paso de la ruta de estudio.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.studyPath.progressAll(), predicate: (query) => query.queryKey[2] === "progress" });
       // Los apuntes abiertos cuentan para las insignias (se conceden al consultarlas).
       void queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
       return content;

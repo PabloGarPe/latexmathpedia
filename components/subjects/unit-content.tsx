@@ -49,13 +49,14 @@ function PdfRow({ pdf, actions }: { pdf: DisplayPdf; actions?: React.ReactNode }
   )
 }
 
-function Section({ title, count, extra, children }: { title: string; count: number; extra?: React.ReactNode; children: React.ReactNode }) {
+function Section({ title, count, extra, level = "h4", children }: { title: string; count: number; extra?: React.ReactNode; level?: "h4" | "h5"; children: React.ReactNode }) {
+  const Heading = level
   return (
     <section className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-3">
-        <h4 className="text-[15px] font-semibold">
+        <Heading className={level === "h4" ? "text-[15px] font-semibold" : "text-[13.5px] font-semibold text-foreground/80"}>
           {title} ({count})
-        </h4>
+        </Heading>
         {extra}
       </div>
       {children}
@@ -75,12 +76,16 @@ export function UnitContent({
   status,
   pdfActions,
   quizActions,
+  materialHeading,
 }: {
   pdfs: DisplayPdf[]
   quizzes: QuizDto[]
   status?: Map<number, QuizStatus>
   pdfActions?: (pdf: DisplayPdf) => React.ReactNode
   quizActions?: (quiz: QuizDto) => React.ReactNode
+  // En un tema con ruta (#391) esto es «Más material del tema»: lo que no está en la ruta, con este título.
+  // Sin nada que enseñar no sale.
+  materialHeading?: string
 }) {
   const [filter, setFilter] = useState<ProgressFilter>("all")
   const [expanded, setExpanded] = useState(false)
@@ -89,10 +94,19 @@ export function UnitContent({
   const shown = !status || filter === "all" ? quizzes : quizzes.filter((quiz) => (filter === "done") === isDone(quiz))
   const hiddenCount = expanded ? 0 : Math.max(0, shown.length - QUIZ_PREVIEW)
 
+  if (materialHeading && pdfs.length === 0 && quizzes.length === 0) return null
+  const level = materialHeading ? "h5" : "h4"
+
   return (
     <div className="space-y-6">
+      {materialHeading && (
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h4 className="text-[15px] font-semibold">{materialHeading}</h4>
+          <span className="text-[13px] text-muted-foreground">Lo que no está en la ruta, para practicar más</span>
+        </div>
+      )}
       {pdfs.length > 0 && (
-        <Section title="Apuntes" count={pdfs.length}>
+        <Section title="Apuntes" count={pdfs.length} level={level}>
           <ul className={LIST}>
             {pdfs.map((pdf) => (
               <li key={pdf.id}>
@@ -107,6 +121,7 @@ export function UnitContent({
         <Section
           title="Cuestionarios"
           count={quizzes.length}
+          level={level}
           extra={
             status && <Segmented label="Filtrar cuestionarios" value={filter} onChange={setFilter} options={PROGRESS_OPTIONS} />
           }

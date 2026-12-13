@@ -50,6 +50,11 @@ export async function getSubjectPdfs(id: number) {
   return (await fetchPublic<PublicPdf[]>(`/public/subject/${id}/pdfs`)) ?? [];
 }
 
+// Ruta de estudio pública (#391), la misma que `useStudyPath`; null si la asignatura no existe.
+export async function getStudyPath(id: number) {
+  return fetchPublic<Schemas["StudyPathDto"]>(`/public/subject/${id}/study-path`);
+}
+
 export async function getPdf(id: number) {
   return fetchPublic<PublicPdf>(`/public/pdf/${id}`);
 }
