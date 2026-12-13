@@ -1,11 +1,15 @@
 import { binomialContent } from "./content/binomial.ts"
+import { chiSquareContent } from "./content/chi-square.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
 import { meanIntervalContent } from "./content/mean-interval.ts"
 import { meanTestContent } from "./content/mean-test.ts"
 import { normalContent } from "./content/normal.ts"
 import { poissonContent } from "./content/poisson.ts"
 import { proportionIntervalContent } from "./content/proportion-interval.ts"
+import { sampleSizeContent } from "./content/sample-size.ts"
 import { studentContent } from "./content/student.ts"
+import { twoMeansContent } from "./content/two-means.ts"
+import { varianceIntervalContent } from "./content/variance-interval.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -25,6 +29,10 @@ export const TOOL_SLUGS = [
   "intervalo-confianza-media",
   "intervalo-confianza-proporcion",
   "contraste-hipotesis-media",
+  "distribucion-chi-cuadrado",
+  "intervalo-confianza-varianza",
+  "comparacion-dos-medias",
+  "tamano-de-muestra",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
@@ -157,6 +165,54 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["contraste de hipótesis", "test de hipótesis", "p-valor", "hipótesis nula", "región crítica", "nivel de significación", "media", "inferencia"],
     updated: "2026-12-13",
     sections: meanTestContent,
+  },
+  {
+    slug: "distribucion-chi-cuadrado",
+    title: "Calculadora de la distribución χ² (ji cuadrado)",
+    description:
+      "Calcula probabilidades y cuantiles de la distribución χ²: P(X≤x), P(X≥x), entre dos valores y el valor para una probabilidad, con la curva y los pasos.",
+    summary: "Probabilidades y valores críticos de la χ² con ν grados de libertad, sin tablas.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["chi cuadrado", "ji cuadrado", "χ²", "grados de libertad", "valor crítico", "cuantil", "tabla chi", "distribución continua"],
+    updated: "2026-12-14",
+    sections: chiSquareContent,
+  },
+  {
+    slug: "intervalo-confianza-varianza",
+    title: "Calculadora del intervalo de confianza de la varianza",
+    description:
+      "Calcula el intervalo de confianza de la varianza y de la desviación típica con la χ²: introduce s o s², n y el nivel de confianza, con los pasos.",
+    summary: "Intervalo de confianza de σ² y σ con la χ², a partir de la cuasivarianza y el tamaño de muestra.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["intervalo de confianza", "varianza", "desviación típica", "chi cuadrado", "ji cuadrado", "dispersión", "inferencia"],
+    updated: "2026-12-14",
+    sections: varianceIntervalContent,
+  },
+  {
+    slug: "comparacion-dos-medias",
+    title: "Calculadora de la comparación de dos medias",
+    description:
+      "Compara las medias de dos muestras independientes: intervalo de confianza de la diferencia y contraste con Welch, varianzas iguales o σ conocidas, con pasos.",
+    summary: "Intervalo y contraste de la diferencia de dos medias (Welch, varianza combinada o normal), con pasos.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["dos medias", "diferencia de medias", "welch", "muestras independientes", "contraste de hipótesis", "intervalo de confianza", "t de student", "inferencia"],
+    updated: "2026-12-14",
+    sections: twoMeansContent,
+  },
+  {
+    slug: "tamano-de-muestra",
+    title: "Calculadora del tamaño de muestra",
+    description:
+      "Calcula el tamaño de muestra mínimo para estimar una media o una proporción con un margen de error y un nivel de confianza dados, con población finita y pasos.",
+    summary: "Cuántos datos necesitas para estimar una media o una proporción con un margen de error dado.",
+    category: "estadistica",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["tamaño de muestra", "tamaño muestral", "margen de error", "encuesta", "población finita", "nivel de confianza", "muestreo", "inferencia"],
+    updated: "2026-12-14",
+    sections: sampleSizeContent,
   },
 ]
 

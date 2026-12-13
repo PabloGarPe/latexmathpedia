@@ -19,6 +19,10 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "intervalo-confianza-media": dynamic(() => import("@/components/tools/tools/mean-interval-tool").then((m) => m.MeanIntervalTool), { loading }),
   "intervalo-confianza-proporcion": dynamic(() => import("@/components/tools/tools/proportion-interval-tool").then((m) => m.ProportionIntervalTool), { loading }),
   "contraste-hipotesis-media": dynamic(() => import("@/components/tools/tools/mean-test-tool").then((m) => m.MeanTestTool), { loading }),
+  "distribucion-chi-cuadrado": dynamic(() => import("@/components/tools/tools/chi-square-tool").then((m) => m.ChiSquareTool), { loading }),
+  "intervalo-confianza-varianza": dynamic(() => import("@/components/tools/tools/variance-interval-tool").then((m) => m.VarianceIntervalTool), { loading }),
+  "comparacion-dos-medias": dynamic(() => import("@/components/tools/tools/two-means-tool").then((m) => m.TwoMeansTool), { loading }),
+  "tamano-de-muestra": dynamic(() => import("@/components/tools/tools/sample-size-tool").then((m) => m.SampleSizeTool), { loading }),
 }
 
 export function ToolLoader({ slug, initial }: { slug: ToolSlug; initial: ToolProps["initial"] }) {
