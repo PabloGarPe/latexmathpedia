@@ -6,6 +6,7 @@ import { DataTable } from "@/components/tools/data-table"
 import { SelectField, TextField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { GroupLegend, KarnaughMap } from "@/components/tools/karnaugh-map"
+import { ToolFigure } from "@/components/tools/tool-figure"
 import { ResultCard } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
@@ -101,11 +102,10 @@ function Results({ variables, cells, form }: { variables: string[]; cells: strin
         </div>
       )}
       {n >= 2 && n <= 5 ? (
-        <div className="space-y-3 overflow-x-auto rounded-xl border p-3">
-          <h2 className="text-sm font-semibold">Mapa de Karnaugh</h2>
+        <ToolFigure className="overflow-x-auto" caption={<GroupLegend variables={variables} groups={groups} form={form} />}>
+          <h2 className="mb-3 text-sm font-semibold text-foreground">Mapa de Karnaugh</h2>
           <KarnaughMap variables={variables} cells={cells} groups={groups} />
-          <GroupLegend variables={variables} groups={groups} form={form} />
-        </div>
+        </ToolFigure>
       ) : (
         n === 6 && <p className="text-sm text-muted-foreground">El mapa de Karnaugh se dibuja hasta 5 variables; la simplificación sí se calcula.</p>
       )}
