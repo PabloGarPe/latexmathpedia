@@ -6,7 +6,7 @@ import { ArrowRight, GraduationCap, Plus } from "lucide-react"
 import { AdminMenu } from "@/components/admin/admin-menu"
 import { DegreeFormDialog, DELETE_DEGREE_DESCRIPTION, useDeleteDegreeAction } from "@/components/admin/degree-form-dialog"
 import { EditModeToggle } from "@/components/admin/edit-mode-toggle"
-import { PageContainer, PageHeader, PageIntro } from "@/components/page-shell"
+import { PageContainer, PageHeader } from "@/components/page-shell"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/contexts/auth-context"
@@ -40,7 +40,11 @@ export default function DegreesCatalogPage() {
     <PageContainer>
       <PageHeader
         title="Grados"
-        description="Elige un grado para ver su plan de estudios, curso a curso."
+        intro="El plan de estudios de cada grado y PCEO de la Universidad de Oviedo, curso a curso, con los apuntes y cuestionarios de cada asignatura. Suscríbete a tu curso para recibir los avisos de lo que se añada."
+        stats={[
+          { value: degrees?.length, one: "grado", many: "grados" },
+          { value: degrees?.reduce((total, degree) => total + (degree.years ?? 0), 0), one: "curso", many: "cursos" },
+        ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <EditModeToggle />
@@ -53,9 +57,6 @@ export default function DegreesCatalogPage() {
           </div>
         }
       />
-      <PageIntro>
-        Cada grado tiene su plan de estudios completo, organizado por cursos y cuatrimestres, con enlaces a los apuntes y cuestionarios de cada asignatura. Aquí encontrarás los grados y programas conjuntos (PCEO) de la Universidad de Oviedo disponibles en MathTexpedia; suscríbete a tu curso para recibir los avisos de las asignaturas que se vayan añadiendo.
-      </PageIntro>
 
       {isLoading ? (
         <div className={GRID}>

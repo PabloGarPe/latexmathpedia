@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { PageContainer, PageHeader, PageIntro } from "@/components/page-shell"
+import { PageContainer, PageHeader } from "@/components/page-shell"
 import { JsonLd } from "@/components/seo/json-ld"
 import { ToolCard } from "@/components/tools/tool-card"
 import { getPublicSubjects } from "@/lib/api/server"
@@ -38,11 +38,14 @@ export default async function Page() {
   return (
     <PageContainer>
       <JsonLd data={breadcrumbJsonLd([{ name: "Herramientas", path: "/herramientas" }])} />
-      <PageHeader title="Herramientas" />
-      <PageIntro>
-        Calculadoras y simuladores para estudiar, ligados a las asignaturas. Son gratuitas, funcionan en tu navegador sin cuenta y no envían tus datos a ningún sitio:
-        todo se calcula en tu dispositivo. Cada una explica qué calcula, las fórmulas y un ejemplo resuelto, y puedes compartir un cálculo copiando el enlace.
-      </PageIntro>
+      <PageHeader
+        title="Herramientas"
+        intro="Calculadoras y simuladores para estudiar, cada uno con sus fórmulas y un ejemplo resuelto. Funcionan en tu navegador y sin cuenta: tus datos no salen de tu dispositivo."
+        stats={[
+          { value: TOOLS.length, one: "herramienta", many: "herramientas" },
+          { value: new Set(TOOLS.map((tool) => tool.category)).size, one: "área", many: "áreas" },
+        ]}
+      />
 
       <div className="space-y-10">
         {sections.map(([id, tools]) => (

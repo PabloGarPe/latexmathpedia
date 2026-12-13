@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { Search } from "lucide-react"
-import { PageContainer, PageHeader, PageIntro } from "@/components/page-shell"
+import { PageContainer, PageHeader } from "@/components/page-shell"
 import { FlatQuizList, SubjectBlock } from "@/components/quizzes/quiz-catalog"
 import { ALL_SUBJECTS, MY_SUBJECTS, QuizSubjectFilter } from "@/components/quizzes/quiz-subject-filter"
 import { PROGRESS_OPTIONS, Segmented } from "@/components/quizzes/segmented"
@@ -68,10 +68,18 @@ export default function QuizzesPage() {
 
   return (
     <PageContainer>
-      <PageHeader title="Cuestionarios" description="Practica, mide tu nivel y compite en la tabla de líderes." />
-      <PageIntro>
-        Cuestionarios tipo test para practicar cada tema de las asignaturas de MathTexpedia. Cada uno indica su asignatura, el tema y su dificultad (fácil, media o difícil). Puedes buscarlos y filtrarlos por asignatura; para hacerlos y guardar tus intentos necesitas una cuenta gratuita.
-      </PageIntro>
+      <PageHeader
+        title="Cuestionarios"
+        intro="Tests para practicar cada tema, con su asignatura y su dificultad. Búscalos o fíltralos por asignatura; para hacerlos y guardar tus intentos necesitas una cuenta gratuita."
+        stats={[
+          { value: quizzes?.length, one: "cuestionario", many: "cuestionarios" },
+          {
+            value: quizzes ? new Set(quizzes.flatMap((quiz) => (quiz.subject?.id != null ? [quiz.subject.id] : []))).size : undefined,
+            one: "asignatura",
+            many: "asignaturas",
+          },
+        ]}
+      />
 
       <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2.5">
         <div className="relative min-w-56 flex-1 sm:max-w-sm">
