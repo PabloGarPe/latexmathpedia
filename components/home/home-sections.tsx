@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { HomeToolRows } from "@/components/home/home-tools";
+import { type HomeTool } from "@/lib/home-tools";
 import {
   type HomeBlogItem,
   type HomeNewsItem,
   type HomeTopItem,
 } from "@/lib/home";
 import { getSubjectTheme } from "@/lib/subject-theme";
-import { toolHref, toolShortTitle, TOOLS } from "@/lib/tools/registry";
 import { cn, formatCompactCount, formatRecentDate } from "@/lib/utils";
 
 // Bloques de la portada (#348) sin estado ni hooks: sirven igual desde el servidor y desde los
@@ -23,9 +24,12 @@ export function SectionHeader({
   href,
   linkLabel = "Ver todo →",
   as: Heading = "h2",
+  note,
   className,
 }: {
   title: ReactNode;
+  // Texto gris junto al título (no en el móvil).
+  note?: ReactNode;
   href?: string;
   linkLabel?: ReactNode;
   as?: "h2" | "h3";
@@ -33,7 +37,10 @@ export function SectionHeader({
 }) {
   return (
     <div className={cn("flex items-baseline justify-between gap-3", className)}>
-      <Heading className="text-[19px] font-semibold md:text-xl">{title}</Heading>
+      <div className="flex min-w-0 items-baseline gap-3">
+        <Heading className="text-[19px] font-semibold md:text-xl">{title}</Heading>
+        {note && <span className="text-sm text-muted-foreground max-md:hidden">{note}</span>}
+      </div>
       {href && (
         <Link href={href} className="text-[13px] text-muted-foreground hover:text-foreground md:text-sm">
           {linkLabel}
@@ -97,40 +104,43 @@ export function TopList({ items }: { items: HomeTopItem[] }) {
   );
 }
 
-// Herramientas interactivas (#380): enlaces a cada una, con el color de su primera asignatura.
-export function ToolsSection({ subjectNameById }: { subjectNameById: Record<number, string> }) {
+// Herramientas interactivas (#380, #463): seis filas (la selección fija o, con sesión, las de tus
+// asignaturas, en `HomeToolRows`) y un chip por área que lleva a su sección de `/herramientas` (#474).
+export function ToolsSection({
+  tools,
+  featured,
+  areas,
+  total,
+  subjectNameById,
+}: {
+  tools: HomeTool[];
+  featured: string[];
+  areas: { category: string; label: string; count: number }[];
+  total: number;
+  subjectNameById: Record<number, string>;
+}) {
   return (
     <section aria-labelledby="home-tools-title" className="flex flex-col gap-3.5">
       <SectionHeader
         title={<span id="home-tools-title">Herramientas</span>}
+        note="Funcionan en tu navegador, sin cuenta"
         href="/herramientas"
-        linkLabel={
-          <>
-            <span className="max-md:hidden">Funcionan en tu navegador, sin cuenta · </span>Ver todas →
-          </>
-        }
+        linkLabel={`Ver las ${total} →`}
       />
-      <ul className="-mx-4 flex list-none gap-2.5 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] md:gap-3 md:overflow-visible md:p-0">
-        {TOOLS.map((tool) => {
-          const subjectId = tool.subjectIds[0];
-          return (
-            <li key={tool.slug} className="w-50 shrink-0 md:w-auto">
-              <Link href={toolHref(tool.slug)} className="flex h-full flex-col gap-1 rounded-xl border p-3 hover:bg-muted/50 md:p-3.5">
-                <span className="font-semibold">{toolShortTitle(tool.title)}</span>
-                <span className="text-[13px] text-muted-foreground">{tool.summary}</span>
-                <span
-                  className={cn(
-                    "text-xs max-md:hidden",
-                    subjectId != null ? getSubjectTheme(subjectId).text : "text-muted-foreground",
-                  )}
-                >
-                  {subjectId != null ? (subjectNameById[subjectId] ?? "Estadística") : "Utilidad general"}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <HomeToolRows tools={tools} featured={featured} subjectNameById={subjectNameById} />
+      <nav aria-label="Herramientas por área" className="flex flex-wrap items-center gap-2">
+        <span className="text-[13px] text-muted-foreground">Por área:</span>
+        {areas.map((area) => (
+          <Link
+            key={area.category}
+            href={`/herramientas#area-${area.category}`}
+            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm hover:bg-muted/60"
+          >
+            {area.label}
+            <span className="text-xs tabular-nums text-muted-foreground">{area.count}</span>
+          </Link>
+        ))}
+      </nav>
     </section>
   );
 }

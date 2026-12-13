@@ -640,6 +640,16 @@ export const TOOLS: ToolMeta[] = [
   },
 ]
 
+// Selección fija de Inicio (#463), una por área: lo que ve quien no tiene sesión o suscripciones.
+export const HOME_FEATURED_TOOLS: ToolSlug[] = [
+  "distribucion-normal",
+  "determinante-inversa-rango",
+  "raices-de-ecuaciones",
+  "ieee-754",
+  "simulador-automatas-finitos",
+  "editor-latex",
+]
+
 export function getTool(slug: string): ToolMeta | undefined {
   return TOOLS.find((tool) => tool.slug === slug)
 }
