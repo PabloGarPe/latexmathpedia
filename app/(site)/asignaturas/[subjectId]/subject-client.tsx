@@ -5,7 +5,6 @@ import Link from "next/link"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import {
   ArrowLeft,
-  BookOpen,
   FileJson,
   FileText,
   GripVertical,
@@ -46,6 +45,7 @@ import { ReviewButton } from "@/components/quizzes/review-button"
 import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
 import { UnitContent } from "@/components/subjects/unit-content"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
+import { SubjectFolder } from "@/components/subjects/subject-folder"
 import { SubscribeButton } from "@/components/subscriptions/subscribe-button"
 import { Button } from "@/components/ui/button"
 import {
@@ -555,7 +555,10 @@ export default function SubjectDetailPage() {
   if (isLoading) {
     return (
       <PageContainer className="space-y-6">
-        <div className="animate-pulse h-44 rounded-2xl bg-muted" />
+        <div className="animate-pulse pt-[30px]">
+          <div className="h-[31px] w-24 rounded-t-[10px] bg-muted" />
+          <div className="h-44 rounded-[0_16px_16px_16px] bg-muted" />
+        </div>
         <div className="animate-pulse h-72 rounded-2xl bg-muted" />
       </PageContainer>
     )
@@ -567,6 +570,16 @@ export default function SubjectDetailPage() {
 
   const theme = getSubjectTheme(subject.id)
   const unitCount = units?.length ?? 0
+  // «8 apuntes · 7 tests · 7 temas»; los recuentos de contenido salen cuando ha cargado.
+  const heroCounts = [
+    ...(contentLoading
+      ? []
+      : [
+          `${pdfs.length} ${pdfs.length === 1 ? "apunte" : "apuntes"}`,
+          `${quizzes.length} ${quizzes.length === 1 ? "test" : "tests"}`,
+        ]),
+    `${unitCount} ${unitCount === 1 ? "tema" : "temas"}`,
+  ].join(" · ")
 
   return (
     <PageContainer className="space-y-6">
@@ -581,13 +594,7 @@ export default function SubjectDetailPage() {
         <EditModeToggle />
       </div>
 
-      <header
-        className={cn(
-          "relative overflow-hidden rounded-2xl border bg-linear-to-br p-6 sm:p-8",
-          theme.gradient,
-        )}
-      >
-        <BookOpen className={cn("pointer-events-none absolute -right-4 -top-4 h-44 w-44 rotate-12", theme.watermark)} />
+      <SubjectFolder subjectId={subject.id} name={subject.name} size="hero" bodyClassName="relative gap-2 p-5 sm:px-6">
         {editMode && (
           <div className="absolute right-4 top-4 z-10 flex gap-2">
             <Button
@@ -612,58 +619,25 @@ export default function SubjectDetailPage() {
             </Button>
           </div>
         )}
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div
-            className={cn(
-              "flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl shadow-sm",
-              theme.tile,
-            )}
-          >
-            <BookOpen className="h-8 w-8" />
-          </div>
-          <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <h1 className="text-3xl font-bold tracking-tight">{subject.name}</h1>
-              <SubscribeButton subjectId={subject.id} subjectName={subject.name} />
-              {isAuthenticated && (
-                <Button asChild variant="outline" size="sm">
-                  <Link href={`/asignaturas/${subject.id}/liga`}>
-                    <Trophy className="h-4 w-4" />
-                    Liga del mes
-                  </Link>
-                </Button>
-              )}
-              {/* Sin cuestionarios en la asignatura no hay fallos que repasar. */}
-              {isAuthenticated && quizzes.length > 0 && (
-                <ReviewButton subjectId={subject.id} subjectName={subject.name} />
-              )}
-            </div>
-            {subject.description && (
-              <p className="max-w-prose text-muted-foreground wrap-anywhere">{subject.description}</p>
-            )}
-            {/* Enlazadas al plan de estudios del grado, ancladas al curso. */}
-            <PlacementBadges placements={subject.placements} variant="full" linked />
-            <div className="flex flex-wrap gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-background/70 px-2.5 py-0.5 text-xs">
-                <Layers className="h-3 w-3" />
-                {unitCount} {unitCount === 1 ? "tema" : "temas"}
-              </span>
-              {!contentLoading && (
-                <>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-background/70 px-2.5 py-0.5 text-xs">
-                    <FileText className="h-3 w-3" />
-                    {pdfs.length} {pdfs.length === 1 ? "PDF" : "PDFs"}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-background/70 px-2.5 py-0.5 text-xs">
-                    <ListChecks className="h-3 w-3" />
-                    {quizzes.length} {quizzes.length === 1 ? "cuestionario" : "cuestionarios"}
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
+        <h1 className={cn("text-3xl font-bold tracking-tight", editMode && "sm:pr-52")}>{subject.name}</h1>
+        {subject.description && <p className="max-w-prose text-muted-foreground wrap-anywhere">{subject.description}</p>}
+        {/* Enlazadas al plan de estudios del grado, ancladas al curso. */}
+        <PlacementBadges placements={subject.placements} variant="full" linked />
+        <div className="flex flex-wrap items-center gap-2 pt-2">
+          <SubscribeButton subjectId={subject.id} subjectName={subject.name} />
+          {isAuthenticated && (
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/asignaturas/${subject.id}/liga`}>
+                <Trophy className="h-4 w-4" />
+                Liga del mes
+              </Link>
+            </Button>
+          )}
+          {/* Sin cuestionarios en la asignatura no hay fallos que repasar. */}
+          {isAuthenticated && quizzes.length > 0 && <ReviewButton subjectId={subject.id} subjectName={subject.name} />}
+          <span className="text-[13px] text-muted-foreground sm:ml-auto">{heroCounts}</span>
         </div>
-      </header>
+      </SubjectFolder>
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">

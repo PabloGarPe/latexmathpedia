@@ -3,12 +3,13 @@
 import { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { AlertTriangle, ArrowRight, BookOpen, GraduationCap, Plus } from "lucide-react"
+import { AlertTriangle, GraduationCap, Plus } from "lucide-react"
 import { AdminMenu } from "@/components/admin/admin-menu"
 import { EditModeToggle } from "@/components/admin/edit-mode-toggle"
 import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
 import { PageContainer, PageHeader, PageIntro } from "@/components/page-shell"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
+import { SubjectFolder } from "@/components/subjects/subject-folder"
 import { SubscribeButton } from "@/components/subscriptions/subscribe-button"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -16,13 +17,11 @@ import { useAuth } from "@/contexts/auth-context"
 import { useEditMode } from "@/contexts/edit-mode-context"
 import { useDegrees } from "@/hooks/api/use-degrees"
 import { useMe } from "@/hooks/api/use-profile"
-import { useSubscribedSubjectIds } from "@/hooks/api/use-subscriptions"
 import { useDeleteSubject, useSubjects } from "@/hooks/api/use-subjects"
 import { useToast } from "@/hooks/use-toast"
 import { ApiError } from "@/lib/api/errors"
 import type { SubjectDetailDto } from "@/lib/api/subjects"
 import { curriculumHref, degreeYears, formatDegree, formatYearLong } from "@/lib/degrees"
-import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
 
 const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
@@ -100,7 +99,6 @@ function SubjectsCatalog() {
 
   const selectedDegree = degrees?.find((degree) => degree.id === degreeId)
   const filtered = degreeId != null
-  const subscribedIds = useSubscribedSubjectIds()
   const deleteSubject = useDeleteSubject()
   // `{}` = nueva asignatura; con `subject` = editar esa.
   const [dialog, setDialog] = useState<{ subject?: SubjectDetailDto } | null>(null)
@@ -216,69 +214,63 @@ function SubjectsCatalog() {
       ) : isLoading ? (
         <div className={GRID}>
           {Array.from({ length: 8 }).map((_, index) => (
-            <div key={index} className="animate-pulse bg-muted rounded-xl h-44"></div>
+            <div key={index} className="animate-pulse pt-6">
+              <div className="h-[25px] w-20 rounded-t-lg bg-muted" />
+              <div className="h-40 rounded-[0_12px_12px_12px] bg-muted" />
+            </div>
           ))}
         </div>
       ) : subjects && subjects.length > 0 ? (
         <div className={GRID}>
           {subjects.map((subject) => {
-            const theme = getSubjectTheme(subject.id)
-            const subscribed = subject.id != null && subscribedIds.has(subject.id)
             return (
-              <div key={subject.id} className="relative h-full">
-                {/* Hermano del enlace (no hijo), así el clic no navega; en modo edición deja sitio al menú. */}
-                <SubscribeButton
-                  compact
-                  subjectId={subject.id}
-                  subjectName={subject.name}
-                  className={cn("absolute top-3 z-10", editing ? "right-13" : "right-3")}
-                />
-                {editing && (
-                  <AdminMenu
-                    className="absolute right-3 top-3 z-10"
-                    label={subject.name ?? "asignatura"}
-                    onEdit={() => setDialog({ subject })}
-                    onDelete={() => handleDelete(subject)}
-                    deleteTitle={`¿Eliminar "${subject.name}"?`}
-                    deleteDescription="Esta acción no se puede deshacer. Si la asignatura todavía tiene temas, PDFs o cuestionarios no se podrá eliminar: elimínalos antes."
-                  />
-                )}
-                <Link href={`/asignaturas/${subject.id}`} className="group block h-full">
-                  <div
-                    className={cn(
-                      "flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md",
-                      subscribed && "border-primary/40 ring-1 ring-primary/20",
+              <SubjectFolder
+                key={subject.id}
+                subjectId={subject.id}
+                name={subject.name}
+                href={`/asignaturas/${subject.id}`}
+                bodyClassName="gap-1.5 px-4 py-3.5"
+                overlay={
+                  <>
+                    {/* Hermanos del enlace (no hijos), así el clic no navega; en modo edición la campana deja sitio al menú. */}
+                    <SubscribeButton
+                      compact
+                      subjectId={subject.id}
+                      subjectName={subject.name}
+                      className={cn("absolute top-[34px] z-10", editing ? "right-13" : "right-3")}
+                    />
+                    {editing && (
+                      <AdminMenu
+                        className="absolute right-3 top-[34px] z-10"
+                        label={subject.name ?? "asignatura"}
+                        onEdit={() => setDialog({ subject })}
+                        onDelete={() => handleDelete(subject)}
+                        deleteTitle={`¿Eliminar "${subject.name}"?`}
+                        deleteDescription="Esta acción no se puede deshacer. Si la asignatura todavía tiene temas, PDFs o cuestionarios no se podrá eliminar: elimínalos antes."
+                      />
                     )}
-                  >
-                    <div className={cn("relative h-24 shrink-0 overflow-hidden bg-linear-to-br", theme.gradient)}>
-                      <BookOpen className={cn("absolute -bottom-4 right-3 h-20 w-20 -rotate-12", theme.watermark)} />
-                      <div
-                        className={cn(
-                          "absolute left-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl shadow-sm",
-                          theme.tile,
-                        )}
-                      >
-                        <BookOpen className="h-5 w-5" />
-                      </div>
-                    </div>
-
-                    <div className="flex grow flex-col gap-1.5 p-4">
-                      <h2 className={cn("text-base font-semibold leading-snug transition-colors", theme.hoverText)}>
-                        {subject.name}
-                      </h2>
-                      {subject.description && (
-                        <p className="line-clamp-2 text-sm text-muted-foreground wrap-anywhere">{subject.description}</p>
-                      )}
-                      {/* Sin `linked`: la tarjeta ya es un enlace y no se anidan. */}
-                      <PlacementBadges placements={subject.placements} variant="compact" className="pt-1" />
-                      <span className="mt-auto inline-flex items-center gap-1 pt-3 text-xs font-medium text-foreground/70 transition-all group-hover:gap-2 group-hover:text-foreground">
-                        Ver asignatura
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </div>
+                  </>
+                }
+              >
+                {/* El título deja sitio a los botones para que un nombre largo no quede debajo. */}
+                <h2 className={cn("text-base font-semibold leading-snug", editing ? "pr-[78px]" : isAuthenticated && "pr-10")}>
+                  {subject.name}
+                </h2>
+                {subject.description && (
+                  <p className="line-clamp-2 text-[13px] leading-snug text-muted-foreground wrap-anywhere">{subject.description}</p>
+                )}
+                {/* Una sola colocación (la del grado elegido o del perfil primero) y «+N» con el resto en el tooltip. */}
+                <PlacementBadges
+                  placements={subject.placements}
+                  variant="compact"
+                  max={1}
+                  preferDegreeId={degreeId ?? profileDegreeId}
+                  className="pt-0.5"
+                />
+                <span className="mt-auto flex justify-end pt-2.5 text-[12.5px] font-medium text-muted-foreground transition-colors group-hover/link:text-foreground">
+                  Ver asignatura →
+                </span>
+              </SubjectFolder>
             )
           })}
         </div>
