@@ -11,7 +11,11 @@ export type SubjectDetailDto = components["schemas"]["SubjectDetailDto"];
 export type SubjectPlacementDto = components["schemas"]["SubjectPlacementDto"];
 // Colocación tal como se recibe (con nombre y universidad del grado).
 export type SubjectPlacementInfoDto = components["schemas"]["SubjectPlacementInfoDto"];
-export type SubjectUnitDto = components["schemas"]["SubjectUnitDto"];
+// Tema tal como lo devuelven los endpoints públicos y los de edición: con `tools`, los slugs de las
+// herramientas vinculadas (#441, en su orden; vacío si no tiene). El front resuelve el slug contra
+// `lib/tools/registry.ts` y descarta los que no conoce. (`SubjectUnitDto` a secas ya no sale de ningún
+// endpoint: el back lo mantiene como el tema sin herramientas.)
+export type SubjectUnitDto = components["schemas"]["SubjectUnitDetailDto"];
 export type CreateSubjectDto = components["schemas"]["CreateSubjectDto"];
 export type UpdateSubjectDto = components["schemas"]["UpdateSubjectDto"];
 export type CreateSubjectUnitDto = components["schemas"]["CreateSubjectUnitDto"];
@@ -125,6 +129,21 @@ export async function updateSubjectUnit(id: number, body: UpdateSubjectUnitDto) 
     body,
   });
   if (!response.ok || !data) throw new ApiError(response.status, "No se pudo actualizar el tema");
+  return data;
+}
+
+// Vincula herramientas a un tema (#441): reemplaza la lista (vacía = quita todas) y el orden del array es
+// el orden en el tema. El 400 trae `{ field, message }` con lo que falla (slug mal formado, repetido o
+// más de 30), así que se enseña tal cual.
+export async function setSubjectUnitTools(id: number, toolSlugs: string[]) {
+  const { data, error, response } = await apiClient.PUT("/subject/unit/{id}/tools", {
+    params: { path: { id } },
+    body: { toolSlugs },
+  });
+  if (!response.ok || !data) {
+    const detail = response.status === 400 && error && "message" in error ? String(error.message ?? "") : "";
+    throw new ApiError(response.status, detail || "No se pudieron guardar las herramientas del tema");
+  }
   return data;
 }
 

@@ -9,6 +9,7 @@ import { PageContainer } from "@/components/page-shell"
 import { RelatedContent } from "@/components/related-content"
 import { ToolCard } from "@/components/tools/tool-card"
 import { getTool, toolsOfSubject } from "@/lib/tools/registry"
+import { linkedSlugs, unplacedTools } from "@/lib/unit-tools"
 import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
 import { getAllBlogPosts } from "@/lib/content/posts"
 import { postsOfSubject } from "@/lib/content/related"
@@ -94,18 +95,24 @@ export default async function Page({ params }: Props) {
   const [units, pdfs] = await Promise.all([getSubjectUnits(id), getSubjectPdfs(id)])
   // Ruta de estudio (#391). Si falla, la ficha sale sin ella y el cliente la pide.
   const studyPath = await getStudyPath(id).catch(() => null)
-  // Títulos de las herramientas de la asignatura y de las que salen en la ruta (el cliente no importa el
-  // registro: pesa). Es lo que necesita el editor del admin y los pasos de tipo herramienta.
+  // Títulos de las herramientas de la asignatura, de las que salen en la ruta y de las que el admin ha
+  // vinculado a un tema (el cliente no importa el registro: pesa). Es lo que necesita el editor del admin,
+  // los pasos de tipo herramienta y la sección «Herramientas» de cada tema (#441, con el resumen de la fila).
+  const unitToolSlugs = linkedSlugs(units)
   const toolSlugs = new Set([
     ...tools.map((tool) => tool.slug),
+    ...unitToolSlugs,
     ...[...(studyPath?.units ?? []).flatMap((unit) => unit.steps ?? []), ...(studyPath?.closing ?? [])]
       .map((step) => step.toolSlug)
       .filter((slug): slug is string => !!slug),
   ])
   const toolInfo = [...toolSlugs].flatMap((slug) => {
     const tool = getTool(slug)
-    return tool ? [{ slug, title: tool.title }] : []
+    return tool ? [{ slug, title: tool.title, ...(unitToolSlugs.has(slug) && { summary: tool.summary }) }] : []
   })
+
+  // Las que ya salen dentro de un tema no se repiten en la entrada rápida de la ficha (#441).
+  const looseTools = unplacedTools(tools, units)
 
   const state = await prefetchQueries([
     [queryKeys.subjects.detail(id), () => Promise.resolve(subject)],
@@ -142,13 +149,13 @@ export default async function Page({ params }: Props) {
             {subjectSummary(subject, { units: units.length, pdfs: pdfs.length, quizzes: quizzes.length, posts: posts.length })}
           </p>
         </section>
-        {tools.length > 0 && (
+        {looseTools.length > 0 && (
           <section aria-labelledby="subject-tools" className="space-y-3">
             <h2 id="subject-tools" className="text-lg font-semibold">
               Herramientas
             </h2>
             <ul className="grid list-none gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {tools.map((tool) => (
+              {looseTools.map((tool) => (
                 <li key={tool.slug}>
                   <ToolCard tool={tool} subjectId={id} />
                 </li>

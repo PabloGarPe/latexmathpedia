@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import {
   ArrowLeft,
@@ -9,6 +10,7 @@ import {
   FileText,
   GripVertical,
   Layers,
+  Wrench,
   ListChecks,
   Pencil,
   Plus,
@@ -48,6 +50,7 @@ import { StudyPathEditor, type StudyPathTarget } from "@/components/admin/study-
 import { AdminKeywordChips } from "@/components/admin/keyword-chips"
 import { StudyPathClosing, StudyPathHero, UnitPathSection, UnitRouteBadge } from "@/components/subjects/study-path"
 import { UnitContent } from "@/components/subjects/unit-content"
+import type { UnitToolsTarget } from "@/components/admin/unit-tools-dialog"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
 import { SubjectFolder } from "@/components/subjects/subject-folder"
 import { SubscribeButton } from "@/components/subscriptions/subscribe-button"
@@ -91,11 +94,15 @@ import {
   type ToolInfo,
 } from "@/lib/study-path"
 import { quizImportHref } from "@/lib/quiz-import"
+import { resolveUnitTools, type UnitToolInfo } from "@/lib/unit-tools"
 import { ApiError } from "@/lib/api/errors"
 import type { QuizDto } from "@/lib/api/quizzes"
 import type { SubjectUnitDto } from "@/lib/api/subjects"
 import { getSubjectTheme, type SubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
+
+// El diálogo de herramientas del tema importa el registro (el texto de todas): solo se baja al abrirlo.
+const UnitToolsDialog = dynamic(() => import("@/components/admin/unit-tools-dialog").then((module) => module.UnitToolsDialog), { ssr: false })
 
 // Clave usada para agrupar el contenido que no cuelga de ningún tema (subjectUnitId/
 // subjectUnit null): se muestra en la sección "General", como primer elemento del panel.
@@ -136,6 +143,8 @@ type UnitEditing = {
   // Ruta de estudio del tema (#391): solo en temas reales y cuando ya se ha cargado la ruta del admin.
   onEditPath?: () => void
   hasPath?: boolean
+  // Herramientas vinculadas al tema (#441): solo en temas reales.
+  onEditTools?: () => void
 }
 
 // Ruta de estudio de un tema ya resuelta contra el catálogo (#391).
@@ -153,6 +162,8 @@ type UnitItemProps = {
   index?: number
   pdfs: DisplayPdf[]
   quizzes: QuizDto[]
+  // Herramientas vinculadas al tema por el admin (#441), ya resueltas contra el registro.
+  tools: UnitToolInfo[]
   // Estado personal de los tests (solo con sesión y con el historial ya cargado).
   status?: Map<number, QuizStatus>
   loading: boolean
@@ -177,6 +188,7 @@ function UnitItem({
   index,
   pdfs,
   quizzes,
+  tools,
   status,
   loading,
   theme,
@@ -194,8 +206,10 @@ function UnitItem({
 }: UnitItemProps) {
   const routeSteps = route?.steps ?? []
   const hasRoute = routeSteps.length > 0
-  const hasItems = pdfs.length > 0 || quizzes.length > 0 || hasRoute
-  // Con ruta, lo que ya es un paso no se repite en «Más material del tema».
+  // Con ruta, lo que ya es un paso no se repite en «Más material del tema» (tampoco las herramientas).
+  const routeToolSlugs = new Set(routeSteps.flatMap((item) => (item.step.toolSlug ? [item.step.toolSlug] : [])))
+  const unitTools = hasRoute ? tools.filter((tool) => !routeToolSlugs.has(tool.slug)) : tools
+  const hasItems = pdfs.length > 0 || quizzes.length > 0 || tools.length > 0 || hasRoute
   const material = hasRoute ? splitMaterial(pdfs, quizzes, routeSteps.map((item) => item.step)) : { pdfs, quizzes }
   // Con sesión, «3/16 hechos» (tests con algún intento / tests del tema); sin ella, los recuentos.
   const doneCount = status ? quizzes.filter((quiz) => quiz.id != null && (status.get(quiz.id)?.count ?? 0) > 0).length : 0
@@ -247,6 +261,7 @@ function UnitItem({
                     plural="cuestionarios"
                   />
                 )}
+                {tools.length > 0 && <Counter icon={Wrench} count={tools.length} singular="herramienta" plural="herramientas" />}
               </>
             )}
           </span>
@@ -300,6 +315,12 @@ function UnitItem({
                 Importar JSON
               </Link>
             </Button>
+            {editing.onEditTools && (
+              <Button type="button" size="sm" variant="outline" className="cursor-pointer" onClick={editing.onEditTools}>
+                <Wrench className="h-4 w-4" />
+                Herramientas
+              </Button>
+            )}
             {editing.onEditPath && hasRoute && (
               <Button type="button" size="sm" className="cursor-pointer" onClick={editing.onEditPath}>
                 <Route className="h-4 w-4" />
@@ -349,6 +370,8 @@ function UnitItem({
             <UnitContent
               pdfs={material.pdfs}
               quizzes={material.quizzes}
+              tools={unitTools}
+              subjectId={subjectId}
               status={status}
               pdfActions={pdfActions}
               quizActions={quizActions}
@@ -449,12 +472,18 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
   const [deletingSubject, setDeletingSubject] = useState(false)
   const [unitDialog, setUnitDialog] = useState<{ unit?: SubjectUnitDto } | null>(null)
   const [unitToDelete, setUnitToDelete] = useState<SubjectUnitDto | null>(null)
+  const [toolsTarget, setToolsTarget] = useState<UnitToolsTarget | null>(null)
+  // Herramientas que el admin acaba de vincular: el servidor no las conocía al pintar la página.
+  const [addedTools, setAddedTools] = useState<UnitToolInfo[]>([])
 
   const pdfs = useMemo(
     () => (rawPdfs ?? []).map((pdf, index) => toDisplayPdf(pdf, index)),
     [rawPdfs],
   )
   const quizzes: QuizDto[] = useMemo(() => rawQuizzes ?? [], [rawQuizzes])
+
+  // Slug → título y resumen de las herramientas que el servidor ha dejado en la página.
+  const knownTools = useMemo(() => new Map<string, UnitToolInfo>([...tools, ...addedTools].map((tool) => [tool.slug, tool])), [tools, addedTools])
 
   const pdfsByUnit = useMemo(() => {
     const map = new Map<string, typeof pdfs>()
@@ -674,6 +703,9 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
           ...(unit && {
             onRename: () => setUnitDialog({ unit }),
             onDelete: () => setUnitToDelete(unit),
+            ...(unit.id != null && {
+              onEditTools: () => setToolsTarget({ id: unit.id as number, name: unit.name ?? "el tema", tools: unit.tools ?? [] }),
+            }),
             // Hace falta la ruta del admin cargada: guardar reemplaza la ruta entera.
             ...(unit.id != null && adminPath && {
               onEditPath: () => setPathEditor({ unitId: unit.id ?? null, title: unit.name ?? "el tema" }),
@@ -818,6 +850,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                   general
                   pdfs={generalPdfs}
                   quizzes={generalQuizzes}
+                  tools={[]}
                   status={status}
                   loading={contentLoading}
                   theme={theme}
@@ -854,6 +887,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                       index: index + 1,
                       pdfs: pdfsByUnit.get(key) ?? [],
                       quizzes: quizzesByUnit.get(key) ?? [],
+                      tools: resolveUnitTools(unit.tools, knownTools),
                       status,
                       loading: contentLoading,
                       theme,
@@ -913,6 +947,15 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
         quizzes={quizzes}
         tools={tools}
       />
+
+      {toolsTarget && (
+        <UnitToolsDialog
+          target={toolsTarget}
+          subjectId={subjectId}
+          onOpenChange={(open) => !open && setToolsTarget(null)}
+          onSaved={(saved) => setAddedTools((current) => [...current, ...saved])}
+        />
+      )}
 
       <PdfSheet target={pdfSheet} onOpenChange={(open) => !open && setPdfSheet(null)} />
 

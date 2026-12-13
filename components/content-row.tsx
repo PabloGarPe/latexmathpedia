@@ -1,20 +1,23 @@
 "use client"
 
 import Link from "next/link"
-import { Check, ChevronRight } from "lucide-react"
+import { Check, ChevronRight, Wrench } from "lucide-react"
 import { AdminKeywordChips } from "@/components/admin/keyword-chips"
 import { ResourceSheet, type ResourceKind } from "@/components/resource-sheet"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
 
-const KIND_LABEL: Record<ResourceKind, string> = { pdf: "PDF", quiz: "Cuestionario", blog: "Artículo" }
+// Las herramientas (#441) no tienen hojita: llevan una llave en un recuadro del mismo tamaño.
+type RowKind = ResourceKind | "tool"
+
+const KIND_LABEL: Record<RowKind, string> = { pdf: "PDF", quiz: "Cuestionario", blog: "Artículo", tool: "Herramienta" }
 
 type ContentRowProps = {
   href: string
   // Se llama antes de navegar; con preventDefault() la fila no navega (p. ej. apuntes sin sesión).
   onNavigate?: (event: React.MouseEvent<HTMLAnchorElement>) => void
   // Decide el dibujo de la hojita en miniatura.
-  kind: ResourceKind
+  kind: RowKind
   title: string
   subjectId?: number
   // Delante, solo si se pasa: ✓ (hecho) o círculo vacío (pendiente). Solo con sesión.
@@ -79,7 +82,13 @@ export function ContentRow({
           {state === "done" && <Check className="size-3" strokeWidth={3} />}
         </span>
       )}
-      <ResourceSheet kind={kind} subjectId={subjectId} size="sm" />
+      {kind === "tool" ? (
+        <span aria-hidden="true" className="grid h-[35px] w-[26px] shrink-0 place-items-center rounded-[3px] border bg-muted text-muted-foreground">
+          <Wrench className="size-3.5" />
+        </span>
+      ) : (
+        <ResourceSheet kind={kind} subjectId={subjectId} size="sm" />
+      )}
       <div className="flex min-w-0 flex-1 flex-col gap-px">
         <Link href={href} onClick={onNavigate} className="truncate text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-[10px]">
           <span className="sr-only">

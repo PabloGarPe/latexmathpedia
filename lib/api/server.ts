@@ -43,11 +43,17 @@ export async function getSubject(id: number) {
 
 export async function getSubjectUnits(id: number) {
   // Mismo orden que `getSubjectUnits` del cliente: la caché hidratada ha de ser idéntica.
-  return sortUnits((await fetchPublic<Schemas["SubjectUnitDto"][]>(`/public/subject/${id}/units`)) ?? []);
+  return sortUnits((await fetchPublic<Schemas["SubjectUnitDetailDto"][]>(`/public/subject/${id}/units`)) ?? []);
 }
 
 export async function getSubjectPdfs(id: number) {
   return (await fetchPublic<PublicPdf[]>(`/public/subject/${id}/pdfs`)) ?? [];
+}
+
+// Temas en los que está una herramienta (#441), ordenados por asignatura y posición; vacío si no está en
+// ninguno (o si el back aún no tiene el endpoint: la ficha sigue como antes).
+export async function getToolUnits(slug: string) {
+  return (await fetchPublic<Schemas["ToolUnitDto"][]>(`/public/tools/${encodeURIComponent(slug)}/units`)) ?? [];
 }
 
 // Ruta de estudio pública (#391), la misma que `useStudyPath`; null si la asignatura no existe.
