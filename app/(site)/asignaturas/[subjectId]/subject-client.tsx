@@ -176,6 +176,8 @@ type UnitItemProps = {
   editing?: UnitEditing
   pdfActions?: (pdf: DisplayPdf) => React.ReactNode
   quizActions?: (quiz: QuizDto) => React.ReactNode
+  // Menú del admin de cada paso de la ruta (editar/eliminar el PDF o el test).
+  stepActions?: (item: ResolvedStep) => React.ReactNode
   // Para dnd-kit (temas reordenables).
   innerRef?: React.Ref<HTMLDivElement>
   style?: React.CSSProperties
@@ -200,6 +202,7 @@ function UnitItem({
   editing,
   pdfActions,
   quizActions,
+  stepActions,
   innerRef,
   style,
   dragging,
@@ -365,6 +368,7 @@ function UnitItem({
                 authenticated={authenticated}
                 done={route.done}
                 total={route.total}
+                stepActions={stepActions}
               />
             )}
             <UnitContent
@@ -688,6 +692,23 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
       )
     : undefined
 
+  // Los pasos de la ruta son enlaces a un PDF o test: en modo edición llevan el mismo menú que sus filas (#488).
+  const stepActions =
+    pdfActions || quizActions
+      ? (item: ResolvedStep) => {
+          const { pdfId, quizId } = item.step
+          if (item.kind === "PDF" && pdfActions) {
+            const pdf = pdfs.find((candidate) => candidate.id === pdfId)
+            return pdf ? pdfActions(pdf) : null
+          }
+          if (item.kind === "QUIZ" && quizActions) {
+            const quiz = quizzes.find((candidate) => candidate.id === quizId)
+            return quiz ? quizActions(quiz) : null
+          }
+          return null
+        }
+      : undefined
+
   const editingFor = (unit: SubjectUnitDto | null): UnitEditing | undefined =>
     editMode
       ? {
@@ -897,6 +918,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                       routeProgress: progressSteps,
                       pdfActions,
                       quizActions,
+                      stepActions,
                     }
                     const editing = editingFor(unit)
                     return editing ? (
@@ -921,6 +943,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
         subjectId={subjectId}
         nextStepId={next?.unitId == null ? next?.step.id : undefined}
         authenticated={isAuthenticated}
+        stepActions={stepActions}
         actions={
           editMode && adminPath ? (
             <Button type="button" size="sm" className="cursor-pointer" onClick={() => setPathEditor({ unitId: null, title: "el cierre" })}>
