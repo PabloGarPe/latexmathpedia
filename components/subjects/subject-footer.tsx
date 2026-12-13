@@ -40,7 +40,7 @@ export function SubjectToolsSection({ tools, subjectId }: { tools: LooseTool[]; 
         href="/herramientas"
         linkLabel="Todas las herramientas →"
       />
-      <ul className="grid list-none gap-2 sm:grid-cols-2">
+      <ul className="grid list-none grid-cols-1 gap-2 sm:grid-cols-2">
         {tools.map((tool) => (
           <li key={tool.slug}>
             <ContentRow href={toolHref(tool.slug)} kind="tool" title={tool.title} meta={tool.summary} subjectId={subjectId} />
@@ -57,7 +57,7 @@ export function SubjectPostsSection({ posts, subjectId }: { posts: BlogPostMeta[
   return (
     <section aria-labelledby="subject-posts" className="space-y-3">
       <SectionHeader id="subject-posts" title="Del blog" count={posts.length} href="/blog" linkLabel="Ver en el blog →" />
-      <ul className="grid list-none gap-2 sm:grid-cols-2">
+      <ul className="grid list-none grid-cols-1 gap-2 sm:grid-cols-2">
         {shown.map((post) => (
           <li key={post.slug}>
             <ContentRow
