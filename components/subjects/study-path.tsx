@@ -8,6 +8,7 @@ import {
   minScoreOf,
   stepState,
   type ResolvedStep,
+  type RouteSummary,
   type StepProgress,
   type StepState,
 } from "@/lib/study-path"
@@ -32,6 +33,37 @@ export function PathBar({ done, total, subjectId, className, label }: { done: nu
       className={cn("block h-1.5 overflow-hidden rounded-full bg-muted", className)}
     >
       <span className="block h-full rounded-full bg-(--c) transition-[width]" style={{ width: `${percent}%` }} />
+    </span>
+  )
+}
+
+// «Sigue tu ruta» en la tarjeta de una asignatura (Inicio y «Mis asignaturas»): barra, «2 de 6 pasos» y el
+// enlace que abre el tema donde toca seguir. Terminada, solo un «Ruta completada».
+// `linked` false cuando la línea ya va dentro de un enlace (la tarjeta de Inicio): entonces «Continuar» es solo texto.
+export function RouteProgressLine({ route, className, linked = true }: { route: RouteSummary; className?: string; linked?: boolean }) {
+  const theme = getSubjectTheme(route.subjectId)
+  return (
+    <span className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-xs", className)}>
+      {route.complete ? (
+        <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+          <Check className="size-3.5" aria-hidden="true" />
+          Ruta completada
+        </span>
+      ) : (
+        <>
+          <PathBar done={route.done} total={route.total} subjectId={route.subjectId} className="w-24 shrink-0" label="Progreso de la ruta de estudio" />
+          <span className="text-muted-foreground">
+            {route.done} de {route.total} {route.total === 1 ? "paso" : "pasos"}
+          </span>
+          {linked ? (
+            <Link href={route.href} className={cn("font-semibold hover:underline", theme.text)}>
+              Continuar →
+            </Link>
+          ) : (
+            <span className={cn("font-semibold", theme.text)}>Continuar →</span>
+          )}
+        </>
+      )}
     </span>
   )
 }
@@ -316,7 +348,7 @@ export function StudyPathClosing({
   const theme = getSubjectTheme(subjectId)
   if (steps.length === 0) return null
   return (
-    <section aria-labelledby="study-path-closing" style={{ "--c": theme.hex } as React.CSSProperties} className="space-y-3 rounded-xl border border-dashed border-[color-mix(in_srgb,var(--c)_50%,var(--border))] bg-card p-4">
+    <section id="cierre-ruta" aria-labelledby="study-path-closing" style={{ "--c": theme.hex } as React.CSSProperties} className="space-y-3 rounded-xl border border-dashed border-[color-mix(in_srgb,var(--c)_50%,var(--border))] bg-card p-4">
       <div className="flex flex-wrap items-center gap-3">
         <span aria-hidden="true" className={cn("grid size-9 shrink-0 place-items-center rounded-[10px] bg-[color-mix(in_srgb,var(--c)_14%,var(--card))] dark:bg-[color-mix(in_srgb,var(--c)_22%,var(--card))]", theme.text)}>
           <Flag className="size-[18px]" />
