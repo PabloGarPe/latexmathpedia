@@ -6,7 +6,7 @@ import { TextAreaField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
 import { MatrixSteps } from "@/components/tools/matrix-steps"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
@@ -62,11 +62,11 @@ function Results({ augmented }: { augmented: Matrix }) {
   return (
     <>
       <ResultCard label={`Sistema de ${equations} ${equations === 1 ? "ecuación" : "ecuaciones"} y ${n} ${n === 1 ? "incógnita" : "incógnitas"}`} value={NAMES[kind].title} detail={NAMES[kind].detail} />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatGrid>
         <Stat label="rango(A)" value={String(result.rankA)} />
         <Stat label="rango(A | b)" value={String(result.rankAb)} />
         <Stat label="Incógnitas" value={String(n)} />
-      </div>
+      </StatGrid>
       <MathBlock
         tex={
           kind === "SI"

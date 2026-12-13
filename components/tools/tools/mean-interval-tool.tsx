@@ -5,7 +5,7 @@ import { NumberField, SelectField } from "@/components/tools/fields"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DistributionChart } from "@/components/tools/distribution-chart"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -80,11 +80,11 @@ export function MeanIntervalTool({ initial }: ToolProps) {
             value={`(${formatNumber(result.lower)} ; ${formatNumber(result.upper)})`}
             detail={`x̄ ± margen de error = ${formatNumber(mean.value)} ± ${formatNumber(result.margin)}`}
           />
-          <div className="grid gap-3 sm:grid-cols-3">
+          <StatGrid>
             <Stat label="Margen de error" value={formatNumber(result.margin)} />
             <Stat label="Error típico (s/√n)" value={formatNumber(result.standardError)} />
             <Stat label={result.df == null ? "Valor crítico z" : `Valor crítico t (${result.df} g. l.)`} value={formatNumber(result.critical)} />
-          </div>
+          </StatGrid>
           <DistributionChart
             data={{ kind: "continuous", curve, shade: [-result.critical, result.critical], marker: 0 }}
             label={`${result.df == null ? "Normal estándar" : `t de Student con ${result.df} grados de libertad`}: la zona central de probabilidad ${formatNumber(level.value, 4)}, entre −${formatNumber(result.critical, 4)} y ${formatNumber(result.critical, 4)}`}

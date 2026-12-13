@@ -6,7 +6,7 @@ import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
 import { FunctionChart, type ChartPoint } from "@/components/tools/function-chart"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -86,6 +86,13 @@ export function RootsTool({ initial }: ToolProps) {
   const lastError = result?.rows.length ? result.rows[result.rows.length - 1][result.columns.length - 1] : null
   const digitsOf = (value: number) => formatNumber(value, 8)
 
+  // El enunciado va dentro de la tarjeta del resultado (#476): f(x) en [a, b].
+  const statement = fn.ok ? (
+    <div className="overflow-x-auto">
+      <MathBlock tex={`${fixed ? "g" : "f"}(x)=${fn.value.tex}${bracket && a.ok && b.ok ? `\\quad\\text{en }[${texNumber(a.value)},\\,${texNumber(b.value)}]` : ""}`} display={false} />
+    </div>
+  ) : null
+
   return (
     <ToolLayout
       inputs={
@@ -117,15 +124,12 @@ export function RootsTool({ initial }: ToolProps) {
         </>
       }
     >
-      {fn.ok && (
-        <p className="overflow-x-auto text-sm">
-          <MathBlock tex={`${fixed ? "g" : "f"}(x)=${fn.value.tex}`} display={false} />
-        </p>
-      )}
+      {statement && !(result?.root != null && tolerance.ok) && <div className="overflow-x-auto text-sm text-muted-foreground">{statement}</div>}
       {result ? (
         <>
           {result.root != null && tolerance.ok ? (
             <ResultCard
+              statement={statement}
               label={fixed ? "Punto fijo aproximado" : "Raíz aproximada"}
               value={formatNumber(result.root, 10)}
               detail={`${fixed ? "|g(x) − x|" : "f(raíz)"} ≈ ${formatNumber(result.residual ?? NaN, 3)} · ${result.rows.length} ${result.rows.length === 1 ? "iteración" : "iteraciones"}${result.converged ? ` · error por debajo de ${formatNumber(tolerance.value)}` : ""}`}
@@ -136,14 +140,14 @@ export function RootsTool({ initial }: ToolProps) {
               {result.problem}
             </p>
           )}
-          <div className="grid gap-3 sm:grid-cols-3">
+          <StatGrid>
             <Stat label="Iteraciones" value={String(result.rows.length)} />
             <Stat label={method === "biseccion" ? "Cota del error (b − a)/2ⁿ" : "Último error |xₙ₊₁ − xₙ|"} value={lastError == null ? "—" : formatNumber(lastError)} />
             <Stat
               label={method === "biseccion" ? "Iteraciones previstas" : fixed ? "|g(x) − x|" : "|f(raíz)|"}
               value={method === "biseccion" ? (a.ok && b.ok && tolerance.ok && b.value > a.value ? String(bisectionIterations(a.value, b.value, tolerance.value)) : "—") : result.residual == null ? "—" : formatNumber(result.residual, 3)}
             />
-          </div>
+          </StatGrid>
           {domain && chartFn && (
             <FunctionChart
               fn={chartFn}
@@ -155,6 +159,7 @@ export function RootsTool({ initial }: ToolProps) {
           {result.rows.length > 0 && (
             <DataTable
               caption="Iteraciones"
+              moreLabel={`Ver las ${result.rows.length} iteraciones`}
               columns={result.columns}
               rows={result.rows.map((row, index) => ({
                 key: index,

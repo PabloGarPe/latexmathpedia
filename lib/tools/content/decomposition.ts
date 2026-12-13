@@ -20,6 +20,14 @@ $$\\begin{pmatrix}4&12&-16\\\\12&37&-43\\\\-16&-43&98\\end{pmatrix}=LL^{T},\\qqu
 La primera columna es $\\sqrt 4=2$, $12/2=6$ y $-16/2=-8$; el resto se obtiene columna a columna.`,
   },
   {
+    title: "Resolver un sistema con LU",
+    body: `Con $PA=LU$, el sistema $Ax=b$ se resuelve en dos pasos triangulares, sustituyendo hacia delante y hacia atrás:
+
+$$Ax=b\\iff Ly=Pb,\\ Ux=y\\qquad\\det A=(-1)^{s}\\prod u_{ii}$$
+
+donde $s$ es el número de intercambios de filas. Si algún $u_{ii}$ es cero, $A$ es singular.`,
+  },
+  {
     title: "Cuándo usarla",
     body: `**LU** para resolver varios sistemas con la misma matriz. **Cholesky** cuando $A$ es simétrica definida positiva: cuesta la mitad y no necesita pivotar. **QR** para mínimos cuadrados, porque no empeora el condicionamiento como las ecuaciones normales.`,
   },

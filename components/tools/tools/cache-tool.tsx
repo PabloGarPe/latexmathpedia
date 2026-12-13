@@ -4,7 +4,7 @@ import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
 import { NumberField, SelectField, TextAreaField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
@@ -89,11 +89,11 @@ function Results({ config, addresses }: { config: CacheConfig; addresses: number
           </div>
         ))}
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatGrid>
         <Stat label="Líneas" value={String(result.lines)} />
         <Stat label="Conjuntos" value={String(result.sets)} />
         <Stat label="Vías" value={String(config.ways)} />
-      </div>
+      </StatGrid>
       <DataTable
         caption="Accesos en orden: en color, los aciertos"
         columns={["Dirección", "Bloque", "Etiqueta", "Conjunto", "Despl.", "Resultado"]}

@@ -6,7 +6,7 @@ import { ToolActions } from "@/components/tools/copy-link-button"
 import { DistributionChart } from "@/components/tools/distribution-chart"
 import { IntervalBar } from "@/components/tools/interval-bar"
 import { MathBlock } from "@/components/tools/math-block"
-import { ResultCard, Stat } from "@/components/tools/result-card"
+import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
@@ -129,16 +129,17 @@ export function TwoMeansTool({ initial }: ToolProps) {
             label={`Intervalo de confianza de la diferencia de medias, de ${formatNumber(result.lower, 4)} a ${formatNumber(result.upper, 4)}, con la diferencia observada ${formatNumber(result.difference, 4)}`}
           />
           <ResultCard
+            peek={false}
             label={`Contraste con α = ${formatNumber(alpha)}`}
             value={result.reject ? "Se rechaza H₀" : "No se rechaza H₀"}
             detail={`p-valor = ${formatNumber(result.pValue)} ${result.reject ? "<" : "≥"} α = ${formatNumber(alpha)}`}
           />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <StatGrid>
             <Stat label={result.kind === "z" ? "Estadístico z" : "Estadístico t"} value={formatNumber(result.statistic)} />
             <Stat label="Error típico de la diferencia" value={formatNumber(result.standardError)} />
             {result.df != null && <Stat label="Grados de libertad" value={formatNumber(result.df, 6)} />}
             <Stat label={alternative === "two" ? "Valores críticos" : "Valor crítico"} value={alternative === "two" ? `±${formatNumber(result.testCritical)}` : formatNumber(result.testCritical)} />
-          </div>
+          </StatGrid>
           <DistributionChart
             data={{ kind: "continuous", curve, shade: result.rejection, marker: result.statistic }}
             label={`${distribution} con la región de rechazo sombreada y el estadístico ${formatNumber(result.statistic, 4)} marcado`}

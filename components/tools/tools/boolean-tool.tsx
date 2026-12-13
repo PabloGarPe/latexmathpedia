@@ -86,7 +86,7 @@ function Results({ variables, cells, form }: { variables: string[]; cells: strin
   return (
     <>
       <ResultCard label="Suma de productos mínima" value={formulaText(sop.terms, variables, "sop")} />
-      <ResultCard label="Producto de sumas mínimo" value={formulaText(pos.terms, variables, "pos")} />
+      <ResultCard peek={false} label="Producto de sumas mínimo" value={formulaText(pos.terms, variables, "pos")} />
       {n > 0 && (
         <div className="space-y-1 rounded-xl border p-3 font-mono text-sm break-words">
           <p>
