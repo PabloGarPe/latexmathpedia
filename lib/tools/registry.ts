@@ -9,6 +9,7 @@ import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
 import { eigenContent } from "./content/eigen.ts"
 import { exponentialContent } from "./content/exponential.ts"
+import { firstOrderContent } from "./content/first-order.ts"
 import { fisherContent } from "./content/fisher.ts"
 import { geometricContent } from "./content/geometric.ts"
 import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
@@ -18,14 +19,19 @@ import { independenceContent } from "./content/independence.ts"
 import { integrationContent } from "./content/integration.ts"
 import { interpolationContent } from "./content/interpolation.ts"
 import { latexContent } from "./content/latex.ts"
+import { linearOdeContent } from "./content/linear-ode.ts"
 import { linearSystemContent } from "./content/linear-system.ts"
 import { matrixContent } from "./content/matrix.ts"
+import { matrixExponentialContent } from "./content/matrix-exponential.ts"
 import { meanIntervalContent } from "./content/mean-interval.ts"
 import { meanTestContent } from "./content/mean-test.ts"
 import { negativeBinomialContent } from "./content/negative-binomial.ts"
+import { nonlinearPhaseContent } from "./content/nonlinear-phase.ts"
 import { normalContent } from "./content/normal.ts"
 import { normsContent } from "./content/norms.ts"
 import { odeContent } from "./content/ode.ts"
+import { picardContent } from "./content/picard.ts"
+import { planarFieldContent } from "./content/planar-field.ts"
 import { poissonContent } from "./content/poisson.ts"
 import { proportionIntervalContent } from "./content/proportion-interval.ts"
 import { proportionTestContent } from "./content/proportion-test.ts"
@@ -83,6 +89,12 @@ export const TOOL_SLUGS = [
   "interpolacion-polinomica",
   "integracion-numerica",
   "ecuaciones-diferenciales-numericas",
+  "clasificacion-campos-lineales-plano",
+  "retrato-de-fases-no-lineal",
+  "exponencial-de-una-matriz",
+  "edo-lineal-coeficientes-constantes",
+  "ecuaciones-primer-orden",
+  "iterantes-de-picard",
   "conversor-de-bases",
   "enteros-con-signo",
   "ieee-754",
@@ -95,12 +107,13 @@ export const TOOL_SLUGS = [
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "arquitectura" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "arquitectura" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
   algebra: "Álgebra lineal",
   "analisis-numerico": "Métodos numéricos",
+  "ecuaciones-diferenciales": "Ecuaciones diferenciales",
   arquitectura: "Arquitectura y redes",
   informatica: "Autómatas y computación",
   utilidades: "Utilidades",
@@ -136,6 +149,8 @@ const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
 // Resolución Numérica de EDOs y Ecuaciones Diferenciales I.
 const ODE_SUBJECTS = [26, 2]
+// Ecuaciones Diferenciales I.
+const DIFFERENTIAL_EQUATIONS_SUBJECTS = [2]
 // Fundamentos de Computadores y Redes (20), Tecnología Electrónica (12) y Arquitectura (4).
 const BINARY_SUBJECTS = [20, 12]
 const INTEGER_SUBJECTS = [20, 4]
@@ -543,6 +558,78 @@ export const TOOLS: ToolMeta[] = [
     sections: odeContent,
   },
   {
+    slug: "clasificacion-campos-lineales-plano",
+    title: "Clasificador de campos lineales en el plano",
+    description:
+      "Clasifica x′ = Ax con A 2×2: nodo, silla, foco, centro…, con autovalores, forma de Jordan, subespacios invariantes y retrato de fases interactivo.",
+    summary: "Tipo de campo, forma de Jordan, subespacios y retrato de fases de x′ = Ax en el plano.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["campo lineal", "retrato de fases", "diagrama de fases", "nodo", "silla", "foco", "centro", "traza determinante", "forma de jordan", "punto crítico", "estabilidad", "sistema lineal"],
+    updated: "2026-12-14",
+    sections: planarFieldContent,
+  },
+  {
+    slug: "retrato-de-fases-no-lineal",
+    title: "Retrato de fases de sistemas no lineales",
+    description:
+      "Dibuja el retrato de fases de un sistema autónomo del plano, encuentra los puntos de equilibrio y los clasifica linealizando con la matriz jacobiana.",
+    summary: "Equilibrios, jacobiana, linealización, separatrices y nulclinas de x′ = F, y′ = G.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["retrato de fases", "sistema no lineal", "punto de equilibrio", "punto crítico", "linealización", "jacobiana", "hartman grobman", "nulclinas", "separatriz", "lotka volterra", "péndulo"],
+    updated: "2026-12-14",
+    sections: nonlinearPhaseContent,
+  },
+  {
+    slug: "exponencial-de-una-matriz",
+    title: "Exponencial de una matriz y matriz fundamental",
+    description:
+      "Calcula e^(tA) exacta (diagonal, Jordan o autovalores complejos), la matriz fundamental de x′ = Ax, la comprobación Φ′ = AΦ y la fórmula de Liouville.",
+    summary: "e^(tA) exacta, matriz fundamental de x′ = Ax y fórmula de Liouville.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["exponencial de una matriz", "matriz exponencial", "e^ta", "matriz fundamental", "liouville", "sistema lineal", "jordan", "x' = ax"],
+    updated: "2026-12-14",
+    sections: matrixExponentialContent,
+  },
+  {
+    slug: "edo-lineal-coeficientes-constantes",
+    title: "EDO lineal de orden n con coeficientes constantes",
+    description:
+      "Resuelve una EDO lineal con coeficientes constantes: ecuación característica, base de la homogénea y solución particular por coeficientes indeterminados.",
+    summary: "Ecuación característica, base de soluciones y coeficientes indeterminados, con el caso resonante.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["ecuación característica", "coeficientes constantes", "coeficientes indeterminados", "resonancia", "solución particular", "edo de segundo orden", "edo lineal", "orden n"],
+    updated: "2026-12-14",
+    sections: linearOdeContent,
+  },
+  {
+    slug: "ecuaciones-primer-orden",
+    title: "Ecuaciones diferenciales de primer orden: exactas, lineales y más",
+    description:
+      "Comprueba si una EDO de primer orden es exacta, separable u homogénea, busca un factor integrante y aplica los cambios de Bernoulli y Riccati.",
+    summary: "Exactas y factor integrante, separables, homogéneas, lineales, Bernoulli y Riccati.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["ecuación exacta", "factor integrante", "variables separadas", "ecuación homogénea", "ecuación lineal", "bernoulli", "riccati", "primer orden", "campo de direcciones"],
+    updated: "2026-12-14",
+    sections: firstOrderContent,
+  },
+  {
+    slug: "iterantes-de-picard",
+    title: "Iterantes de Picard y teorema de Picard-Lipschitz",
+    description:
+      "Calcula y dibuja los iterantes de Picard de y′ = f(x, y), con la constante de Lipschitz, el intervalo de existencia y unicidad y la cota del error.",
+    summary: "Aproximaciones sucesivas, intervalo de existencia y cota del error del teorema.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["picard", "iterantes", "aproximaciones sucesivas", "picard lipschitz", "lipschitz", "existencia y unicidad", "problema de cauchy", "punto fijo"],
+    updated: "2026-12-14",
+    sections: picardContent,
+  },
+  {
     slug: "conversor-de-bases",
     title: "Conversor de binario, octal, decimal y hexadecimal",
     description:
@@ -640,7 +727,7 @@ export const TOOLS: ToolMeta[] = [
   },
 ]
 
-// Selección fija de Inicio (#463), una por área: lo que ve quien no tiene sesión o suscripciones.
+// Selección fija de Inicio (#463), seis de áreas distintas: lo que ve quien no tiene sesión o suscripciones.
 export const HOME_FEATURED_TOOLS: ToolSlug[] = [
   "distribucion-normal",
   "determinante-inversa-rango",

@@ -10,16 +10,17 @@
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string }
 
-type Node =
+export type Node =
   | { type: "num"; value: number }
-  | { type: "var"; name: "x" | "y" }
+  // `x` e `y`; la derivación simbólica (`symbolic.ts`) puede poner otro nombre (`u`, `z`) para el LaTeX.
+  | { type: "var"; name: string }
   | { type: "const"; name: "pi" | "e" }
   | { type: "neg"; arg: Node }
   | { type: "bin"; op: "+" | "-" | "*" | "/" | "^"; left: Node; right: Node; implicit?: boolean }
   | { type: "call"; name: FunctionName; arg: Node }
 
-const FUNCTIONS = ["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "ln", "log10", "log2", "sqrt", "cbrt", "abs"] as const
-type FunctionName = (typeof FUNCTIONS)[number]
+export const FUNCTIONS = ["sin", "cos", "tan", "asin", "acos", "atan", "sinh", "cosh", "tanh", "exp", "ln", "log10", "log2", "sqrt", "cbrt", "abs"] as const
+export type FunctionName = (typeof FUNCTIONS)[number]
 const ALIASES: Record<string, FunctionName> = { log: "ln", arcsin: "asin", arccos: "acos", arctan: "atan", raiz: "sqrt" }
 
 type Token = { kind: "num"; value: number } | { kind: "id"; name: string } | { kind: "op"; op: string }
@@ -163,9 +164,9 @@ function describe(token: Token) {
 }
 
 // Número dual: valor y derivada.
-type Dual = { v: number; d: number }
+export type Dual = { v: number; d: number }
 
-const constant = (v: number): Dual => ({ v, d: 0 })
+export const constant = (v: number): Dual => ({ v, d: 0 })
 
 function applyFunction(name: FunctionName, a: Dual): Dual {
   const { v, d } = a
@@ -189,7 +190,7 @@ function applyFunction(name: FunctionName, a: Dual): Dual {
   }
 }
 
-function evaluate(node: Node, x: Dual, y: Dual = constant(0)): Dual {
+export function evaluate(node: Node, x: Dual, y: Dual = constant(0)): Dual {
   switch (node.type) {
     case "num": return constant(node.value)
     case "var": return node.name === "x" ? x : y
@@ -234,13 +235,14 @@ const TEX_FUNCTIONS: Partial<Record<FunctionName, string>> = {
 
 const texNumberLiteral = (value: number) => String(value).replace(".", "{,}")
 
-function tex(node: Node): string {
+export function tex(node: Node): string {
   const wrap = (child: Node, minimum: number) => (precedence(child) < minimum ? `\\left(${tex(child)}\\right)` : tex(child))
   switch (node.type) {
     case "num": return texNumberLiteral(node.value)
     case "var": return node.name
     case "const": return node.name === "pi" ? "\\pi" : "e"
-    case "neg": return `-${wrap(node.arg, PRECEDENCE.neg)}`
+    // −2x no necesita paréntesis (el menos afecta a todo el producto); −(x+1) sí.
+    case "neg": return `-${wrap(node.arg, PRECEDENCE["*"])}`
     case "call":
       if (node.name === "sqrt") return `\\sqrt{${tex(node.arg)}}`
       if (node.name === "cbrt") return `\\sqrt[3]{${tex(node.arg)}}`
@@ -254,7 +256,8 @@ function tex(node: Node): string {
         case "-": return `${tex(node.left)}-${wrap(node.right, p + 1)}`
         case "*": {
           const left = wrap(node.left, p)
-          const right = wrap(node.right, p + 1)
+          // El producto es asociativo: x·(2y) no necesita paréntesis.
+          const right = wrap(node.right, p)
           // «2x» y «3(x+1)» se ven mejor sin punto; entre números sí hace falta.
           return node.implicit && node.right.type !== "num" ? `${left}${right}` : `${left}\\cdot ${right}`
         }
@@ -275,7 +278,7 @@ export type CompiledFunction = {
   tex: string
 }
 
-function parseExpression(text: string, variables: readonly string[], empty: string): Parsed<Node> {
+export function parseExpression(text: string, variables: readonly string[], empty: string): Parsed<Node> {
   if (text.trim() === "") return { ok: false, error: empty }
   if (text.length > 300) return { ok: false, error: "La expresión es demasiado larga." }
   const tokens = tokenize(text)
@@ -304,10 +307,34 @@ export function compileFunction(text: string): Parsed<CompiledFunction> {
   }
 }
 
+export type CompiledField = {
+  value: (x: number, y: number) => number
+  // f, ∂f/∂x y ∂f/∂y exactas (dos pasadas con números duales).
+  partials: (x: number, y: number) => { value: number; dx: number; dy: number }
+  tex: string
+  node: Node
+}
+
+export function fieldFromNode(node: Node): CompiledField {
+  return {
+    value: (x, y) => evaluate(node, constant(x), constant(y)).v,
+    partials: (x, y) => {
+      const alongX = evaluate(node, { v: x, d: 1 }, constant(y))
+      return { value: alongX.v, dx: alongX.d, dy: evaluate(node, constant(x), { v: y, d: 1 }).d }
+    },
+    tex: tex(node),
+    node,
+  }
+}
+
 // f(x, y), para la ecuación y′ = f(x, y).
-export function compileField(text: string): Parsed<{ value: (x: number, y: number) => number; tex: string }> {
-  const parsed = parseExpression(text, ["x", "y"], "Escribe f(x, y), por ejemplo x - y.")
-  if (!parsed.ok) return parsed
-  const node = parsed.value
-  return { ok: true, value: { value: (x, y) => evaluate(node, constant(x), constant(y)).v, tex: tex(node) } }
+export function compileField(text: string, empty = "Escribe f(x, y), por ejemplo x - y."): Parsed<CompiledField> {
+  const parsed = parseExpression(text, ["x", "y"], empty)
+  return parsed.ok ? { ok: true, value: fieldFromNode(parsed.value) } : parsed
+}
+
+// Una función solo de x, con el mismo tipo que un campo (no depende de y).
+export function compileOfX(text: string, empty = "Escribe una función de x."): Parsed<CompiledField> {
+  const parsed = parseExpression(text, ["x"], empty)
+  return parsed.ok ? { ok: true, value: fieldFromNode(parsed.value) } : parsed
 }
