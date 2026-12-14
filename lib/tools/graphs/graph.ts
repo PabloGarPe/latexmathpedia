@@ -3,7 +3,9 @@
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string }
 
-export type Edge = { from: number; to: number; weight: number | null }
+// `weight` es el primer número de la arista; con `weightCount` mayor que 1 (capacidad y coste, por ejemplo) los demás
+// van en `extra`, en el orden en que se escriben.
+export type Edge = { from: number; to: number; weight: number | null; extra?: number[] }
 
 export type Graph = {
   // Nombre de cada nodo, en el orden en que se leen.
@@ -24,7 +26,7 @@ const toNumber = (token: string) => Number(token.replace(",", "."))
 // Lista de aristas: una por línea (o separadas por «;»). Formas admitidas: `A-B`, `A->B`, `A B`, `A, B` y, con peso,
 // `A-B 3` o `A B 3`. Un nombre solo es un nodo aislado. Las aristas repetidas se ignoran (en un grafo no dirigido
 // A-B y B-A son la misma).
-function parseEdgeList(text: string, directed: boolean, weighted: boolean): Parsed<Graph> {
+function parseEdgeList(text: string, directed: boolean, weighted: boolean, weightCount: number): Parsed<Graph> {
   const names: string[] = []
   const edges: Edge[] = []
   const seen = new Set<string>()
@@ -40,31 +42,35 @@ function parseEdgeList(text: string, directed: boolean, weighted: boolean): Pars
   for (const item of items) {
     let from: string
     let to: string | null = null
-    let weight: string | null = null
-    const arrow = /^(\S+?)\s*(?:<->|->|→|--|–|—|-)\s*(\S+?)(?:[\s,]+([+-]?\d+(?:[.,]\d+)?))?$/.exec(item)
+    let numbers: string[] = []
+    const arrow = /^(\S+?)\s*(?:<->|->|→|--|–|—|-)\s*(\S+?)((?:[\s,]+[+-]?\d+(?:[.,]\d+)?)*)$/.exec(item)
     if (arrow) {
       from = arrow[1]
       to = arrow[2]
-      weight = arrow[3] ?? null
+      numbers = arrow[3].match(/[+-]?\d+(?:[.,]\d+)?/g) ?? []
     } else {
       const tokens = item.split(/[\s,]+/).filter(Boolean)
       if (tokens.length === 1) from = tokens[0]
-      else if (tokens.length === 2) [from, to] = tokens
-      else if (tokens.length === 3 && WEIGHT.test(tokens[2])) [from, to, weight] = tokens
-      else return { ok: false, error: `No entiendo «${item}»: escribe una arista por línea, como A-B o A B (con peso: A-B 3).` }
+      else if (tokens.length >= 2 && tokens.slice(2).every((token) => WEIGHT.test(token))) {
+        from = tokens[0]
+        to = tokens[1]
+        numbers = tokens.slice(2)
+      } else return { ok: false, error: `No entiendo «${item}»: escribe una arista por línea, como A-B o A B (con peso: A-B 3).` }
     }
     if (to === null) {
       index(from)
       continue
     }
-    if (weight !== null && !weighted) return { ok: false, error: `La arista «${item}» lleva peso, pero el grafo no es ponderado.` }
-    if (weight === null && weighted) return { ok: false, error: `Falta el peso de «${item}»: escribe A-B 3.` }
+    if (numbers.length > 0 && !weighted) return { ok: false, error: `La arista «${item}» lleva peso, pero el grafo no es ponderado.` }
+    if (weighted && numbers.length !== weightCount) {
+      return { ok: false, error: numbers.length === 0 ? `Falta el peso de «${item}»: escribe A-B 3.` : `La arista «${item}» tiene que llevar ${weightCount} ${weightCount === 1 ? "número" : "números"} después de los nodos.` }
+    }
     const a = index(from)
     const b = index(to)
     const key = directed || a <= b ? `${a}|${b}` : `${b}|${a}`
     if (seen.has(key)) continue
     seen.add(key)
-    edges.push({ from: a, to: b, weight: weight === null ? null : toNumber(weight) })
+    edges.push(numbers.length === 0 ? { from: a, to: b, weight: null } : numbers.length === 1 ? { from: a, to: b, weight: toNumber(numbers[0]) } : { from: a, to: b, weight: toNumber(numbers[0]), extra: numbers.slice(1).map(toNumber) })
     if (names.length > MAX_NODES) return { ok: false, error: `Demasiados nodos (máximo ${MAX_NODES}).` }
     if (edges.length > MAX_EDGES) return { ok: false, error: `Demasiadas aristas (máximo ${MAX_EDGES}).` }
   }
@@ -102,8 +108,13 @@ function parseMatrix(text: string, directed: boolean, weighted: boolean): Parsed
   return { ok: true, value: { names: Array.from({ length: n }, (_, i) => String(i + 1)), edges, directed, weighted } }
 }
 
-export function parseGraph(text: string, { format, directed, weighted = false }: { format: GraphFormat; directed: boolean; weighted?: boolean }): Parsed<Graph> {
-  return format === "matriz" ? parseMatrix(text, directed, weighted) : parseEdgeList(text, directed, weighted)
+// `weightCount` (solo en la lista de aristas) es cuántos números lleva cada arista cuando es ponderada: 1 por omisión;
+// 2 para capacidad y coste (`A-B 5 2`).
+export function parseGraph(
+  text: string,
+  { format, directed, weighted = false, weightCount = 1 }: { format: GraphFormat; directed: boolean; weighted?: boolean; weightCount?: number },
+): Parsed<Graph> {
+  return format === "matriz" ? parseMatrix(text, directed, weighted) : parseEdgeList(text, directed, weighted, weightCount)
 }
 
 // Vecinos de salida de cada nodo (en un grafo no dirigido, todos los vecinos; un bucle cuenta una vez).

@@ -32,7 +32,11 @@ import { firstOrderContent } from "./content/first-order.ts"
 import { fisherContent } from "./content/fisher.ts"
 import { geometricContent } from "./content/geometric.ts"
 import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
+import { criticalPathContent } from "./content/critical-path.ts"
 import { graphicalLpContent } from "./content/graphical-lp.ts"
+import { maxFlowContent } from "./content/max-flow.ts"
+import { shortestPathsContent } from "./content/shortest-paths.ts"
+import { spanningTreeContent } from "./content/spanning-tree.ts"
 import { hashContent } from "./content/hash.ts"
 import { heapContent } from "./content/heap.ts"
 import { hypergeometricContent } from "./content/hypergeometric.ts"
@@ -110,6 +114,10 @@ export const TOOL_SLUGS = [
   "metodo-simplex",
   "problema-dual",
   "metodo-grafico-programacion-lineal",
+  "caminos-minimos-dijkstra-floyd",
+  "arbol-expansion-minimo-prim-kruskal",
+  "flujo-maximo-ford-fulkerson",
+  "camino-critico-cpm-pert",
   "arbol-avl",
   "arbol-rojinegro",
   "monticulo-binario",
@@ -215,6 +223,10 @@ const NETWORK_SUBJECTS = [20]
 const CACHE_SUBJECTS = [4, 20]
 // Programación Matemática y Modelos de Optimización de Redes.
 const OPTIMIZATION_SUBJECTS = [9, 8]
+// Modelos de Optimización de Redes (8) y Programación Matemática (9); con Algoritmia (5) y Estructura de Datos (19) en
+// los algoritmos de grafos que también se estudian allí (caminos mínimos, árboles de expansión).
+const OPTIMIZATION_NETWORK_SUBJECTS = [8, 9]
+const GRAPH_ALGORITHM_SUBJECTS = [8, 9, 5, 19]
 // Estructura de Datos y Algoritmia.
 const STRUCTURE_SUBJECTS = [19, 5]
 // Algoritmia y Metodología de la Programación.
@@ -548,6 +560,54 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["método gráfico", "programación lineal", "región factible", "vértices", "recta de nivel", "óptimo", "dos variables", "restricciones"],
     updated: "2026-12-14",
     sections: graphicalLpContent,
+  },
+  {
+    slug: "caminos-minimos-dijkstra-floyd",
+    title: "Caminos mínimos: Dijkstra, Bellman-Ford y Floyd",
+    description:
+      "Calcula caminos mínimos en un grafo con pesos con Dijkstra, Bellman-Ford (pesos negativos y ciclos negativos) o Floyd-Warshall, paso a paso y sobre el dibujo.",
+    summary: "Dijkstra, Bellman-Ford y Floyd-Warshall paso a paso, con las distancias provisionales sobre el grafo y el camino mínimo marcado.",
+    category: "optimizacion",
+    subjectIds: GRAPH_ALGORITHM_SUBJECTS,
+    keywords: ["dijkstra", "bellman-ford", "floyd-warshall", "camino mínimo", "camino más corto", "ciclo negativo", "relajación", "grafo con pesos", "distancia mínima"],
+    updated: "2026-12-14",
+    sections: shortestPathsContent,
+  },
+  {
+    slug: "arbol-expansion-minimo-prim-kruskal",
+    title: "Árbol de expansión mínimo: Prim y Kruskal",
+    description:
+      "Halla el árbol de expansión de coste mínimo de un grafo con pesos con Prim o Kruskal: aristas aceptadas, ciclos descartados y coste total, paso a paso.",
+    summary: "Prim y Kruskal paso a paso sobre el dibujo del grafo, con las aristas candidatas, los ciclos descartados y el coste total.",
+    category: "optimizacion",
+    subjectIds: GRAPH_ALGORITHM_SUBJECTS,
+    keywords: ["árbol de expansión mínimo", "prim", "kruskal", "árbol generador mínimo", "union-find", "algoritmo voraz", "mst", "grafo con pesos", "coste mínimo"],
+    updated: "2026-12-14",
+    sections: spanningTreeContent,
+  },
+  {
+    slug: "flujo-maximo-ford-fulkerson",
+    title: "Flujo máximo: Ford-Fulkerson y Edmonds-Karp",
+    description:
+      "Calcula el flujo máximo de una red con capacidades con caminos de aumento (Ford-Fulkerson o Edmonds-Karp), con la red residual y el flujo de cada arco.",
+    summary: "Flujo máximo paso a paso: cada camino de aumento, su cuello de botella y el flujo sobre capacidad de cada arco de la red.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["flujo máximo", "ford-fulkerson", "edmonds-karp", "camino de aumento", "red residual", "capacidad", "corte mínimo", "flujo en redes", "cuello de botella"],
+    updated: "2026-12-14",
+    sections: maxFlowContent,
+  },
+  {
+    slug: "camino-critico-cpm-pert",
+    title: "Camino crítico: CPM y PERT",
+    description:
+      "Calcula la duración de un proyecto, los tiempos tempranos y tardíos, las holguras y el camino crítico con CPM, y con PERT la probabilidad de cumplir un plazo.",
+    summary: "CPM y PERT paso a paso: ES, EF, LS, LF, holguras, actividades críticas y la probabilidad de terminar en un plazo.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["camino crítico", "cpm", "pert", "holgura", "actividades críticas", "planificación de proyectos", "tiempos tempranos", "tiempos tardíos", "duración del proyecto"],
+    updated: "2026-12-14",
+    sections: criticalPathContent,
   },
   {
     slug: "arbol-avl",

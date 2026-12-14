@@ -33,6 +33,7 @@ export function GraphDrawing({
   caption,
   label,
   labelSeparator,
+  startId,
   className,
 }: {
   nodes: DiagramNode[]
@@ -45,6 +46,8 @@ export function GraphDrawing({
   label: string
   // Entre las etiquetas de varias aristas que unen los mismos nodos (por omisión, «, »).
   labelSeparator?: string
+  // Nodo desde el que se reparten las capas (por omisión, el primero).
+  startId?: string
   className?: string
 }) {
   if (nodes.length > MAX_DRAWN_NODES) {
@@ -56,7 +59,7 @@ export function GraphDrawing({
   }
   return (
     <ToolFigure caption={caption} captionHidden={false} className={className}>
-      {({ width }) => <DiagramSvg nodes={nodes} edges={edges} directed={directed} layout={layout} width={width} label={label} labelSeparator={labelSeparator} />}
+      {({ width }) => <DiagramSvg nodes={nodes} edges={edges} directed={directed} layout={layout} width={width} label={label} labelSeparator={labelSeparator} startId={startId} />}
     </ToolFigure>
   )
 }
@@ -69,6 +72,7 @@ function DiagramSvg({
   width,
   label,
   labelSeparator,
+  startId,
 }: {
   nodes: DiagramNode[]
   edges: DiagramEdge[]
@@ -77,9 +81,10 @@ function DiagramSvg({
   width: number
   label: string
   labelSeparator?: string
+  startId?: string
 }) {
   const uid = useId().replace(/:/g, "")
-  const placed = useMemo(() => layoutDiagram({ nodes, edges, directed, kind: layout, width, labelSeparator }), [nodes, edges, directed, layout, width, labelSeparator])
+  const placed = useMemo(() => layoutDiagram({ nodes, edges, directed, kind: layout, width, labelSeparator, startId }), [nodes, edges, directed, layout, width, labelSeparator, startId])
   const arrow = `arrow-${uid}`
   const arrowOn = `arrow-on-${uid}`
 
