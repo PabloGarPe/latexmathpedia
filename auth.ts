@@ -3,8 +3,10 @@ import type { JWT } from "next-auth/jwt";
 import Keycloak from "next-auth/providers/keycloak";
 import { getKeycloakConfig, type KeycloakConfig } from "@/lib/env.server";
 
-// Margen para renovar el access token un poco antes de que caduque
-const REFRESH_MARGIN_SECONDS = 30;
+// Margen para renovar el access token antes de que caduque. Debe ser mayor que el que usa el
+// cliente API para pedir uno nuevo (MIN_VALIDITY_SECONDS en lib/api/client.ts): si no, al
+// pedirlo recibiría el mismo token, a punto de caducar.
+const REFRESH_MARGIN_SECONDS = 90;
 
 type KeycloakTokenPayload = {
   realm_access?: { roles?: string[] };

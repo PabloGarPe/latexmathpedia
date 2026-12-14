@@ -15,9 +15,9 @@
 
 import { createContext, useContext, useCallback, useEffect, useMemo, useState, PropsWithChildren } from 'react';
 import { useRouter } from 'next/navigation';
-import { SessionProvider, signIn, signOut, useSession } from 'next-auth/react';
+import { SessionProvider, getSession, signIn, signOut, useSession } from 'next-auth/react';
 import { AUTH_MODE } from '@/lib/env';
-import { setApiAccessToken } from '@/lib/api/client';
+import { setApiAccessToken, setApiTokenRefresher } from '@/lib/api/client';
 import { useSyncUserAccount } from '@/hooks/api/use-profile';
 
 type LoginOptions = {
@@ -190,6 +190,18 @@ function KeycloakAuthState({ children }: PropsWithChildren) {
   // esa petición sale sin Authorization. El render, en cambio, siempre ocurre de padres a
   // hijos, así que esto llega antes que cualquier efecto (propio o de los hijos).
   setApiAccessToken(accessToken);
+
+  // El cliente API pide la sesión (y con ella un access token renovado) cuando el que tiene
+  // está a punto de caducar o el backend lo rechaza con 401. Con getSession y no con update():
+  // update() pone la sesión en "loading" y las páginas protegidas desmontarían su contenido (un
+  // cuestionario a medias) mientras dura; getSession avisa al SessionProvider sin pasar por ahí.
+  useEffect(() => {
+    setApiTokenRefresher(async () => {
+      const refreshed = await getSession();
+      return refreshed && !refreshed.error ? refreshed.accessToken : undefined;
+    });
+    return () => setApiTokenRefresher(undefined);
+  }, []);
 
   const login = useCallback(
     async ({ redirectTo = '/', idpHint }: LoginOptions = {}) => {
