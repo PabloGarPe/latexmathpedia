@@ -46,6 +46,6 @@ El camino mínimo de $A$ a $E$ es $A\\to C\\to F\\to E$, de coste $9+2+9=20$. Ob
 - pesos negativos (o si quieres detectar un ciclo negativo): **Bellman-Ford**;
 - distancias entre todos los pares, o grafos pequeños y densos: **Floyd-Warshall**.
 
-Dijkstra con un peso negativo da resultados incorrectos, por eso la herramienta lo rechaza. Con un ciclo negativo no existe el camino mínimo (se podría dar vueltas y bajar sin límite): Bellman-Ford y Floyd lo avisan. Para conectar todos los nodos con el menor coste total mira el [árbol de expansión mínimo](/herramientas/arbol-expansion-minimo-prim-kruskal), y para enviar mercancía por una red con capacidades, el [flujo máximo](/herramientas/flujo-maximo-ford-fulkerson).`,
+Dijkstra con un peso negativo da resultados incorrectos, por eso la herramienta lo rechaza. Con un ciclo negativo no existe el camino mínimo (se podría dar vueltas y bajar sin límite): Bellman-Ford y Floyd lo avisan (con el [algoritmo de Ford-Moore-Bellman](/herramientas/ford-moore-bellman-ciclos-negativos) por niveles puedes ver el ciclo con más detalle). Para conectar todos los nodos con el menor coste total mira el [árbol de expansión mínimo](/herramientas/arbol-expansion-minimo-prim-kruskal), y para enviar mercancía por una red con capacidades, el [flujo máximo](/herramientas/flujo-maximo-ford-fulkerson).`,
   },
 ]

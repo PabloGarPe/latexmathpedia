@@ -15,7 +15,7 @@ import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
 import { diagramOf, type Graph } from "@/lib/tools/graphs/graph"
-import { maxFlow, type Strategy } from "@/lib/tools/networks/flow"
+import { maxFlow, minCut, type Strategy } from "@/lib/tools/networks/flow"
 import { stepIndex } from "@/lib/tools/structures/ops"
 
 const DEFAULTS = {
@@ -85,10 +85,12 @@ function Results({ graph, source, sink, strategy, paso, onStep }: { graph: Graph
   const step = run.steps[current]
   const last = current === count - 1
   const onPath = step.arcs.map((arc) => arc.edge)
+  const cut = minCut(graph, run)
+  // En el último paso se marca el corte mínimo: S (alcanzable desde el origen en la red residual) y T.
   const diagram = diagramOf(graph, {
-    highlightedEdges: onPath,
-    highlightedNodes: step.nodes ?? [],
-    colors: graph.names.map((_, i) => (i === source ? 1 : i === sink ? 2 : undefined)) as number[],
+    highlightedEdges: last ? cut.edges : onPath,
+    highlightedNodes: last ? [] : (step.nodes ?? []),
+    colors: graph.names.map((_, i) => (last ? (cut.source.includes(i) ? 0 : 3) : i === source ? 1 : i === sink ? 2 : undefined)) as number[],
     edgeLabels: Object.fromEntries(graph.edges.map((_, i) => [i, `${step.flow[i]}/${run.capacity[i]}`])),
   })
   const saturated = graph.edges.filter((_, i) => step.flow[i] === run.capacity[i] && run.capacity[i] > 0).length
@@ -98,7 +100,15 @@ function Results({ graph, source, sink, strategy, paso, onStep }: { graph: Graph
         statement={<span className="text-sm">Flujo máximo de {name(source)} a {name(sink)} con caminos de aumento {strategy === "bfs" ? "en anchura (Edmonds-Karp)" : "en profundidad"}.</span>}
         label="Flujo máximo"
         value={String(run.value)}
-        detail={`Se alcanza con ${count - 2} ${count - 2 === 1 ? "camino de aumento" : "caminos de aumento"}.`}
+        detail={
+          <>
+            Se alcanza con {count - 2} {count - 2 === 1 ? "camino de aumento" : "caminos de aumento"}. Corte mínimo: S = {"{"}
+            {cut.source.map(name).join(", ")}
+            {"}"}, T = {"{"}
+            {cut.sink.map(name).join(", ")}
+            {"}"}, de capacidad {cut.capacity} (la misma cifra).
+          </>
+        }
       />
       <Stepper count={count} index={current} onChange={onStep} />
       <StepNote title={current === 0 ? "Flujo inicial" : last ? "Resultado" : `Camino de aumento ${current} de ${count - 2}`}>{step.note}</StepNote>
@@ -109,12 +119,16 @@ function Results({ graph, source, sink, strategy, paso, onStep }: { graph: Graph
         layout="layers"
         startId={name(source)}
         label={`Red con el flujo del paso ${current}`}
-        caption="Cada arco muestra flujo/capacidad. Azul: el camino de aumento de este paso. Ámbar: el origen. Verde: el destino."
+        caption={
+          last
+            ? `Corte mínimo: los nodos azul claro (S) se alcanzan desde ${name(source)} en la red residual y los rosas (T) no. Los arcos de S a T, resaltados, están saturados y suman ${cut.capacity}.`
+            : "Cada arco muestra flujo/capacidad. Resaltado: el camino de aumento de este paso. Ámbar: el origen. Verde: el destino."
+        }
       />
       <StatGrid>
         <Stat label="Valor del flujo hasta aquí" value={String(step.value)} />
         <Stat label="Arcos saturados" value={`${saturated} de ${graph.edges.length}`} />
-        <Stat label="Camino de este paso" value={step.amount > 0 ? `+${step.amount}` : "—"} />
+        {last ? <Stat label="Capacidad del corte mínimo" value={String(cut.capacity)} /> : <Stat label="Camino de este paso" value={step.amount > 0 ? `+${step.amount}` : "—"} />}
       </StatGrid>
       <DataTable
         caption="Flujo por arco en este paso"

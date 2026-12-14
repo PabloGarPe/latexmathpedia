@@ -39,6 +39,6 @@ Con $n-1=6$ aristas el árbol está completo y su coste es $5+5+6+7+7+9=39$. Pri
     title: "Cuándo usarla",
     body: `Para los ejercicios de **árbol de expansión mínimo** de Modelos de Optimización de Redes, Algoritmia y Estructura de Datos (y de Matemática Discreta): diseñar una red de cableado, tuberías o carreteras que una todos los puntos con el menor coste.
 
-Prim va mejor en grafos **densos** (muchas aristas) y Kruskal en los **dispersos**. Ninguno vale para grafos dirigidos: allí el problema se llama arborescencia de coste mínimo y se resuelve con otro algoritmo (Chu-Liu/Edmonds). Para el camino más barato entre dos nodos concretos (no para conectarlos todos) usa los [caminos mínimos](/herramientas/caminos-minimos-dijkstra-floyd).`,
+Prim va mejor en grafos **densos** (muchas aristas) y Kruskal en los **dispersos**. Ninguno vale para grafos dirigidos: allí el problema se llama [arborescencia de coste mínimo](/herramientas/arborescencia-coste-minimo) y se resuelve con otro algoritmo (Chu-Liu/Edmonds). Para el camino más barato entre dos nodos concretos (no para conectarlos todos) usa los [caminos mínimos](/herramientas/caminos-minimos-dijkstra-floyd).`,
   },
 ]

@@ -32,9 +32,12 @@ import { firstOrderContent } from "./content/first-order.ts"
 import { fisherContent } from "./content/fisher.ts"
 import { geometricContent } from "./content/geometric.ts"
 import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
+import { arborescenceContent } from "./content/arborescence.ts"
 import { criticalPathContent } from "./content/critical-path.ts"
+import { fordMooreBellmanContent } from "./content/ford-moore-bellman.ts"
 import { graphicalLpContent } from "./content/graphical-lp.ts"
 import { maxFlowContent } from "./content/max-flow.ts"
+import { minCostFlowContent } from "./content/mincost-flow.ts"
 import { shortestPathsContent } from "./content/shortest-paths.ts"
 import { spanningTreeContent } from "./content/spanning-tree.ts"
 import { hashContent } from "./content/hash.ts"
@@ -118,6 +121,9 @@ export const TOOL_SLUGS = [
   "arbol-expansion-minimo-prim-kruskal",
   "flujo-maximo-ford-fulkerson",
   "camino-critico-cpm-pert",
+  "ford-moore-bellman-ciclos-negativos",
+  "arborescencia-coste-minimo",
+  "flujo-coste-minimo-klein",
   "arbol-avl",
   "arbol-rojinegro",
   "monticulo-binario",
@@ -589,11 +595,11 @@ export const TOOLS: ToolMeta[] = [
     slug: "flujo-maximo-ford-fulkerson",
     title: "Flujo máximo: Ford-Fulkerson y Edmonds-Karp",
     description:
-      "Calcula el flujo máximo de una red con capacidades con caminos de aumento (Ford-Fulkerson o Edmonds-Karp), con la red residual y el flujo de cada arco.",
+      "Calcula el flujo máximo de una red con capacidades con caminos de aumento (Ford-Fulkerson o Edmonds-Karp) y marca el corte mínimo, paso a paso sobre el dibujo.",
     summary: "Flujo máximo paso a paso: cada camino de aumento, su cuello de botella y el flujo sobre capacidad de cada arco de la red.",
     category: "optimizacion",
     subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
-    keywords: ["flujo máximo", "ford-fulkerson", "edmonds-karp", "camino de aumento", "red residual", "capacidad", "corte mínimo", "flujo en redes", "cuello de botella"],
+    keywords: ["flujo máximo", "ford-fulkerson", "edmonds-karp", "camino de aumento", "red residual", "capacidad", "corte mínimo", "flujo en redes", "cuello de botella", "max-flow min-cut"],
     updated: "2026-12-14",
     sections: maxFlowContent,
   },
@@ -608,6 +614,42 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["camino crítico", "cpm", "pert", "holgura", "actividades críticas", "planificación de proyectos", "tiempos tempranos", "tiempos tardíos", "duración del proyecto"],
     updated: "2026-12-14",
     sections: criticalPathContent,
+  },
+  {
+    slug: "ford-moore-bellman-ciclos-negativos",
+    title: "Ford-Moore-Bellman: caminos mínimos y ciclos negativos",
+    description:
+      "Aplica Ford-Moore-Bellman por niveles en un grafo dirigido con costes negativos, con la tabla de cada nivel y el ciclo de coste negativo dibujado si lo hay.",
+    summary: "Caminos mínimos con costes de cualquier signo, nivel a nivel, con la detección y el dibujo del ciclo de coste negativo.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["ford-moore-bellman", "bellman-ford", "ciclo negativo", "costes negativos", "camino mínimo", "detección de ciclos", "niveles", "grafo dirigido"],
+    updated: "2026-12-14",
+    sections: fordMooreBellmanContent,
+  },
+  {
+    slug: "arborescencia-coste-minimo",
+    title: "Arborescencia de coste mínimo: Chu-Liu/Edmonds",
+    description:
+      "Halla la arborescencia de coste mínimo de un grafo dirigido desde una raíz con Chu-Liu/Edmonds, con la contracción de ciclos y los pesos reducidos paso a paso.",
+    summary: "Chu-Liu/Edmonds paso a paso: arco de entrada más barato de cada nodo, ciclos contraídos con pesos reducidos y expansión final.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["arborescencia", "chu-liu", "edmonds", "árbol dirigido", "arborescencia de coste mínimo", "contracción de ciclos", "grafo dirigido", "raíz", "optimum branching"],
+    updated: "2026-12-14",
+    sections: arborescenceContent,
+  },
+  {
+    slug: "flujo-coste-minimo-klein",
+    title: "Flujo de coste mínimo: algoritmo de Klein",
+    description:
+      "Envía un flujo de valor dado al menor coste con el algoritmo de Klein: flujo inicial y cancelación de ciclos de coste negativo de la red residual, paso a paso.",
+    summary: "Flujo de coste mínimo por cancelación de ciclos: flujo inicial, ciclos negativos de la red residual y coste tras cada paso.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["flujo de coste mínimo", "klein", "cancelación de ciclos", "red residual", "ciclo negativo", "min cost flow", "transporte", "capacidad y coste"],
+    updated: "2026-12-14",
+    sections: minCostFlowContent,
   },
   {
     slug: "arbol-avl",

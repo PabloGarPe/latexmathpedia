@@ -43,7 +43,8 @@ export function capacitiesOf(graph: Graph): Search<{ capacity: number[] }> {
   return { ok: true, capacity }
 }
 
-export function maxFlow(graph: Graph, source: number, sink: number, strategy: Strategy, capacities?: number[]): Search<MaxFlowResult> {
+// Con `limit` se detiene al llegar a ese valor (el flujo inicial del flujo de coste mínimo).
+export function maxFlow(graph: Graph, source: number, sink: number, strategy: Strategy, capacities?: number[], limit = Infinity): Search<MaxFlowResult> {
   let capacity = capacities
   if (!capacity) {
     const read = capacitiesOf(graph)
@@ -95,13 +96,13 @@ export function maxFlow(graph: Graph, source: number, sink: number, strategy: St
 
   let value = 0
   const steps: FlowStep[] = [{ nodes: null, arcs: [], amount: 0, flow: [...flow], value, note: `Se parte del flujo nulo: ${name(source)} no envía nada a ${name(sink)}.` }]
-  for (;;) {
+  while (value < limit) {
     const path = findPath()
     if (!path) break
     if (steps.length > MAX_AUGMENTATIONS) {
       return { ok: false, error: `Hacen falta más de ${MAX_AUGMENTATIONS} caminos de aumento: prueba con la búsqueda en anchura o con capacidades menores.` }
     }
-    const amount = Math.min(...path.arcs.map(room))
+    const amount = Math.min(limit - value, ...path.arcs.map(room))
     for (const arc of path.arcs) flow[arc.edge] += arc.forward ? amount : -amount
     value += amount
     const detail = path.arcs.map((arc) => `${arcText(arc)}${arc.forward ? "" : " (hacia atrás)"}`).join(", ")
@@ -131,7 +132,28 @@ export function maxFlow(graph: Graph, source: number, sink: number, strategy: St
     amount: 0,
     flow: [...flow],
     value,
-    note: `Ya no hay camino de ${name(source)} a ${name(sink)} en la red residual: el flujo máximo es ${value}.`,
+    note:
+      value >= limit
+        ? `Se ha llegado al flujo pedido, ${value}.`
+        : `Ya no hay camino de ${name(source)} a ${name(sink)} en la red residual: el flujo máximo es ${value}.`,
   })
   return { ok: true, steps, flow, capacity, value, reachable }
+}
+
+export type MinCut = {
+  // Lado S (alcanzable desde el origen en la red residual final) y lado T.
+  source: number[]
+  sink: number[]
+  // Aristas de S a T: todas saturadas.
+  edges: number[]
+  capacity: number
+}
+
+// Corte mínimo que deja el último paso de Ford-Fulkerson: S son los nodos alcanzables desde el origen en la red residual
+// final. Su capacidad es igual al flujo máximo.
+export function minCut(graph: Graph, result: MaxFlowResult): MinCut {
+  const source = result.reachable.flatMap((reached, i) => (reached ? [i] : []))
+  const sink = result.reachable.flatMap((reached, i) => (reached ? [] : [i]))
+  const edges = graph.edges.flatMap((edge, i) => (result.reachable[edge.from] && !result.reachable[edge.to] ? [i] : []))
+  return { source, sink, edges, capacity: edges.reduce((sum, i) => sum + result.capacity[i], 0) }
 }

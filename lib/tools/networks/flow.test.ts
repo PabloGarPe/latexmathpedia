@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe as suite, it as test } from "node:test"
 import type { Graph } from "../graphs/graph.ts"
-import { maxFlow, type Strategy } from "./flow.ts"
+import { maxFlow, minCut, type Strategy } from "./flow.ts"
 import { graphOf, randomGraph, seeded } from "./testing.ts"
 
 // Oráculo: el flujo máximo es la capacidad del menor corte (Ford-Fulkerson): se prueban todos los conjuntos S con
@@ -76,8 +76,24 @@ suite("Flujo máximo", () => {
         assert.ok(result.ok)
         assert.equal(result.value, expected, `red ${run} con ${strategy}`)
         checkFlow(graph, result.flow, result.capacity, source, sink, expected)
+        // El corte que deja Ford-Fulkerson: separa origen y destino, solo tiene arcos saturados de S a T y su
+        // capacidad es el flujo máximo (y el mínimo de todos los cortes).
+        const cut = minCut(graph, result)
+        assert.ok(cut.source.includes(source) && cut.sink.includes(sink))
+        assert.equal(cut.capacity, expected, `corte de la red ${run}`)
+        for (const e of cut.edges) assert.equal(result.flow[e], result.capacity[e])
+        graph.edges.forEach((edge, i) => {
+          if (cut.sink.includes(edge.from) && cut.source.includes(edge.to)) assert.equal(result.flow[i], 0)
+        })
       }
     }
+  })
+
+  test("con límite se detiene al llegar al valor pedido", () => {
+    const graph = graphOf(CLRS, true)
+    const result = maxFlow(graph, graph.names.indexOf("s"), graph.names.indexOf("t"), "bfs", undefined, 10)
+    assert.ok(result.ok)
+    assert.equal(result.value, 10)
   })
 
   test("rechaza capacidades que no son enteros y origen igual a destino", () => {
