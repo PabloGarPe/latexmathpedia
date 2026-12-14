@@ -91,6 +91,14 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "recorridos-de-arboles": dynamic(() => import("@/components/tools/tools/tree-traversal-tool").then((m) => m.TreeTraversalTool), { loading }),
   "tablas-de-verdad": dynamic(() => import("@/components/tools/tools/truth-table-tool").then((m) => m.TruthTableTool), { loading }),
   "consecuencia-logica-resolucion": dynamic(() => import("@/components/tools/tools/consequence-tool").then((m) => m.ConsequenceTool), { loading }),
+  "derivacion-numerica": dynamic(() => import("@/components/tools/tools/differentiation-tool").then((m) => m.DifferentiationTool), { loading }),
+  "errores-de-redondeo": dynamic(() => import("@/components/tools/tools/rounding-tool").then((m) => m.RoundingTool), { loading }),
+  "jacobi-gauss-seidel-sor": dynamic(() => import("@/components/tools/tools/iterative-tool").then((m) => m.IterativeTool), { loading }),
+  "metodo-de-la-potencia": dynamic(() => import("@/components/tools/tools/power-tool").then((m) => m.PowerTool), { loading }),
+  "gram-schmidt": dynamic(() => import("@/components/tools/tools/gram-schmidt-tool").then((m) => m.GramSchmidtTool), { loading }),
+  "svd-pseudoinversa-rango-k": dynamic(() => import("@/components/tools/tools/svd-tool").then((m) => m.SvdTool), { loading }),
+  "minimos-cuadrados": dynamic(() => import("@/components/tools/tools/least-squares-tool").then((m) => m.LeastSquaresTool), { loading }),
+  "cuadratura-gaussiana": dynamic(() => import("@/components/tools/tools/gauss-tool").then((m) => m.GaussTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 

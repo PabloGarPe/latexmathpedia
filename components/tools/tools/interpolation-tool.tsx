@@ -3,13 +3,14 @@
 import { useMemo } from "react"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
-import { NumberField, TextAreaField } from "@/components/tools/fields"
+import { NumberField, SelectField, TextAreaField, TextField } from "@/components/tools/fields"
 import { FunctionChart } from "@/components/tools/function-chart"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
 import { ResultCard, Stat } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
+import { ChebyshevResults, HermiteResults, parseHermite } from "@/components/tools/tools/interpolation-modes"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
 import { polynomialTex } from "@/lib/tools/algebra/eigen"
@@ -17,8 +18,18 @@ import { equals, fractionTex, fractionText, parseFraction, sign, toNumber, neg }
 import { formatNumber, texNumber } from "@/lib/tools/format"
 import { dividedDifferences, naturalSpline, newtonPolynomial, splineValue, type Node } from "@/lib/tools/numeric/interpolation"
 import { evaluateExact } from "@/lib/tools/algebra/polynomial"
+import { neville } from "@/lib/tools/numeric/interpolation-extra"
+import { compileDifferentiable } from "@/lib/tools/numeric/taylor"
+import { parseIntegerIn, parseReal } from "@/lib/tools/stats/inputs"
 
-const DEFAULTS = { datos: "0 1\n1 2\n2 0\n3 5", x0: "1,5" }
+const MODES = [
+  { value: "puntos", label: "Puntos (Lagrange, Newton, Neville y spline)" },
+  { value: "hermite", label: "Hermite (con derivadas)" },
+  { value: "chebyshev", label: "Nodos de Chebyshev frente a equiespaciados" },
+] as const
+type Mode = (typeof MODES)[number]["value"]
+
+const DEFAULTS = { modo: "puntos", datos: "0 1\n1 2\n2 0\n3 5", x0: "1,5", hermite: "0 1 1\n1 e 2,718281828", f: "1/(1 + 25x^2)", a: "-1", b: "1", n: "11" }
 const MAX_NODES = 10
 
 function parseNodes(text: string): { nodes: Node[]; error: string | null } {
@@ -38,7 +49,14 @@ function parseNodes(text: string): { nodes: Node[]; error: string | null } {
 
 export function InterpolationTool({ initial }: ToolProps) {
   const { values, setValue, reset } = useToolState(DEFAULTS, initial)
+  const mode: Mode = values.modo === "hermite" || values.modo === "chebyshev" ? values.modo : "puntos"
   const { nodes, error } = useMemo(() => parseNodes(values.datos), [values.datos])
+  const hermite = useMemo(() => parseHermite(values.hermite), [values.hermite])
+  const fn = useMemo(() => compileDifferentiable(values.f), [values.f])
+  const a = parseReal(values.a, "a")
+  const b = parseReal(values.b, "b")
+  const order = a.ok && b.ok && !(a.value < b.value) ? "b tiene que ser mayor que a." : null
+  const count = parseIntegerIn(values.n, "El número de nodos", 2, 25)
   const x0 = values.x0.trim() === "" ? null : parseFraction(values.x0)
   const x0Error = values.x0.trim() !== "" && !x0 ? "x₀ tiene que ser un número." : null
 
@@ -46,13 +64,28 @@ export function InterpolationTool({ initial }: ToolProps) {
     <ToolLayout
       inputs={
         <>
-          <TextAreaField label="Nodos (x y)" value={values.datos} onChange={(v) => setValue("datos", v)} error={error} hint="Un punto por línea; admite fracciones. Las x, distintas." rows={8} />
-          <NumberField label="Evaluar en x₀ (opcional)" value={values.x0} onChange={(v) => setValue("x0", v)} error={x0Error} />
+          <SelectField label="Qué quieres ver" value={mode} onChange={(v) => setValue("modo", v)} options={MODES} />
+          {mode === "puntos" && <TextAreaField label="Nodos (x y)" value={values.datos} onChange={(v) => setValue("datos", v)} error={error} hint="Un punto por línea; admite fracciones. Las x, distintas." rows={8} />}
+          {mode === "hermite" && <TextAreaField label="Nodos (x y y′)" value={values.hermite} onChange={(v) => setValue("hermite", v)} error={hermite.error} hint="Un nodo por línea; la derivada es opcional. Admite fracciones y expresiones como e o sqrt(2)." rows={6} />}
+          {mode === "chebyshev" ? (
+            <>
+              <TextField label="Función f(x)" value={values.f} onChange={(v) => setValue("f", v)} error={fn.ok ? null : fn.error} hint="El ejemplo de Runge es 1/(1 + 25x^2)." />
+              <div className="grid grid-cols-2 gap-3">
+                <NumberField label="Extremo a" value={values.a} onChange={(v) => setValue("a", v)} error={a.ok ? null : a.error} />
+                <NumberField label="Extremo b" value={values.b} onChange={(v) => setValue("b", v)} error={b.ok ? order : b.error} />
+              </div>
+              <NumberField label="Número de nodos" value={values.n} onChange={(v) => setValue("n", v)} error={count.ok ? null : count.error} />
+            </>
+          ) : (
+            <NumberField label="Evaluar en x₀ (opcional)" value={values.x0} onChange={(v) => setValue("x0", v)} error={x0Error} />
+          )}
           <ToolActions onReset={reset} />
         </>
       }
     >
-      {error ? <InvalidNotice>Corrige los nodos para ver el resultado.</InvalidNotice> : <Results nodes={nodes} x0={x0} />}
+      {mode === "puntos" && (error ? <InvalidNotice>Corrige los nodos para ver el resultado.</InvalidNotice> : <Results nodes={nodes} x0={x0} />)}
+      {mode === "hermite" && (hermite.error ? <InvalidNotice>Corrige los nodos para ver el resultado.</InvalidNotice> : <HermiteResults nodes={hermite.nodes} x0={x0} />)}
+      {mode === "chebyshev" && (fn.ok && a.ok && b.ok && !order && count.ok ? <ChebyshevResults f={fn.value} a={a.value} b={b.value} count={count.value} /> : <InvalidNotice />)}
     </ToolLayout>
   )
 }
@@ -100,6 +133,13 @@ function Results({ nodes, x0 }: { nodes: Node[]; x0: ReturnType<typeof parseFrac
           cells: [fractionText(node.x), ...table.map((column) => (column[i] ? fractionText(column[i]) : ""))],
         }))}
       />
+      {x0 && (
+        <DataTable
+          caption={`Tabla de Neville en x₀ = ${fractionText(x0)}: cada columna añade un nodo y la última es P(x₀)`}
+          columns={["x", "Grado 0", ...table.slice(1).map((_, k) => `Grado ${k + 1}`)]}
+          rows={nodes.map((node, i) => ({ key: i, cells: [fractionText(node.x), ...neville(nodes, x0).map((column) => (column[i] ? formatNumber(toNumber(column[i]), 8) : ""))] }))}
+        />
+      )}
       <Steps title="Forma de Newton, de Lagrange y trozos del spline">
         <MathBlock tex={`P(x)=${newtonTerms.join("")}`} />
         {nodes.length <= 6 && (

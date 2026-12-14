@@ -3,17 +3,19 @@
 import { useMemo } from "react"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
-import { NumberField, SelectField, TextField } from "@/components/tools/fields"
+import { NumberField, SelectField, TextAreaField, TextField } from "@/components/tools/fields"
 import { FunctionChart } from "@/components/tools/function-chart"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
 import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
+import { CotesResults, parseFormula, PrecisionResults, RombergResults } from "@/components/tools/tools/integration-modes"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
 import { formatNumber, texNumber } from "@/lib/tools/format"
 import { compileFunction } from "@/lib/tools/numeric/expression"
+import { MAX_COTES_NODES, MAX_ROMBERG_LEVELS } from "@/lib/tools/numeric/newton-cotes"
 import { approximant, integrate, quadratureNodes, referenceIntegral, type QuadratureRule } from "@/lib/tools/numeric/integration"
 import { parseIntegerIn, parseReal } from "@/lib/tools/stats/inputs"
 
@@ -29,37 +31,77 @@ const FORMULAS: Record<QuadratureRule, string> = {
   "punto-medio": "M_n=h\\sum_{i=0}^{n-1}f\\Big(x_i+\\frac h2\\Big)",
 }
 
-const DEFAULTS = { f: "exp(-x^2)", a: "0", b: "1", n: "4", regla: "simpson" }
+const MODES = [
+  { value: "compuestas", label: "Reglas compuestas" },
+  { value: "newton-cotes", label: "Newton-Cotes de n nodos" },
+  { value: "romberg", label: "Extrapolación de Romberg" },
+  { value: "grado", label: "Grado de precisión de una fórmula" },
+] as const
+type Mode = (typeof MODES)[number]["value"]
+
+const KINDS = [
+  { value: "cerrada", label: "Cerrada (con los extremos)" },
+  { value: "abierta", label: "Abierta (sin los extremos)" },
+] as const
+
+const DEFAULTS = { modo: "compuestas", f: "exp(-x^2)", a: "0", b: "1", n: "4", regla: "simpson", tipo: "cerrada", nodos: "5", k: "5", formula: "-1/sqrt(3) 1\n1/sqrt(3) 1", ga: "-1", gb: "1" }
 const MAX_N = 1000
 const TABLE_ROWS = 101
 
 export function IntegrationTool({ initial }: ToolProps) {
   const { values, setValue, reset } = useToolState(DEFAULTS, initial)
+  const mode: Mode = MODES.find((item) => item.value === values.modo)?.value ?? "compuestas"
   const rule: QuadratureRule = values.regla === "trapecio" || values.regla === "punto-medio" ? values.regla : "simpson"
+  const open = values.tipo === "abierta"
   const fn = useMemo(() => compileFunction(values.f), [values.f])
-  const a = parseReal(values.a, "a")
-  const b = parseReal(values.b, "b")
+  const formula = useMemo(() => parseFormula(values.formula), [values.formula])
+  // La fórmula del comprobador tiene su propio intervalo, normalmente [−1, 1].
+  const checking = mode === "grado"
+  const a = parseReal(checking ? values.ga : values.a, "a")
+  const b = parseReal(checking ? values.gb : values.b, "b")
   const parsedN = parseIntegerIn(values.n, "n", 1, MAX_N)
   const n = parsedN.ok && rule === "simpson" && parsedN.value % 2 ? { ok: false as const, error: "Simpson necesita un número par de subintervalos." } : parsedN
+  const nodes = parseIntegerIn(values.nodos, "El número de nodos", open ? 1 : 2, MAX_COTES_NODES)
+  const levels = parseIntegerIn(values.k, "El número de filas", 1, MAX_ROMBERG_LEVELS)
   const order = a.ok && b.ok && !(a.value < b.value) ? "b tiene que ser mayor que a." : null
-  const ready = fn.ok && a.ok && b.ok && !order && n.ok
+  const interval = a.ok && b.ok && !order
+  const problem = fn.ok && a.ok && b.ok && !order ? { fn: fn.value.value, tex: fn.value.tex, a: a.value, b: b.value } : null
 
   return (
     <ToolLayout
       inputs={
         <>
-          <TextField label="Función f(x)" value={values.f} onChange={(v) => setValue("f", v)} error={fn.ok ? null : fn.error} hint="Ej.: exp(-x^2), sin(x)/x, sqrt(1 + x^3)." />
+          <SelectField label="Qué quieres hacer" value={mode} onChange={(v) => setValue("modo", v)} options={MODES} />
+          {checking ? (
+            <TextAreaField label="Fórmula: un «nodo peso» por línea" value={values.formula} onChange={(v) => setValue("formula", v)} error={formula.error} hint="Admite fracciones y expresiones sin espacios, como -sqrt(3/5) 5/9." rows={6} />
+          ) : (
+            <TextField label="Función f(x)" value={values.f} onChange={(v) => setValue("f", v)} error={fn.ok ? null : fn.error} hint="Ej.: exp(-x^2), sin(x)/x, sqrt(1 + x^3)." />
+          )}
           <div className="grid grid-cols-2 gap-3">
-            <NumberField label="Límite a" value={values.a} onChange={(v) => setValue("a", v)} error={a.ok ? null : a.error} />
-            <NumberField label="Límite b" value={values.b} onChange={(v) => setValue("b", v)} error={b.ok ? order : b.error} />
+            <NumberField label="Límite a" value={checking ? values.ga : values.a} onChange={(v) => setValue(checking ? "ga" : "a", v)} error={a.ok ? null : a.error} />
+            <NumberField label="Límite b" value={checking ? values.gb : values.b} onChange={(v) => setValue(checking ? "gb" : "b", v)} error={b.ok ? order : b.error} />
           </div>
-          <SelectField label="Regla" value={rule} onChange={(v) => setValue("regla", v)} options={RULES} />
-          <NumberField label="Subintervalos (n)" value={values.n} onChange={(v) => setValue("n", v)} error={n.ok ? null : n.error} />
+          {mode === "compuestas" && (
+            <>
+              <SelectField label="Regla" value={rule} onChange={(v) => setValue("regla", v)} options={RULES} />
+              <NumberField label="Subintervalos (n)" value={values.n} onChange={(v) => setValue("n", v)} error={n.ok ? null : n.error} />
+            </>
+          )}
+          {mode === "newton-cotes" && (
+            <>
+              <SelectField label="Tipo" value={open ? "abierta" : "cerrada"} onChange={(v) => setValue("tipo", v)} options={KINDS} />
+              <NumberField label="Número de nodos" value={values.nodos} onChange={(v) => setValue("nodos", v)} error={nodes.ok ? null : nodes.error} />
+            </>
+          )}
+          {mode === "romberg" && <NumberField label="Filas de la tabla" value={values.k} onChange={(v) => setValue("k", v)} error={levels.ok ? null : levels.error} />}
           <ToolActions onReset={reset} />
         </>
       }
     >
-      {ready ? <Results fn={fn.value.value} tex={fn.value.tex} a={a.value} b={b.value} n={n.value} rule={rule} /> : <InvalidNotice />}
+      {mode === "compuestas" && (problem && n.ok ? <Results {...problem} n={n.value} rule={rule} /> : <InvalidNotice />)}
+      {mode === "newton-cotes" && (problem && nodes.ok ? <CotesResults problem={problem} nodes={nodes.value} open={open} /> : <InvalidNotice />)}
+      {mode === "romberg" && (problem && levels.ok ? <RombergResults problem={problem} levels={levels.value} /> : <InvalidNotice />)}
+      {checking && (interval && a.ok && b.ok && !formula.error ? <PrecisionResults rule={formula.rule} a={a.value} b={b.value} /> : <InvalidNotice />)}
     </ToolLayout>
   )
 }

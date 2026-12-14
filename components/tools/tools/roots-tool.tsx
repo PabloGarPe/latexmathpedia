@@ -6,12 +6,14 @@ import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
 import { FunctionChart, type ChartPoint } from "@/components/tools/function-chart"
 import { MathBlock } from "@/components/tools/math-block"
+import { RootsConvergence } from "@/components/tools/tools/roots-convergence"
 import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
 import { formatNumber, texNumber } from "@/lib/tools/format"
+import { aitken, steffensen } from "@/lib/tools/numeric/convergence"
 import { compileFunction } from "@/lib/tools/numeric/expression"
 import { bisection, bisectionIterations, falsePosition, fixedPoint, newton, secant, type RootMethod, type RootResult } from "@/lib/tools/numeric/roots"
 import { parseIntegerIn, parsePositive, parseReal } from "@/lib/tools/stats/inputs"
@@ -22,6 +24,8 @@ const METHODS = [
   { value: "newton", label: "Newton-Raphson" },
   { value: "secante", label: "Secante" },
   { value: "punto-fijo", label: "Punto fijo (x = g(x))" },
+  { value: "aitken", label: "Aitken Δ² (x = g(x))" },
+  { value: "steffensen", label: "Steffensen (x = g(x))" },
 ] as const
 const isMethod = (value: string): value is RootMethod => METHODS.some((method) => method.value === value)
 
@@ -33,7 +37,7 @@ export function RootsTool({ initial }: ToolProps) {
   const method: RootMethod = isMethod(values.metodo) ? values.metodo : "biseccion"
   const bracket = method === "biseccion" || method === "falsa-posicion"
 
-  const fixed = method === "punto-fijo"
+  const fixed = method === "punto-fijo" || method === "aitken" || method === "steffensen"
   const fn = useMemo(() => compileFunction(fixed ? values.g : values.f), [fixed, values.f, values.g])
   const a = useMemo(() => parseReal(values.a, "a"), [values.a])
   const b = useMemo(() => parseReal(values.b, "b"), [values.b])
@@ -51,7 +55,9 @@ export function RootsTool({ initial }: ToolProps) {
     }
     if (!x0.ok) return null
     if (method === "newton") return newton(fn.value.withDerivative, x0.value, options)
-    if (fixed) return fixedPoint(fn.value.withDerivative, x0.value, options)
+    if (method === "punto-fijo") return fixedPoint(fn.value.withDerivative, x0.value, options)
+    if (method === "aitken") return aitken(fn.value.value, x0.value, options)
+    if (method === "steffensen") return steffensen(fn.value.value, x0.value, options)
     return x1.ok ? secant(fn.value.value, x0.value, x1.value, options) : null
   }, [fn, a, b, x0, x1, tolerance, max, method, bracket, fixed])
 
@@ -168,6 +174,15 @@ export function RootsTool({ initial }: ToolProps) {
               }))}
             />
           )}
+          {fn.ok && tolerance.ok && max.ok && (
+            <RootsConvergence
+              method={method}
+              fn={fn.value}
+              result={result}
+              starts={{ a: a.ok ? a.value : NaN, b: b.ok ? b.value : NaN, x0: x0.ok ? x0.value : NaN, x1: x1.ok ? x1.value : NaN }}
+              options={{ tolerance: tolerance.value, maxIterations: max.value }}
+            />
+          )}
           {fn.ok && (
             <Steps>
               {steps(result, method).map((line, index) => (
@@ -192,11 +207,15 @@ function steps(result: RootResult, method: RootMethod): string[] {
     newton: "x_{n+1}=x_n-\\frac{f(x_n)}{f'(x_n)}",
     secante: "x_{n+1}=x_n-f(x_n)\\,\\frac{x_n-x_{n-1}}{f(x_n)-f(x_{n-1})}",
     "punto-fijo": "x_{n+1}=g(x_n),\\qquad \\text{converge si } |g'(x)|<1 \\text{ cerca del punto fijo}",
+    aitken: "\\hat x_n=x_n-\\frac{(x_{n+1}-x_n)^2}{x_{n+2}-2x_{n+1}+x_n},\\qquad x_{n+1}=g(x_n)",
+    steffensen: "x_{n+1}=x_n-\\frac{(g(x_n)-x_n)^2}{g(g(x_n))-2g(x_n)+x_n}",
   }
   const lines = [formula[method]]
   if (first) {
     if (method === "biseccion") lines.push(`c_1=\\frac{${n(first[1])}+${n(first[2])}}{2}=${n(first[3])},\\qquad f(c_1)=${n(first[4])}`)
     else if (method === "falsa-posicion") lines.push(`c_1=${n(first[3])},\\qquad f(c_1)=${n(first[4])}`)
+    else if (method === "aitken") lines.push(`\\hat x_0=${n(first[4])}`)
+    else if (method === "steffensen") lines.push(`x_0=${n(first[1])},\\ g(x_0)=${n(first[2])},\\ g(g(x_0))=${n(first[3])}\\ \\Rightarrow\\ x_1=${n(first[4])}`)
     else if (method === "punto-fijo") lines.push(`x_0=${n(first[1])},\\ x_1=g(x_0)=${n(first[2])},\\qquad |g'(x_0)|=${n(first[3])}`)
     else if (method === "newton") lines.push(`x_1=${n(first[1])}-\\frac{${n(first[2])}}{${n(first[3])}}=${n(first[4])}`)
     else lines.push(`x_0=${n(first[1])},\\ x_1=${n(first[2])},\\ f(x_1)=${n(first[3])}\\ \\Rightarrow\\ x_2=${n(first[4])}`)
