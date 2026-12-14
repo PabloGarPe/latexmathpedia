@@ -1,3 +1,5 @@
+import { orderReductionContent } from "./content/order-reduction.ts"
+import { lipschitzContent } from "./content/lipschitz.ts"
 import { weightedContent } from "./content/weighted.ts"
 import { stabilityContent } from "./content/stability.ts"
 import { quadratureMethodContent } from "./content/quadrature-method.ts"
@@ -151,6 +153,8 @@ export const TOOL_SLUGS = [
   "interpolacion-polinomica",
   "integracion-numerica",
   "ecuaciones-diferenciales-numericas",
+  "reduccion-de-orden",
+  "condicion-de-lipschitz",
   "formulas-interpolatorias-con-peso",
   "estabilidad-de-cuadraturas",
   "de-cuadratura-a-metodo-numerico",
@@ -1002,6 +1006,30 @@ export const TOOLS: ToolMeta[] = [
     sections: quadratureMethodContent,
   },
   {
+    slug: "reduccion-de-orden",
+    title: "Reducción de orden de una EDO",
+    description:
+      "Escribe una ecuación diferencial de orden 2, 3 o 4 como sistema de primer orden, con sus condiciones iniciales, y resuélvela con Runge-Kutta 4.",
+    summary: "De una EDO de orden n a un sistema, resuelto y dibujado.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["reducción de orden", "sistema de primer orden", "segundo orden", "orden superior", "runge kutta", "edo"],
+    updated: "2026-12-14",
+    sections: orderReductionContent,
+  },
+  {
+    slug: "condicion-de-lipschitz",
+    title: "Condición de Lipschitz y Cauchy-Lipschitz",
+    description:
+      "Estudia si f(x, y) es lipschitziana en y, estima la constante y comprueba la existencia y unicidad con ejemplos de soluciones que explotan.",
+    summary: "Constante de Lipschitz estimada, unicidad y explosión de soluciones.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["lipschitz", "cauchy lipschitz", "existencia y unicidad", "explosión", "problema de valor inicial", "pvi"],
+    updated: "2026-12-14",
+    sections: lipschitzContent,
+  },
+  {
     slug: "clasificacion-campos-lineales-plano",
     title: "Clasificador de campos lineales en el plano",
     description:
@@ -1068,7 +1096,7 @@ export const TOOLS: ToolMeta[] = [
       "Calcula y dibuja los iterantes de Picard de y′ = f(x, y), con la constante de Lipschitz, el intervalo de existencia y unicidad y la cota del error.",
     summary: "Aproximaciones sucesivas, intervalo de existencia y cota del error del teorema.",
     category: "ecuaciones-diferenciales",
-    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    subjectIds: [...DIFFERENTIAL_EQUATIONS_SUBJECTS, ...RNEDO_SUBJECTS],
     keywords: ["picard", "iterantes", "aproximaciones sucesivas", "picard lipschitz", "lipschitz", "existencia y unicidad", "problema de cauchy", "punto fijo"],
     updated: "2026-12-14",
     sections: picardContent,

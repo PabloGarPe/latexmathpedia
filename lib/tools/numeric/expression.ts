@@ -12,7 +12,7 @@ export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string }
 
 export type Node =
   | { type: "num"; value: number }
-  // `x` e `y`; la derivación simbólica (`symbolic.ts`) puede poner otro nombre (`u`, `z`) para el LaTeX.
+  // `x` e `y` (o `y1`, `y2`… en `ode-systems.ts`, que las sustituye antes de evaluar); la derivación simbólica (`symbolic.ts`) puede poner otro nombre (`u`, `z`) para el LaTeX.
   | { type: "var"; name: string }
   | { type: "const"; name: "pi" | "e" }
   | { type: "neg"; arg: Node }
@@ -143,7 +143,7 @@ class Parser {
       return inner
     }
     const name: string = Object.hasOwn(ALIASES, token.name) ? ALIASES[token.name] : token.name
-    if ((name === "x" || name === "y") && this.variables.includes(name)) return { type: "var", name }
+    if (this.variables.includes(name)) return { type: "var", name }
     if (name === "pi" || name === "π") return { type: "const", name: "pi" }
     if (name === "e") return { type: "const", name: "e" }
     if ((FUNCTIONS as readonly string[]).includes(name)) {
@@ -154,7 +154,7 @@ class Parser {
       this.position++
       return { type: "call", name: name as FunctionName, arg }
     }
-    const variables = this.variables.length > 1 ? `Las variables son ${this.variables.join(" e ")}` : "La variable es x"
+    const variables = this.variables.length > 1 ? `Las variables son ${this.variables.join(this.variables.length > 2 ? ", " : " e ")}` : "La variable es x"
     throw new SyntaxError(`No conozco «${token.name}». ${variables}; las constantes, pi y e.`)
   }
 }

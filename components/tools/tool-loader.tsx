@@ -102,6 +102,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "formulas-interpolatorias-con-peso": dynamic(() => import("@/components/tools/tools/weighted-tool").then((m) => m.WeightedTool), { loading }),
   "estabilidad-de-cuadraturas": dynamic(() => import("@/components/tools/tools/stability-tool").then((m) => m.StabilityTool), { loading }),
   "de-cuadratura-a-metodo-numerico": dynamic(() => import("@/components/tools/tools/quadrature-method-tool").then((m) => m.QuadratureMethodTool), { loading }),
+  "reduccion-de-orden": dynamic(() => import("@/components/tools/tools/order-reduction-tool").then((m) => m.OrderReductionTool), { loading }),
+  "condicion-de-lipschitz": dynamic(() => import("@/components/tools/tools/lipschitz-tool").then((m) => m.LipschitzTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 
