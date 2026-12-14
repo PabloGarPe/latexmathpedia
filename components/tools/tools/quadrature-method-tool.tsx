@@ -13,19 +13,19 @@ import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
 import { formatNumber, texNumber } from "@/lib/tools/format"
-import { compileField, type CompiledField } from "@/lib/tools/numeric/expression"
+import { compileTimeField, type CompiledField } from "@/lib/tools/numeric/expression"
 import { solveOde } from "@/lib/tools/numeric/ode"
 import { quadratureStep, referenceValue, solveWithRule, STEP_RULES, stepApproximant, type StepRule } from "@/lib/tools/numeric/quadrature-step"
 import { parsePositive, parseReal } from "@/lib/tools/stats/inputs"
 
 const OPTIONS = STEP_RULES.map(({ id, label }) => ({ value: id, label }))
-const DEFAULTS = { f: "x - y", t0: "0", y0: "1", h: "0,8", regla: "izquierda" }
+const DEFAULTS = { f: "t - y", t0: "0", y0: "1", h: "0,8", regla: "izquierda" }
 const STRIPS = 120
 
 export function QuadratureMethodTool({ initial }: ToolProps) {
   const { values, setValue, reset } = useToolState(DEFAULTS, initial)
   const rule: StepRule = STEP_RULES.find((item) => item.id === values.regla)?.id ?? "izquierda"
-  const field = useMemo(() => compileField(values.f), [values.f])
+  const field = useMemo(() => compileTimeField(values.f), [values.f])
   const t0 = parseReal(values.t0, "t₀")
   const y0 = parseReal(values.y0, "y₀")
   const h = parsePositive(values.h, "h")
@@ -34,7 +34,7 @@ export function QuadratureMethodTool({ initial }: ToolProps) {
     <ToolLayout
       inputs={
         <>
-          <TextField label="y′ = f(x, y)" value={values.f} onChange={(v) => setValue("f", v)} error={field.ok ? null : field.error} hint="x es la variable independiente (la t de los apuntes)." />
+          <TextField label="y′ = f(t, y)" value={values.f} onChange={(v) => setValue("f", v)} error={field.ok ? null : field.error} />
           <div className="grid grid-cols-2 gap-3">
             <NumberField label="t₀" value={values.t0} onChange={(v) => setValue("t0", v)} error={t0.ok ? null : t0.error} />
             <NumberField label="y(t₀)" value={values.y0} onChange={(v) => setValue("y0", v)} error={y0.ok ? null : y0.error} />

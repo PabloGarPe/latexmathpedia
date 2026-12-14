@@ -21,6 +21,6 @@ $$y(t_{n+1})=y(t_n)+\\int_{t_n}^{t_{n+1}}f(s,y(s))\\,ds$$
   },
   {
     title: "Cuándo usarla",
-    body: `Para el principio del Tema 1: ver de dónde salen los primeros métodos y por qué unos son implícitos. Para resolver en un intervalo y ver su estabilidad, usa [EDOs numéricas](/herramientas/ecuaciones-diferenciales-numericas).`,
+    body: `Para el principio del Tema 1 y la formulación integral del Tema 2: ver de dónde salen los primeros métodos y por qué unos son implícitos. Para resolver en un intervalo y ver su estabilidad, usa [EDOs numéricas](/herramientas/ecuaciones-diferenciales-numericas).`,
   },
 ]

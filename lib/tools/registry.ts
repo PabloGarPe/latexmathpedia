@@ -970,7 +970,7 @@ export const TOOLS: ToolMeta[] = [
     title: "Cuadratura con función peso y nodos prefijados",
     description:
       "Polinomios ortogonales mónicos exactos y fórmulas de cuadratura con función peso y nodos prefijados: nodos, pesos y grado de precisión.",
-    summary: "Función peso, polinomios ortogonales y fórmulas con nodos fijos.",
+    summary: "Función peso, polinomios ortogonales y fórmulas con nodos prefijados.",
     category: "analisis-numerico",
     subjectIds: RNEDO_SUBJECTS,
     keywords: ["función peso", "polinomios ortogonales", "mónico", "nodos prefijados", "fórmula interpolatoria", "chebyshev", "laguerre", "hermite", "producto escalar"],
@@ -982,7 +982,7 @@ export const TOOLS: ToolMeta[] = [
     title: "Estabilidad de las fórmulas de cuadratura",
     description:
       "Compara la constante de estabilidad de Newton-Cotes, Gauss y Lobatto y comprueba con ruido en los datos cuánto error se propaga al resultado.",
-    summary: "Σ|wᵢ| según el número de nodos y un experimento con ruido.",
+    summary: "Kₙ = Σ|λᵢ| según el número de nodos y el peor error en los datos.",
     category: "analisis-numerico",
     subjectIds: RNEDO_SUBJECTS,
     keywords: ["estabilidad", "constante de estabilidad", "error propagado", "pesos negativos", "newton cotes"],
