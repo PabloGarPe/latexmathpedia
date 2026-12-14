@@ -93,6 +93,9 @@ import { twoMeansContent } from "./content/two-means.ts"
 import { uniformContent } from "./content/uniform.ts"
 import { varianceIntervalContent } from "./content/variance-interval.ts"
 import { varianceTestContent } from "./content/variance-test.ts"
+import { eulerErrorContent } from "./content/euler-error.ts"
+import { adaptiveEulerContent } from "./content/adaptive-euler.ts"
+import { stiffContent } from "./content/stiff.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -198,6 +201,9 @@ export const TOOL_SLUGS = [
   "recorridos-de-arboles",
   "tablas-de-verdad",
   "consecuencia-logica-resolucion",
+  "error-del-metodo-de-euler",
+  "euler-de-paso-variable",
+  "sistemas-stiff-y-estabilidad",
   "editor-latex",
 ] as const
 
@@ -1401,6 +1407,42 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["consecuencia lógica", "resolución", "forma clausal", "cláusula vacía", "refutación", "lógica proposicional", "modus ponens", "contraejemplo", "satisfacibilidad", "argumento válido"],
     updated: "2026-12-14",
     sections: consequenceContent,
+  },
+  {
+    slug: "error-del-metodo-de-euler",
+    title: "Error del método de Euler",
+    description:
+      "Mide el error global y local del método de Euler, su estimador y el orden observado al reducir el paso, también con errores de redondeo en cada paso.",
+    summary: "Error global y local, estimador y orden al dividir el paso.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["error de euler", "error local", "error global", "orden de convergencia", "consistencia", "estabilidad", "redondeo", "lema de gronwall"],
+    updated: "2026-12-14",
+    sections: eulerErrorContent,
+  },
+  {
+    slug: "euler-de-paso-variable",
+    title: "Método de Euler de paso variable",
+    description:
+      "Resuelve una EDO con Euler adaptando el paso a la tolerancia mediante el estimador del error local, y muestra cada paso aceptado y rechazado.",
+    summary: "El paso se ajusta solo con el estimador del error local.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["paso variable", "paso adaptativo", "tolerancia", "estimador del error local", "control del paso", "euler heun"],
+    updated: "2026-12-14",
+    sections: adaptiveEulerContent,
+  },
+  {
+    slug: "sistemas-stiff-y-estabilidad",
+    title: "Estabilidad en sistemas y problemas stiff",
+    description:
+      "Comprueba si un método y un paso son absolutamente estables en un sistema lineal 2×2: autovalores, puntos hλ, paso máximo y solución aproximada.",
+    summary: "Autovalores, región de estabilidad y paso máximo de un sistema.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["estabilidad absoluta", "problema stiff", "problema rígido", "región de estabilidad", "autovalores", "paso máximo", "sistema lineal"],
+    updated: "2026-12-14",
+    sections: stiffContent,
   },
   {
     slug: "editor-latex",
