@@ -158,7 +158,7 @@ export function amplification(id: StabilityId, z: Complex): number {
 export const isStable = (id: StabilityId, z: Complex) => amplification(id, z) <= 1 + 1e-9
 
 // La región como rectángulos: en cada fila de la malla, los tramos seguidos de celdas estables.
-export function stabilityRegion(id: StabilityId, window: { x: [number, number]; y: [number, number] }, columns = 140, rows = 100) {
+export function regionRects(inside: (z: Complex) => boolean, window: { x: [number, number]; y: [number, number] }, columns = 140, rows = 100) {
   const [left, right] = window.x
   const [bottom, top] = window.y
   const dx = (right - left) / columns
@@ -168,7 +168,7 @@ export function stabilityRegion(id: StabilityId, window: { x: [number, number]; 
     const im = bottom + (j + 0.5) * dy
     let start: number | null = null
     for (let i = 0; i <= columns; i++) {
-      const stable = i < columns && isStable(id, complex(left + (i + 0.5) * dx, im))
+      const stable = i < columns && inside(complex(left + (i + 0.5) * dx, im))
       if (stable && start == null) start = i
       if (!stable && start != null) {
         rects.push({ x0: left + start * dx, x1: left + i * dx, y0: bottom + j * dy, y1: bottom + (j + 1) * dy })
@@ -179,21 +179,26 @@ export function stabilityRegion(id: StabilityId, window: { x: [number, number]; 
   return rects
 }
 
+export const stabilityRegion = (id: StabilityId, window: { x: [number, number]; y: [number, number] }, columns = 140, rows = 100) =>
+  regionRects((z) => isStable(id, z), window, columns, rows)
+
 // Extremo izquierdo del intervalo de estabilidad sobre el eje real negativo; null si es todo ℝ⁻.
-export function realStabilityLimit(id: StabilityId): number | null {
-  let inside = 0
+export function realLimit(inside: (z: Complex) => boolean): number | null {
+  let last = 0
   for (let x = -0.01; x >= -50; x -= 0.01) {
-    if (isStable(id, complex(x))) {
-      inside = x
+    if (inside(complex(x))) {
+      last = x
       continue
     }
-    let [stable, unstable] = [inside, x]
+    let [stable, unstable] = [last, x]
     for (let i = 0; i < 60; i++) {
       const middle = (stable + unstable) / 2
-      if (isStable(id, complex(middle))) stable = middle
+      if (inside(complex(middle))) stable = middle
       else unstable = middle
     }
     return stable
   }
   return null
 }
+
+export const realStabilityLimit = (id: StabilityId) => realLimit((z) => isStable(id, z))

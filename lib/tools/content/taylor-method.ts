@@ -21,6 +21,6 @@ Un método de un paso estable y de orden $p$ converge con orden $p$; es consiste
   },
   {
     title: "Cuándo usarla",
-    body: `Cuando las derivadas de $f$ son fáciles de calcular. Para alcanzar el mismo orden evaluando solo $f$ están los métodos de [Runge-Kutta](/herramientas/ecuaciones-diferenciales-numericas).`,
+    body: `Cuando las derivadas de $f$ son fáciles de calcular. Para alcanzar el mismo orden evaluando solo $f$ están los métodos de [Runge-Kutta](/herramientas/runge-kutta-paso-a-paso).`,
   },
 ]
