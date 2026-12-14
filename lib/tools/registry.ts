@@ -1,3 +1,4 @@
+import { combinatoricsContent } from "./content/combinatorics.ts"
 import { turingContent } from "./content/turing.ts"
 import { pdaContent } from "./content/pda.ts"
 import { dfaEquivalenceContent } from "./content/dfa-equivalence.ts"
@@ -136,6 +137,7 @@ export const TOOL_SLUGS = [
   "equivalencia-de-afd",
   "automata-de-pila",
   "maquina-de-turing",
+  "calculadora-combinatoria",
   "tablas-de-verdad",
   "consecuencia-logica-resolucion",
   "editor-latex",
@@ -948,6 +950,18 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["máquina de turing", "turing", "cinta", "cabeza", "computabilidad", "problema de la parada", "decidible", "lenguaje recursivo", "simulador"],
     updated: "2026-12-14",
     sections: turingContent,
+  },
+  {
+    slug: "calculadora-combinatoria",
+    title: "Calculadora de combinatoria: variaciones, permutaciones y combinaciones",
+    description:
+      "Calcula variaciones, permutaciones y combinaciones con y sin repetición, con números exactos de cualquier tamaño, la fórmula y el desarrollo paso a paso.",
+    summary: "Variaciones, permutaciones y combinaciones, con y sin repetición, con resultado exacto y desarrollo.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["combinatoria", "variaciones", "permutaciones", "combinaciones", "con repetición", "factorial", "número combinatorio", "coeficiente binomial", "recuento", "matemática discreta"],
+    updated: "2026-12-14",
+    sections: combinatoricsContent,
   },
   {
     slug: "tablas-de-verdad",
