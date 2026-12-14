@@ -1,3 +1,7 @@
+import { treeTraversalContent } from "./content/tree-traversal.ts"
+import { graphColoringContent } from "./content/graph-coloring.ts"
+import { eulerHamiltonContent } from "./content/euler-hamilton.ts"
+import { graphPropertiesContent } from "./content/graph-properties.ts"
 import { cykContent } from "./content/cyk.ts"
 import { grammarContent } from "./content/grammar.ts"
 import { crtContent } from "./content/crt.ts"
@@ -146,6 +150,10 @@ export const TOOL_SLUGS = [
   "teorema-chino-del-resto",
   "simplificacion-gramaticas-chomsky",
   "cyk-derivaciones-gramaticas",
+  "grafos-grados-accesibilidad",
+  "grafos-eulerianos-hamiltonianos",
+  "grafos-coloreado-bipartito",
+  "recorridos-de-arboles",
   "tablas-de-verdad",
   "consecuencia-logica-resolucion",
   "editor-latex",
@@ -1020,6 +1028,54 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["cyk", "cocke younger kasami", "tabla cyk", "árbol de derivación", "derivación por la izquierda", "derivación por la derecha", "pertenencia", "gramática libre de contexto", "análisis sintáctico"],
     updated: "2026-12-14",
     sections: cykContent,
+  },
+  {
+    slug: "grafos-grados-accesibilidad",
+    title: "Grafos: grados, componentes y matriz de accesibilidad",
+    description:
+      "Dibuja un grafo y calcula sus grados, componentes conexas y fuertes, y la matriz de accesibilidad por potencias booleanas o por Warshall, paso a paso.",
+    summary: "Grados, componentes y matriz de accesibilidad (potencias booleanas y Warshall) de un grafo escrito por aristas o por matriz.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["grafos", "grado de un nodo", "matriz de adyacencia", "matriz de accesibilidad", "warshall", "potencias booleanas", "componentes conexas", "fuertemente conexo", "lema del apretón de manos"],
+    updated: "2026-12-14",
+    sections: graphPropertiesContent,
+  },
+  {
+    slug: "grafos-eulerianos-hamiltonianos",
+    title: "Grafos eulerianos y hamiltonianos",
+    description:
+      "Decide si un grafo tiene circuito o camino euleriano (Hierholzer) y ciclo o camino hamiltoniano, explica por qué y dibuja el recorrido numerado.",
+    summary: "Circuitos y caminos eulerianos y hamiltonianos de un grafo, con la razón y el recorrido numerado en el dibujo.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["grafo euleriano", "circuito euleriano", "camino euleriano", "hierholzer", "grafo hamiltoniano", "ciclo hamiltoniano", "puentes de königsberg", "recorridos en grafos", "dirac"],
+    updated: "2026-12-14",
+    sections: eulerHamiltonContent,
+  },
+  {
+    slug: "grafos-coloreado-bipartito",
+    title: "Coloreado de grafos y grafos bipartitos",
+    description:
+      "Comprueba si un grafo es bipartito y colorea sus nodos con el algoritmo voraz o con el número cromático exacto, con los pasos y el grafo coloreado.",
+    summary: "Bipartito, coloreado voraz y número cromático exacto de un grafo, con el dibujo coloreado y las cotas de clique y grado.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["coloreado de grafos", "número cromático", "grafo bipartito", "algoritmo voraz", "welsh powell", "dsatur", "clique", "ciclo impar", "teoría de grafos"],
+    updated: "2026-12-14",
+    sections: graphColoringContent,
+  },
+  {
+    slug: "recorridos-de-arboles",
+    title: "Árboles: preorden, inorden, postorden y por niveles",
+    description:
+      "Dibuja un árbol con raíz y calcula sus recorridos en preorden, inorden, postorden y por niveles, con altura, hojas y la posición de cada nodo.",
+    summary: "Recorridos de un árbol (preorden, inorden, postorden y por niveles) con su dibujo, altura, hojas y profundidades.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["recorridos de árboles", "preorden", "inorden", "postorden", "recorrido por niveles", "árbol binario", "altura de un árbol", "hojas", "búsqueda en anchura"],
+    updated: "2026-12-14",
+    sections: treeTraversalContent,
   },
   {
     slug: "tablas-de-verdad",
