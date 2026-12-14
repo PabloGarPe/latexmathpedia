@@ -10,10 +10,12 @@ import { MathBlock } from "@/components/tools/math-block"
 import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
+import { MultistepResults, StabilityResults } from "@/components/tools/tools/ode-multistep"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
 import { formatNumber, texNumber } from "@/lib/tools/format"
 import { compileField, compileFunction } from "@/lib/tools/numeric/expression"
+import { MULTISTEP_METHODS } from "@/lib/tools/numeric/multistep"
 import { compareSteps, solveOde, type OdeMethod } from "@/lib/tools/numeric/ode"
 import { parseIntegerIn, parseReal } from "@/lib/tools/stats/inputs"
 
@@ -29,7 +31,16 @@ const FORMULAS: Record<OdeMethod, string> = {
   rk4: "\\begin{gathered}k_1=f(x_n,y_n),\\ \\ k_2=f(x_n+\\tfrac h2,y_n+\\tfrac h2k_1),\\ \\ k_3=f(x_n+\\tfrac h2,y_n+\\tfrac h2k_2),\\ \\ k_4=f(x_n+h,y_n+hk_3)\\\\ y_{n+1}=y_n+\\tfrac h6(k_1+2k_2+2k_3+k_4)\\end{gathered}",
 }
 
-const DEFAULTS = { f: "x - y", x0: "0", y0: "1", xf: "2", n: "8", metodo: "euler", exacta: "x - 1 + 2e^(-x)" }
+const VIEWS = [
+  { value: "un-paso", label: "Un paso: Euler, Heun y RK4" },
+  { value: "multipaso", label: "Multipaso y predictor-corrector" },
+  { value: "estabilidad", label: "Región de estabilidad absoluta" },
+] as const
+type View = (typeof VIEWS)[number]["value"]
+
+const REGIONS = [...METHODS.map(({ value, label }) => ({ value: value as string, label: label as string })), ...MULTISTEP_METHODS.map(({ id, label }) => ({ value: id, label }))]
+
+const DEFAULTS = { vista: "un-paso", f: "x - y", x0: "0", y0: "1", xf: "2", n: "8", metodo: "euler", exacta: "x - 1 + 2e^(-x)", multi: "ab2", region: "rk4", lambda: "-50", h: "0,05" }
 const MAX_STEPS = 500
 const TABLE_ROWS = 101
 const REFERENCE_STEPS = 20000
@@ -45,11 +56,39 @@ export function OdeTool({ initial }: ToolProps) {
   const n = parseIntegerIn(values.n, "n", 1, MAX_STEPS)
   const order = x0.ok && xEnd.ok && x0.value === xEnd.value ? "El extremo tiene que ser distinto de x₀." : null
   const ready = field.ok && x0.ok && y0.ok && xEnd.ok && !order && n.ok
+  const view: View = VIEWS.find((item) => item.value === values.vista)?.value ?? "un-paso"
+  const multi = MULTISTEP_METHODS.find((item) => item.id === values.multi)?.id ?? "ab2"
+  const region = REGIONS.find((item) => item.value === values.region)?.value ?? "rk4"
+  const lambda = parseReal(values.lambda, "λ")
+  const h = parseReal(values.h, "h")
+
+  const picker = <SelectField label="Qué quieres ver" value={view} onChange={(v) => setValue("vista", v)} options={VIEWS} />
+
+  if (view === "estabilidad") {
+    return (
+      <ToolLayout
+        inputs={
+          <>
+            {picker}
+            <SelectField label="Método" value={region} onChange={(v) => setValue("region", v)} options={REGIONS} />
+            <div className="grid grid-cols-2 gap-3">
+              <NumberField label="λ de y′ = λy" value={values.lambda} onChange={(v) => setValue("lambda", v)} error={lambda.ok ? null : lambda.error} />
+              <NumberField label="Paso h" value={values.h} onChange={(v) => setValue("h", v)} error={h.ok ? null : h.error} />
+            </div>
+            <ToolActions onReset={reset} />
+          </>
+        }
+      >
+        <StabilityResults id={region} label={REGIONS.find((item) => item.value === region)!.label} lambda={lambda.ok ? lambda.value : null} h={h.ok && h.value > 0 ? h.value : null} />
+      </ToolLayout>
+    )
+  }
 
   return (
     <ToolLayout
       inputs={
         <>
+          {picker}
           <TextField label="y′ = f(x, y)" value={values.f} onChange={(v) => setValue("f", v)} error={field.ok ? null : field.error} hint="Ej.: x - y, y*(1 - y), x^2 + y^2." />
           <div className="grid grid-cols-2 gap-3">
             <NumberField label="x₀" value={values.x0} onChange={(v) => setValue("x0", v)} error={x0.ok ? null : x0.error} />
@@ -59,13 +98,19 @@ export function OdeTool({ initial }: ToolProps) {
             <NumberField label="Hasta x =" value={values.xf} onChange={(v) => setValue("xf", v)} error={xEnd.ok ? order : xEnd.error} />
             <NumberField label="Pasos (n)" value={values.n} onChange={(v) => setValue("n", v)} error={n.ok ? null : n.error} />
           </div>
-          <SelectField label="Método (tabla detallada)" value={method} onChange={(v) => setValue("metodo", v)} options={METHODS} />
+          {view === "multipaso" ? (
+            <SelectField label="Método (tabla detallada)" value={multi} onChange={(v) => setValue("multi", v)} options={MULTISTEP_METHODS.map(({ id, label }) => ({ value: id, label }))} />
+          ) : (
+            <SelectField label="Método (tabla detallada)" value={method} onChange={(v) => setValue("metodo", v)} options={METHODS} />
+          )}
           <TextField label="Solución exacta y(x), si la sabes (opcional)" value={values.exacta} onChange={(v) => setValue("exacta", v)} error={exact && !exact.ok ? exact.error : null} />
           <ToolActions onReset={reset} />
         </>
       }
     >
-      {ready ? (
+      {ready && view === "multipaso" ? (
+        <MultistepResults id={multi} field={field.value} exact={exact?.ok ? exact.value.value : null} x0={x0.value} y0={y0.value} xEnd={xEnd.value} n={n.value} />
+      ) : ready ? (
         <Results f={field.value.value} tex={field.value.tex} exact={exact?.ok ? exact.value.value : null} x0={x0.value} y0={y0.value} xEnd={xEnd.value} n={n.value} method={method} />
       ) : (
         <InvalidNotice />

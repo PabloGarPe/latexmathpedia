@@ -1,3 +1,17 @@
+import { orderReductionContent } from "./content/order-reduction.ts"
+import { lipschitzContent } from "./content/lipschitz.ts"
+import { isoclinesContent } from "./content/isoclines.ts"
+import { weightedContent } from "./content/weighted.ts"
+import { stabilityContent } from "./content/stability.ts"
+import { quadratureMethodContent } from "./content/quadrature-method.ts"
+import { differentiationContent } from "./content/differentiation.ts"
+import { roundingContent } from "./content/rounding.ts"
+import { iterativeContent } from "./content/iterative.ts"
+import { powerContent } from "./content/power.ts"
+import { gramSchmidtContent } from "./content/gram-schmidt.ts"
+import { svdContent } from "./content/svd.ts"
+import { leastSquaresContent } from "./content/least-squares.ts"
+import { gaussContent } from "./content/gauss.ts"
 import { treeTraversalContent } from "./content/tree-traversal.ts"
 import { graphColoringContent } from "./content/graph-coloring.ts"
 import { eulerHamiltonContent } from "./content/euler-hamilton.ts"
@@ -79,6 +93,13 @@ import { twoMeansContent } from "./content/two-means.ts"
 import { uniformContent } from "./content/uniform.ts"
 import { varianceIntervalContent } from "./content/variance-interval.ts"
 import { varianceTestContent } from "./content/variance-test.ts"
+import { eulerErrorContent } from "./content/euler-error.ts"
+import { adaptiveEulerContent } from "./content/adaptive-euler.ts"
+import { stiffContent } from "./content/stiff.ts"
+import { implicitEulerContent } from "./content/implicit-euler.ts"
+import { taylorMethodContent } from "./content/taylor-method.ts"
+import { butcherContent } from "./content/butcher.ts"
+import { rungeKuttaContent } from "./content/runge-kutta.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -140,6 +161,20 @@ export const TOOL_SLUGS = [
   "interpolacion-polinomica",
   "integracion-numerica",
   "ecuaciones-diferenciales-numericas",
+  "reduccion-de-orden",
+  "condicion-de-lipschitz",
+  "isoclinas-y-campo-de-direcciones",
+  "formulas-interpolatorias-con-peso",
+  "estabilidad-de-cuadraturas",
+  "de-cuadratura-a-metodo-numerico",
+  "derivacion-numerica",
+  "errores-de-redondeo",
+  "jacobi-gauss-seidel-sor",
+  "metodo-de-la-potencia",
+  "gram-schmidt",
+  "svd-pseudoinversa-rango-k",
+  "minimos-cuadrados",
+  "cuadratura-gaussiana",
   "clasificacion-campos-lineales-plano",
   "retrato-de-fases-no-lineal",
   "exponencial-de-una-matriz",
@@ -170,6 +205,13 @@ export const TOOL_SLUGS = [
   "recorridos-de-arboles",
   "tablas-de-verdad",
   "consecuencia-logica-resolucion",
+  "error-del-metodo-de-euler",
+  "euler-de-paso-variable",
+  "sistemas-stiff-y-estabilidad",
+  "euler-implicito-punto-fijo",
+  "metodo-de-taylor",
+  "tabla-de-butcher",
+  "runge-kutta-paso-a-paso",
   "editor-latex",
 ] as const
 
@@ -214,6 +256,10 @@ export type ToolMeta = {
 const STATISTICS_SUBJECTS = [22, 7]
 // Métodos Numéricos.
 const NUMERICAL_SUBJECTS = [21]
+// Las cuadraturas: Métodos Numéricos y Resolución Numérica de EDOs (Tema 1).
+const QUADRATURE_SUBJECTS = [21, 26]
+// Resolución Numérica de EDOs.
+const RNEDO_SUBJECTS = [26]
 // Álgebra 1 y Análisis Numérico Matricial.
 const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
@@ -743,7 +789,7 @@ export const TOOLS: ToolMeta[] = [
     summary: "Resuelve f(x) = 0 con bisección, falsa posición, Newton, secante o punto fijo, con tabla de iteraciones y gráfica.",
     category: "analisis-numerico",
     subjectIds: NUMERICAL_SUBJECTS,
-    keywords: ["raíces", "ceros", "bisección", "newton", "newton-raphson", "secante", "punto fijo", "falsa posición", "regula falsi", "métodos numéricos", "ecuaciones no lineales", "bolzano"],
+    keywords: ["raíces", "ceros", "bisección", "newton", "newton-raphson", "secante", "punto fijo", "falsa posición", "regula falsi", "métodos numéricos", "ecuaciones no lineales", "bolzano", "aitken", "steffensen", "orden de convergencia", "constante asintótica"],
     updated: "2026-12-14",
     sections: rootsContent,
   },
@@ -815,33 +861,200 @@ export const TOOLS: ToolMeta[] = [
     summary: "Polinomio interpolador y spline cúbico natural a partir de tus puntos.",
     category: "analisis-numerico",
     subjectIds: NUMERICAL_SUBJECTS,
-    keywords: ["interpolación", "lagrange", "newton", "diferencias divididas", "spline", "runge"],
-    updated: "2026-12-13",
+    keywords: ["interpolación", "lagrange", "newton", "diferencias divididas", "spline", "runge", "neville", "hermite", "chebyshev"],
+    updated: "2026-12-14",
     sections: interpolationContent,
   },
   {
     slug: "integracion-numerica",
-    title: "Integración numérica: trapecio y Simpson",
+    title: "Integración numérica: Newton-Cotes y Romberg",
     description:
-      "Aproxima integrales definidas con las reglas compuestas del trapecio, Simpson y punto medio, con el error, la tabla de nodos y el área dibujada.",
-    summary: "Trapecio, Simpson y punto medio, con error y gráfico.",
+      "Integra con trapecio, Simpson y punto medio, Newton-Cotes de n nodos y Romberg, y comprueba el grado de precisión de tu propia fórmula.",
+    summary: "Reglas compuestas, Newton-Cotes, Romberg y grado de precisión.",
     category: "analisis-numerico",
-    subjectIds: NUMERICAL_SUBJECTS,
-    keywords: ["integración numérica", "cuadratura", "trapecio", "simpson", "punto medio", "integral definida"],
-    updated: "2026-12-13",
+    subjectIds: QUADRATURE_SUBJECTS,
+    keywords: ["integración numérica", "cuadratura", "trapecio", "simpson", "punto medio", "integral definida", "newton cotes", "romberg", "grado de precisión", "fórmula interpolatoria"],
+    updated: "2026-12-14",
     sections: integrationContent,
   },
   {
     slug: "ecuaciones-diferenciales-numericas",
-    title: "EDOs numéricas: Euler, Heun y Runge-Kutta",
+    title: "EDOs numéricas: Runge-Kutta, multipaso y estabilidad",
     description:
-      "Resuelve y′ = f(x, y) con Euler, Heun y Runge-Kutta 4, compara el error al reducir el paso y dibuja el campo de direcciones con las soluciones.",
-    summary: "Euler, Heun y RK4 con campo de direcciones y comparación de pasos.",
+      "Resuelve y′ = f(x, y) con Euler, Heun, RK4, Adams y predictor-corrector, y dibuja la región de estabilidad absoluta de cada método.",
+    summary: "Un paso, multipaso y regiones de estabilidad absoluta.",
     category: "analisis-numerico",
     subjectIds: ODE_SUBJECTS,
-    keywords: ["euler", "heun", "runge kutta", "rk4", "edo", "problema de valor inicial", "campo de direcciones"],
-    updated: "2026-12-13",
+    keywords: ["euler", "heun", "runge kutta", "rk4", "edo", "problema de valor inicial", "campo de direcciones", "adams bashforth", "adams moulton", "predictor corrector", "multipaso", "estabilidad absoluta", "rígido"],
+    updated: "2026-12-14",
     sections: odeContent,
+  },
+  {
+    slug: "derivacion-numerica",
+    title: "Derivación numérica y paso óptimo",
+    description:
+      "Aproxima f′ y f″ con diferencias finitas de 2, 3 y 5 puntos, y dibuja el error frente a h para ver dónde el redondeo supera al truncamiento.",
+    summary: "Diferencias finitas, orden observado y la h óptima en escala logarítmica.",
+    category: "analisis-numerico",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["derivación numérica", "diferencias finitas", "diferencia centrada", "progresiva", "regresiva", "paso óptimo"],
+    updated: "2026-12-14",
+    sections: differentiationContent,
+  },
+  {
+    slug: "errores-de-redondeo",
+    title: "Errores de redondeo y cancelación",
+    description:
+      "Épsilon de máquina, error relativo exacto de una operación en coma flotante, cancelación catastrófica con su forma estable y suma de Kahan.",
+    summary: "Épsilon de máquina, cancelación catastrófica y suma compensada de Kahan.",
+    category: "analisis-numerico",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["redondeo", "épsilon de máquina", "cancelación catastrófica", "coma flotante", "kahan", "error relativo"],
+    updated: "2026-12-14",
+    sections: roundingContent,
+  },
+  {
+    slug: "jacobi-gauss-seidel-sor",
+    title: "Métodos iterativos: Jacobi, Gauss-Seidel y SOR",
+    description:
+      "Resuelve Ax = b con Jacobi, Gauss-Seidel y SOR: iteraciones, matriz de iteración, radio espectral, criterios de convergencia, residuo y ω óptimo.",
+    summary: "Iteraciones, radio espectral, convergencia y ω óptimo de SOR.",
+    category: "analisis-numerico",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["jacobi", "gauss seidel", "sor", "sobrerrelajación", "radio espectral", "diagonal dominante", "métodos iterativos"],
+    updated: "2026-12-14",
+    sections: iterativeContent,
+  },
+  {
+    slug: "metodo-de-la-potencia",
+    title: "Método de la potencia y potencia inversa",
+    description:
+      "Aproxima autovalores con el método de la potencia, la potencia inversa y el desplazamiento, con cociente de Rayleigh y velocidad de convergencia.",
+    summary: "Autovalor dominante, inversa y con desplazamiento, iteración a iteración.",
+    category: "analisis-numerico",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["método de la potencia", "potencia inversa", "desplazamiento", "cociente de rayleigh", "autovalor dominante"],
+    updated: "2026-12-14",
+    sections: powerContent,
+  },
+  {
+    slug: "gram-schmidt",
+    title: "Gram-Schmidt clásico y modificado",
+    description:
+      "Ortonormaliza columnas con Gram-Schmidt clásico y modificado paso a paso y compara la pérdida de ortogonalidad con la factorización de Householder.",
+    summary: "QR paso a paso y la pérdida de ortogonalidad del método clásico.",
+    category: "algebra",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["gram schmidt", "ortogonalización", "ortonormal", "qr", "läuchli"],
+    updated: "2026-12-14",
+    sections: gramSchmidtContent,
+  },
+  {
+    slug: "svd-pseudoinversa-rango-k",
+    title: "SVD, pseudoinversa y aproximación de rango k",
+    description:
+      "Calcula la descomposición en valores singulares, la pseudoinversa de Moore-Penrose y la aproximación de rango k, y comprime una imagen en directo.",
+    summary: "Valores singulares, pseudoinversa y compresión de imágenes (Eckart-Young).",
+    category: "algebra",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["svd", "valores singulares", "pseudoinversa", "moore penrose", "eckart young", "rango k", "compresión de imágenes"],
+    updated: "2026-12-14",
+    sections: svdContent,
+  },
+  {
+    slug: "minimos-cuadrados",
+    title: "Mínimos cuadrados: ecuaciones normales y QR",
+    description:
+      "Resuelve sistemas incompatibles en mínimos cuadrados: proyección, residuo, solución de norma mínima y condicionamiento de normales frente a QR.",
+    summary: "Proyección, residuo, norma mínima y por qué QR es mejor que las normales.",
+    category: "algebra",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["mínimos cuadrados", "ecuaciones normales", "proyección", "residuo", "norma mínima", "sistema incompatible"],
+    updated: "2026-12-14",
+    sections: leastSquaresContent,
+  },
+  {
+    slug: "cuadratura-gaussiana",
+    title: "Cuadratura gaussiana: Legendre, Radau y Lobatto",
+    description:
+      "Nodos y pesos de Gauss-Legendre, Radau y Lobatto con n nodos, su grado de precisión y la comparación con Newton-Cotes sobre tu propia función.",
+    summary: "Nodos, pesos y grado de precisión, comparados con Newton-Cotes.",
+    category: "analisis-numerico",
+    subjectIds: QUADRATURE_SUBJECTS,
+    keywords: ["cuadratura gaussiana", "gauss legendre", "radau", "lobatto", "polinomios de legendre", "nodos y pesos"],
+    updated: "2026-12-14",
+    sections: gaussContent,
+  },
+  {
+    slug: "formulas-interpolatorias-con-peso",
+    title: "Cuadratura con función peso y nodos prefijados",
+    description:
+      "Polinomios ortogonales mónicos exactos y fórmulas de cuadratura con función peso y nodos prefijados: nodos, pesos y grado de precisión.",
+    summary: "Función peso, polinomios ortogonales y fórmulas con nodos prefijados.",
+    category: "analisis-numerico",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["función peso", "polinomios ortogonales", "mónico", "nodos prefijados", "fórmula interpolatoria", "chebyshev", "laguerre", "hermite", "producto escalar"],
+    updated: "2026-12-14",
+    sections: weightedContent,
+  },
+  {
+    slug: "estabilidad-de-cuadraturas",
+    title: "Estabilidad de las fórmulas de cuadratura",
+    description:
+      "Compara la constante de estabilidad de Newton-Cotes, Gauss y Lobatto y comprueba con ruido en los datos cuánto error se propaga al resultado.",
+    summary: "Kₙ = Σ|λᵢ| según el número de nodos y el peor error en los datos.",
+    category: "analisis-numerico",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["estabilidad", "constante de estabilidad", "error propagado", "pesos negativos", "newton cotes"],
+    updated: "2026-12-14",
+    sections: stabilityContent,
+  },
+  {
+    slug: "de-cuadratura-a-metodo-numerico",
+    title: "De una cuadratura a un método numérico",
+    description:
+      "Ve cómo el rectángulo, el punto medio y el trapecio dan Euler explícito, implícito y otros métodos: el área de un paso y su valor, con dibujo.",
+    summary: "Cada regla de cuadratura y el método para EDOs que sale de ella.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["euler explícito", "euler implícito", "trapecio", "punto medio", "formulación integral", "método numérico", "edo"],
+    updated: "2026-12-14",
+    sections: quadratureMethodContent,
+  },
+  {
+    slug: "reduccion-de-orden",
+    title: "Reducción de orden de una EDO",
+    description:
+      "Escribe una ecuación diferencial de orden 2, 3 o 4 como sistema de primer orden, con sus condiciones iniciales, y resuélvela con Runge-Kutta 4.",
+    summary: "De una EDO de orden n a un sistema, resuelto y dibujado.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["reducción de orden", "sistema de primer orden", "segundo orden", "orden superior", "runge kutta", "edo"],
+    updated: "2026-12-14",
+    sections: orderReductionContent,
+  },
+  {
+    slug: "condicion-de-lipschitz",
+    title: "Condición de Lipschitz y Cauchy-Lipschitz",
+    description:
+      "Estudia si f(x, y) es lipschitziana en y, estima la constante y comprueba la existencia y unicidad con ejemplos de soluciones que explotan.",
+    summary: "Constante de Lipschitz estimada, unicidad y explosión de soluciones.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["lipschitz", "cauchy lipschitz", "existencia y unicidad", "explosión", "problema de valor inicial", "pvi"],
+    updated: "2026-12-14",
+    sections: lipschitzContent,
+  },
+  {
+    slug: "isoclinas-y-campo-de-direcciones",
+    title: "Campo de direcciones e isoclinas",
+    description: "Dibuja el campo de direcciones de y' = f(t, y), sus curvas de nivel o isoclinas y la solución que pasa por un punto, sin resolver la ecuación.",
+    summary: "Curvas de nivel de f, campo de direcciones y solución por un punto.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: [...DIFFERENTIAL_EQUATIONS_SUBJECTS, ...RNEDO_SUBJECTS],
+    keywords: ["campo de direcciones", "isoclinas", "curvas de nivel", "campo de pendientes", "edo", "solución gráfica"],
+    updated: "2026-12-14",
+    sections: isoclinesContent,
   },
   {
     slug: "clasificacion-campos-lineales-plano",
@@ -910,7 +1123,7 @@ export const TOOLS: ToolMeta[] = [
       "Calcula y dibuja los iterantes de Picard de y′ = f(x, y), con la constante de Lipschitz, el intervalo de existencia y unicidad y la cota del error.",
     summary: "Aproximaciones sucesivas, intervalo de existencia y cota del error del teorema.",
     category: "ecuaciones-diferenciales",
-    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    subjectIds: [...DIFFERENTIAL_EQUATIONS_SUBJECTS, ...RNEDO_SUBJECTS],
     keywords: ["picard", "iterantes", "aproximaciones sucesivas", "picard lipschitz", "lipschitz", "existencia y unicidad", "problema de cauchy", "punto fijo"],
     updated: "2026-12-14",
     sections: picardContent,
@@ -1202,6 +1415,90 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["consecuencia lógica", "resolución", "forma clausal", "cláusula vacía", "refutación", "lógica proposicional", "modus ponens", "contraejemplo", "satisfacibilidad", "argumento válido"],
     updated: "2026-12-14",
     sections: consequenceContent,
+  },
+  {
+    slug: "error-del-metodo-de-euler",
+    title: "Error del método de Euler",
+    description:
+      "Mide el error global y local del método de Euler, su estimador y el orden observado al reducir el paso, también con errores de redondeo en cada paso.",
+    summary: "Error global y local, estimador y orden al dividir el paso.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["error de euler", "error local", "error global", "orden de convergencia", "consistencia", "estabilidad", "redondeo", "lema de gronwall"],
+    updated: "2026-12-14",
+    sections: eulerErrorContent,
+  },
+  {
+    slug: "euler-de-paso-variable",
+    title: "Método de Euler de paso variable",
+    description:
+      "Resuelve una EDO con Euler adaptando el paso a la tolerancia mediante el estimador del error local, y muestra cada paso aceptado y rechazado.",
+    summary: "El paso se ajusta solo con el estimador del error local.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["paso variable", "paso adaptativo", "tolerancia", "estimador del error local", "control del paso", "euler heun"],
+    updated: "2026-12-14",
+    sections: adaptiveEulerContent,
+  },
+  {
+    slug: "sistemas-stiff-y-estabilidad",
+    title: "Estabilidad en sistemas y problemas stiff",
+    description:
+      "Comprueba si un método y un paso son absolutamente estables en un sistema lineal 2×2: autovalores, puntos hλ, paso máximo y solución aproximada.",
+    summary: "Autovalores, región de estabilidad y paso máximo de un sistema.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["estabilidad absoluta", "problema stiff", "problema rígido", "región de estabilidad", "autovalores", "paso máximo", "sistema lineal"],
+    updated: "2026-12-14",
+    sections: stiffContent,
+  },
+  {
+    slug: "euler-implicito-punto-fijo",
+    title: "Euler implícito y punto fijo",
+    description:
+      "Resuelve una EDO con Euler implícito viendo las iteraciones de punto fijo de cada paso, la condición hL < 1 y la comparación con Euler explícito.",
+    summary: "Iteraciones de cada paso, condición hL < 1 y comparación.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["euler implícito", "punto fijo", "contractiva", "teorema de banach", "lipschitz", "método implícito", "newton"],
+    updated: "2026-12-14",
+    sections: implicitEulerContent,
+  },
+  {
+    slug: "metodo-de-taylor",
+    title: "Método de Taylor para ecuaciones diferenciales",
+    description:
+      "Aplica Taylor de orden 2 y 3 a una EDO calculando las derivadas de f, y compara error y orden con Euler, Euler modificado y el método de Heun.",
+    summary: "Taylor de orden 2 y 3 frente a otros métodos de un paso.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["método de taylor", "método de un paso", "función incremento", "euler modificado", "heun", "consistencia", "orden"],
+    updated: "2026-12-14",
+    sections: taylorMethodContent,
+  },
+  {
+    slug: "tabla-de-butcher",
+    title: "Tabla de Butcher: orden y estabilidad",
+    description:
+      "Analiza un método de Runge-Kutta por su tabla de Butcher: condiciones de orden hasta 4, función de estabilidad, A-estabilidad y región absoluta.",
+    summary: "Orden, consistencia y estabilidad de una tabla de Butcher.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["tabla de butcher", "condiciones de orden", "runge kutta implícito", "función de estabilidad", "a-estable", "l-estable", "colocación", "gauss legendre", "lobatto"],
+    updated: "2026-12-14",
+    sections: butcherContent,
+  },
+  {
+    slug: "runge-kutta-paso-a-paso",
+    title: "Runge-Kutta paso a paso con tu tabla",
+    description:
+      "Aplica cualquier tabla de Butcher, explícita o implícita, a una ecuación diferencial: etapas del primer paso, solución, error y orden observado.",
+    summary: "Etapas y solución de cualquier método de Runge-Kutta.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["runge kutta", "etapas", "método implícito", "euler modificado", "heun", "rk4", "orden observado", "suma de filas"],
+    updated: "2026-12-14",
+    sections: rungeKuttaContent,
   },
   {
     slug: "editor-latex",

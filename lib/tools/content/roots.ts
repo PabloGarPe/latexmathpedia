@@ -36,6 +36,14 @@ El método se detiene cuando el error estimado ($\\tfrac{b_n-a_n}{2}$ en la bise
 **Newton con $x_0=1$** ($f'(x)=2x$): $x_1=1-\\dfrac{-1}{2}=1{,}5$, $x_2=1{,}5-\\dfrac{0{,}25}{3}=1{,}416667$, $x_3=1{,}4142157$… y en **5 iteraciones** llega a $1{,}41421356237$ (los dígitos correctos casi se duplican en cada paso). La **secante** con $x_0=1$, $x_1=2$ necesita 6 y la falsa posición 9.`,
   },
   {
+    title: "Aceleración y orden de convergencia",
+    body: `**Aitken** acelera una sucesión de convergencia lineal y **Steffensen** vuelve a iterar desde el término acelerado, con orden 2 sin usar derivadas:
+
+$$\\hat x_n=x_n-\\frac{(x_{n+1}-x_n)^2}{x_{n+2}-2x_{n+1}+x_n}$$
+
+El orden se estima con $e_k=|x_k-x^*|$: $p\\approx\\dfrac{\\log(e_{k+1}/e_k)}{\\log(e_k/e_{k-1})}$, y la constante asintótica es $C\\approx e_{k+1}/e_k^p$. Con $g(x)=\\cos x$ y $x_0=1$, Steffensen da $0{,}728010$, $0{,}739067$ y $0{,}739085$.`,
+  },
+  {
     title: "Cuándo falla cada método",
     body: `**Punto fijo** diverge si $|g'|\\ge1$ cerca de la solución: para $x=x^2$, con $x_0=2$ se escapa a infinito (la herramienta lo detecta). Y si $g$ se sale del dominio (un logaritmo de un número negativo, por ejemplo), la iteración se para.
 

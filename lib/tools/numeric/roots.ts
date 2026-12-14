@@ -2,7 +2,7 @@
 // Cada uno devuelve la tabla de iteraciones (para enseñarla) y por qué se paró: llegó a la tolerancia,
 // se agotaron las iteraciones o el método no puede seguir (con el motivo en español).
 
-export type RootMethod = "biseccion" | "falsa-posicion" | "newton" | "secante" | "punto-fijo"
+export type RootMethod = "biseccion" | "falsa-posicion" | "newton" | "secante" | "punto-fijo" | "aitken" | "steffensen"
 
 export type RootResult = {
   method: RootMethod

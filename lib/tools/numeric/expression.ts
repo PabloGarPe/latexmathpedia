@@ -12,7 +12,7 @@ export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string }
 
 export type Node =
   | { type: "num"; value: number }
-  // `x` e `y`; la derivación simbólica (`symbolic.ts`) puede poner otro nombre (`u`, `z`) para el LaTeX.
+  // `x` e `y` (o `y1`, `y2`… en `ode-systems.ts`, que las sustituye antes de evaluar); la derivación simbólica (`symbolic.ts`) puede poner otro nombre (`u`, `z`) para el LaTeX.
   | { type: "var"; name: string }
   | { type: "const"; name: "pi" | "e" }
   | { type: "neg"; arg: Node }
@@ -143,7 +143,7 @@ class Parser {
       return inner
     }
     const name: string = Object.hasOwn(ALIASES, token.name) ? ALIASES[token.name] : token.name
-    if ((name === "x" || name === "y") && this.variables.includes(name)) return { type: "var", name }
+    if (this.variables.includes(name)) return { type: "var", name }
     if (name === "pi" || name === "π") return { type: "const", name: "pi" }
     if (name === "e") return { type: "const", name: "e" }
     if ((FUNCTIONS as readonly string[]).includes(name)) {
@@ -154,7 +154,7 @@ class Parser {
       this.position++
       return { type: "call", name: name as FunctionName, arg }
     }
-    const variables = this.variables.length > 1 ? `Las variables son ${this.variables.join(" e ")}` : "La variable es x"
+    const variables = this.variables.length > 1 ? `Las variables son ${this.variables.join(this.variables.length > 2 ? ", " : " e ")}` : "La variable es x"
     throw new SyntaxError(`No conozco «${token.name}». ${variables}; las constantes, pi y e.`)
   }
 }
@@ -337,4 +337,26 @@ export function compileField(text: string, empty = "Escribe f(x, y), por ejemplo
 export function compileOfX(text: string, empty = "Escribe una función de x."): Parsed<CompiledField> {
   const parsed = parseExpression(text, ["x"], empty)
   return parsed.ok ? { ok: true, value: fieldFromNode(parsed.value) } : parsed
+}
+
+// El árbol con cada variable sustituida por lo que diga `replace`.
+export function replaceVariables(node: Node, replace: (name: string) => Node): Node {
+  switch (node.type) {
+    case "var": return replace(node.name)
+    case "neg": return { ...node, arg: replaceVariables(node.arg, replace) }
+    case "call": return { ...node, arg: replaceVariables(node.arg, replace) }
+    case "bin": return { ...node, left: replaceVariables(node.left, replace), right: replaceVariables(node.right, replace) }
+    default: return node
+  }
+}
+
+// En las EDOs la variable independiente se llama t: se lee como x sin tocar «tan», «sqrt» o «atan».
+export const timeToX = (text: string) => text.replace(/(?<![a-z])t(?![a-z])/gi, "x")
+
+// f(t, y): como `compileField`, pero escribiendo t.
+export function compileTimeField(text: string, empty = "Escribe f(t, y), por ejemplo t - y."): Parsed<CompiledField> {
+  const field = compileField(timeToX(text), empty)
+  if (!field.ok) return field
+  const renamed = replaceVariables(field.value.node, (name) => ({ type: "var", name: name === "x" ? "t" : name }))
+  return { ok: true, value: { ...field.value, tex: tex(renamed) } }
 }
