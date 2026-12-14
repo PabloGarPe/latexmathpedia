@@ -104,7 +104,8 @@ function Results({ a, start, h, n, method }: { a: Matrix2; start: Vector2; h: nu
         label="Región de estabilidad absoluta del método y los puntos hλ"
         square
         window={window}
-        rects={stabilityRegion(method, window)}
+        // La malla es más amplia que la ventana porque los ejes se ensanchan para mantener la escala.
+        rects={stabilityRegion(method, { x: [-4 * reach, 4 * reach], y: [-2 * reach, 2 * reach] }, 400, 200)}
         series={[{ label: "hλ", ...SERIES_STYLES[4], dots: true, points: points.map((z) => ({ x: z.re, y: z.im })) }]}
       />
       {[0, 1].map((component) => (
