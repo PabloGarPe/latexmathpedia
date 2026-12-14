@@ -110,6 +110,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "sistemas-stiff-y-estabilidad": dynamic(() => import("@/components/tools/tools/stiff-tool").then((m) => m.StiffTool), { loading }),
   "euler-implicito-punto-fijo": dynamic(() => import("@/components/tools/tools/implicit-euler-tool").then((m) => m.ImplicitEulerTool), { loading }),
   "metodo-de-taylor": dynamic(() => import("@/components/tools/tools/taylor-method-tool").then((m) => m.TaylorMethodTool), { loading }),
+  "tabla-de-butcher": dynamic(() => import("@/components/tools/tools/butcher-tool").then((m) => m.ButcherTool), { loading }),
+  "runge-kutta-paso-a-paso": dynamic(() => import("@/components/tools/tools/runge-kutta-tool").then((m) => m.RungeKuttaTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 

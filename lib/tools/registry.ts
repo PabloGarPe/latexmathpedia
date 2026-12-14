@@ -98,6 +98,8 @@ import { adaptiveEulerContent } from "./content/adaptive-euler.ts"
 import { stiffContent } from "./content/stiff.ts"
 import { implicitEulerContent } from "./content/implicit-euler.ts"
 import { taylorMethodContent } from "./content/taylor-method.ts"
+import { butcherContent } from "./content/butcher.ts"
+import { rungeKuttaContent } from "./content/runge-kutta.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -208,6 +210,8 @@ export const TOOL_SLUGS = [
   "sistemas-stiff-y-estabilidad",
   "euler-implicito-punto-fijo",
   "metodo-de-taylor",
+  "tabla-de-butcher",
+  "runge-kutta-paso-a-paso",
   "editor-latex",
 ] as const
 
@@ -1471,6 +1475,30 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["método de taylor", "método de un paso", "función incremento", "euler modificado", "heun", "consistencia", "orden"],
     updated: "2026-12-14",
     sections: taylorMethodContent,
+  },
+  {
+    slug: "tabla-de-butcher",
+    title: "Tabla de Butcher: orden y estabilidad",
+    description:
+      "Analiza un método de Runge-Kutta por su tabla de Butcher: condiciones de orden hasta 4, función de estabilidad, A-estabilidad y región absoluta.",
+    summary: "Orden, consistencia y estabilidad de una tabla de Butcher.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["tabla de butcher", "condiciones de orden", "runge kutta implícito", "función de estabilidad", "a-estable", "l-estable", "colocación", "gauss legendre", "lobatto"],
+    updated: "2026-12-14",
+    sections: butcherContent,
+  },
+  {
+    slug: "runge-kutta-paso-a-paso",
+    title: "Runge-Kutta paso a paso con tu tabla",
+    description:
+      "Aplica cualquier tabla de Butcher, explícita o implícita, a una ecuación diferencial: etapas del primer paso, solución, error y orden observado.",
+    summary: "Etapas y solución de cualquier método de Runge-Kutta.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["runge kutta", "etapas", "método implícito", "euler modificado", "heun", "rk4", "orden observado", "suma de filas"],
+    updated: "2026-12-14",
+    sections: rungeKuttaContent,
   },
   {
     slug: "editor-latex",
