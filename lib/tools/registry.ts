@@ -171,7 +171,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   optimizacion: "Optimización",
   algoritmia: "Algoritmos y estructuras de datos",
   arquitectura: "Arquitectura y redes",
-  informatica: "Autómatas y computación",
+  informatica: "Autómatas y matemática discreta",
   utilidades: "Utilidades",
 }
 
