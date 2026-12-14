@@ -72,10 +72,12 @@ suite("selección fija de Inicio", () => {
     assert.deepEqual(slugs(pickHomeTools(TOOLS, [], HOME_FEATURED_TOOLS)), [...HOME_FEATURED_TOOLS])
   })
 
-  test("suscrito solo a Computabilidad (17): el simulador y las otras 5, sin repetirlo", () => {
+  test("suscrito solo a Computabilidad (17): sus herramientas por orden del registro, sin repetir", () => {
     const picked = slugs(pickHomeTools(TOOLS, [17], HOME_FEATURED_TOOLS))
     assert.equal(picked.length, 6)
+    assert.equal(new Set(picked).size, 6)
     assert.equal(picked[0], "simulador-automatas-finitos")
-    assert.deepEqual([...picked].sort(), [...HOME_FEATURED_TOOLS].sort())
+    const own = TOOLS.filter((tool) => tool.subjectIds.includes(17)).map((tool) => tool.slug)
+    assert.deepEqual(picked.slice(0, Math.min(6, own.length)), own.slice(0, 6))
   })
 })

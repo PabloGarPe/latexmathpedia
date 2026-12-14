@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { AutomatonDrawing, TransitionTable, stateLabel } from "@/components/tools/automaton-views"
 import { TextAreaField, TextField } from "@/components/tools/fields"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
@@ -8,6 +9,7 @@ import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
+import { subsetDfaAsAutomaton } from "@/lib/tools/automata/dfa"
 import { parseAutomaton, run, toDfa, type Automaton, type Dfa } from "@/lib/tools/automata/fa"
 
 const DEFAULTS = {
@@ -64,8 +66,9 @@ export function AutomataTool({ initial }: ToolProps) {
           />
           {unknown.length > 0 && (
             <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
-              {unknown.length === 1 ? "El símbolo" : "Los símbolos"} {unknown.map((symbol) => `«${symbol}»`).join(", ")} no {unknown.length === 1 ? "está" : "están"} en el alfabeto del autómata
-              ({automaton.value.alphabet.join(", ")}): sin transición, la lectura se queda sin estados.
+              {unknown.length === 1 ? "El símbolo" : "Los símbolos"} {unknown.map((symbol) => `«${symbol}»`).join(", ")} no{" "}
+              {unknown.length === 1 ? "está" : "están"} en el alfabeto del autómata ({automaton.value.alphabet.join(", ")}): sin transición, la lectura se queda
+              sin estados.
             </p>
           )}
           <StatGrid>
@@ -73,6 +76,12 @@ export function AutomataTool({ initial }: ToolProps) {
             <Stat label="Estados" value={String(automaton.value.states.length)} />
             <Stat label="Alfabeto" value={`{${automaton.value.alphabet.join(", ")}}`} />
           </StatGrid>
+          <AutomatonDrawing
+            automaton={automaton.value}
+            highlighted={result.steps[result.steps.length - 1].states}
+            label={`Grafo del autómata con ${automaton.value.states.length} estados`}
+            caption="Grafo del autómata (→ estado inicial, doble círculo de aceptación). Resaltados, los estados donde termina la lectura."
+          />
           <DataTable
             caption={automaton.value.hasEpsilon ? "Lectura paso a paso (el primer paso incluye la clausura-ε del estado inicial)" : "Lectura paso a paso"}
             columns={["Paso", "Símbolo leído", "Estados activos"]}
@@ -99,38 +108,25 @@ export function AutomataTool({ initial }: ToolProps) {
   )
 }
 
-const label = (name: string, start: boolean, accepting: boolean) => `${start ? "→" : ""}${accepting ? "*" : ""} ${name}`.trim()
-
-// Tabla del propio autómata cuando ya es determinista (→ inicial, * de aceptación).
-function TransitionTable({ automaton }: { automaton: Automaton }) {
-  return (
-    <DataTable
-      caption="Tabla de transiciones (→ estado inicial, * estado de aceptación; — sin transición)"
-      columns={["Estado", ...automaton.alphabet]}
-      rows={automaton.states.map((state) => ({
-        key: state,
-        cells: [
-          label(state, state === automaton.start, automaton.accepting.includes(state)),
-          ...automaton.alphabet.map((symbol) => automaton.transitions.find((t) => t.from === state && t.symbol === symbol)?.to ?? "—"),
-        ],
-      }))}
-    />
-  )
-}
-
 // AFD equivalente por construcción de subconjuntos.
 function DfaTable({ dfa }: { dfa: Dfa }) {
   const pretty = (name: string) => (name === "∅" ? "∅" : name.replace(/,/g, ", "))
   return (
-    <DataTable
-      caption="AFD equivalente (construcción de subconjuntos; → estado inicial, * estado de aceptación)"
-      columns={["Estado", ...dfa.alphabet]}
-      rows={dfa.states.map((state) => ({
-        key: state.name,
-        highlighted: state.accepting,
-        cells: [label(pretty(state.name), state.start, state.accepting), ...dfa.alphabet.map((symbol) => pretty(dfa.delta[state.name][symbol]))],
-      }))}
-    />
+    <>
+      <AutomatonDrawing
+        automaton={subsetDfaAsAutomaton(dfa)}
+        label={`Grafo del AFD equivalente con ${dfa.states.length} estados`}
+        caption="Grafo del AFD equivalente por subconjuntos."
+      />
+      <DataTable
+        caption="AFD equivalente (construcción de subconjuntos; → estado inicial, * estado de aceptación)"
+        columns={["Estado", ...dfa.alphabet]}
+        rows={dfa.states.map((state) => ({
+          key: state.name,
+          highlighted: state.accepting,
+          cells: [stateLabel(pretty(state.name), state.start, state.accepting), ...dfa.alphabet.map((symbol) => pretty(dfa.delta[state.name][symbol]))],
+        }))}
+      />
+    </>
   )
 }
-

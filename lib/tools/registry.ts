@@ -1,3 +1,20 @@
+import { treeTraversalContent } from "./content/tree-traversal.ts"
+import { graphColoringContent } from "./content/graph-coloring.ts"
+import { eulerHamiltonContent } from "./content/euler-hamilton.ts"
+import { graphPropertiesContent } from "./content/graph-properties.ts"
+import { cykContent } from "./content/cyk.ts"
+import { grammarContent } from "./content/grammar.ts"
+import { crtContent } from "./content/crt.ts"
+import { modularContent } from "./content/modular.ts"
+import { combinatoricsContent } from "./content/combinatorics.ts"
+import { turingContent } from "./content/turing.ts"
+import { pdaContent } from "./content/pda.ts"
+import { dfaEquivalenceContent } from "./content/dfa-equivalence.ts"
+import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
+import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
+import { minimizationContent } from "./content/minimization.ts"
+import { consequenceContent } from "./content/consequence.ts"
+import { truthTableContent } from "./content/truth-table.ts"
 import { approximationContent } from "./content/approximation.ts"
 import { automataContent } from "./content/automata.ts"
 import { avlContent } from "./content/avl.ts"
@@ -122,6 +139,23 @@ export const TOOL_SLUGS = [
   "calculadora-de-subredes",
   "simulador-de-cache",
   "simulador-automatas-finitos",
+  "minimizacion-afd",
+  "expresion-regular-a-automata",
+  "afd-a-expresion-regular",
+  "equivalencia-de-afd",
+  "automata-de-pila",
+  "maquina-de-turing",
+  "calculadora-combinatoria",
+  "mcd-extendido-inverso-modular",
+  "teorema-chino-del-resto",
+  "simplificacion-gramaticas-chomsky",
+  "cyk-derivaciones-gramaticas",
+  "grafos-grados-accesibilidad",
+  "grafos-eulerianos-hamiltonianos",
+  "grafos-coloreado-bipartito",
+  "recorridos-de-arboles",
+  "tablas-de-verdad",
+  "consecuencia-logica-resolucion",
   "editor-latex",
 ] as const
 
@@ -137,7 +171,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   optimizacion: "Optimización",
   algoritmia: "Algoritmos y estructuras de datos",
   arquitectura: "Arquitectura y redes",
-  informatica: "Autómatas y computación",
+  informatica: "Autómatas y matemática discreta",
   utilidades: "Utilidades",
 }
 
@@ -187,6 +221,8 @@ const STRUCTURE_SUBJECTS = [19, 5]
 const ALGORITHM_SUBJECTS = [5, 25]
 // Autómatas y Matemáticas Discretas, y Computabilidad.
 const AUTOMATA_SUBJECTS = [24, 17]
+// Y Álgebra 1 (27), para la aritmética modular.
+const MODULAR_SUBJECTS = [24, 17, 27]
 
 export const TOOLS: ToolMeta[] = [
   {
@@ -853,13 +889,217 @@ export const TOOLS: ToolMeta[] = [
     slug: "simulador-automatas-finitos",
     title: "Simulador de autómatas finitos (AFD y AFND)",
     description:
-      "Simula un autómata finito AFD, AFND o con transiciones ε: lee una palabra paso a paso, di si se acepta y obtén el AFD equivalente por subconjuntos.",
-    summary: "Simula AFD y AFND (con ε) sobre una palabra y calcula el AFD equivalente por subconjuntos.",
+      "Simula un AFD, AFND o AFND-ε con su grafo dibujado: lee una palabra paso a paso, di si se acepta y obtén el AFD equivalente por subconjuntos.",
+    summary: "Simula AFD y AFND (con ε) sobre una palabra, dibuja el grafo y calcula el AFD equivalente por subconjuntos.",
     category: "informatica",
     subjectIds: AUTOMATA_SUBJECTS,
     keywords: ["autómata", "autómatas finitos", "afd", "afnd", "dfa", "nfa", "transiciones épsilon", "subconjuntos", "lenguajes formales", "palabra", "computabilidad"],
     updated: "2026-12-14",
     sections: automataContent,
+  },
+  {
+    slug: "minimizacion-afd",
+    title: "Minimización de AFD por partición de estados",
+    description:
+      "Minimiza un AFD con la partición de estados: quita los inaccesibles, refina los bloques paso a paso y dibuja el autómata mínimo con su tabla de transiciones.",
+    summary: "Minimiza un AFD (o AFND) con la partición de estados paso a paso y dibuja el autómata mínimo.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["minimización", "afd mínimo", "partición de estados", "estados equivalentes", "myhill-nerode", "moore", "autómata mínimo", "estados inaccesibles", "lenguajes formales"],
+    updated: "2026-12-14",
+    sections: minimizationContent,
+  },
+  {
+    slug: "expresion-regular-a-automata",
+    title: "De expresión regular a autómata con Thompson",
+    description:
+      "Pasa una expresión regular a AFND-ε con el método de Thompson, dibuja el autómata, comprueba palabras y calcula el AFD mínimo equivalente con su tabla.",
+    summary: "Convierte una expresión regular en AFND-ε (Thompson) y en AFD mínimo, y comprueba palabras.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["expresión regular", "thompson", "afnd épsilon", "lenguajes regulares", "regex a autómata", "cierre de kleene", "unión", "concatenación", "lenguajes formales"],
+    updated: "2026-12-14",
+    sections: regexToAutomatonContent,
+  },
+  {
+    slug: "afd-a-expresion-regular",
+    title: "De AFD a expresión regular por eliminación de estados",
+    description:
+      "Obtén la expresión regular de un autómata finito por eliminación de estados, con las aristas que quedan tras quitar cada estado y su grafo dibujado.",
+    summary: "Calcula la expresión regular de un autómata finito eliminando estados, con todos los pasos.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["afd a expresión regular", "eliminación de estados", "regla de arden", "lenguaje de un autómata", "expresión regular", "autómata finito", "lenguajes formales", "computabilidad"],
+    updated: "2026-12-14",
+    sections: dfaToRegexContent,
+  },
+  {
+    slug: "equivalencia-de-afd",
+    title: "Equivalencia de dos AFD con contraejemplo",
+    description:
+      "Comprueba si dos autómatas finitos reconocen el mismo lenguaje con el autómata producto y obtén la palabra más corta que los distingue, si no lo son.",
+    summary: "Decide si dos autómatas finitos son equivalentes y da la palabra más corta que los distingue.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["equivalencia de autómatas", "autómata producto", "contraejemplo", "dos afd", "lenguaje igual", "comparar autómatas", "lenguajes formales", "computabilidad"],
+    updated: "2026-12-14",
+    sections: dfaEquivalenceContent,
+  },
+  {
+    slug: "automata-de-pila",
+    title: "Simulador de autómatas con pila (AP)",
+    description:
+      "Simula un autómata con pila, determinista o no: configuración (estado, entrada, pila) en cada paso, aceptación por estado final o pila vacía y diagrama.",
+    summary: "Simula un autómata con pila paso a paso, con la pila en cada configuración y aceptación por estado o pila vacía.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["autómata con pila", "autómata de pila", "pda", "pushdown", "pila", "lenguajes libres de contexto", "a^n b^n", "palíndromos", "computabilidad"],
+    updated: "2026-12-14",
+    sections: pdaContent,
+  },
+  {
+    slug: "maquina-de-turing",
+    title: "Simulador de máquina de Turing paso a paso",
+    description:
+      "Simula una máquina de Turing determinista de una cinta con su tabla de transiciones: cinta y cabeza en cada paso, límite de pasos, resultado y diagrama.",
+    summary: "Simula una máquina de Turing de una cinta y enseña la cinta, el estado y la cabeza en cada paso.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["máquina de turing", "turing", "cinta", "cabeza", "computabilidad", "problema de la parada", "decidible", "lenguaje recursivo", "simulador"],
+    updated: "2026-12-14",
+    sections: turingContent,
+  },
+  {
+    slug: "calculadora-combinatoria",
+    title: "Calculadora de combinatoria: variaciones, permutaciones y combinaciones",
+    description:
+      "Calcula variaciones, permutaciones y combinaciones con y sin repetición, con números exactos de cualquier tamaño, la fórmula y el desarrollo paso a paso.",
+    summary: "Variaciones, permutaciones y combinaciones, con y sin repetición, con resultado exacto y desarrollo.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["combinatoria", "variaciones", "permutaciones", "combinaciones", "con repetición", "factorial", "número combinatorio", "coeficiente binomial", "recuento", "matemática discreta"],
+    updated: "2026-12-14",
+    sections: combinatoricsContent,
+  },
+  {
+    slug: "mcd-extendido-inverso-modular",
+    title: "mcd extendido, inverso y potencia modular",
+    description:
+      "Calcula el mcd extendido con la tabla de Euclides, el inverso modular, la potencia modular y congruencias lineales con enteros exactos de cualquier tamaño.",
+    summary: "mcd extendido (Bézout), inverso modular, potencia modular y congruencia lineal con la tabla de pasos.",
+    category: "informatica",
+    subjectIds: MODULAR_SUBJECTS,
+    keywords: ["mcd extendido", "algoritmo de euclides", "identidad de bézout", "inverso modular", "potencia modular", "exponenciación rápida", "congruencias", "aritmética modular", "rsa"],
+    updated: "2026-12-14",
+    sections: modularContent,
+  },
+  {
+    slug: "teorema-chino-del-resto",
+    title: "Teorema chino del resto: sistemas de congruencias",
+    description:
+      "Resuelve sistemas de congruencias con el teorema chino del resto, con módulos coprimos o no, con cada combinación paso a paso y aviso si son incompatibles.",
+    summary: "Resuelve x ≡ aᵢ (mod mᵢ) con módulos coprimos o no, con los pasos y el aviso si el sistema es incompatible.",
+    category: "informatica",
+    subjectIds: MODULAR_SUBJECTS,
+    keywords: ["teorema chino del resto", "sistema de congruencias", "congruencias", "módulos no coprimos", "aritmética modular", "mcm", "álgebra", "matemática discreta"],
+    updated: "2026-12-14",
+    sections: crtContent,
+  },
+  {
+    slug: "simplificacion-gramaticas-chomsky",
+    title: "Gramáticas: limpieza, ε, unitarias y forma de Chomsky",
+    description:
+      "Simplifica una gramática libre de contexto: quita símbolos inútiles, producciones ε y unitarias y llévala a forma normal de Chomsky con todos los pasos.",
+    summary: "Limpia una gramática libre de contexto, quita producciones ε y unitarias y pásala a forma normal de Chomsky.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["gramática libre de contexto", "forma normal de chomsky", "fnc", "producciones épsilon", "producciones unitarias", "símbolos inútiles", "símbolos inaccesibles", "simplificación de gramáticas", "lenguajes formales"],
+    updated: "2026-12-14",
+    sections: grammarContent,
+  },
+  {
+    slug: "cyk-derivaciones-gramaticas",
+    title: "CYK, derivaciones y árbol de derivación",
+    description:
+      "Comprueba con CYK si una palabra pertenece a una gramática libre de contexto, con su tabla, el árbol de derivación y las derivaciones por izquierda y derecha.",
+    summary: "Algoritmo CYK con su tabla, árbol de derivación y derivaciones por la izquierda y por la derecha.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["cyk", "cocke younger kasami", "tabla cyk", "árbol de derivación", "derivación por la izquierda", "derivación por la derecha", "pertenencia", "gramática libre de contexto", "análisis sintáctico"],
+    updated: "2026-12-14",
+    sections: cykContent,
+  },
+  {
+    slug: "grafos-grados-accesibilidad",
+    title: "Grafos: grados, componentes y matriz de accesibilidad",
+    description:
+      "Dibuja un grafo y calcula sus grados, componentes conexas y fuertes, y la matriz de accesibilidad por potencias booleanas o por Warshall, paso a paso.",
+    summary: "Grados, componentes y matriz de accesibilidad (potencias booleanas y Warshall) de un grafo escrito por aristas o por matriz.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["grafos", "grado de un nodo", "matriz de adyacencia", "matriz de accesibilidad", "warshall", "potencias booleanas", "componentes conexas", "fuertemente conexo", "lema del apretón de manos"],
+    updated: "2026-12-14",
+    sections: graphPropertiesContent,
+  },
+  {
+    slug: "grafos-eulerianos-hamiltonianos",
+    title: "Grafos eulerianos y hamiltonianos",
+    description:
+      "Decide si un grafo tiene circuito o camino euleriano (Hierholzer) y ciclo o camino hamiltoniano, explica por qué y dibuja el recorrido numerado.",
+    summary: "Circuitos y caminos eulerianos y hamiltonianos de un grafo, con la razón y el recorrido numerado en el dibujo.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["grafo euleriano", "circuito euleriano", "camino euleriano", "hierholzer", "grafo hamiltoniano", "ciclo hamiltoniano", "puentes de königsberg", "recorridos en grafos", "dirac"],
+    updated: "2026-12-14",
+    sections: eulerHamiltonContent,
+  },
+  {
+    slug: "grafos-coloreado-bipartito",
+    title: "Coloreado de grafos y grafos bipartitos",
+    description:
+      "Comprueba si un grafo es bipartito y colorea sus nodos con el algoritmo voraz o con el número cromático exacto, con los pasos y el grafo coloreado.",
+    summary: "Bipartito, coloreado voraz y número cromático exacto de un grafo, con el dibujo coloreado y las cotas de clique y grado.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["coloreado de grafos", "número cromático", "grafo bipartito", "algoritmo voraz", "welsh powell", "dsatur", "clique", "ciclo impar", "teoría de grafos"],
+    updated: "2026-12-14",
+    sections: graphColoringContent,
+  },
+  {
+    slug: "recorridos-de-arboles",
+    title: "Árboles: preorden, inorden, postorden y por niveles",
+    description:
+      "Dibuja un árbol con raíz y calcula sus recorridos en preorden, inorden, postorden y por niveles, con altura, hojas y la posición de cada nodo.",
+    summary: "Recorridos de un árbol (preorden, inorden, postorden y por niveles) con su dibujo, altura, hojas y profundidades.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["recorridos de árboles", "preorden", "inorden", "postorden", "recorrido por niveles", "árbol binario", "altura de un árbol", "hojas", "búsqueda en anchura"],
+    updated: "2026-12-14",
+    sections: treeTraversalContent,
+  },
+  {
+    slug: "tablas-de-verdad",
+    title: "Tablas de verdad, FNC y FND de una fórmula",
+    description:
+      "Construye la tabla de verdad de una fórmula proposicional, di si es tautología, contradicción o contingencia y obtén su FND y su FNC con los pasos.",
+    summary: "Tabla de verdad, tautología o contradicción y formas normales FND y FNC de una fórmula proposicional.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["lógica proposicional", "tabla de verdad", "tautología", "contradicción", "contingencia", "forma normal conjuntiva", "forma normal disyuntiva", "fnc", "fnd", "mintérminos", "equivalencia lógica"],
+    updated: "2026-12-14",
+    sections: truthTableContent,
+  },
+  {
+    slug: "consecuencia-logica-resolucion",
+    title: "Consecuencia lógica por tablas y resolución",
+    description:
+      "Comprueba si Γ ⊨ φ por tablas de verdad y por resolución: forma clausal, lista de refutación hasta la cláusula vacía y contraejemplo si no se sigue.",
+    summary: "Decide si una conclusión se sigue de unas premisas, por tablas y por resolución, con la refutación paso a paso.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["consecuencia lógica", "resolución", "forma clausal", "cláusula vacía", "refutación", "lógica proposicional", "modus ponens", "contraejemplo", "satisfacibilidad", "argumento válido"],
+    updated: "2026-12-14",
+    sections: consequenceContent,
   },
   {
     slug: "editor-latex",

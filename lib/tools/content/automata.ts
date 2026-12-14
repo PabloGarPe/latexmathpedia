@@ -5,7 +5,7 @@ export const automataContent: ToolSection[] = [
     title: "Qué hace",
     body: `Un **simulador de autómatas finitos**: defines el autómata escribiendo sus transiciones, indicas el estado inicial y los de aceptación, y la herramienta lee una palabra **símbolo a símbolo** mostrando en cada paso el conjunto de estados activos, y te dice si la **acepta o la rechaza**. Funciona con **AFD** (deterministas), **AFND** (con varios destinos por símbolo) y **AFND con transiciones $\\varepsilon$**.
 
-Si el autómata no es determinista, además calcula el **AFD equivalente** por **construcción de subconjuntos** y te enseña su tabla de transiciones. Sirve para comprobar a mano los ejercicios de Autómatas, Lenguajes Formales y Computabilidad.`,
+Dibuja el **grafo del autómata** (estado inicial con flecha, estados de aceptación con doble círculo, bucles y aristas curvas) y resalta los estados donde termina la lectura. Si el autómata no es determinista, además calcula el **AFD equivalente** por **construcción de subconjuntos** y te enseña su tabla de transiciones y su grafo. Sirve para comprobar a mano los ejercicios de Autómatas, Lenguajes Formales y Computabilidad.`,
   },
   {
     title: "Cómo se escribe el autómata",
