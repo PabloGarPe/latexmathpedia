@@ -108,6 +108,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "error-del-metodo-de-euler": dynamic(() => import("@/components/tools/tools/euler-error-tool").then((m) => m.EulerErrorTool), { loading }),
   "euler-de-paso-variable": dynamic(() => import("@/components/tools/tools/adaptive-euler-tool").then((m) => m.AdaptiveEulerTool), { loading }),
   "sistemas-stiff-y-estabilidad": dynamic(() => import("@/components/tools/tools/stiff-tool").then((m) => m.StiffTool), { loading }),
+  "euler-implicito-punto-fijo": dynamic(() => import("@/components/tools/tools/implicit-euler-tool").then((m) => m.ImplicitEulerTool), { loading }),
+  "metodo-de-taylor": dynamic(() => import("@/components/tools/tools/taylor-method-tool").then((m) => m.TaylorMethodTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 

@@ -96,6 +96,8 @@ import { varianceTestContent } from "./content/variance-test.ts"
 import { eulerErrorContent } from "./content/euler-error.ts"
 import { adaptiveEulerContent } from "./content/adaptive-euler.ts"
 import { stiffContent } from "./content/stiff.ts"
+import { implicitEulerContent } from "./content/implicit-euler.ts"
+import { taylorMethodContent } from "./content/taylor-method.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -204,6 +206,8 @@ export const TOOL_SLUGS = [
   "error-del-metodo-de-euler",
   "euler-de-paso-variable",
   "sistemas-stiff-y-estabilidad",
+  "euler-implicito-punto-fijo",
+  "metodo-de-taylor",
   "editor-latex",
 ] as const
 
@@ -1443,6 +1447,30 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["estabilidad absoluta", "problema stiff", "problema rígido", "región de estabilidad", "autovalores", "paso máximo", "sistema lineal"],
     updated: "2026-12-14",
     sections: stiffContent,
+  },
+  {
+    slug: "euler-implicito-punto-fijo",
+    title: "Euler implícito y punto fijo",
+    description:
+      "Resuelve una EDO con Euler implícito viendo las iteraciones de punto fijo de cada paso, la condición hL < 1 y la comparación con Euler explícito.",
+    summary: "Iteraciones de cada paso, condición hL < 1 y comparación.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["euler implícito", "punto fijo", "contractiva", "teorema de banach", "lipschitz", "método implícito", "newton"],
+    updated: "2026-12-14",
+    sections: implicitEulerContent,
+  },
+  {
+    slug: "metodo-de-taylor",
+    title: "Método de Taylor para ecuaciones diferenciales",
+    description:
+      "Aplica Taylor de orden 2 y 3 a una EDO calculando las derivadas de f, y compara error y orden con Euler, Euler modificado y el método de Heun.",
+    summary: "Taylor de orden 2 y 3 frente a otros métodos de un paso.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["método de taylor", "método de un paso", "función incremento", "euler modificado", "heun", "consistencia", "orden"],
+    updated: "2026-12-14",
+    sections: taylorMethodContent,
   },
   {
     slug: "editor-latex",
