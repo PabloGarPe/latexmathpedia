@@ -74,6 +74,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "automata-de-pila": dynamic(() => import("@/components/tools/tools/pda-tool").then((m) => m.PdaTool), { loading }),
   "maquina-de-turing": dynamic(() => import("@/components/tools/tools/turing-tool").then((m) => m.TuringTool), { loading }),
   "calculadora-combinatoria": dynamic(() => import("@/components/tools/tools/combinatorics-tool").then((m) => m.CombinatoricsTool), { loading }),
+  "mcd-extendido-inverso-modular": dynamic(() => import("@/components/tools/tools/modular-tool").then((m) => m.ModularTool), { loading }),
+  "teorema-chino-del-resto": dynamic(() => import("@/components/tools/tools/crt-tool").then((m) => m.CrtTool), { loading }),
   "tablas-de-verdad": dynamic(() => import("@/components/tools/tools/truth-table-tool").then((m) => m.TruthTableTool), { loading }),
   "consecuencia-logica-resolucion": dynamic(() => import("@/components/tools/tools/consequence-tool").then((m) => m.ConsequenceTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),

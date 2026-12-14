@@ -1,3 +1,5 @@
+import { crtContent } from "./content/crt.ts"
+import { modularContent } from "./content/modular.ts"
 import { combinatoricsContent } from "./content/combinatorics.ts"
 import { turingContent } from "./content/turing.ts"
 import { pdaContent } from "./content/pda.ts"
@@ -138,6 +140,8 @@ export const TOOL_SLUGS = [
   "automata-de-pila",
   "maquina-de-turing",
   "calculadora-combinatoria",
+  "mcd-extendido-inverso-modular",
+  "teorema-chino-del-resto",
   "tablas-de-verdad",
   "consecuencia-logica-resolucion",
   "editor-latex",
@@ -205,6 +209,8 @@ const STRUCTURE_SUBJECTS = [19, 5]
 const ALGORITHM_SUBJECTS = [5, 25]
 // Autómatas y Matemáticas Discretas, y Computabilidad.
 const AUTOMATA_SUBJECTS = [24, 17]
+// Y Álgebra 1 (27), para la aritmética modular.
+const MODULAR_SUBJECTS = [24, 17, 27]
 
 export const TOOLS: ToolMeta[] = [
   {
@@ -962,6 +968,30 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["combinatoria", "variaciones", "permutaciones", "combinaciones", "con repetición", "factorial", "número combinatorio", "coeficiente binomial", "recuento", "matemática discreta"],
     updated: "2026-12-14",
     sections: combinatoricsContent,
+  },
+  {
+    slug: "mcd-extendido-inverso-modular",
+    title: "mcd extendido, inverso y potencia modular",
+    description:
+      "Calcula el mcd extendido con la tabla de Euclides, el inverso modular, la potencia modular y congruencias lineales con enteros exactos de cualquier tamaño.",
+    summary: "mcd extendido (Bézout), inverso modular, potencia modular y congruencia lineal con la tabla de pasos.",
+    category: "informatica",
+    subjectIds: MODULAR_SUBJECTS,
+    keywords: ["mcd extendido", "algoritmo de euclides", "identidad de bézout", "inverso modular", "potencia modular", "exponenciación rápida", "congruencias", "aritmética modular", "rsa"],
+    updated: "2026-12-14",
+    sections: modularContent,
+  },
+  {
+    slug: "teorema-chino-del-resto",
+    title: "Teorema chino del resto: sistemas de congruencias",
+    description:
+      "Resuelve sistemas de congruencias con el teorema chino del resto, con módulos coprimos o no, con cada combinación paso a paso y aviso si son incompatibles.",
+    summary: "Resuelve x ≡ aᵢ (mod mᵢ) con módulos coprimos o no, con los pasos y el aviso si el sistema es incompatible.",
+    category: "informatica",
+    subjectIds: MODULAR_SUBJECTS,
+    keywords: ["teorema chino del resto", "sistema de congruencias", "congruencias", "módulos no coprimos", "aritmética modular", "mcm", "álgebra", "matemática discreta"],
+    updated: "2026-12-14",
+    sections: crtContent,
   },
   {
     slug: "tablas-de-verdad",
