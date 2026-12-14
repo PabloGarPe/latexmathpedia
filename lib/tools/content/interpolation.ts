@@ -24,6 +24,14 @@ $$P(x)=\\tfrac53x^3-\\tfrac{13}{2}x^2+\\tfrac{35}{6}x+1$$
 En $x=1{,}5$ vale $0{,}75$. El spline natural pasa por los mismos puntos pero oscila menos.`,
   },
   {
+    title: "Neville, Hermite y nodos de Chebyshev",
+    body: `La tabla de **Neville** calcula $P(x_0)$ combinando interpoladores de grado menor:
+
+$$P_{i..j}(x)=\\frac{(x-x_i)P_{i+1..j}(x)-(x-x_j)P_{i..j-1}(x)}{x_j-x_i}$$
+
+En **Hermite** cada nodo con derivada se repite en las diferencias divididas, con $f[x_i,x_i]=f'(x_i)$. Y para elegir nodos en $[a,b]$, los de **Chebyshev** minimizan $\\max|\\omega(x)|$: con $f(x)=1/(1+25x^2)$ los nodos equiespaciados oscilan cerca de los extremos (fenómeno de Runge) y los de Chebyshev no.`,
+  },
+  {
     title: "Cuándo usarla",
     body: `El polinomio va bien con pocos puntos. Con muchos nodos equiespaciados puede oscilar violentamente en los extremos (fenómeno de Runge): ahí son mejores los splines. Fuera del intervalo de los datos, ninguno de los dos es fiable.`,
   },

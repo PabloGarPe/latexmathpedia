@@ -22,6 +22,16 @@ El error es $O(h^2)$ en trapecio y punto medio y $O(h^4)$ en Simpson, que necesi
 - Simpson: $0{,}746855$, con un error de unas $3\\cdot 10^{-5}$.`,
   },
   {
+    title: "Newton-Cotes, Romberg y grado de precisión",
+    body: `Una fórmula **interpolatoria** integra el polinomio que pasa por sus nodos. Con $n$ nodos equiespaciados (Newton-Cotes) el grado de precisión es $n-1$ si $n$ es par y $n$ si es impar; con 5 nodos cerrados los pesos son $h\\left(\\tfrac{14}{45},\\tfrac{64}{45},\\tfrac{8}{15},\\tfrac{64}{45},\\tfrac{14}{45}\\right)$.
+
+**Romberg** elimina términos del error del trapecio:
+
+$$R_{k,j}=R_{k,j-1}+\\frac{R_{k,j-1}-R_{k-1,j-1}}{4^j-1}$$
+
+El **grado de precisión** de una fórmula es el mayor $N$ tal que integra exactamente $1,x,\\ldots,x^N$.`,
+  },
+  {
     title: "Cuándo usarla",
     body: `Cuando la primitiva no es elemental o solo conoces valores de la función. Si la función es suave, Simpson gana con mucho; si tiene picos o derivadas no acotadas (como $\\sqrt x$ en 0), el orden teórico no se alcanza.`,
   },

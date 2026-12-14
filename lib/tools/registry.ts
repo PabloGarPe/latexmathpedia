@@ -1,3 +1,11 @@
+import { differentiationContent } from "./content/differentiation.ts"
+import { roundingContent } from "./content/rounding.ts"
+import { iterativeContent } from "./content/iterative.ts"
+import { powerContent } from "./content/power.ts"
+import { gramSchmidtContent } from "./content/gram-schmidt.ts"
+import { svdContent } from "./content/svd.ts"
+import { leastSquaresContent } from "./content/least-squares.ts"
+import { gaussContent } from "./content/gauss.ts"
 import { treeTraversalContent } from "./content/tree-traversal.ts"
 import { graphColoringContent } from "./content/graph-coloring.ts"
 import { eulerHamiltonContent } from "./content/euler-hamilton.ts"
@@ -140,6 +148,14 @@ export const TOOL_SLUGS = [
   "interpolacion-polinomica",
   "integracion-numerica",
   "ecuaciones-diferenciales-numericas",
+  "derivacion-numerica",
+  "errores-de-redondeo",
+  "jacobi-gauss-seidel-sor",
+  "metodo-de-la-potencia",
+  "gram-schmidt",
+  "svd-pseudoinversa-rango-k",
+  "minimos-cuadrados",
+  "cuadratura-gaussiana",
   "clasificacion-campos-lineales-plano",
   "retrato-de-fases-no-lineal",
   "exponencial-de-una-matriz",
@@ -214,6 +230,8 @@ export type ToolMeta = {
 const STATISTICS_SUBJECTS = [22, 7]
 // Métodos Numéricos.
 const NUMERICAL_SUBJECTS = [21]
+// Las cuadraturas: Métodos Numéricos y Resolución Numérica de EDOs (Tema 1).
+const QUADRATURE_SUBJECTS = [21, 26]
 // Álgebra 1 y Análisis Numérico Matricial.
 const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
@@ -743,7 +761,7 @@ export const TOOLS: ToolMeta[] = [
     summary: "Resuelve f(x) = 0 con bisección, falsa posición, Newton, secante o punto fijo, con tabla de iteraciones y gráfica.",
     category: "analisis-numerico",
     subjectIds: NUMERICAL_SUBJECTS,
-    keywords: ["raíces", "ceros", "bisección", "newton", "newton-raphson", "secante", "punto fijo", "falsa posición", "regula falsi", "métodos numéricos", "ecuaciones no lineales", "bolzano"],
+    keywords: ["raíces", "ceros", "bisección", "newton", "newton-raphson", "secante", "punto fijo", "falsa posición", "regula falsi", "métodos numéricos", "ecuaciones no lineales", "bolzano", "aitken", "steffensen", "orden de convergencia", "constante asintótica"],
     updated: "2026-12-14",
     sections: rootsContent,
   },
@@ -815,33 +833,129 @@ export const TOOLS: ToolMeta[] = [
     summary: "Polinomio interpolador y spline cúbico natural a partir de tus puntos.",
     category: "analisis-numerico",
     subjectIds: NUMERICAL_SUBJECTS,
-    keywords: ["interpolación", "lagrange", "newton", "diferencias divididas", "spline", "runge"],
-    updated: "2026-12-13",
+    keywords: ["interpolación", "lagrange", "newton", "diferencias divididas", "spline", "runge", "neville", "hermite", "chebyshev"],
+    updated: "2026-12-14",
     sections: interpolationContent,
   },
   {
     slug: "integracion-numerica",
-    title: "Integración numérica: trapecio y Simpson",
+    title: "Integración numérica: Newton-Cotes y Romberg",
     description:
-      "Aproxima integrales definidas con las reglas compuestas del trapecio, Simpson y punto medio, con el error, la tabla de nodos y el área dibujada.",
-    summary: "Trapecio, Simpson y punto medio, con error y gráfico.",
+      "Integra con trapecio, Simpson y punto medio, Newton-Cotes de n nodos y Romberg, y comprueba el grado de precisión de tu propia fórmula.",
+    summary: "Reglas compuestas, Newton-Cotes, Romberg y grado de precisión.",
     category: "analisis-numerico",
-    subjectIds: NUMERICAL_SUBJECTS,
-    keywords: ["integración numérica", "cuadratura", "trapecio", "simpson", "punto medio", "integral definida"],
-    updated: "2026-12-13",
+    subjectIds: QUADRATURE_SUBJECTS,
+    keywords: ["integración numérica", "cuadratura", "trapecio", "simpson", "punto medio", "integral definida", "newton cotes", "romberg", "grado de precisión", "fórmula interpolatoria"],
+    updated: "2026-12-14",
     sections: integrationContent,
   },
   {
     slug: "ecuaciones-diferenciales-numericas",
-    title: "EDOs numéricas: Euler, Heun y Runge-Kutta",
+    title: "EDOs numéricas: Runge-Kutta, multipaso y estabilidad",
     description:
-      "Resuelve y′ = f(x, y) con Euler, Heun y Runge-Kutta 4, compara el error al reducir el paso y dibuja el campo de direcciones con las soluciones.",
-    summary: "Euler, Heun y RK4 con campo de direcciones y comparación de pasos.",
+      "Resuelve y′ = f(x, y) con Euler, Heun, RK4, Adams y predictor-corrector, y dibuja la región de estabilidad absoluta de cada método.",
+    summary: "Un paso, multipaso y regiones de estabilidad absoluta.",
     category: "analisis-numerico",
     subjectIds: ODE_SUBJECTS,
-    keywords: ["euler", "heun", "runge kutta", "rk4", "edo", "problema de valor inicial", "campo de direcciones"],
-    updated: "2026-12-13",
+    keywords: ["euler", "heun", "runge kutta", "rk4", "edo", "problema de valor inicial", "campo de direcciones", "adams bashforth", "adams moulton", "predictor corrector", "multipaso", "estabilidad absoluta", "rígido"],
+    updated: "2026-12-14",
     sections: odeContent,
+  },
+  {
+    slug: "derivacion-numerica",
+    title: "Derivación numérica y paso óptimo",
+    description:
+      "Aproxima f′ y f″ con diferencias finitas de 2, 3 y 5 puntos, y dibuja el error frente a h para ver dónde el redondeo supera al truncamiento.",
+    summary: "Diferencias finitas, orden observado y la h óptima en escala logarítmica.",
+    category: "analisis-numerico",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["derivación numérica", "diferencias finitas", "diferencia centrada", "progresiva", "regresiva", "paso óptimo"],
+    updated: "2026-12-14",
+    sections: differentiationContent,
+  },
+  {
+    slug: "errores-de-redondeo",
+    title: "Errores de redondeo y cancelación",
+    description:
+      "Épsilon de máquina, error relativo exacto de una operación en coma flotante, cancelación catastrófica con su forma estable y suma de Kahan.",
+    summary: "Épsilon de máquina, cancelación catastrófica y suma compensada de Kahan.",
+    category: "analisis-numerico",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["redondeo", "épsilon de máquina", "cancelación catastrófica", "coma flotante", "kahan", "error relativo"],
+    updated: "2026-12-14",
+    sections: roundingContent,
+  },
+  {
+    slug: "jacobi-gauss-seidel-sor",
+    title: "Métodos iterativos: Jacobi, Gauss-Seidel y SOR",
+    description:
+      "Resuelve Ax = b con Jacobi, Gauss-Seidel y SOR: iteraciones, matriz de iteración, radio espectral, criterios de convergencia, residuo y ω óptimo.",
+    summary: "Iteraciones, radio espectral, convergencia y ω óptimo de SOR.",
+    category: "analisis-numerico",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["jacobi", "gauss seidel", "sor", "sobrerrelajación", "radio espectral", "diagonal dominante", "métodos iterativos"],
+    updated: "2026-12-14",
+    sections: iterativeContent,
+  },
+  {
+    slug: "metodo-de-la-potencia",
+    title: "Método de la potencia y potencia inversa",
+    description:
+      "Aproxima autovalores con el método de la potencia, la potencia inversa y el desplazamiento, con cociente de Rayleigh y velocidad de convergencia.",
+    summary: "Autovalor dominante, inversa y con desplazamiento, iteración a iteración.",
+    category: "analisis-numerico",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["método de la potencia", "potencia inversa", "desplazamiento", "cociente de rayleigh", "autovalor dominante"],
+    updated: "2026-12-14",
+    sections: powerContent,
+  },
+  {
+    slug: "gram-schmidt",
+    title: "Gram-Schmidt clásico y modificado",
+    description:
+      "Ortonormaliza columnas con Gram-Schmidt clásico y modificado paso a paso y compara la pérdida de ortogonalidad con la factorización de Householder.",
+    summary: "QR paso a paso y la pérdida de ortogonalidad del método clásico.",
+    category: "algebra",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["gram schmidt", "ortogonalización", "ortonormal", "qr", "läuchli"],
+    updated: "2026-12-14",
+    sections: gramSchmidtContent,
+  },
+  {
+    slug: "svd-pseudoinversa-rango-k",
+    title: "SVD, pseudoinversa y aproximación de rango k",
+    description:
+      "Calcula la descomposición en valores singulares, la pseudoinversa de Moore-Penrose y la aproximación de rango k, y comprime una imagen en directo.",
+    summary: "Valores singulares, pseudoinversa y compresión de imágenes (Eckart-Young).",
+    category: "algebra",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["svd", "valores singulares", "pseudoinversa", "moore penrose", "eckart young", "rango k", "compresión de imágenes"],
+    updated: "2026-12-14",
+    sections: svdContent,
+  },
+  {
+    slug: "minimos-cuadrados",
+    title: "Mínimos cuadrados: ecuaciones normales y QR",
+    description:
+      "Resuelve sistemas incompatibles en mínimos cuadrados: proyección, residuo, solución de norma mínima y condicionamiento de normales frente a QR.",
+    summary: "Proyección, residuo, norma mínima y por qué QR es mejor que las normales.",
+    category: "algebra",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["mínimos cuadrados", "ecuaciones normales", "proyección", "residuo", "norma mínima", "sistema incompatible"],
+    updated: "2026-12-14",
+    sections: leastSquaresContent,
+  },
+  {
+    slug: "cuadratura-gaussiana",
+    title: "Cuadratura gaussiana: Legendre, Radau y Lobatto",
+    description:
+      "Nodos y pesos de Gauss-Legendre, Radau y Lobatto con n nodos, su grado de precisión y la comparación con Newton-Cotes sobre tu propia función.",
+    summary: "Nodos, pesos y grado de precisión, comparados con Newton-Cotes.",
+    category: "analisis-numerico",
+    subjectIds: QUADRATURE_SUBJECTS,
+    keywords: ["cuadratura gaussiana", "gauss legendre", "radau", "lobatto", "polinomios de legendre", "nodos y pesos"],
+    updated: "2026-12-14",
+    sections: gaussContent,
   },
   {
     slug: "clasificacion-campos-lineales-plano",
