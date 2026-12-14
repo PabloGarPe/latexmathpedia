@@ -76,6 +76,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "calculadora-combinatoria": dynamic(() => import("@/components/tools/tools/combinatorics-tool").then((m) => m.CombinatoricsTool), { loading }),
   "mcd-extendido-inverso-modular": dynamic(() => import("@/components/tools/tools/modular-tool").then((m) => m.ModularTool), { loading }),
   "teorema-chino-del-resto": dynamic(() => import("@/components/tools/tools/crt-tool").then((m) => m.CrtTool), { loading }),
+  "simplificacion-gramaticas-chomsky": dynamic(() => import("@/components/tools/tools/grammar-tool").then((m) => m.GrammarTool), { loading }),
+  "cyk-derivaciones-gramaticas": dynamic(() => import("@/components/tools/tools/cyk-tool").then((m) => m.CykTool), { loading }),
   "tablas-de-verdad": dynamic(() => import("@/components/tools/tools/truth-table-tool").then((m) => m.TruthTableTool), { loading }),
   "consecuencia-logica-resolucion": dynamic(() => import("@/components/tools/tools/consequence-tool").then((m) => m.ConsequenceTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),

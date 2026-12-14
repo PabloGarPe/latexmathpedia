@@ -1,3 +1,5 @@
+import { cykContent } from "./content/cyk.ts"
+import { grammarContent } from "./content/grammar.ts"
 import { crtContent } from "./content/crt.ts"
 import { modularContent } from "./content/modular.ts"
 import { combinatoricsContent } from "./content/combinatorics.ts"
@@ -142,6 +144,8 @@ export const TOOL_SLUGS = [
   "calculadora-combinatoria",
   "mcd-extendido-inverso-modular",
   "teorema-chino-del-resto",
+  "simplificacion-gramaticas-chomsky",
+  "cyk-derivaciones-gramaticas",
   "tablas-de-verdad",
   "consecuencia-logica-resolucion",
   "editor-latex",
@@ -992,6 +996,30 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["teorema chino del resto", "sistema de congruencias", "congruencias", "módulos no coprimos", "aritmética modular", "mcm", "álgebra", "matemática discreta"],
     updated: "2026-12-14",
     sections: crtContent,
+  },
+  {
+    slug: "simplificacion-gramaticas-chomsky",
+    title: "Gramáticas: limpieza, ε, unitarias y forma de Chomsky",
+    description:
+      "Simplifica una gramática libre de contexto: quita símbolos inútiles, producciones ε y unitarias y llévala a forma normal de Chomsky con todos los pasos.",
+    summary: "Limpia una gramática libre de contexto, quita producciones ε y unitarias y pásala a forma normal de Chomsky.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["gramática libre de contexto", "forma normal de chomsky", "fnc", "producciones épsilon", "producciones unitarias", "símbolos inútiles", "símbolos inaccesibles", "simplificación de gramáticas", "lenguajes formales"],
+    updated: "2026-12-14",
+    sections: grammarContent,
+  },
+  {
+    slug: "cyk-derivaciones-gramaticas",
+    title: "CYK, derivaciones y árbol de derivación",
+    description:
+      "Comprueba con CYK si una palabra pertenece a una gramática libre de contexto, con su tabla, el árbol de derivación y las derivaciones por izquierda y derecha.",
+    summary: "Algoritmo CYK con su tabla, árbol de derivación y derivaciones por la izquierda y por la derecha.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["cyk", "cocke younger kasami", "tabla cyk", "árbol de derivación", "derivación por la izquierda", "derivación por la derecha", "pertenencia", "gramática libre de contexto", "análisis sintáctico"],
+    updated: "2026-12-14",
+    sections: cykContent,
   },
   {
     slug: "tablas-de-verdad",
