@@ -1,3 +1,5 @@
+import { consequenceContent } from "./content/consequence.ts"
+import { truthTableContent } from "./content/truth-table.ts"
 import { approximationContent } from "./content/approximation.ts"
 import { automataContent } from "./content/automata.ts"
 import { avlContent } from "./content/avl.ts"
@@ -122,6 +124,8 @@ export const TOOL_SLUGS = [
   "calculadora-de-subredes",
   "simulador-de-cache",
   "simulador-automatas-finitos",
+  "tablas-de-verdad",
+  "consecuencia-logica-resolucion",
   "editor-latex",
 ] as const
 
@@ -860,6 +864,30 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["autómata", "autómatas finitos", "afd", "afnd", "dfa", "nfa", "transiciones épsilon", "subconjuntos", "lenguajes formales", "palabra", "computabilidad"],
     updated: "2026-12-14",
     sections: automataContent,
+  },
+  {
+    slug: "tablas-de-verdad",
+    title: "Tablas de verdad, FNC y FND de una fórmula",
+    description:
+      "Construye la tabla de verdad de una fórmula proposicional, di si es tautología, contradicción o contingencia y obtén su FND y su FNC con los pasos.",
+    summary: "Tabla de verdad, tautología o contradicción y formas normales FND y FNC de una fórmula proposicional.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["lógica proposicional", "tabla de verdad", "tautología", "contradicción", "contingencia", "forma normal conjuntiva", "forma normal disyuntiva", "fnc", "fnd", "mintérminos", "equivalencia lógica"],
+    updated: "2026-12-14",
+    sections: truthTableContent,
+  },
+  {
+    slug: "consecuencia-logica-resolucion",
+    title: "Consecuencia lógica por tablas y resolución",
+    description:
+      "Comprueba si Γ ⊨ φ por tablas de verdad y por resolución: forma clausal, lista de refutación hasta la cláusula vacía y contraejemplo si no se sigue.",
+    summary: "Decide si una conclusión se sigue de unas premisas, por tablas y por resolución, con la refutación paso a paso.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["consecuencia lógica", "resolución", "forma clausal", "cláusula vacía", "refutación", "lógica proposicional", "modus ponens", "contraejemplo", "satisfacibilidad", "argumento válido"],
+    updated: "2026-12-14",
+    sections: consequenceContent,
   },
   {
     slug: "editor-latex",

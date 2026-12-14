@@ -67,6 +67,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "calculadora-de-subredes": dynamic(() => import("@/components/tools/tools/subnet-tool").then((m) => m.SubnetTool), { loading }),
   "simulador-de-cache": dynamic(() => import("@/components/tools/tools/cache-tool").then((m) => m.CacheTool), { loading }),
   "simulador-automatas-finitos": dynamic(() => import("@/components/tools/tools/automata-tool").then((m) => m.AutomataTool), { loading }),
+  "tablas-de-verdad": dynamic(() => import("@/components/tools/tools/truth-table-tool").then((m) => m.TruthTableTool), { loading }),
+  "consecuencia-logica-resolucion": dynamic(() => import("@/components/tools/tools/consequence-tool").then((m) => m.ConsequenceTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 
