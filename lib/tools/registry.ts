@@ -1,5 +1,23 @@
+import { treeTraversalContent } from "./content/tree-traversal.ts"
+import { graphColoringContent } from "./content/graph-coloring.ts"
+import { eulerHamiltonContent } from "./content/euler-hamilton.ts"
+import { graphPropertiesContent } from "./content/graph-properties.ts"
+import { cykContent } from "./content/cyk.ts"
+import { grammarContent } from "./content/grammar.ts"
+import { crtContent } from "./content/crt.ts"
+import { modularContent } from "./content/modular.ts"
+import { combinatoricsContent } from "./content/combinatorics.ts"
+import { turingContent } from "./content/turing.ts"
+import { pdaContent } from "./content/pda.ts"
+import { dfaEquivalenceContent } from "./content/dfa-equivalence.ts"
+import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
+import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
+import { minimizationContent } from "./content/minimization.ts"
+import { consequenceContent } from "./content/consequence.ts"
+import { truthTableContent } from "./content/truth-table.ts"
 import { approximationContent } from "./content/approximation.ts"
 import { automataContent } from "./content/automata.ts"
+import { avlContent } from "./content/avl.ts"
 import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
@@ -7,32 +25,54 @@ import { cacheContent } from "./content/cache.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
 import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
+import { dualContent } from "./content/dual.ts"
 import { eigenContent } from "./content/eigen.ts"
 import { exponentialContent } from "./content/exponential.ts"
+import { firstOrderContent } from "./content/first-order.ts"
 import { fisherContent } from "./content/fisher.ts"
 import { geometricContent } from "./content/geometric.ts"
 import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
+import { arborescenceContent } from "./content/arborescence.ts"
+import { criticalPathContent } from "./content/critical-path.ts"
+import { fordMooreBellmanContent } from "./content/ford-moore-bellman.ts"
+import { graphicalLpContent } from "./content/graphical-lp.ts"
+import { maxFlowContent } from "./content/max-flow.ts"
+import { minCostFlowContent } from "./content/mincost-flow.ts"
+import { shortestPathsContent } from "./content/shortest-paths.ts"
+import { spanningTreeContent } from "./content/spanning-tree.ts"
+import { hashContent } from "./content/hash.ts"
+import { heapContent } from "./content/heap.ts"
 import { hypergeometricContent } from "./content/hypergeometric.ts"
 import { ieee754Content } from "./content/ieee754.ts"
 import { independenceContent } from "./content/independence.ts"
 import { integrationContent } from "./content/integration.ts"
 import { interpolationContent } from "./content/interpolation.ts"
 import { latexContent } from "./content/latex.ts"
+import { linearOdeContent } from "./content/linear-ode.ts"
 import { linearSystemContent } from "./content/linear-system.ts"
 import { matrixContent } from "./content/matrix.ts"
+import { matrixExponentialContent } from "./content/matrix-exponential.ts"
 import { meanIntervalContent } from "./content/mean-interval.ts"
 import { meanTestContent } from "./content/mean-test.ts"
 import { negativeBinomialContent } from "./content/negative-binomial.ts"
+import { nonlinearPhaseContent } from "./content/nonlinear-phase.ts"
 import { normalContent } from "./content/normal.ts"
 import { normsContent } from "./content/norms.ts"
 import { odeContent } from "./content/ode.ts"
+import { picardContent } from "./content/picard.ts"
+import { planarFieldContent } from "./content/planar-field.ts"
 import { poissonContent } from "./content/poisson.ts"
 import { proportionIntervalContent } from "./content/proportion-interval.ts"
 import { proportionTestContent } from "./content/proportion-test.ts"
+import { redBlackContent } from "./content/redblack.ts"
+import { recurrenceContent } from "./content/recurrence.ts"
 import { regressionContent } from "./content/regression.ts"
 import { rootsContent } from "./content/roots.ts"
 import { sampleSizeContent } from "./content/sample-size.ts"
+import { searchContent } from "./content/search.ts"
 import { signedIntegerContent } from "./content/signed-integer.ts"
+import { sortingContent } from "./content/sorting.ts"
+import { simplexContent } from "./content/simplex.ts"
 import { studentContent } from "./content/student.ts"
 import { subnetContent } from "./content/subnet.ts"
 import { twoMeansContent } from "./content/two-means.ts"
@@ -74,6 +114,23 @@ export const TOOL_SLUGS = [
   "contraste-bondad-de-ajuste",
   "contraste-independencia",
   "regresion-lineal",
+  "metodo-simplex",
+  "problema-dual",
+  "metodo-grafico-programacion-lineal",
+  "caminos-minimos-dijkstra-floyd",
+  "arbol-expansion-minimo-prim-kruskal",
+  "flujo-maximo-ford-fulkerson",
+  "camino-critico-cpm-pert",
+  "ford-moore-bellman-ciclos-negativos",
+  "arborescencia-coste-minimo",
+  "flujo-coste-minimo-klein",
+  "arbol-avl",
+  "arbol-rojinegro",
+  "monticulo-binario",
+  "tablas-hash",
+  "algoritmos-de-ordenacion",
+  "busqueda-lineal-y-binaria",
+  "recurrencias-teorema-maestro",
   "raices-de-ecuaciones",
   "determinante-inversa-rango",
   "sistemas-de-ecuaciones",
@@ -83,6 +140,12 @@ export const TOOL_SLUGS = [
   "interpolacion-polinomica",
   "integracion-numerica",
   "ecuaciones-diferenciales-numericas",
+  "clasificacion-campos-lineales-plano",
+  "retrato-de-fases-no-lineal",
+  "exponencial-de-una-matriz",
+  "edo-lineal-coeficientes-constantes",
+  "ecuaciones-primer-orden",
+  "iterantes-de-picard",
   "conversor-de-bases",
   "enteros-con-signo",
   "ieee-754",
@@ -90,19 +153,39 @@ export const TOOL_SLUGS = [
   "calculadora-de-subredes",
   "simulador-de-cache",
   "simulador-automatas-finitos",
+  "minimizacion-afd",
+  "expresion-regular-a-automata",
+  "afd-a-expresion-regular",
+  "equivalencia-de-afd",
+  "automata-de-pila",
+  "maquina-de-turing",
+  "calculadora-combinatoria",
+  "mcd-extendido-inverso-modular",
+  "teorema-chino-del-resto",
+  "simplificacion-gramaticas-chomsky",
+  "cyk-derivaciones-gramaticas",
+  "grafos-grados-accesibilidad",
+  "grafos-eulerianos-hamiltonianos",
+  "grafos-coloreado-bipartito",
+  "recorridos-de-arboles",
+  "tablas-de-verdad",
+  "consecuencia-logica-resolucion",
   "editor-latex",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "arquitectura" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
   algebra: "Álgebra lineal",
   "analisis-numerico": "Métodos numéricos",
+  "ecuaciones-diferenciales": "Ecuaciones diferenciales",
+  optimizacion: "Optimización",
+  algoritmia: "Algoritmos y estructuras de datos",
   arquitectura: "Arquitectura y redes",
-  informatica: "Autómatas y computación",
+  informatica: "Autómatas y matemática discreta",
   utilidades: "Utilidades",
 }
 
@@ -136,14 +219,28 @@ const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
 // Resolución Numérica de EDOs y Ecuaciones Diferenciales I.
 const ODE_SUBJECTS = [26, 2]
+// Ecuaciones Diferenciales I.
+const DIFFERENTIAL_EQUATIONS_SUBJECTS = [2]
 // Fundamentos de Computadores y Redes (20), Tecnología Electrónica (12) y Arquitectura (4).
 const BINARY_SUBJECTS = [20, 12]
 const INTEGER_SUBJECTS = [20, 4]
 const LOGIC_SUBJECTS = [12, 20]
 const NETWORK_SUBJECTS = [20]
 const CACHE_SUBJECTS = [4, 20]
+// Programación Matemática y Modelos de Optimización de Redes.
+const OPTIMIZATION_SUBJECTS = [9, 8]
+// Modelos de Optimización de Redes (8) y Programación Matemática (9); con Algoritmia (5) y Estructura de Datos (19) en
+// los algoritmos de grafos que también se estudian allí (caminos mínimos, árboles de expansión).
+const OPTIMIZATION_NETWORK_SUBJECTS = [8, 9]
+const GRAPH_ALGORITHM_SUBJECTS = [8, 9, 5, 19]
+// Estructura de Datos y Algoritmia.
+const STRUCTURE_SUBJECTS = [19, 5]
+// Algoritmia y Metodología de la Programación.
+const ALGORITHM_SUBJECTS = [5, 25]
 // Autómatas y Matemáticas Discretas, y Computabilidad.
 const AUTOMATA_SUBJECTS = [24, 17]
+// Y Álgebra 1 (27), para la aritmética modular.
+const MODULAR_SUBJECTS = [24, 17, 27]
 
 export const TOOLS: ToolMeta[] = [
   {
@@ -435,6 +532,210 @@ export const TOOLS: ToolMeta[] = [
     sections: regressionContent,
   },
   {
+    slug: "metodo-simplex",
+    title: "Método símplex paso a paso: tablas, dos fases y Big M",
+    description:
+      "Resuelve un programa lineal con el símplex paso a paso: tablas con el pivote, dos fases o Big M, óptimos múltiples, no acotado, infactible y degeneración.",
+    summary: "Símplex con tablas en fracciones exactas, dos fases y Big M, y avisos de degeneración y óptimos múltiples.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["símplex", "simplex", "programación lineal", "tabla símplex", "pivote", "dos fases", "big m", "penalización", "variables artificiales", "degeneración", "bland", "óptimo múltiple", "no acotado", "infactible"],
+    updated: "2026-12-14",
+    sections: simplexContent,
+  },
+  {
+    slug: "problema-dual",
+    title: "Problema dual de un programa lineal",
+    description:
+      "Calcula el dual de un programa lineal con restricciones ≤, ≥ y =, resuélvelo con el símplex y comprueba la dualidad fuerte y las holguras complementarias.",
+    summary: "Dual de un programa lineal con los signos de sus variables, óptimo, precios sombra y holguras complementarias.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["dual", "problema dual", "dualidad", "dualidad fuerte", "holguras complementarias", "precios sombra", "programación lineal", "primal"],
+    updated: "2026-12-14",
+    sections: dualContent,
+  },
+  {
+    slug: "metodo-grafico-programacion-lineal",
+    title: "Método gráfico de programación lineal con dos variables",
+    description:
+      "Dibuja la región factible de un programa lineal de dos variables, con sus vértices, las rectas de nivel y el óptimo, y detecta óptimos múltiples y no acotados.",
+    summary: "Región factible, vértices exactos, rectas de nivel y óptimo de un programa lineal de dos variables.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["método gráfico", "programación lineal", "región factible", "vértices", "recta de nivel", "óptimo", "dos variables", "restricciones"],
+    updated: "2026-12-14",
+    sections: graphicalLpContent,
+  },
+  {
+    slug: "caminos-minimos-dijkstra-floyd",
+    title: "Caminos mínimos: Dijkstra, Bellman-Ford y Floyd",
+    description:
+      "Calcula caminos mínimos en un grafo con pesos con Dijkstra, Bellman-Ford (pesos negativos y ciclos negativos) o Floyd-Warshall, paso a paso y sobre el dibujo.",
+    summary: "Dijkstra, Bellman-Ford y Floyd-Warshall paso a paso, con las distancias provisionales sobre el grafo y el camino mínimo marcado.",
+    category: "optimizacion",
+    subjectIds: GRAPH_ALGORITHM_SUBJECTS,
+    keywords: ["dijkstra", "bellman-ford", "floyd-warshall", "camino mínimo", "camino más corto", "ciclo negativo", "relajación", "grafo con pesos", "distancia mínima"],
+    updated: "2026-12-14",
+    sections: shortestPathsContent,
+  },
+  {
+    slug: "arbol-expansion-minimo-prim-kruskal",
+    title: "Árbol de expansión mínimo: Prim y Kruskal",
+    description:
+      "Halla el árbol de expansión de coste mínimo de un grafo con pesos con Prim o Kruskal: aristas aceptadas, ciclos descartados y coste total, paso a paso.",
+    summary: "Prim y Kruskal paso a paso sobre el dibujo del grafo, con las aristas candidatas, los ciclos descartados y el coste total.",
+    category: "optimizacion",
+    subjectIds: GRAPH_ALGORITHM_SUBJECTS,
+    keywords: ["árbol de expansión mínimo", "prim", "kruskal", "árbol generador mínimo", "union-find", "algoritmo voraz", "mst", "grafo con pesos", "coste mínimo"],
+    updated: "2026-12-14",
+    sections: spanningTreeContent,
+  },
+  {
+    slug: "flujo-maximo-ford-fulkerson",
+    title: "Flujo máximo: Ford-Fulkerson y Edmonds-Karp",
+    description:
+      "Calcula el flujo máximo de una red con capacidades con caminos de aumento (Ford-Fulkerson o Edmonds-Karp) y marca el corte mínimo, paso a paso sobre el dibujo.",
+    summary: "Flujo máximo paso a paso: cada camino de aumento, su cuello de botella y el flujo sobre capacidad de cada arco de la red.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["flujo máximo", "ford-fulkerson", "edmonds-karp", "camino de aumento", "red residual", "capacidad", "corte mínimo", "flujo en redes", "cuello de botella", "max-flow min-cut"],
+    updated: "2026-12-14",
+    sections: maxFlowContent,
+  },
+  {
+    slug: "camino-critico-cpm-pert",
+    title: "Camino crítico: CPM y PERT",
+    description:
+      "Calcula la duración de un proyecto, los tiempos tempranos y tardíos, las holguras y el camino crítico con CPM, y con PERT la probabilidad de cumplir un plazo.",
+    summary: "CPM y PERT paso a paso: ES, EF, LS, LF, holguras, actividades críticas y la probabilidad de terminar en un plazo.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["camino crítico", "cpm", "pert", "holgura", "actividades críticas", "planificación de proyectos", "tiempos tempranos", "tiempos tardíos", "duración del proyecto"],
+    updated: "2026-12-14",
+    sections: criticalPathContent,
+  },
+  {
+    slug: "ford-moore-bellman-ciclos-negativos",
+    title: "Ford-Moore-Bellman: caminos mínimos y ciclos negativos",
+    description:
+      "Aplica Ford-Moore-Bellman por niveles en un grafo dirigido con costes negativos, con la tabla de cada nivel y el ciclo de coste negativo dibujado si lo hay.",
+    summary: "Caminos mínimos con costes de cualquier signo, nivel a nivel, con la detección y el dibujo del ciclo de coste negativo.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["ford-moore-bellman", "bellman-ford", "ciclo negativo", "costes negativos", "camino mínimo", "detección de ciclos", "niveles", "grafo dirigido"],
+    updated: "2026-12-14",
+    sections: fordMooreBellmanContent,
+  },
+  {
+    slug: "arborescencia-coste-minimo",
+    title: "Arborescencia de coste mínimo: Chu-Liu/Edmonds",
+    description:
+      "Halla la arborescencia de coste mínimo de un grafo dirigido desde una raíz con Chu-Liu/Edmonds, con la contracción de ciclos y los pesos reducidos paso a paso.",
+    summary: "Chu-Liu/Edmonds paso a paso: arco de entrada más barato de cada nodo, ciclos contraídos con pesos reducidos y expansión final.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["arborescencia", "chu-liu", "edmonds", "árbol dirigido", "arborescencia de coste mínimo", "contracción de ciclos", "grafo dirigido", "raíz", "optimum branching"],
+    updated: "2026-12-14",
+    sections: arborescenceContent,
+  },
+  {
+    slug: "flujo-coste-minimo-klein",
+    title: "Flujo de coste mínimo: algoritmo de Klein",
+    description:
+      "Envía un flujo de valor dado al menor coste con el algoritmo de Klein: flujo inicial y cancelación de ciclos de coste negativo de la red residual, paso a paso.",
+    summary: "Flujo de coste mínimo por cancelación de ciclos: flujo inicial, ciclos negativos de la red residual y coste tras cada paso.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["flujo de coste mínimo", "klein", "cancelación de ciclos", "red residual", "ciclo negativo", "min cost flow", "transporte", "capacidad y coste"],
+    updated: "2026-12-14",
+    sections: minCostFlowContent,
+  },
+  {
+    slug: "arbol-avl",
+    title: "Visualizador de árboles AVL: inserción, borrado y rotaciones",
+    description:
+      "Inserta y borra claves en un árbol AVL y mira cada rotación (LL, RR, LR, RL) con los factores de equilibrio, paso a paso y con la altura tras cada operación.",
+    summary: "Árbol AVL paso a paso, con factores de equilibrio y el nombre de cada rotación.",
+    category: "algoritmia",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["avl", "árbol avl", "árbol equilibrado", "rotaciones", "factor de equilibrio", "árbol binario de búsqueda", "estructura de datos"],
+    updated: "2026-12-14",
+    sections: avlContent,
+  },
+  {
+    slug: "arbol-rojinegro",
+    title: "Visualizador de árboles rojinegros: inserción con recoloreos y rotaciones",
+    description:
+      "Inserta claves en un árbol rojinegro y sigue cada recoloreo y rotación: tío rojo o negro, casos en línea y en triángulo, altura negra y árbol tras cada paso.",
+    summary: "Inserción en un árbol rojinegro paso a paso, con recoloreos, rotaciones y altura negra.",
+    category: "algoritmia",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["rojinegro", "árbol rojo negro", "red black", "recoloreo", "rotaciones", "altura negra", "árbol binario de búsqueda", "estructura de datos"],
+    updated: "2026-12-14",
+    sections: redBlackContent,
+  },
+  {
+    slug: "monticulo-binario",
+    title: "Visualizador de montículos binarios (min-heap y max-heap)",
+    description:
+      "Inserta, extrae y construye con heapify un montículo binario de mínimos o máximos, con el árbol y el array a la vez, y las comparaciones e intercambios.",
+    summary: "Montículo binario con inserción, extracción y heapify, como árbol y como array.",
+    category: "algoritmia",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["montículo", "heap", "min-heap", "max-heap", "cola de prioridad", "heapify", "heapsort", "sift-down", "estructura de datos"],
+    updated: "2026-12-14",
+    sections: heapContent,
+  },
+  {
+    slug: "tablas-hash",
+    title: "Visualizador de tablas hash: colisiones, factor de carga y redispersión",
+    description:
+      "Inserta, busca y borra claves en una tabla hash con encadenamiento o exploración lineal, cuadrática o doble, y mira el factor de carga y la redispersión.",
+    summary: "Tabla hash con encadenamiento y exploración lineal, cuadrática o doble, con factor de carga y redispersión.",
+    category: "algoritmia",
+    subjectIds: [19],
+    keywords: ["hash", "tabla hash", "dispersión", "hashing", "colisiones", "encadenamiento", "exploración lineal", "exploración cuadrática", "doble hashing", "factor de carga", "redispersión", "rehashing"],
+    updated: "2026-12-14",
+    sections: hashContent,
+  },
+  {
+    slug: "algoritmos-de-ordenacion",
+    title: "Simulador de algoritmos de ordenación: burbuja, selección, inserción, mergesort, quicksort y heapsort",
+    description:
+      "Mira cómo se ordena un array con burbuja, selección, inserción, mergesort, quicksort y heapsort, paso a paso, contando comparaciones e intercambios.",
+    summary: "Seis algoritmos de ordenación animados, con comparaciones, intercambios y su coste comparado.",
+    category: "algoritmia",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["ordenación", "ordenar", "burbuja", "bubble sort", "selección", "inserción", "mergesort", "quicksort", "heapsort", "complejidad", "algoritmos de ordenación", "comparaciones"],
+    updated: "2026-12-14",
+    sections: sortingContent,
+  },
+  {
+    slug: "busqueda-lineal-y-binaria",
+    title: "Simulador de búsqueda lineal y binaria",
+    description:
+      "Busca un valor en un array con la búsqueda lineal o la binaria y mira cada comparación, el tramo descartado y cuántas comparaciones hacen falta.",
+    summary: "Búsqueda lineal y binaria paso a paso, con el tramo descartado y las comparaciones.",
+    category: "algoritmia",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["búsqueda binaria", "búsqueda lineal", "búsqueda secuencial", "dicotómica", "binary search", "logaritmo", "comparaciones", "array ordenado"],
+    updated: "2026-12-14",
+    sections: searchContent,
+  },
+  {
+    slug: "recurrencias-teorema-maestro",
+    title: "Recurrencias y teorema maestro con árbol de recursión",
+    description:
+      "Resuelve T(n) = aT(n/b) + f(n) con el teorema maestro, dibuja el árbol de recursión con el coste por nivel y compara los órdenes de crecimiento.",
+    summary: "Teorema maestro, árbol de recursión con el coste por nivel y gráfico de órdenes de crecimiento.",
+    category: "algoritmia",
+    subjectIds: [5],
+    keywords: ["teorema maestro", "recurrencia", "divide y vencerás", "árbol de recursión", "complejidad", "órdenes de crecimiento", "notación theta", "mergesort", "karatsuba", "strassen", "n log n"],
+    updated: "2026-12-14",
+    sections: recurrenceContent,
+  },
+  {
     slug: "raices-de-ecuaciones",
     title: "Calculadora de raíces de ecuaciones: bisección, Newton, secante y punto fijo",
     description:
@@ -543,6 +844,78 @@ export const TOOLS: ToolMeta[] = [
     sections: odeContent,
   },
   {
+    slug: "clasificacion-campos-lineales-plano",
+    title: "Clasificador de campos lineales en el plano",
+    description:
+      "Clasifica x′ = Ax con A 2×2: nodo, silla, foco, centro…, con autovalores, forma de Jordan, subespacios invariantes y retrato de fases interactivo.",
+    summary: "Tipo de campo, forma de Jordan, subespacios y retrato de fases de x′ = Ax en el plano.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["campo lineal", "retrato de fases", "diagrama de fases", "nodo", "silla", "foco", "centro", "traza determinante", "forma de jordan", "punto crítico", "estabilidad", "sistema lineal"],
+    updated: "2026-12-14",
+    sections: planarFieldContent,
+  },
+  {
+    slug: "retrato-de-fases-no-lineal",
+    title: "Retrato de fases de sistemas no lineales",
+    description:
+      "Dibuja el retrato de fases de un sistema autónomo del plano, encuentra los puntos de equilibrio y los clasifica linealizando con la matriz jacobiana.",
+    summary: "Equilibrios, jacobiana, linealización, separatrices y nulclinas de x′ = F, y′ = G.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["retrato de fases", "sistema no lineal", "punto de equilibrio", "punto crítico", "linealización", "jacobiana", "hartman grobman", "nulclinas", "separatriz", "lotka volterra", "péndulo"],
+    updated: "2026-12-14",
+    sections: nonlinearPhaseContent,
+  },
+  {
+    slug: "exponencial-de-una-matriz",
+    title: "Exponencial de una matriz y matriz fundamental",
+    description:
+      "Calcula e^(tA) exacta (diagonal, Jordan o autovalores complejos), la matriz fundamental de x′ = Ax, la comprobación Φ′ = AΦ y la fórmula de Liouville.",
+    summary: "e^(tA) exacta, matriz fundamental de x′ = Ax y fórmula de Liouville.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["exponencial de una matriz", "matriz exponencial", "e^ta", "matriz fundamental", "liouville", "sistema lineal", "jordan", "x' = ax"],
+    updated: "2026-12-14",
+    sections: matrixExponentialContent,
+  },
+  {
+    slug: "edo-lineal-coeficientes-constantes",
+    title: "EDO lineal de orden n con coeficientes constantes",
+    description:
+      "Resuelve una EDO lineal con coeficientes constantes: ecuación característica, base de la homogénea y solución particular por coeficientes indeterminados.",
+    summary: "Ecuación característica, base de soluciones y coeficientes indeterminados, con el caso resonante.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["ecuación característica", "coeficientes constantes", "coeficientes indeterminados", "resonancia", "solución particular", "edo de segundo orden", "edo lineal", "orden n"],
+    updated: "2026-12-14",
+    sections: linearOdeContent,
+  },
+  {
+    slug: "ecuaciones-primer-orden",
+    title: "Ecuaciones diferenciales de primer orden: exactas, lineales y más",
+    description:
+      "Comprueba si una EDO de primer orden es exacta, separable u homogénea, busca un factor integrante y aplica los cambios de Bernoulli y Riccati.",
+    summary: "Exactas y factor integrante, separables, homogéneas, lineales, Bernoulli y Riccati.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["ecuación exacta", "factor integrante", "variables separadas", "ecuación homogénea", "ecuación lineal", "bernoulli", "riccati", "primer orden", "campo de direcciones"],
+    updated: "2026-12-14",
+    sections: firstOrderContent,
+  },
+  {
+    slug: "iterantes-de-picard",
+    title: "Iterantes de Picard y teorema de Picard-Lipschitz",
+    description:
+      "Calcula y dibuja los iterantes de Picard de y′ = f(x, y), con la constante de Lipschitz, el intervalo de existencia y unicidad y la cota del error.",
+    summary: "Aproximaciones sucesivas, intervalo de existencia y cota del error del teorema.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: DIFFERENTIAL_EQUATIONS_SUBJECTS,
+    keywords: ["picard", "iterantes", "aproximaciones sucesivas", "picard lipschitz", "lipschitz", "existencia y unicidad", "problema de cauchy", "punto fijo"],
+    updated: "2026-12-14",
+    sections: picardContent,
+  },
+  {
     slug: "conversor-de-bases",
     title: "Conversor de binario, octal, decimal y hexadecimal",
     description:
@@ -618,13 +991,217 @@ export const TOOLS: ToolMeta[] = [
     slug: "simulador-automatas-finitos",
     title: "Simulador de autómatas finitos (AFD y AFND)",
     description:
-      "Simula un autómata finito AFD, AFND o con transiciones ε: lee una palabra paso a paso, di si se acepta y obtén el AFD equivalente por subconjuntos.",
-    summary: "Simula AFD y AFND (con ε) sobre una palabra y calcula el AFD equivalente por subconjuntos.",
+      "Simula un AFD, AFND o AFND-ε con su grafo dibujado: lee una palabra paso a paso, di si se acepta y obtén el AFD equivalente por subconjuntos.",
+    summary: "Simula AFD y AFND (con ε) sobre una palabra, dibuja el grafo y calcula el AFD equivalente por subconjuntos.",
     category: "informatica",
     subjectIds: AUTOMATA_SUBJECTS,
     keywords: ["autómata", "autómatas finitos", "afd", "afnd", "dfa", "nfa", "transiciones épsilon", "subconjuntos", "lenguajes formales", "palabra", "computabilidad"],
     updated: "2026-12-14",
     sections: automataContent,
+  },
+  {
+    slug: "minimizacion-afd",
+    title: "Minimización de AFD por partición de estados",
+    description:
+      "Minimiza un AFD con la partición de estados: quita los inaccesibles, refina los bloques paso a paso y dibuja el autómata mínimo con su tabla de transiciones.",
+    summary: "Minimiza un AFD (o AFND) con la partición de estados paso a paso y dibuja el autómata mínimo.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["minimización", "afd mínimo", "partición de estados", "estados equivalentes", "myhill-nerode", "moore", "autómata mínimo", "estados inaccesibles", "lenguajes formales"],
+    updated: "2026-12-14",
+    sections: minimizationContent,
+  },
+  {
+    slug: "expresion-regular-a-automata",
+    title: "De expresión regular a autómata con Thompson",
+    description:
+      "Pasa una expresión regular a AFND-ε con el método de Thompson, dibuja el autómata, comprueba palabras y calcula el AFD mínimo equivalente con su tabla.",
+    summary: "Convierte una expresión regular en AFND-ε (Thompson) y en AFD mínimo, y comprueba palabras.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["expresión regular", "thompson", "afnd épsilon", "lenguajes regulares", "regex a autómata", "cierre de kleene", "unión", "concatenación", "lenguajes formales"],
+    updated: "2026-12-14",
+    sections: regexToAutomatonContent,
+  },
+  {
+    slug: "afd-a-expresion-regular",
+    title: "De AFD a expresión regular por eliminación de estados",
+    description:
+      "Obtén la expresión regular de un autómata finito por eliminación de estados, con las aristas que quedan tras quitar cada estado y su grafo dibujado.",
+    summary: "Calcula la expresión regular de un autómata finito eliminando estados, con todos los pasos.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["afd a expresión regular", "eliminación de estados", "regla de arden", "lenguaje de un autómata", "expresión regular", "autómata finito", "lenguajes formales", "computabilidad"],
+    updated: "2026-12-14",
+    sections: dfaToRegexContent,
+  },
+  {
+    slug: "equivalencia-de-afd",
+    title: "Equivalencia de dos AFD con contraejemplo",
+    description:
+      "Comprueba si dos autómatas finitos reconocen el mismo lenguaje con el autómata producto y obtén la palabra más corta que los distingue, si no lo son.",
+    summary: "Decide si dos autómatas finitos son equivalentes y da la palabra más corta que los distingue.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["equivalencia de autómatas", "autómata producto", "contraejemplo", "dos afd", "lenguaje igual", "comparar autómatas", "lenguajes formales", "computabilidad"],
+    updated: "2026-12-14",
+    sections: dfaEquivalenceContent,
+  },
+  {
+    slug: "automata-de-pila",
+    title: "Simulador de autómatas con pila (AP)",
+    description:
+      "Simula un autómata con pila, determinista o no: configuración (estado, entrada, pila) en cada paso, aceptación por estado final o pila vacía y diagrama.",
+    summary: "Simula un autómata con pila paso a paso, con la pila en cada configuración y aceptación por estado o pila vacía.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["autómata con pila", "autómata de pila", "pda", "pushdown", "pila", "lenguajes libres de contexto", "a^n b^n", "palíndromos", "computabilidad"],
+    updated: "2026-12-14",
+    sections: pdaContent,
+  },
+  {
+    slug: "maquina-de-turing",
+    title: "Simulador de máquina de Turing paso a paso",
+    description:
+      "Simula una máquina de Turing determinista de una cinta con su tabla de transiciones: cinta y cabeza en cada paso, límite de pasos, resultado y diagrama.",
+    summary: "Simula una máquina de Turing de una cinta y enseña la cinta, el estado y la cabeza en cada paso.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["máquina de turing", "turing", "cinta", "cabeza", "computabilidad", "problema de la parada", "decidible", "lenguaje recursivo", "simulador"],
+    updated: "2026-12-14",
+    sections: turingContent,
+  },
+  {
+    slug: "calculadora-combinatoria",
+    title: "Calculadora de combinatoria: variaciones, permutaciones y combinaciones",
+    description:
+      "Calcula variaciones, permutaciones y combinaciones con y sin repetición, con números exactos de cualquier tamaño, la fórmula y el desarrollo paso a paso.",
+    summary: "Variaciones, permutaciones y combinaciones, con y sin repetición, con resultado exacto y desarrollo.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["combinatoria", "variaciones", "permutaciones", "combinaciones", "con repetición", "factorial", "número combinatorio", "coeficiente binomial", "recuento", "matemática discreta"],
+    updated: "2026-12-14",
+    sections: combinatoricsContent,
+  },
+  {
+    slug: "mcd-extendido-inverso-modular",
+    title: "mcd extendido, inverso y potencia modular",
+    description:
+      "Calcula el mcd extendido con la tabla de Euclides, el inverso modular, la potencia modular y congruencias lineales con enteros exactos de cualquier tamaño.",
+    summary: "mcd extendido (Bézout), inverso modular, potencia modular y congruencia lineal con la tabla de pasos.",
+    category: "informatica",
+    subjectIds: MODULAR_SUBJECTS,
+    keywords: ["mcd extendido", "algoritmo de euclides", "identidad de bézout", "inverso modular", "potencia modular", "exponenciación rápida", "congruencias", "aritmética modular", "rsa"],
+    updated: "2026-12-14",
+    sections: modularContent,
+  },
+  {
+    slug: "teorema-chino-del-resto",
+    title: "Teorema chino del resto: sistemas de congruencias",
+    description:
+      "Resuelve sistemas de congruencias con el teorema chino del resto, con módulos coprimos o no, con cada combinación paso a paso y aviso si son incompatibles.",
+    summary: "Resuelve x ≡ aᵢ (mod mᵢ) con módulos coprimos o no, con los pasos y el aviso si el sistema es incompatible.",
+    category: "informatica",
+    subjectIds: MODULAR_SUBJECTS,
+    keywords: ["teorema chino del resto", "sistema de congruencias", "congruencias", "módulos no coprimos", "aritmética modular", "mcm", "álgebra", "matemática discreta"],
+    updated: "2026-12-14",
+    sections: crtContent,
+  },
+  {
+    slug: "simplificacion-gramaticas-chomsky",
+    title: "Gramáticas: limpieza, ε, unitarias y forma de Chomsky",
+    description:
+      "Simplifica una gramática libre de contexto: quita símbolos inútiles, producciones ε y unitarias y llévala a forma normal de Chomsky con todos los pasos.",
+    summary: "Limpia una gramática libre de contexto, quita producciones ε y unitarias y pásala a forma normal de Chomsky.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["gramática libre de contexto", "forma normal de chomsky", "fnc", "producciones épsilon", "producciones unitarias", "símbolos inútiles", "símbolos inaccesibles", "simplificación de gramáticas", "lenguajes formales"],
+    updated: "2026-12-14",
+    sections: grammarContent,
+  },
+  {
+    slug: "cyk-derivaciones-gramaticas",
+    title: "CYK, derivaciones y árbol de derivación",
+    description:
+      "Comprueba con CYK si una palabra pertenece a una gramática libre de contexto, con su tabla, el árbol de derivación y las derivaciones por izquierda y derecha.",
+    summary: "Algoritmo CYK con su tabla, árbol de derivación y derivaciones por la izquierda y por la derecha.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["cyk", "cocke younger kasami", "tabla cyk", "árbol de derivación", "derivación por la izquierda", "derivación por la derecha", "pertenencia", "gramática libre de contexto", "análisis sintáctico"],
+    updated: "2026-12-14",
+    sections: cykContent,
+  },
+  {
+    slug: "grafos-grados-accesibilidad",
+    title: "Grafos: grados, componentes y matriz de accesibilidad",
+    description:
+      "Dibuja un grafo y calcula sus grados, componentes conexas y fuertes, y la matriz de accesibilidad por potencias booleanas o por Warshall, paso a paso.",
+    summary: "Grados, componentes y matriz de accesibilidad (potencias booleanas y Warshall) de un grafo escrito por aristas o por matriz.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["grafos", "grado de un nodo", "matriz de adyacencia", "matriz de accesibilidad", "warshall", "potencias booleanas", "componentes conexas", "fuertemente conexo", "lema del apretón de manos"],
+    updated: "2026-12-14",
+    sections: graphPropertiesContent,
+  },
+  {
+    slug: "grafos-eulerianos-hamiltonianos",
+    title: "Grafos eulerianos y hamiltonianos",
+    description:
+      "Decide si un grafo tiene circuito o camino euleriano (Hierholzer) y ciclo o camino hamiltoniano, explica por qué y dibuja el recorrido numerado.",
+    summary: "Circuitos y caminos eulerianos y hamiltonianos de un grafo, con la razón y el recorrido numerado en el dibujo.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["grafo euleriano", "circuito euleriano", "camino euleriano", "hierholzer", "grafo hamiltoniano", "ciclo hamiltoniano", "puentes de königsberg", "recorridos en grafos", "dirac"],
+    updated: "2026-12-14",
+    sections: eulerHamiltonContent,
+  },
+  {
+    slug: "grafos-coloreado-bipartito",
+    title: "Coloreado de grafos y grafos bipartitos",
+    description:
+      "Comprueba si un grafo es bipartito y colorea sus nodos con el algoritmo voraz o con el número cromático exacto, con los pasos y el grafo coloreado.",
+    summary: "Bipartito, coloreado voraz y número cromático exacto de un grafo, con el dibujo coloreado y las cotas de clique y grado.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["coloreado de grafos", "número cromático", "grafo bipartito", "algoritmo voraz", "welsh powell", "dsatur", "clique", "ciclo impar", "teoría de grafos"],
+    updated: "2026-12-14",
+    sections: graphColoringContent,
+  },
+  {
+    slug: "recorridos-de-arboles",
+    title: "Árboles: preorden, inorden, postorden y por niveles",
+    description:
+      "Dibuja un árbol con raíz y calcula sus recorridos en preorden, inorden, postorden y por niveles, con altura, hojas y la posición de cada nodo.",
+    summary: "Recorridos de un árbol (preorden, inorden, postorden y por niveles) con su dibujo, altura, hojas y profundidades.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["recorridos de árboles", "preorden", "inorden", "postorden", "recorrido por niveles", "árbol binario", "altura de un árbol", "hojas", "búsqueda en anchura"],
+    updated: "2026-12-14",
+    sections: treeTraversalContent,
+  },
+  {
+    slug: "tablas-de-verdad",
+    title: "Tablas de verdad, FNC y FND de una fórmula",
+    description:
+      "Construye la tabla de verdad de una fórmula proposicional, di si es tautología, contradicción o contingencia y obtén su FND y su FNC con los pasos.",
+    summary: "Tabla de verdad, tautología o contradicción y formas normales FND y FNC de una fórmula proposicional.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["lógica proposicional", "tabla de verdad", "tautología", "contradicción", "contingencia", "forma normal conjuntiva", "forma normal disyuntiva", "fnc", "fnd", "mintérminos", "equivalencia lógica"],
+    updated: "2026-12-14",
+    sections: truthTableContent,
+  },
+  {
+    slug: "consecuencia-logica-resolucion",
+    title: "Consecuencia lógica por tablas y resolución",
+    description:
+      "Comprueba si Γ ⊨ φ por tablas de verdad y por resolución: forma clausal, lista de refutación hasta la cláusula vacía y contraejemplo si no se sigue.",
+    summary: "Decide si una conclusión se sigue de unas premisas, por tablas y por resolución, con la refutación paso a paso.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["consecuencia lógica", "resolución", "forma clausal", "cláusula vacía", "refutación", "lógica proposicional", "modus ponens", "contraejemplo", "satisfacibilidad", "argumento válido"],
+    updated: "2026-12-14",
+    sections: consequenceContent,
   },
   {
     slug: "editor-latex",
@@ -640,7 +1217,7 @@ export const TOOLS: ToolMeta[] = [
   },
 ]
 
-// Selección fija de Inicio (#463), una por área: lo que ve quien no tiene sesión o suscripciones.
+// Selección fija de Inicio (#463), seis de áreas distintas: lo que ve quien no tiene sesión o suscripciones.
 export const HOME_FEATURED_TOOLS: ToolSlug[] = [
   "distribucion-normal",
   "determinante-inversa-rango",

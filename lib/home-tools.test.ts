@@ -59,24 +59,25 @@ suite("pickHomeTools", () => {
 })
 
 suite("selección fija de Inicio", () => {
-  test("son 6, existen y hay una por área", () => {
+  test("son 6, existen y cada una es de un área distinta", () => {
     assert.equal(HOME_FEATURED_TOOLS.length, HOME_TOOLS_LIMIT)
     const chosen = HOME_FEATURED_TOOLS.map((slug) => TOOLS.find((item) => item.slug === slug))
     assert.ok(chosen.every(Boolean))
-    assert.deepEqual(
-      chosen.map((item) => item?.category).sort(),
-      Object.keys(TOOL_CATEGORY_LABELS).sort(),
-    )
+    const areas = chosen.map((item) => item?.category)
+    assert.equal(new Set(areas).size, areas.length)
+    assert.ok(areas.every((area) => area && area in TOOL_CATEGORY_LABELS))
   })
 
   test("sin sesión salen justo esas 6", () => {
     assert.deepEqual(slugs(pickHomeTools(TOOLS, [], HOME_FEATURED_TOOLS)), [...HOME_FEATURED_TOOLS])
   })
 
-  test("suscrito solo a Computabilidad (17): el simulador y las otras 5, sin repetirlo", () => {
+  test("suscrito solo a Computabilidad (17): sus herramientas por orden del registro, sin repetir", () => {
     const picked = slugs(pickHomeTools(TOOLS, [17], HOME_FEATURED_TOOLS))
     assert.equal(picked.length, 6)
+    assert.equal(new Set(picked).size, 6)
     assert.equal(picked[0], "simulador-automatas-finitos")
-    assert.deepEqual([...picked].sort(), [...HOME_FEATURED_TOOLS].sort())
+    const own = TOOLS.filter((tool) => tool.subjectIds.includes(17)).map((tool) => tool.slug)
+    assert.deepEqual(picked.slice(0, Math.min(6, own.length)), own.slice(0, 6))
   })
 })

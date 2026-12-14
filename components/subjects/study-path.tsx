@@ -102,12 +102,15 @@ export function StudyPathSteps({
   subjectId,
   nextStepId,
   authenticated,
+  stepActions,
 }: {
   steps: ResolvedStep[]
   progress: Progress
   subjectId: number
   nextStepId?: number
   authenticated: boolean
+  // Controles del admin (modo edición) de cada paso: el menú «⋯» de editar/eliminar, fuera del enlace.
+  stepActions?: (item: ResolvedStep) => React.ReactNode
 }) {
   const theme = getSubjectTheme(subjectId)
   return (
@@ -121,6 +124,7 @@ export function StudyPathSteps({
         const status = statusOf(item, state, mine, authenticated)
         const cta = isNext ? (state === "started" ? "Repetir test" : item.kind === "QUIZ" ? "Hacer test" : item.kind === "TOOL" ? "Usar" : "Leer") : null
         const last = index === steps.length - 1
+        const actions = stepActions?.(item)
         return (
           <li key={step.id} aria-current={isNext ? "step" : undefined} className={cn("relative flex items-stretch gap-3.5", item.hidden && "opacity-65")}>
             {!last && <span aria-hidden="true" className={cn("absolute bottom-[-10px] left-[13px] top-[30px] w-0.5", done ? "bg-emerald-700 dark:bg-emerald-300" : "bg-border")} />}
@@ -191,6 +195,7 @@ export function StudyPathSteps({
                 <ChevronRight className="hidden size-4 shrink-0 text-muted-foreground sm:block" aria-hidden="true" />
               )}
             </Link>
+            {actions && <div className="flex shrink-0 items-center">{actions}</div>}
           </li>
         )
       })}
@@ -208,6 +213,7 @@ export function UnitPathSection({
   authenticated,
   done,
   total,
+  stepActions,
 }: {
   id: string
   steps: ResolvedStep[]
@@ -217,6 +223,7 @@ export function UnitPathSection({
   authenticated: boolean
   done?: number
   total: number
+  stepActions?: (item: ResolvedStep) => React.ReactNode
 }) {
   return (
     <section aria-labelledby={id} className="space-y-3">
@@ -230,7 +237,7 @@ export function UnitPathSection({
             : `${total} ${total === 1 ? "paso" : "pasos"} · el orden lo recomienda el equipo de la asignatura`}
         </span>
       </div>
-      <StudyPathSteps steps={steps} progress={progress} subjectId={subjectId} nextStepId={nextStepId} authenticated={authenticated} />
+      <StudyPathSteps steps={steps} progress={progress} subjectId={subjectId} nextStepId={nextStepId} authenticated={authenticated} stepActions={stepActions} />
     </section>
   )
 }
@@ -336,6 +343,7 @@ export function StudyPathClosing({
   nextStepId,
   authenticated,
   actions,
+  stepActions,
 }: {
   steps: ResolvedStep[]
   progress: Progress
@@ -344,6 +352,7 @@ export function StudyPathClosing({
   authenticated: boolean
   // Controles del admin (modo edición): «Editar cierre».
   actions?: React.ReactNode
+  stepActions?: (item: ResolvedStep) => React.ReactNode
 }) {
   const theme = getSubjectTheme(subjectId)
   if (steps.length === 0) return null
@@ -361,7 +370,7 @@ export function StudyPathClosing({
         </span>
         {actions}
       </div>
-      <StudyPathSteps steps={steps} progress={progress} subjectId={subjectId} nextStepId={nextStepId} authenticated={authenticated} />
+      <StudyPathSteps steps={steps} progress={progress} subjectId={subjectId} nextStepId={nextStepId} authenticated={authenticated} stepActions={stepActions} />
     </section>
   )
 }

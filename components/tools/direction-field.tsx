@@ -1,37 +1,60 @@
+"use client"
+
+import { useId } from "react"
 import { tickCount, ToolFigure } from "@/components/tools/tool-figure"
 import { niceTicks } from "@/lib/tools/stats/discrete-form"
 
-// Campo de direcciones de y′ = f(x, y) con las soluciones aproximadas encima.
+// Campo de direcciones de y′ = f(x, y) con las soluciones aproximadas encima. Sin `window`, el rango sale de
+// las curvas; con él, es fijo y lo que se sale se recorta. `overlay` dibuja encima con las escalas del
+// gráfico (un rectángulo, rectas verticales…).
 
 const M = { left: 46, right: 12, top: 12, bottom: 28 }
 const format = (value: number) => String(Number(value.toPrecision(4))).replace(".", ",")
 
-export type Curve = { label: string; points: { x: number; y: number }[]; dash?: string; className: string; markers?: boolean }
+// `legend: false`: no sale en la leyenda (las curvas de una familia, que comparten una entrada).
+export type Curve = { label: string; points: { x: number; y: number }[]; dash?: string; className: string; markers?: boolean; legend?: boolean }
 
-export function DirectionField({ field, curves, label }: { field: (x: number, y: number) => number; curves: Curve[]; label: string }) {
+export type FieldScale = { x: (value: number) => number; y: (value: number) => number }
+
+export function DirectionField({
+  field,
+  curves,
+  label,
+  window,
+  overlay,
+}: {
+  field: (x: number, y: number) => number
+  curves: Curve[]
+  label: string
+  window?: { x: [number, number]; y: [number, number] }
+  overlay?: (scale: FieldScale) => React.ReactNode
+}) {
+  const clipId = useId()
   const xs = curves.flatMap((curve) => curve.points.map((point) => point.x))
-  if (xs.length === 0) return null
-  const from = Math.min(...xs)
-  const to = Math.max(...xs)
+  if (xs.length === 0 && !window) return null
+  const from = window ? window.x[0] : Math.min(...xs)
+  const to = window ? window.x[1] : Math.max(...xs)
   // Una solución que se dispara se corta: si no, aplastaría el resto del dibujo.
-  const start = curves[0].points[0]?.y ?? 0
-  const limit = 50 * Math.max(1, Math.abs(start), to - from)
+  const start = curves[0]?.points[0]?.y ?? 0
+  const limit = window ? Infinity : 50 * Math.max(1, Math.abs(start), to - from)
   const shown = curves.map((curve) => {
     const cut = curve.points.findIndex((point) => !(Math.abs(point.y - start) <= limit))
     return { ...curve, points: cut < 0 ? curve.points : curve.points.slice(0, cut) }
   })
   const all = shown.flatMap((curve) => curve.points)
-  if (all.length === 0) return null
-  let low = Math.min(...all.map((point) => point.y))
-  let high = Math.max(...all.map((point) => point.y))
-  const pad = (high - low || Math.abs(high) || 1) * 0.2
-  low -= pad
-  high += pad
+  if (all.length === 0 && !window) return null
+  let low = window ? window.y[0] : Math.min(...all.map((point) => point.y))
+  let high = window ? window.y[1] : Math.max(...all.map((point) => point.y))
+  if (!window) {
+    const pad = (high - low || Math.abs(high) || 1) * 0.2
+    low -= pad
+    high += pad
+  }
   return (
     <ToolFigure
       caption={
         <span className="flex flex-wrap gap-x-4 gap-y-1">
-          {curves.map((curve) => (
+          {curves.filter((curve) => curve.legend !== false).map((curve) => (
             <span key={curve.label} className="flex items-center gap-1.5">
               <svg width="24" height="6" aria-hidden="true">
                 <line x1="0" x2="24" y1="3" y2="3" strokeWidth="2" strokeDasharray={curve.dash} className={curve.className} />
@@ -81,9 +104,14 @@ export function DirectionField({ field, curves, label }: { field: (x: number, y:
               </text>
             ))}
             <rect x={M.left} y={M.top} width={INNER_W} height={INNER_H} fill="none" className="stroke-border" />
+            <clipPath id={clipId}>
+              <rect x={M.left} y={M.top} width={INNER_W} height={INNER_H} />
+            </clipPath>
             <g className="stroke-muted-foreground/45">{segments}</g>
-            {shown.map((curve) => (
-              <g key={curve.label}>
+            <g clipPath={`url(#${clipId})`}>
+            {overlay?.({ x, y })}
+            {shown.map((curve, index) => (
+              <g key={index}>
                 <polyline
                   points={curve.points.map((point) => `${x(point.x).toFixed(1)},${y(point.y).toFixed(1)}`).join(" ")}
                   fill="none"
@@ -94,6 +122,7 @@ export function DirectionField({ field, curves, label }: { field: (x: number, y:
                 {curve.markers && curve.points.length <= 60 && curve.points.map((point, index) => <circle key={index} cx={x(point.x)} cy={y(point.y)} r={2.5} className="fill-foreground" />)}
               </g>
             ))}
+            </g>
           </svg>
         )
       }}

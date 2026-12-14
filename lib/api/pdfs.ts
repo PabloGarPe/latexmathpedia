@@ -1,4 +1,4 @@
-import { apiClient, getApiAccessToken } from "@/lib/api/client";
+import { apiClient, getFreshAccessToken } from "@/lib/api/client";
 import { API_URL } from "@/lib/env";
 import type { components } from "@/lib/api/schema";
 import { ApiError } from "@/lib/api/errors";
@@ -147,18 +147,18 @@ export type UploadProgress = (fraction: number) => void;
 
 // fetch no informa del progreso de una subida, así que create/update usan XMLHttpRequest. Es
 // la excepción a apiClient y por eso vive aquí, en la capa lib/api, con el mismo Bearer.
-function sendPdfForm(
+async function sendPdfForm(
   method: "POST" | "PUT",
   path: string,
   formData: FormData,
   failureMessage: string,
   onProgress?: UploadProgress,
 ) {
+  const token = await getFreshAccessToken();
   return new Promise<PDFDto | undefined>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open(method, `${API_URL}${path}`);
     xhr.setRequestHeader("Accept", "application/json");
-    const token = getApiAccessToken();
     if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress?.(event.loaded / event.total);
