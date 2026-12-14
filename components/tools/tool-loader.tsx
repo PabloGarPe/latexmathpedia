@@ -104,6 +104,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "de-cuadratura-a-metodo-numerico": dynamic(() => import("@/components/tools/tools/quadrature-method-tool").then((m) => m.QuadratureMethodTool), { loading }),
   "reduccion-de-orden": dynamic(() => import("@/components/tools/tools/order-reduction-tool").then((m) => m.OrderReductionTool), { loading }),
   "condicion-de-lipschitz": dynamic(() => import("@/components/tools/tools/lipschitz-tool").then((m) => m.LipschitzTool), { loading }),
+  "isoclinas-y-campo-de-direcciones": dynamic(() => import("@/components/tools/tools/isoclines-tool").then((m) => m.IsoclinesTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 

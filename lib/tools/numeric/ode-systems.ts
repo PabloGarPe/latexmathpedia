@@ -1,24 +1,17 @@
-// Reducción de y⁽ⁿ⁾ = F(x, y, y′, …) a un sistema de primer orden y su integración con RK4.
+// Reducción de z⁽ᵐ⁾ = g(t, z, z′, …) a un sistema de primer orden y su integración con RK4.
 
-import { constant, evaluate, parseExpression, tex, type Node, type Parsed } from "./expression.ts"
+import { constant, evaluate, parseExpression, replaceVariables, tex, timeToX, type Parsed } from "./expression.ts"
 
 export const ORDERS = [2, 3, 4] as const
 
 const variableNames = (order: number) => ["x", "y", ...Array.from({ length: order - 1 }, (_, i) => `y${i + 1}`)]
 
 // y′ → y1, y″ → y2…, con espacios para que «2y'x» siga siendo un producto.
+// z′ (o y′) → y1, z″ → y2…, con espacios para que «2z't» siga siendo un producto; z a secas es y.
 export const primesToNames = (text: string) =>
-  text.replace(/y\s*((?:['′’]|″|‴)+)/g, (_, primes: string) => ` y${[...primes].reduce((sum, mark) => sum + (mark === "″" ? 2 : mark === "‴" ? 3 : 1), 0)} `)
-
-function replaceVariables(node: Node, replace: (name: string) => Node): Node {
-  switch (node.type) {
-    case "var": return replace(node.name)
-    case "neg": return { ...node, arg: replaceVariables(node.arg, replace) }
-    case "call": return { ...node, arg: replaceVariables(node.arg, replace) }
-    case "bin": return { ...node, left: replaceVariables(node.left, replace), right: replaceVariables(node.right, replace) }
-    default: return node
-  }
-}
+  text
+    .replace(/(?<![a-z])[yz]\s*((?:['′’]|″|‴)+)/gi, (_, primes: string) => ` y${[...primes].reduce((sum, mark) => sum + (mark === "″" ? 2 : mark === "‴" ? 3 : 1), 0)} `)
+    .replace(/(?<![a-z])z(?![a-z0-9])/gi, "y")
 
 export type HighOrderEquation = {
   // F(x, u) con u = (y, y′, …).
@@ -30,19 +23,20 @@ export type HighOrderEquation = {
 
 export function compileHighOrder(text: string, order: number): Parsed<HighOrderEquation> {
   const names = variableNames(order)
-  const parsed = parseExpression(primesToNames(text), names, "Escribe F, por ejemplo -y - 0,2y'.")
+  const parsed = parseExpression(timeToX(primesToNames(text)), names, "Escribe g, por ejemplo -z - 0,2z'.")
   if (!parsed.ok) {
     const tooHigh = parsed.error.match(/«y(\d+)»/)
-    return tooHigh && Number(tooHigh[1]) >= order ? { ok: false, error: `En una ecuación de orden ${order}, F solo puede usar derivadas hasta orden ${order - 1}.` } : parsed
+    if (tooHigh && Number(tooHigh[1]) >= order) return { ok: false, error: `En una ecuación de orden ${order}, g solo puede usar derivadas hasta orden ${order - 1}.` }
+    return { ok: false, error: parsed.error.replace(/Las variables son [^;]+;/, "Las variables son t, z y sus derivadas;") }
   }
   const node = parsed.value
-  const rename = (labels: string[]) => tex(replaceVariables(node, (name) => ({ type: "var", name: name === "x" ? "x" : labels[names.indexOf(name) - 1] })))
+  const rename = (labels: string[]) => tex(replaceVariables(node, (name) => ({ type: "var", name: name === "x" ? "t" : labels[names.indexOf(name) - 1] })))
   return {
     ok: true,
     value: {
       value: (x, u) => evaluate(replaceVariables(node, (name) => ({ type: "num", value: name === "x" ? x : u[names.indexOf(name) - 1] })), constant(0)).v,
-      tex: rename(Array.from({ length: order }, (_, i) => `y${"'".repeat(i)}`)),
-      systemTex: rename(Array.from({ length: order }, (_, i) => `u_{${i + 1}}`)),
+      tex: rename(Array.from({ length: order }, (_, i) => `z${"'".repeat(i)}`)),
+      systemTex: rename(Array.from({ length: order }, (_, i) => `y_{${i + 1}}`)),
     },
   }
 }

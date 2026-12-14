@@ -1,7 +1,7 @@
 // Referencias: soluciones exactas de libro y derivadas calculadas a mano.
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
-import { compileField } from "./expression.ts"
+import { compileField, compileTimeField } from "./expression.ts"
 import { lipschitzStudy, trajectory } from "./lipschitz.ts"
 import { compileHighOrder, primesToNames, solveHighOrder } from "./ode-systems.ts"
 
@@ -22,7 +22,7 @@ const field = (text: string) => {
 
 describe("reducción de orden", () => {
   test("las primas se leen como derivadas", () => {
-    assert.equal(primesToNames("2y'x + y″").replace(/\s+/g, " ").trim(), "2 y1 x + y2")
+    assert.equal(primesToNames("2z't + z″ + z").replace(/\s+/g, " ").trim(), "2 y1 t + y2 + y")
     assert.equal(equation("x - y'^2 + 3y''y", 3).value(1, [2, 3, 4]), 1 - 9 + 24)
   })
   test("no admite derivadas del orden de la ecuación", () => {
@@ -30,7 +30,7 @@ describe("reducción de orden", () => {
     assert.ok(!result.ok && /hasta orden 1/.test(result.error))
   })
   test("escribe la última ecuación del sistema en u", () => {
-    assert.match(equation("-y - y'", 2).systemTex, /u_\{1\}.*u_\{2\}/)
+    assert.match(equation("-z - z'", 2).systemTex, /y_\{1\}.*y_\{2\}/)
   })
   test("seno, amortiguado y seno hiperbólico", () => {
     const sine = solveHighOrder(equation("-y", 2).value, 0, [0, 1], 2, 200)
@@ -38,6 +38,32 @@ describe("reducción de orden", () => {
     close(sine.points.at(-1)!.u[1], Math.cos(2))
     close(solveHighOrder(equation("-2y' - y", 2).value, 0, [1, 0], 3, 300).points.at(-1)!.u[0], 4 * Math.exp(-3))
     close(solveHighOrder(equation("y'", 3).value, 0, [0, 1, 0], 1, 100).points.at(-1)!.u[0], Math.sinh(1))
+  })
+})
+
+describe("los ejemplos de los apuntes (Tema 2)", () => {
+  test("la ecuación de tercer orden", () => {
+    const example = equation("z'' - t z + exp(t)", 3)
+    // y₃′ = y₃ − t·y₁ + eᵗ
+    close(example.value(2, [3, 5, 7]), 7 - 2 * 3 + Math.exp(2))
+    assert.match(example.systemTex, /y_\{3\}-ty_\{1\}/)
+    assert.equal(example.tex.startsWith("z''-tz"), true)
+  })
+  test("las cuatro funciones", () => {
+    const study = (text: string) => {
+      const result = compileTimeField(text)
+      assert.ok(result.ok)
+      return lipschitzStudy(result.value, 0, 1)
+    }
+    const sine = study("t + sin(y)")
+    assert.equal(sine.kind, "global")
+    close(sine.strips.at(-1)!.bound, 1, 1e-4)
+    for (const text of ["y^2", "t^2 + y^2"]) {
+      const result = study(text)
+      assert.equal(result.kind, "local", text)
+      for (const strip of result.strips) close(strip.bound, 2 * strip.radius)
+    }
+    assert.equal(study("sqrt(abs(y))").kind, "ninguna")
   })
 })
 

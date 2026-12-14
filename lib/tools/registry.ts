@@ -1,5 +1,6 @@
 import { orderReductionContent } from "./content/order-reduction.ts"
 import { lipschitzContent } from "./content/lipschitz.ts"
+import { isoclinesContent } from "./content/isoclines.ts"
 import { weightedContent } from "./content/weighted.ts"
 import { stabilityContent } from "./content/stability.ts"
 import { quadratureMethodContent } from "./content/quadrature-method.ts"
@@ -155,6 +156,7 @@ export const TOOL_SLUGS = [
   "ecuaciones-diferenciales-numericas",
   "reduccion-de-orden",
   "condicion-de-lipschitz",
+  "isoclinas-y-campo-de-direcciones",
   "formulas-interpolatorias-con-peso",
   "estabilidad-de-cuadraturas",
   "de-cuadratura-a-metodo-numerico",
@@ -1028,6 +1030,17 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["lipschitz", "cauchy lipschitz", "existencia y unicidad", "explosión", "problema de valor inicial", "pvi"],
     updated: "2026-12-14",
     sections: lipschitzContent,
+  },
+  {
+    slug: "isoclinas-y-campo-de-direcciones",
+    title: "Campo de direcciones e isoclinas",
+    description: "Dibuja el campo de direcciones de y' = f(t, y), sus curvas de nivel o isoclinas y la solución que pasa por un punto, sin resolver la ecuación.",
+    summary: "Curvas de nivel de f, campo de direcciones y solución por un punto.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: [...DIFFERENTIAL_EQUATIONS_SUBJECTS, ...RNEDO_SUBJECTS],
+    keywords: ["campo de direcciones", "isoclinas", "curvas de nivel", "campo de pendientes", "edo", "solución gráfica"],
+    updated: "2026-12-14",
+    sections: isoclinesContent,
   },
   {
     slug: "clasificacion-campos-lineales-plano",

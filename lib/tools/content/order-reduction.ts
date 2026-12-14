@@ -3,22 +3,26 @@ import type { ToolSection } from "../registry.ts"
 export const orderReductionContent: ToolSection[] = [
   {
     title: "Qué calcula",
-    body: `Escribe una ecuación de orden $n$, $y^{(n)}=F(x,y,y',\\dots)$, como un **sistema de primer orden** con sus condiciones iniciales, lo resuelve con **Runge-Kutta 4** y dibuja la solución y sus derivadas.`,
+    body: `Escribe una ecuación de orden $m$, $z^{(m)}=g(t,z,z',\\dots)$, como un **sistema de primer orden** de dimensión $m$ con sus condiciones iniciales, lo resuelve con **Runge-Kutta 4** y dibuja la solución y sus derivadas.`,
   },
   {
     title: "Fórmulas",
-    body: `Con $u_1=y,\\ u_2=y',\\ \\dots,\\ u_n=y^{(n-1)}$,
+    body: `Con $y_1=z,\\ y_2=z',\\ \\dots,\\ y_m=z^{(m-1)}$,
 
-$$u_1'=u_2,\\quad u_2'=u_3,\\quad\\dots,\\quad u_{n-1}'=u_n,\\quad u_n'=F(x,u_1,\\dots,u_n)$$
+$$y_1'=y_2,\\quad y_2'=y_3,\\quad\\dots,\\quad y_{m-1}'=y_m,\\quad y_m'=g(t,y_1,\\dots,y_m)$$
 
-y las condiciones $u_k(x_0)=y^{(k-1)}(x_0)$.`,
+y el dato inicial $y(t_0)=(\\eta_1,\\dots,\\eta_m)$, con $\\eta_k=z^{(k-1)}(t_0)$.`,
   },
   {
     title: "Ejemplo resuelto",
-    body: `El oscilador amortiguado $y''=-y-0{,}2y'$ con $y(0)=1$, $y'(0)=0$ queda como $u_1'=u_2$, $u_2'=-u_1-0{,}2u_2$, con $u(0)=(1,0)$.`,
+    body: `$z'''=z''-tz+e^t$ con $z(0)=1$, $z'(0)=0$, $z''(0)=2$ queda como
+
+$$y_1'=y_2,\\quad y_2'=y_3,\\quad y_3'=y_3-ty_1+e^t,\\qquad y(0)=(1,0,2)$$
+
+Otro clásico es [el péndulo $z''=-\\sin z$](/herramientas/reduccion-de-orden?orden=2&f=-sin%28z%29&ci=1+0&fin=20&n=400), que para ángulos pequeños se comporta como $z''=-z$.`,
   },
   {
     title: "Cuándo usarla",
-    body: `Los métodos numéricos para problemas de valor inicial están pensados para sistemas de primer orden: antes de resolver una ecuación de orden mayor hay que reducirla. Para ecuaciones de primer orden, usa [EDOs numéricas](/herramientas/ecuaciones-diferenciales-numericas).`,
+    body: `Los métodos numéricos para problemas de valor inicial se plantean para sistemas de primer orden: antes de resolver una ecuación de orden mayor hay que reducirla. Para ecuaciones de primer orden, usa [EDOs numéricas](/herramientas/ecuaciones-diferenciales-numericas).`,
   },
 ]
