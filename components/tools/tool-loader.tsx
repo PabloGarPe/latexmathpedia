@@ -99,6 +99,9 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "svd-pseudoinversa-rango-k": dynamic(() => import("@/components/tools/tools/svd-tool").then((m) => m.SvdTool), { loading }),
   "minimos-cuadrados": dynamic(() => import("@/components/tools/tools/least-squares-tool").then((m) => m.LeastSquaresTool), { loading }),
   "cuadratura-gaussiana": dynamic(() => import("@/components/tools/tools/gauss-tool").then((m) => m.GaussTool), { loading }),
+  "formulas-interpolatorias-con-peso": dynamic(() => import("@/components/tools/tools/weighted-tool").then((m) => m.WeightedTool), { loading }),
+  "estabilidad-de-cuadraturas": dynamic(() => import("@/components/tools/tools/stability-tool").then((m) => m.StabilityTool), { loading }),
+  "de-cuadratura-a-metodo-numerico": dynamic(() => import("@/components/tools/tools/quadrature-method-tool").then((m) => m.QuadratureMethodTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 
