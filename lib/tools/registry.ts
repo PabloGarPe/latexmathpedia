@@ -1,3 +1,7 @@
+import { dfaEquivalenceContent } from "./content/dfa-equivalence.ts"
+import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
+import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
+import { minimizationContent } from "./content/minimization.ts"
 import { consequenceContent } from "./content/consequence.ts"
 import { truthTableContent } from "./content/truth-table.ts"
 import { approximationContent } from "./content/approximation.ts"
@@ -124,6 +128,10 @@ export const TOOL_SLUGS = [
   "calculadora-de-subredes",
   "simulador-de-cache",
   "simulador-automatas-finitos",
+  "minimizacion-afd",
+  "expresion-regular-a-automata",
+  "afd-a-expresion-regular",
+  "equivalencia-de-afd",
   "tablas-de-verdad",
   "consecuencia-logica-resolucion",
   "editor-latex",
@@ -857,13 +865,61 @@ export const TOOLS: ToolMeta[] = [
     slug: "simulador-automatas-finitos",
     title: "Simulador de autómatas finitos (AFD y AFND)",
     description:
-      "Simula un autómata finito AFD, AFND o con transiciones ε: lee una palabra paso a paso, di si se acepta y obtén el AFD equivalente por subconjuntos.",
-    summary: "Simula AFD y AFND (con ε) sobre una palabra y calcula el AFD equivalente por subconjuntos.",
+      "Simula un AFD, AFND o AFND-ε con su grafo dibujado: lee una palabra paso a paso, di si se acepta y obtén el AFD equivalente por subconjuntos.",
+    summary: "Simula AFD y AFND (con ε) sobre una palabra, dibuja el grafo y calcula el AFD equivalente por subconjuntos.",
     category: "informatica",
     subjectIds: AUTOMATA_SUBJECTS,
     keywords: ["autómata", "autómatas finitos", "afd", "afnd", "dfa", "nfa", "transiciones épsilon", "subconjuntos", "lenguajes formales", "palabra", "computabilidad"],
     updated: "2026-12-14",
     sections: automataContent,
+  },
+  {
+    slug: "minimizacion-afd",
+    title: "Minimización de AFD por partición de estados",
+    description:
+      "Minimiza un AFD con la partición de estados: quita los inaccesibles, refina los bloques paso a paso y dibuja el autómata mínimo con su tabla de transiciones.",
+    summary: "Minimiza un AFD (o AFND) con la partición de estados paso a paso y dibuja el autómata mínimo.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["minimización", "afd mínimo", "partición de estados", "estados equivalentes", "myhill-nerode", "moore", "autómata mínimo", "estados inaccesibles", "lenguajes formales"],
+    updated: "2026-12-14",
+    sections: minimizationContent,
+  },
+  {
+    slug: "expresion-regular-a-automata",
+    title: "De expresión regular a autómata con Thompson",
+    description:
+      "Pasa una expresión regular a AFND-ε con el método de Thompson, dibuja el autómata, comprueba palabras y calcula el AFD mínimo equivalente con su tabla.",
+    summary: "Convierte una expresión regular en AFND-ε (Thompson) y en AFD mínimo, y comprueba palabras.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["expresión regular", "thompson", "afnd épsilon", "lenguajes regulares", "regex a autómata", "cierre de kleene", "unión", "concatenación", "lenguajes formales"],
+    updated: "2026-12-14",
+    sections: regexToAutomatonContent,
+  },
+  {
+    slug: "afd-a-expresion-regular",
+    title: "De AFD a expresión regular por eliminación de estados",
+    description:
+      "Obtén la expresión regular de un autómata finito por eliminación de estados, con las aristas que quedan tras quitar cada estado y su grafo dibujado.",
+    summary: "Calcula la expresión regular de un autómata finito eliminando estados, con todos los pasos.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["afd a expresión regular", "eliminación de estados", "regla de arden", "lenguaje de un autómata", "expresión regular", "autómata finito", "lenguajes formales", "computabilidad"],
+    updated: "2026-12-14",
+    sections: dfaToRegexContent,
+  },
+  {
+    slug: "equivalencia-de-afd",
+    title: "Equivalencia de dos AFD con contraejemplo",
+    description:
+      "Comprueba si dos autómatas finitos reconocen el mismo lenguaje con el autómata producto y obtén la palabra más corta que los distingue, si no lo son.",
+    summary: "Decide si dos autómatas finitos son equivalentes y da la palabra más corta que los distingue.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["equivalencia de autómatas", "autómata producto", "contraejemplo", "dos afd", "lenguaje igual", "comparar autómatas", "lenguajes formales", "computabilidad"],
+    updated: "2026-12-14",
+    sections: dfaEquivalenceContent,
   },
   {
     slug: "tablas-de-verdad",
