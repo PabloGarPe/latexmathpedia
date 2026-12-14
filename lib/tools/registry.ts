@@ -1,5 +1,6 @@
 import { approximationContent } from "./content/approximation.ts"
 import { automataContent } from "./content/automata.ts"
+import { avlContent } from "./content/avl.ts"
 import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
@@ -7,12 +8,16 @@ import { cacheContent } from "./content/cache.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
 import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
+import { dualContent } from "./content/dual.ts"
 import { eigenContent } from "./content/eigen.ts"
 import { exponentialContent } from "./content/exponential.ts"
 import { firstOrderContent } from "./content/first-order.ts"
 import { fisherContent } from "./content/fisher.ts"
 import { geometricContent } from "./content/geometric.ts"
 import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
+import { graphicalLpContent } from "./content/graphical-lp.ts"
+import { hashContent } from "./content/hash.ts"
+import { heapContent } from "./content/heap.ts"
 import { hypergeometricContent } from "./content/hypergeometric.ts"
 import { ieee754Content } from "./content/ieee754.ts"
 import { independenceContent } from "./content/independence.ts"
@@ -35,10 +40,15 @@ import { planarFieldContent } from "./content/planar-field.ts"
 import { poissonContent } from "./content/poisson.ts"
 import { proportionIntervalContent } from "./content/proportion-interval.ts"
 import { proportionTestContent } from "./content/proportion-test.ts"
+import { redBlackContent } from "./content/redblack.ts"
+import { recurrenceContent } from "./content/recurrence.ts"
 import { regressionContent } from "./content/regression.ts"
 import { rootsContent } from "./content/roots.ts"
 import { sampleSizeContent } from "./content/sample-size.ts"
+import { searchContent } from "./content/search.ts"
 import { signedIntegerContent } from "./content/signed-integer.ts"
+import { sortingContent } from "./content/sorting.ts"
+import { simplexContent } from "./content/simplex.ts"
 import { studentContent } from "./content/student.ts"
 import { subnetContent } from "./content/subnet.ts"
 import { twoMeansContent } from "./content/two-means.ts"
@@ -80,6 +90,16 @@ export const TOOL_SLUGS = [
   "contraste-bondad-de-ajuste",
   "contraste-independencia",
   "regresion-lineal",
+  "metodo-simplex",
+  "problema-dual",
+  "metodo-grafico-programacion-lineal",
+  "arbol-avl",
+  "arbol-rojinegro",
+  "monticulo-binario",
+  "tablas-hash",
+  "algoritmos-de-ordenacion",
+  "busqueda-lineal-y-binaria",
+  "recurrencias-teorema-maestro",
   "raices-de-ecuaciones",
   "determinante-inversa-rango",
   "sistemas-de-ecuaciones",
@@ -107,13 +127,15 @@ export const TOOL_SLUGS = [
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "arquitectura" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
   algebra: "Álgebra lineal",
   "analisis-numerico": "Métodos numéricos",
   "ecuaciones-diferenciales": "Ecuaciones diferenciales",
+  optimizacion: "Optimización",
+  algoritmia: "Algoritmos y estructuras de datos",
   arquitectura: "Arquitectura y redes",
   informatica: "Autómatas y computación",
   utilidades: "Utilidades",
@@ -157,6 +179,12 @@ const INTEGER_SUBJECTS = [20, 4]
 const LOGIC_SUBJECTS = [12, 20]
 const NETWORK_SUBJECTS = [20]
 const CACHE_SUBJECTS = [4, 20]
+// Programación Matemática y Modelos de Optimización de Redes.
+const OPTIMIZATION_SUBJECTS = [9, 8]
+// Estructura de Datos y Algoritmia.
+const STRUCTURE_SUBJECTS = [19, 5]
+// Algoritmia y Metodología de la Programación.
+const ALGORITHM_SUBJECTS = [5, 25]
 // Autómatas y Matemáticas Discretas, y Computabilidad.
 const AUTOMATA_SUBJECTS = [24, 17]
 
@@ -448,6 +476,126 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["regresión lineal", "mínimos cuadrados", "correlación", "r cuadrado", "recta de ajuste", "dispersión"],
     updated: "2026-12-13",
     sections: regressionContent,
+  },
+  {
+    slug: "metodo-simplex",
+    title: "Método símplex paso a paso: tablas, dos fases y Big M",
+    description:
+      "Resuelve un programa lineal con el símplex paso a paso: tablas con el pivote, dos fases o Big M, óptimos múltiples, no acotado, infactible y degeneración.",
+    summary: "Símplex con tablas en fracciones exactas, dos fases y Big M, y avisos de degeneración y óptimos múltiples.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["símplex", "simplex", "programación lineal", "tabla símplex", "pivote", "dos fases", "big m", "penalización", "variables artificiales", "degeneración", "bland", "óptimo múltiple", "no acotado", "infactible"],
+    updated: "2026-12-14",
+    sections: simplexContent,
+  },
+  {
+    slug: "problema-dual",
+    title: "Problema dual de un programa lineal",
+    description:
+      "Calcula el dual de un programa lineal con restricciones ≤, ≥ y =, resuélvelo con el símplex y comprueba la dualidad fuerte y las holguras complementarias.",
+    summary: "Dual de un programa lineal con los signos de sus variables, óptimo, precios sombra y holguras complementarias.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["dual", "problema dual", "dualidad", "dualidad fuerte", "holguras complementarias", "precios sombra", "programación lineal", "primal"],
+    updated: "2026-12-14",
+    sections: dualContent,
+  },
+  {
+    slug: "metodo-grafico-programacion-lineal",
+    title: "Método gráfico de programación lineal con dos variables",
+    description:
+      "Dibuja la región factible de un programa lineal de dos variables, con sus vértices, las rectas de nivel y el óptimo, y detecta óptimos múltiples y no acotados.",
+    summary: "Región factible, vértices exactos, rectas de nivel y óptimo de un programa lineal de dos variables.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["método gráfico", "programación lineal", "región factible", "vértices", "recta de nivel", "óptimo", "dos variables", "restricciones"],
+    updated: "2026-12-14",
+    sections: graphicalLpContent,
+  },
+  {
+    slug: "arbol-avl",
+    title: "Visualizador de árboles AVL: inserción, borrado y rotaciones",
+    description:
+      "Inserta y borra claves en un árbol AVL y mira cada rotación (LL, RR, LR, RL) con los factores de equilibrio, paso a paso y con la altura tras cada operación.",
+    summary: "Árbol AVL paso a paso, con factores de equilibrio y el nombre de cada rotación.",
+    category: "algoritmia",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["avl", "árbol avl", "árbol equilibrado", "rotaciones", "factor de equilibrio", "árbol binario de búsqueda", "estructura de datos"],
+    updated: "2026-12-14",
+    sections: avlContent,
+  },
+  {
+    slug: "arbol-rojinegro",
+    title: "Visualizador de árboles rojinegros: inserción con recoloreos y rotaciones",
+    description:
+      "Inserta claves en un árbol rojinegro y sigue cada recoloreo y rotación: tío rojo o negro, casos en línea y en triángulo, altura negra y árbol tras cada paso.",
+    summary: "Inserción en un árbol rojinegro paso a paso, con recoloreos, rotaciones y altura negra.",
+    category: "algoritmia",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["rojinegro", "árbol rojo negro", "red black", "recoloreo", "rotaciones", "altura negra", "árbol binario de búsqueda", "estructura de datos"],
+    updated: "2026-12-14",
+    sections: redBlackContent,
+  },
+  {
+    slug: "monticulo-binario",
+    title: "Visualizador de montículos binarios (min-heap y max-heap)",
+    description:
+      "Inserta, extrae y construye con heapify un montículo binario de mínimos o máximos, con el árbol y el array a la vez, y las comparaciones e intercambios.",
+    summary: "Montículo binario con inserción, extracción y heapify, como árbol y como array.",
+    category: "algoritmia",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["montículo", "heap", "min-heap", "max-heap", "cola de prioridad", "heapify", "heapsort", "sift-down", "estructura de datos"],
+    updated: "2026-12-14",
+    sections: heapContent,
+  },
+  {
+    slug: "tablas-hash",
+    title: "Visualizador de tablas hash: colisiones, factor de carga y redispersión",
+    description:
+      "Inserta, busca y borra claves en una tabla hash con encadenamiento o exploración lineal, cuadrática o doble, y mira el factor de carga y la redispersión.",
+    summary: "Tabla hash con encadenamiento y exploración lineal, cuadrática o doble, con factor de carga y redispersión.",
+    category: "algoritmia",
+    subjectIds: [19],
+    keywords: ["hash", "tabla hash", "dispersión", "hashing", "colisiones", "encadenamiento", "exploración lineal", "exploración cuadrática", "doble hashing", "factor de carga", "redispersión", "rehashing"],
+    updated: "2026-12-14",
+    sections: hashContent,
+  },
+  {
+    slug: "algoritmos-de-ordenacion",
+    title: "Simulador de algoritmos de ordenación: burbuja, selección, inserción, mergesort, quicksort y heapsort",
+    description:
+      "Mira cómo se ordena un array con burbuja, selección, inserción, mergesort, quicksort y heapsort, paso a paso, contando comparaciones e intercambios.",
+    summary: "Seis algoritmos de ordenación animados, con comparaciones, intercambios y su coste comparado.",
+    category: "algoritmia",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["ordenación", "ordenar", "burbuja", "bubble sort", "selección", "inserción", "mergesort", "quicksort", "heapsort", "complejidad", "algoritmos de ordenación", "comparaciones"],
+    updated: "2026-12-14",
+    sections: sortingContent,
+  },
+  {
+    slug: "busqueda-lineal-y-binaria",
+    title: "Simulador de búsqueda lineal y binaria",
+    description:
+      "Busca un valor en un array con la búsqueda lineal o la binaria y mira cada comparación, el tramo descartado y cuántas comparaciones hacen falta.",
+    summary: "Búsqueda lineal y binaria paso a paso, con el tramo descartado y las comparaciones.",
+    category: "algoritmia",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["búsqueda binaria", "búsqueda lineal", "búsqueda secuencial", "dicotómica", "binary search", "logaritmo", "comparaciones", "array ordenado"],
+    updated: "2026-12-14",
+    sections: searchContent,
+  },
+  {
+    slug: "recurrencias-teorema-maestro",
+    title: "Recurrencias y teorema maestro con árbol de recursión",
+    description:
+      "Resuelve T(n) = aT(n/b) + f(n) con el teorema maestro, dibuja el árbol de recursión con el coste por nivel y compara los órdenes de crecimiento.",
+    summary: "Teorema maestro, árbol de recursión con el coste por nivel y gráfico de órdenes de crecimiento.",
+    category: "algoritmia",
+    subjectIds: [5],
+    keywords: ["teorema maestro", "recurrencia", "divide y vencerás", "árbol de recursión", "complejidad", "órdenes de crecimiento", "notación theta", "mergesort", "karatsuba", "strassen", "n log n"],
+    updated: "2026-12-14",
+    sections: recurrenceContent,
   },
   {
     slug: "raices-de-ecuaciones",
