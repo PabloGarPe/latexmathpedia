@@ -7,12 +7,14 @@ import { cacheContent } from "./content/cache.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
 import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
+import { dualContent } from "./content/dual.ts"
 import { eigenContent } from "./content/eigen.ts"
 import { exponentialContent } from "./content/exponential.ts"
 import { firstOrderContent } from "./content/first-order.ts"
 import { fisherContent } from "./content/fisher.ts"
 import { geometricContent } from "./content/geometric.ts"
 import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
+import { graphicalLpContent } from "./content/graphical-lp.ts"
 import { hypergeometricContent } from "./content/hypergeometric.ts"
 import { ieee754Content } from "./content/ieee754.ts"
 import { independenceContent } from "./content/independence.ts"
@@ -39,6 +41,7 @@ import { regressionContent } from "./content/regression.ts"
 import { rootsContent } from "./content/roots.ts"
 import { sampleSizeContent } from "./content/sample-size.ts"
 import { signedIntegerContent } from "./content/signed-integer.ts"
+import { simplexContent } from "./content/simplex.ts"
 import { studentContent } from "./content/student.ts"
 import { subnetContent } from "./content/subnet.ts"
 import { twoMeansContent } from "./content/two-means.ts"
@@ -80,6 +83,9 @@ export const TOOL_SLUGS = [
   "contraste-bondad-de-ajuste",
   "contraste-independencia",
   "regresion-lineal",
+  "metodo-simplex",
+  "problema-dual",
+  "metodo-grafico-programacion-lineal",
   "raices-de-ecuaciones",
   "determinante-inversa-rango",
   "sistemas-de-ecuaciones",
@@ -107,13 +113,14 @@ export const TOOL_SLUGS = [
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "arquitectura" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "arquitectura" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
   algebra: "Álgebra lineal",
   "analisis-numerico": "Métodos numéricos",
   "ecuaciones-diferenciales": "Ecuaciones diferenciales",
+  optimizacion: "Optimización",
   arquitectura: "Arquitectura y redes",
   informatica: "Autómatas y computación",
   utilidades: "Utilidades",
@@ -157,6 +164,8 @@ const INTEGER_SUBJECTS = [20, 4]
 const LOGIC_SUBJECTS = [12, 20]
 const NETWORK_SUBJECTS = [20]
 const CACHE_SUBJECTS = [4, 20]
+// Programación Matemática y Modelos de Optimización de Redes.
+const OPTIMIZATION_SUBJECTS = [9, 8]
 // Autómatas y Matemáticas Discretas, y Computabilidad.
 const AUTOMATA_SUBJECTS = [24, 17]
 
@@ -448,6 +457,42 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["regresión lineal", "mínimos cuadrados", "correlación", "r cuadrado", "recta de ajuste", "dispersión"],
     updated: "2026-12-13",
     sections: regressionContent,
+  },
+  {
+    slug: "metodo-simplex",
+    title: "Método símplex paso a paso: tablas, dos fases y Big M",
+    description:
+      "Resuelve un programa lineal con el símplex paso a paso: tablas con el pivote, dos fases o Big M, óptimos múltiples, no acotado, infactible y degeneración.",
+    summary: "Símplex con tablas en fracciones exactas, dos fases y Big M, y avisos de degeneración y óptimos múltiples.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["símplex", "simplex", "programación lineal", "tabla símplex", "pivote", "dos fases", "big m", "penalización", "variables artificiales", "degeneración", "bland", "óptimo múltiple", "no acotado", "infactible"],
+    updated: "2026-12-14",
+    sections: simplexContent,
+  },
+  {
+    slug: "problema-dual",
+    title: "Problema dual de un programa lineal",
+    description:
+      "Calcula el dual de un programa lineal con restricciones ≤, ≥ y =, resuélvelo con el símplex y comprueba la dualidad fuerte y las holguras complementarias.",
+    summary: "Dual de un programa lineal con los signos de sus variables, óptimo, precios sombra y holguras complementarias.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["dual", "problema dual", "dualidad", "dualidad fuerte", "holguras complementarias", "precios sombra", "programación lineal", "primal"],
+    updated: "2026-12-14",
+    sections: dualContent,
+  },
+  {
+    slug: "metodo-grafico-programacion-lineal",
+    title: "Método gráfico de programación lineal con dos variables",
+    description:
+      "Dibuja la región factible de un programa lineal de dos variables, con sus vértices, las rectas de nivel y el óptimo, y detecta óptimos múltiples y no acotados.",
+    summary: "Región factible, vértices exactos, rectas de nivel y óptimo de un programa lineal de dos variables.",
+    category: "optimizacion",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["método gráfico", "programación lineal", "región factible", "vértices", "recta de nivel", "óptimo", "dos variables", "restricciones"],
+    updated: "2026-12-14",
+    sections: graphicalLpContent,
   },
   {
     slug: "raices-de-ecuaciones",
