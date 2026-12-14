@@ -239,6 +239,7 @@ export function layoutDiagram({
   }
 
   const placedEdges: PlacedEdge[] = []
+  const labelBoxes: { x: number; y: number; halfWidth: number }[] = []
   const layerIndex = new Map<string, number>()
   if (used === "layers") bfsLayers(nodes.map((node) => node.id), usable, directed, root).forEach((layer, id) => layerIndex.set(id, layer))
 
@@ -299,17 +300,25 @@ export function layoutDiagram({
     const end = unit(b, c)
     const s = { x: a.x + start.x * a.r, y: a.y + start.y * a.r }
     const e = { x: b.x + end.x * b.r, y: b.y + end.y * b.r }
-    const curveMid = { x: 0.25 * s.x + 0.5 * c.x + 0.25 * e.x, y: 0.25 * s.y + 0.5 * c.y + 0.25 * e.y }
-    // La etiqueta, un poco por fuera de la línea (por arriba si es recta).
+    // La etiqueta, un poco por fuera de la línea (por arriba si es recta), en el centro o, si ahí pisa
+    // otra (dos aristas que se cruzan en el centro de un círculo), deslizada a lo largo de la curva.
     const side = bend !== 0 ? Math.sign(bend) : normal.y <= 0 ? 1 : -1
+    const labelAt = (t: number): Point => ({
+      x: (1 - t) * (1 - t) * s.x + 2 * (1 - t) * t * c.x + t * t * e.x + normal.x * 9 * side,
+      y: (1 - t) * (1 - t) * s.y + 2 * (1 - t) * t * c.y + t * t * e.y + normal.y * 9 * side,
+    })
+    const halfWidth = label ? label.length * 3.6 + 4 : 0
+    const free = (p: Point) => labelBoxes.every((box) => Math.abs(box.x - p.x) > box.halfWidth + halfWidth || Math.abs(box.y - p.y) > 14)
+    const labelPoint = label ? ([0.5, 0.35, 0.65, 0.25, 0.75].map(labelAt).find(free) ?? labelAt(0.5)) : labelAt(0.5)
+    if (label) labelBoxes.push({ ...labelPoint, halfWidth })
     placedEdges.push({
       key: edge.key,
       from: edge.from,
       to: edge.to,
       d: `M${s.x.toFixed(1)} ${s.y.toFixed(1)} Q${c.x.toFixed(1)} ${c.y.toFixed(1)} ${e.x.toFixed(1)} ${e.y.toFixed(1)}`,
       label,
-      labelX: curveMid.x + normal.x * 9 * side,
-      labelY: curveMid.y + normal.y * 9 * side,
+      labelX: labelPoint.x,
+      labelY: labelPoint.y,
       highlighted: edge.highlighted,
       loop: false,
     })
