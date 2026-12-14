@@ -32,6 +32,7 @@ export function GraphDrawing({
   layout = "layers",
   caption,
   label,
+  labelSeparator,
   className,
 }: {
   nodes: DiagramNode[]
@@ -42,6 +43,8 @@ export function GraphDrawing({
   caption?: React.ReactNode
   // Texto para lectores de pantalla.
   label: string
+  // Entre las etiquetas de varias aristas que unen los mismos nodos (por omisión, «, »).
+  labelSeparator?: string
   className?: string
 }) {
   if (nodes.length > MAX_DRAWN_NODES) {
@@ -53,7 +56,7 @@ export function GraphDrawing({
   }
   return (
     <ToolFigure caption={caption} captionHidden={false} className={className}>
-      {({ width }) => <DiagramSvg nodes={nodes} edges={edges} directed={directed} layout={layout} width={width} label={label} />}
+      {({ width }) => <DiagramSvg nodes={nodes} edges={edges} directed={directed} layout={layout} width={width} label={label} labelSeparator={labelSeparator} />}
     </ToolFigure>
   )
 }
@@ -65,6 +68,7 @@ function DiagramSvg({
   layout,
   width,
   label,
+  labelSeparator,
 }: {
   nodes: DiagramNode[]
   edges: DiagramEdge[]
@@ -72,9 +76,10 @@ function DiagramSvg({
   layout: LayoutKind
   width: number
   label: string
+  labelSeparator?: string
 }) {
   const uid = useId().replace(/:/g, "")
-  const placed = useMemo(() => layoutDiagram({ nodes, edges, directed, kind: layout, width }), [nodes, edges, directed, layout, width])
+  const placed = useMemo(() => layoutDiagram({ nodes, edges, directed, kind: layout, width, labelSeparator }), [nodes, edges, directed, layout, width, labelSeparator])
   const arrow = `arrow-${uid}`
   const arrowOn = `arrow-on-${uid}`
 

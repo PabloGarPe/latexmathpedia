@@ -1,3 +1,5 @@
+import { turingContent } from "./content/turing.ts"
+import { pdaContent } from "./content/pda.ts"
 import { dfaEquivalenceContent } from "./content/dfa-equivalence.ts"
 import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
 import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
@@ -132,6 +134,8 @@ export const TOOL_SLUGS = [
   "expresion-regular-a-automata",
   "afd-a-expresion-regular",
   "equivalencia-de-afd",
+  "automata-de-pila",
+  "maquina-de-turing",
   "tablas-de-verdad",
   "consecuencia-logica-resolucion",
   "editor-latex",
@@ -920,6 +924,30 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["equivalencia de autómatas", "autómata producto", "contraejemplo", "dos afd", "lenguaje igual", "comparar autómatas", "lenguajes formales", "computabilidad"],
     updated: "2026-12-14",
     sections: dfaEquivalenceContent,
+  },
+  {
+    slug: "automata-de-pila",
+    title: "Simulador de autómatas con pila (AP)",
+    description:
+      "Simula un autómata con pila, determinista o no: configuración (estado, entrada, pila) en cada paso, aceptación por estado final o pila vacía y diagrama.",
+    summary: "Simula un autómata con pila paso a paso, con la pila en cada configuración y aceptación por estado o pila vacía.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["autómata con pila", "autómata de pila", "pda", "pushdown", "pila", "lenguajes libres de contexto", "a^n b^n", "palíndromos", "computabilidad"],
+    updated: "2026-12-14",
+    sections: pdaContent,
+  },
+  {
+    slug: "maquina-de-turing",
+    title: "Simulador de máquina de Turing paso a paso",
+    description:
+      "Simula una máquina de Turing determinista de una cinta con su tabla de transiciones: cinta y cabeza en cada paso, límite de pasos, resultado y diagrama.",
+    summary: "Simula una máquina de Turing de una cinta y enseña la cinta, el estado y la cabeza en cada paso.",
+    category: "informatica",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["máquina de turing", "turing", "cinta", "cabeza", "computabilidad", "problema de la parada", "decidible", "lenguaje recursivo", "simulador"],
+    updated: "2026-12-14",
+    sections: turingContent,
   },
   {
     slug: "tablas-de-verdad",

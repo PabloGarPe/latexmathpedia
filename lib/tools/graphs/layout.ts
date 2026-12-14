@@ -101,6 +101,7 @@ export function layoutDiagram({
   kind,
   width,
   startId,
+  labelSeparator = ", ",
 }: {
   nodes: DiagramNode[]
   edges: DiagramEdge[]
@@ -108,6 +109,8 @@ export function layoutDiagram({
   kind: LayoutKind
   width: number
   startId?: string
+  // Entre las etiquetas de las aristas que se unen en una.
+  labelSeparator?: string
 }): Placed {
   const known = new Set(nodes.map((node) => node.id))
   const usable = edges.filter((edge) => known.has(edge.from) && known.has(edge.to))
@@ -242,7 +245,7 @@ export function layoutDiagram({
   for (const edge of merged.values()) {
     const a = byId.get(edge.from) as PlacedNode
     const b = byId.get(edge.to) as PlacedNode
-    const label = edge.labels.length > 0 ? edge.labels.join(", ") : null
+    const label = edge.labels.length > 0 ? edge.labels.join(labelSeparator) : null
     if (edge.from === edge.to) {
       // Bucle: un lazo hacia fuera (hacia arriba, salvo en el círculo, donde sale en la dirección del radio).
       const outward = used === "circle" && nodes.length > 1 ? Math.atan2(a.y - center.y, a.x - center.x) : -Math.PI / 2
