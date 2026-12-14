@@ -338,3 +338,25 @@ export function compileOfX(text: string, empty = "Escribe una función de x."): 
   const parsed = parseExpression(text, ["x"], empty)
   return parsed.ok ? { ok: true, value: fieldFromNode(parsed.value) } : parsed
 }
+
+// El árbol con cada variable sustituida por lo que diga `replace`.
+export function replaceVariables(node: Node, replace: (name: string) => Node): Node {
+  switch (node.type) {
+    case "var": return replace(node.name)
+    case "neg": return { ...node, arg: replaceVariables(node.arg, replace) }
+    case "call": return { ...node, arg: replaceVariables(node.arg, replace) }
+    case "bin": return { ...node, left: replaceVariables(node.left, replace), right: replaceVariables(node.right, replace) }
+    default: return node
+  }
+}
+
+// En las EDOs la variable independiente se llama t: se lee como x sin tocar «tan», «sqrt» o «atan».
+export const timeToX = (text: string) => text.replace(/(?<![a-z])t(?![a-z])/gi, "x")
+
+// f(t, y): como `compileField`, pero escribiendo t.
+export function compileTimeField(text: string, empty = "Escribe f(t, y), por ejemplo t - y."): Parsed<CompiledField> {
+  const field = compileField(timeToX(text), empty)
+  if (!field.ok) return field
+  const renamed = replaceVariables(field.value.node, (name) => ({ type: "var", name: name === "x" ? "t" : name }))
+  return { ok: true, value: { ...field.value, tex: tex(renamed) } }
+}

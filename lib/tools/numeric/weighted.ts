@@ -5,6 +5,7 @@
 import { add, div, fraction, mul, neg, ONE, sub, toNumber, ZERO, type Fraction } from "../algebra/fraction.ts"
 import { solveSystem } from "../algebra/matrix.ts"
 import { multiplyPolynomials, numericRoots, squareFree, type Polynomial } from "../algebra/polynomial.ts"
+import { referenceIntegral } from "./integration.ts"
 
 export type WeightId = "legendre" | "unidad" | "chebyshev1" | "chebyshev2" | "laguerre" | "hermite"
 
@@ -22,21 +23,21 @@ type Weight = {
 }
 
 export const WEIGHTS: Record<WeightId, Weight> = {
-  legendre: { label: "w = 1 en [−1, 1] (Legendre)", tex: "w(x)=1,\\ x\\in[-1,1]", support: [-1, 1], constant: 1, constantTex: "", moment: (k) => (k % 2 ? ZERO : fraction(2, k + 1)) },
-  unidad: { label: "w = 1 en [0, 1]", tex: "w(x)=1,\\ x\\in[0,1]", support: [0, 1], constant: 1, constantTex: "", moment: (k) => fraction(1, k + 1) },
-  chebyshev1: { label: "w = 1/√(1−x²) (Chebyshev 1.ª)", tex: "w(x)=\\tfrac{1}{\\sqrt{1-x^2}},\\ x\\in(-1,1)", support: [-1, 1], constant: Math.PI, constantTex: "\\pi", moment: (k) => (k % 2 ? ZERO : centralBinomial(k / 2)) },
+  legendre: { label: "ω = 1 en [−1, 1] (Legendre)", tex: "\\omega(x)=1,\\ x\\in[-1,1]", support: [-1, 1], constant: 1, constantTex: "", moment: (k) => (k % 2 ? ZERO : fraction(2, k + 1)) },
+  unidad: { label: "ω = 1 en [0, 1]", tex: "\\omega(x)=1,\\ x\\in[0,1]", support: [0, 1], constant: 1, constantTex: "", moment: (k) => fraction(1, k + 1) },
+  chebyshev1: { label: "ω = 1/√(1−x²) (Chebyshev 1.ª)", tex: "\\omega(x)=\\tfrac{1}{\\sqrt{1-x^2}},\\ x\\in(-1,1)", support: [-1, 1], constant: Math.PI, constantTex: "\\pi", moment: (k) => (k % 2 ? ZERO : centralBinomial(k / 2)) },
   chebyshev2: {
-    label: "w = √(1−x²) (Chebyshev 2.ª)",
-    tex: "w(x)=\\sqrt{1-x^2},\\ x\\in[-1,1]",
+    label: "ω = √(1−x²) (Chebyshev 2.ª)",
+    tex: "\\omega(x)=\\sqrt{1-x^2},\\ x\\in[-1,1]",
     support: [-1, 1],
     constant: Math.PI / 2,
     constantTex: "\\tfrac{\\pi}{2}",
     moment: (k) => (k % 2 ? ZERO : div(centralBinomial(k / 2), fraction(k / 2 + 1))),
   },
-  laguerre: { label: "w = e⁻ˣ en [0, ∞) (Laguerre)", tex: "w(x)=e^{-x},\\ x\\in[0,\\infty)", support: [0, Infinity], constant: 1, constantTex: "", moment: (k) => fraction(factorial(k)) },
+  laguerre: { label: "ω = e⁻ˣ en [0, ∞) (Laguerre)", tex: "\\omega(x)=e^{-x},\\ x\\in[0,\\infty)", support: [0, Infinity], constant: 1, constantTex: "", moment: (k) => fraction(factorial(k)) },
   hermite: {
-    label: "w = e^(−x²) en ℝ (Hermite)",
-    tex: "w(x)=e^{-x^2},\\ x\\in\\mathbb R",
+    label: "ω = e^(−x²) en ℝ (Hermite)",
+    tex: "\\omega(x)=e^{-x^2},\\ x\\in\\mathbb R",
     support: [-Infinity, Infinity],
     constant: Math.sqrt(Math.PI),
     constantTex: "\\sqrt{\\pi}",
@@ -47,28 +48,25 @@ export const WEIGHTS: Record<WeightId, Weight> = {
 // L[p] = ∫ p·w, sin la constante.
 const functional = (weight: Weight, p: Polynomial) => p.reduce((sum, c, k) => add(sum, mul(c, weight.moment(k))), ZERO)
 
-// p₀ … pₙ mónicos con la recurrencia p_{k+1} = (x − αₖ)pₖ − βₖp_{k−1}.
+// p₀ … pₙ mónicos por Gram-Schmidt sobre 1, x, x², …, como en los apuntes: a xᵏ se le resta su proyección
+// sobre los anteriores. `projections[k][j]` es el coeficiente ⟨xᵏ, pⱼ⟩ / ⟨pⱼ, pⱼ⟩.
 export function orthogonalPolynomials(id: WeightId, n: number) {
   const weight = WEIGHTS[id]
   const polynomials: Polynomial[] = [[ONE]]
-  const alpha: Fraction[] = []
-  const beta: Fraction[] = []
-  let previousNorm = ONE
-  for (let k = 0; k < n; k++) {
-    const p = polynomials[k]
-    const square = multiplyPolynomials(p, p)
-    const norm = functional(weight, square)
-    const a = div(functional(weight, [ZERO, ...square]), norm)
-    const b = k === 0 ? ZERO : div(norm, previousNorm)
-    alpha.push(a)
-    beta.push(b)
-    const next: Polynomial = [ZERO, ...p]
-    p.forEach((c, i) => (next[i] = sub(next[i], mul(a, c))))
-    if (k > 0) polynomials[k - 1].forEach((c, i) => (next[i] = sub(next[i], mul(b, c))))
+  const projections: Fraction[][] = [[]]
+  for (let k = 1; k <= n; k++) {
+    const power: Polynomial = [...new Array<Fraction>(k).fill(ZERO), ONE]
+    const next = [...power]
+    projections.push(
+      polynomials.map((p) => {
+        const coefficient = div(functional(weight, multiplyPolynomials(power, p)), functional(weight, multiplyPolynomials(p, p)))
+        p.forEach((c, i) => (next[i] = sub(next[i], mul(coefficient, c))))
+        return coefficient
+      })
+    )
     polynomials.push(next)
-    previousNorm = norm
   }
-  return { polynomials, alpha, beta }
+  return { polynomials, projections }
 }
 
 export type WeightedRule = {
@@ -130,6 +128,21 @@ export function weightedRule(id: WeightId, n: number, prescribed: Fraction[]): {
   }
   return { ok: true, value: { free, fixed, nodes, degree } }
 }
+
+export const applyRule = (rule: WeightedRule, f: (x: number) => number) => rule.nodes.reduce((sum, node) => sum + node.weight * f(node.x), 0)
+
+// ∫ f·ω con otra cuadratura, para comparar. En los pesos de Chebyshev el cambio x = cos θ quita la singularidad.
+export function weightedIntegral(id: WeightId, f: (x: number) => number): number {
+  if (id === "chebyshev1") return referenceIntegral((t) => f(Math.cos(t)), 0, Math.PI)
+  if (id === "chebyshev2") return referenceIntegral((t) => f(Math.cos(t)) * Math.sin(t) ** 2, 0, Math.PI)
+  if (id === "laguerre") return referenceIntegral((x) => f(x) * Math.exp(-x), 0, 60, 12000)
+  if (id === "hermite") return referenceIntegral((x) => f(x) * Math.exp(-x * x), -10, 10, 8000)
+  return referenceIntegral(f, ...WEIGHTS[id].support)
+}
+
+// Los apuntes exigen que los nodos prefijados no estén en el interior de (α, β): así ∏(x − tⱼ) no cambia de
+// signo y el teorema asegura que la fórmula existe.
+export const hasInteriorNode = (id: WeightId, prescribed: Fraction[]) => prescribed.some((node) => toNumber(node) > WEIGHTS[id].support[0] && toNumber(node) < WEIGHTS[id].support[1])
 
 export const isPositiveRule = (rule: WeightedRule) => rule.nodes.every((node) => node.weight > 0)
 export const nodesInSupport = (id: WeightId, rule: WeightedRule) => rule.nodes.every((node) => node.x >= WEIGHTS[id].support[0] - 1e-9 && node.x <= WEIGHTS[id].support[1] + 1e-9)
