@@ -97,7 +97,7 @@ function DiagramSvg({
             <path d="M0 1 L10 5 L0 9 z" className="fill-foreground/80" />
           </marker>
           <marker id={arrowOn} viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-            <path d="M0 1 L10 5 L0 9 z" className="fill-primary" />
+            <path d="M0 1 L10 5 L0 9 z" className="fill-sky-600 dark:fill-sky-400" />
           </marker>
         </defs>
         {placed.startArrow && <line {...placed.startArrow} strokeWidth="1.5" className="stroke-foreground/80" markerEnd={`url(#${arrow})`} />}
@@ -107,7 +107,7 @@ function DiagramSvg({
             d={edge.d}
             fill="none"
             strokeWidth={edge.highlighted ? 2.5 : 1.5}
-            className={edge.highlighted ? "stroke-primary" : "stroke-foreground/70"}
+            className={edge.highlighted ? "stroke-sky-600 dark:stroke-sky-400" : "stroke-foreground/70"}
             markerEnd={directed ? `url(#${edge.highlighted ? arrowOn : arrow})` : undefined}
           />
         ))}
@@ -123,7 +123,7 @@ function DiagramSvg({
                 strokeWidth="4"
                 strokeLinejoin="round"
                 paintOrder="stroke"
-                className={cn("stroke-card", edge.highlighted ? "fill-primary font-medium" : "fill-foreground")}
+                className={cn("stroke-card", edge.highlighted ? "fill-sky-700 font-medium dark:fill-sky-300" : "fill-foreground")}
               >
                 {edge.label}
               </text>
@@ -136,7 +136,7 @@ function DiagramSvg({
               cy={node.y}
               r={node.r}
               strokeWidth={node.highlighted ? 2.5 : 1.5}
-              className={cn(node.color != null ? FILLS[node.color % FILLS.length] : node.highlighted ? "fill-primary/15" : "fill-card", node.highlighted ? "stroke-primary" : "stroke-foreground")}
+              className={cn(node.color != null ? FILLS[node.color % FILLS.length] : node.highlighted ? "fill-sky-50 dark:fill-sky-950" : "fill-card", node.highlighted ? "stroke-sky-600 dark:stroke-sky-400" : "stroke-foreground")}
             />
             {node.final && <circle cx={node.x} cy={node.y} r={node.r - 4} fill="none" strokeWidth="1.5" className="stroke-foreground" />}
             <text x={node.x} y={node.y + 4} textAnchor="middle" fontSize="12" className="fill-foreground font-medium">
