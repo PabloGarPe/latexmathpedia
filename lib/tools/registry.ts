@@ -1,5 +1,6 @@
 import { approximationContent } from "./content/approximation.ts"
 import { automataContent } from "./content/automata.ts"
+import { avlContent } from "./content/avl.ts"
 import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
@@ -15,6 +16,8 @@ import { fisherContent } from "./content/fisher.ts"
 import { geometricContent } from "./content/geometric.ts"
 import { goodnessOfFitContent } from "./content/goodness-of-fit.ts"
 import { graphicalLpContent } from "./content/graphical-lp.ts"
+import { hashContent } from "./content/hash.ts"
+import { heapContent } from "./content/heap.ts"
 import { hypergeometricContent } from "./content/hypergeometric.ts"
 import { ieee754Content } from "./content/ieee754.ts"
 import { independenceContent } from "./content/independence.ts"
@@ -37,6 +40,7 @@ import { planarFieldContent } from "./content/planar-field.ts"
 import { poissonContent } from "./content/poisson.ts"
 import { proportionIntervalContent } from "./content/proportion-interval.ts"
 import { proportionTestContent } from "./content/proportion-test.ts"
+import { redBlackContent } from "./content/redblack.ts"
 import { regressionContent } from "./content/regression.ts"
 import { rootsContent } from "./content/roots.ts"
 import { sampleSizeContent } from "./content/sample-size.ts"
@@ -86,6 +90,10 @@ export const TOOL_SLUGS = [
   "metodo-simplex",
   "problema-dual",
   "metodo-grafico-programacion-lineal",
+  "arbol-avl",
+  "arbol-rojinegro",
+  "monticulo-binario",
+  "tablas-hash",
   "raices-de-ecuaciones",
   "determinante-inversa-rango",
   "sistemas-de-ecuaciones",
@@ -113,7 +121,7 @@ export const TOOL_SLUGS = [
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "arquitectura" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
@@ -121,6 +129,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   "analisis-numerico": "Métodos numéricos",
   "ecuaciones-diferenciales": "Ecuaciones diferenciales",
   optimizacion: "Optimización",
+  algoritmia: "Algoritmos y estructuras de datos",
   arquitectura: "Arquitectura y redes",
   informatica: "Autómatas y computación",
   utilidades: "Utilidades",
@@ -166,6 +175,8 @@ const NETWORK_SUBJECTS = [20]
 const CACHE_SUBJECTS = [4, 20]
 // Programación Matemática y Modelos de Optimización de Redes.
 const OPTIMIZATION_SUBJECTS = [9, 8]
+// Estructura de Datos y Algoritmia.
+const STRUCTURE_SUBJECTS = [19, 5]
 // Autómatas y Matemáticas Discretas, y Computabilidad.
 const AUTOMATA_SUBJECTS = [24, 17]
 
@@ -493,6 +504,54 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["método gráfico", "programación lineal", "región factible", "vértices", "recta de nivel", "óptimo", "dos variables", "restricciones"],
     updated: "2026-12-14",
     sections: graphicalLpContent,
+  },
+  {
+    slug: "arbol-avl",
+    title: "Visualizador de árboles AVL: inserción, borrado y rotaciones",
+    description:
+      "Inserta y borra claves en un árbol AVL y mira cada rotación (LL, RR, LR, RL) con los factores de equilibrio, paso a paso y con la altura tras cada operación.",
+    summary: "Árbol AVL paso a paso, con factores de equilibrio y el nombre de cada rotación.",
+    category: "algoritmia",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["avl", "árbol avl", "árbol equilibrado", "rotaciones", "factor de equilibrio", "árbol binario de búsqueda", "estructura de datos"],
+    updated: "2026-12-14",
+    sections: avlContent,
+  },
+  {
+    slug: "arbol-rojinegro",
+    title: "Visualizador de árboles rojinegros: inserción con recoloreos y rotaciones",
+    description:
+      "Inserta claves en un árbol rojinegro y sigue cada recoloreo y rotación: tío rojo o negro, casos en línea y en triángulo, altura negra y árbol tras cada paso.",
+    summary: "Inserción en un árbol rojinegro paso a paso, con recoloreos, rotaciones y altura negra.",
+    category: "algoritmia",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["rojinegro", "árbol rojo negro", "red black", "recoloreo", "rotaciones", "altura negra", "árbol binario de búsqueda", "estructura de datos"],
+    updated: "2026-12-14",
+    sections: redBlackContent,
+  },
+  {
+    slug: "monticulo-binario",
+    title: "Visualizador de montículos binarios (min-heap y max-heap)",
+    description:
+      "Inserta, extrae y construye con heapify un montículo binario de mínimos o máximos, con el árbol y el array a la vez, y las comparaciones e intercambios.",
+    summary: "Montículo binario con inserción, extracción y heapify, como árbol y como array.",
+    category: "algoritmia",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["montículo", "heap", "min-heap", "max-heap", "cola de prioridad", "heapify", "heapsort", "sift-down", "estructura de datos"],
+    updated: "2026-12-14",
+    sections: heapContent,
+  },
+  {
+    slug: "tablas-hash",
+    title: "Visualizador de tablas hash: colisiones, factor de carga y redispersión",
+    description:
+      "Inserta, busca y borra claves en una tabla hash con encadenamiento o exploración lineal, cuadrática o doble, y mira el factor de carga y la redispersión.",
+    summary: "Tabla hash con encadenamiento y exploración lineal, cuadrática o doble, con factor de carga y redispersión.",
+    category: "algoritmia",
+    subjectIds: [19],
+    keywords: ["hash", "tabla hash", "dispersión", "hashing", "colisiones", "encadenamiento", "exploración lineal", "exploración cuadrática", "doble hashing", "factor de carga", "redispersión", "rehashing"],
+    updated: "2026-12-14",
+    sections: hashContent,
   },
   {
     slug: "raices-de-ecuaciones",
