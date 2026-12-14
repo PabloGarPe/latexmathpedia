@@ -1,3 +1,6 @@
+import { weightedContent } from "./content/weighted.ts"
+import { stabilityContent } from "./content/stability.ts"
+import { quadratureMethodContent } from "./content/quadrature-method.ts"
 import { differentiationContent } from "./content/differentiation.ts"
 import { roundingContent } from "./content/rounding.ts"
 import { iterativeContent } from "./content/iterative.ts"
@@ -148,6 +151,9 @@ export const TOOL_SLUGS = [
   "interpolacion-polinomica",
   "integracion-numerica",
   "ecuaciones-diferenciales-numericas",
+  "formulas-interpolatorias-con-peso",
+  "estabilidad-de-cuadraturas",
+  "de-cuadratura-a-metodo-numerico",
   "derivacion-numerica",
   "errores-de-redondeo",
   "jacobi-gauss-seidel-sor",
@@ -232,6 +238,8 @@ const STATISTICS_SUBJECTS = [22, 7]
 const NUMERICAL_SUBJECTS = [21]
 // Las cuadraturas: Métodos Numéricos y Resolución Numérica de EDOs (Tema 1).
 const QUADRATURE_SUBJECTS = [21, 26]
+// Resolución Numérica de EDOs.
+const RNEDO_SUBJECTS = [26]
 // Álgebra 1 y Análisis Numérico Matricial.
 const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
@@ -956,6 +964,42 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["cuadratura gaussiana", "gauss legendre", "radau", "lobatto", "polinomios de legendre", "nodos y pesos"],
     updated: "2026-12-14",
     sections: gaussContent,
+  },
+  {
+    slug: "formulas-interpolatorias-con-peso",
+    title: "Cuadratura con función peso y nodos prefijados",
+    description:
+      "Polinomios ortogonales mónicos exactos y fórmulas de cuadratura con función peso y nodos prefijados: nodos, pesos y grado de precisión.",
+    summary: "Función peso, polinomios ortogonales y fórmulas con nodos fijos.",
+    category: "analisis-numerico",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["función peso", "polinomios ortogonales", "mónico", "nodos prefijados", "fórmula interpolatoria", "chebyshev", "laguerre", "hermite", "producto escalar"],
+    updated: "2026-12-14",
+    sections: weightedContent,
+  },
+  {
+    slug: "estabilidad-de-cuadraturas",
+    title: "Estabilidad de las fórmulas de cuadratura",
+    description:
+      "Compara la constante de estabilidad de Newton-Cotes, Gauss y Lobatto y comprueba con ruido en los datos cuánto error se propaga al resultado.",
+    summary: "Σ|wᵢ| según el número de nodos y un experimento con ruido.",
+    category: "analisis-numerico",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["estabilidad", "constante de estabilidad", "error propagado", "pesos negativos", "newton cotes"],
+    updated: "2026-12-14",
+    sections: stabilityContent,
+  },
+  {
+    slug: "de-cuadratura-a-metodo-numerico",
+    title: "De una cuadratura a un método numérico",
+    description:
+      "Ve cómo el rectángulo, el punto medio y el trapecio dan Euler explícito, implícito y otros métodos: el área de un paso y su valor, con dibujo.",
+    summary: "Cada regla de cuadratura y el método para EDOs que sale de ella.",
+    category: "ecuaciones-diferenciales",
+    subjectIds: RNEDO_SUBJECTS,
+    keywords: ["euler explícito", "euler implícito", "trapecio", "punto medio", "formulación integral", "método numérico", "edo"],
+    updated: "2026-12-14",
+    sections: quadratureMethodContent,
   },
   {
     slug: "clasificacion-campos-lineales-plano",
