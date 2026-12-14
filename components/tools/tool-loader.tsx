@@ -42,6 +42,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "arbol-rojinegro": dynamic(() => import("@/components/tools/tools/redblack-tool").then((m) => m.RedBlackTool), { loading }),
   "monticulo-binario": dynamic(() => import("@/components/tools/tools/heap-tool").then((m) => m.HeapTool), { loading }),
   "tablas-hash": dynamic(() => import("@/components/tools/tools/hash-tool").then((m) => m.HashTool), { loading }),
+  "algoritmos-de-ordenacion": dynamic(() => import("@/components/tools/tools/sorting-tool").then((m) => m.SortingTool), { loading }),
+  "busqueda-lineal-y-binaria": dynamic(() => import("@/components/tools/tools/search-tool").then((m) => m.SearchTool), { loading }),
   "raices-de-ecuaciones": dynamic(() => import("@/components/tools/tools/roots-tool").then((m) => m.RootsTool), { loading }),
   "determinante-inversa-rango": dynamic(() => import("@/components/tools/tools/matrix-tool").then((m) => m.MatrixTool), { loading }),
   "sistemas-de-ecuaciones": dynamic(() => import("@/components/tools/tools/linear-system-tool").then((m) => m.LinearSystemTool), { loading }),

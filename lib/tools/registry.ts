@@ -44,7 +44,9 @@ import { redBlackContent } from "./content/redblack.ts"
 import { regressionContent } from "./content/regression.ts"
 import { rootsContent } from "./content/roots.ts"
 import { sampleSizeContent } from "./content/sample-size.ts"
+import { searchContent } from "./content/search.ts"
 import { signedIntegerContent } from "./content/signed-integer.ts"
+import { sortingContent } from "./content/sorting.ts"
 import { simplexContent } from "./content/simplex.ts"
 import { studentContent } from "./content/student.ts"
 import { subnetContent } from "./content/subnet.ts"
@@ -94,6 +96,8 @@ export const TOOL_SLUGS = [
   "arbol-rojinegro",
   "monticulo-binario",
   "tablas-hash",
+  "algoritmos-de-ordenacion",
+  "busqueda-lineal-y-binaria",
   "raices-de-ecuaciones",
   "determinante-inversa-rango",
   "sistemas-de-ecuaciones",
@@ -177,6 +181,8 @@ const CACHE_SUBJECTS = [4, 20]
 const OPTIMIZATION_SUBJECTS = [9, 8]
 // Estructura de Datos y Algoritmia.
 const STRUCTURE_SUBJECTS = [19, 5]
+// Algoritmia y Metodología de la Programación.
+const ALGORITHM_SUBJECTS = [5, 25]
 // Autómatas y Matemáticas Discretas, y Computabilidad.
 const AUTOMATA_SUBJECTS = [24, 17]
 
@@ -552,6 +558,30 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["hash", "tabla hash", "dispersión", "hashing", "colisiones", "encadenamiento", "exploración lineal", "exploración cuadrática", "doble hashing", "factor de carga", "redispersión", "rehashing"],
     updated: "2026-12-14",
     sections: hashContent,
+  },
+  {
+    slug: "algoritmos-de-ordenacion",
+    title: "Simulador de algoritmos de ordenación: burbuja, selección, inserción, mergesort, quicksort y heapsort",
+    description:
+      "Mira cómo se ordena un array con burbuja, selección, inserción, mergesort, quicksort y heapsort, paso a paso, contando comparaciones e intercambios.",
+    summary: "Seis algoritmos de ordenación animados, con comparaciones, intercambios y su coste comparado.",
+    category: "algoritmia",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["ordenación", "ordenar", "burbuja", "bubble sort", "selección", "inserción", "mergesort", "quicksort", "heapsort", "complejidad", "algoritmos de ordenación", "comparaciones"],
+    updated: "2026-12-14",
+    sections: sortingContent,
+  },
+  {
+    slug: "busqueda-lineal-y-binaria",
+    title: "Simulador de búsqueda lineal y binaria",
+    description:
+      "Busca un valor en un array con la búsqueda lineal o la binaria y mira cada comparación, el tramo descartado y cuántas comparaciones hacen falta.",
+    summary: "Búsqueda lineal y binaria paso a paso, con el tramo descartado y las comparaciones.",
+    category: "algoritmia",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["búsqueda binaria", "búsqueda lineal", "búsqueda secuencial", "dicotómica", "binary search", "logaritmo", "comparaciones", "array ordenado"],
+    updated: "2026-12-14",
+    sections: searchContent,
   },
   {
     slug: "raices-de-ecuaciones",
