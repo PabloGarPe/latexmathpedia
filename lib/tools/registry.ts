@@ -41,6 +41,7 @@ import { poissonContent } from "./content/poisson.ts"
 import { proportionIntervalContent } from "./content/proportion-interval.ts"
 import { proportionTestContent } from "./content/proportion-test.ts"
 import { redBlackContent } from "./content/redblack.ts"
+import { recurrenceContent } from "./content/recurrence.ts"
 import { regressionContent } from "./content/regression.ts"
 import { rootsContent } from "./content/roots.ts"
 import { sampleSizeContent } from "./content/sample-size.ts"
@@ -98,6 +99,7 @@ export const TOOL_SLUGS = [
   "tablas-hash",
   "algoritmos-de-ordenacion",
   "busqueda-lineal-y-binaria",
+  "recurrencias-teorema-maestro",
   "raices-de-ecuaciones",
   "determinante-inversa-rango",
   "sistemas-de-ecuaciones",
@@ -582,6 +584,18 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["búsqueda binaria", "búsqueda lineal", "búsqueda secuencial", "dicotómica", "binary search", "logaritmo", "comparaciones", "array ordenado"],
     updated: "2026-12-14",
     sections: searchContent,
+  },
+  {
+    slug: "recurrencias-teorema-maestro",
+    title: "Recurrencias y teorema maestro con árbol de recursión",
+    description:
+      "Resuelve T(n) = aT(n/b) + f(n) con el teorema maestro, dibuja el árbol de recursión con el coste por nivel y compara los órdenes de crecimiento.",
+    summary: "Teorema maestro, árbol de recursión con el coste por nivel y gráfico de órdenes de crecimiento.",
+    category: "algoritmia",
+    subjectIds: [5],
+    keywords: ["teorema maestro", "recurrencia", "divide y vencerás", "árbol de recursión", "complejidad", "órdenes de crecimiento", "notación theta", "mergesort", "karatsuba", "strassen", "n log n"],
+    updated: "2026-12-14",
+    sections: recurrenceContent,
   },
   {
     slug: "raices-de-ecuaciones",
