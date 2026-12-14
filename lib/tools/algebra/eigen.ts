@@ -52,7 +52,7 @@ export function complexTex({ re, im }: Complex): string {
 }
 
 // √value = coef·√radicand, sacando cuadrados del radical.
-function simplifyRoot(value: Fraction): { coefficient: Fraction; radicand: bigint } {
+export function simplifyRoot(value: Fraction): { coefficient: Fraction; radicand: bigint } {
   let radicand = value.n * value.d
   if (radicand < BigInt(0)) radicand = -radicand
   let outside = BigInt(1)

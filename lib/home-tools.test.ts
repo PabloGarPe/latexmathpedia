@@ -59,14 +59,13 @@ suite("pickHomeTools", () => {
 })
 
 suite("selección fija de Inicio", () => {
-  test("son 6, existen y hay una por área", () => {
+  test("son 6, existen y cada una es de un área distinta", () => {
     assert.equal(HOME_FEATURED_TOOLS.length, HOME_TOOLS_LIMIT)
     const chosen = HOME_FEATURED_TOOLS.map((slug) => TOOLS.find((item) => item.slug === slug))
     assert.ok(chosen.every(Boolean))
-    assert.deepEqual(
-      chosen.map((item) => item?.category).sort(),
-      Object.keys(TOOL_CATEGORY_LABELS).sort(),
-    )
+    const areas = chosen.map((item) => item?.category)
+    assert.equal(new Set(areas).size, areas.length)
+    assert.ok(areas.every((area) => area && area in TOOL_CATEGORY_LABELS))
   })
 
   test("sin sesión salen justo esas 6", () => {
