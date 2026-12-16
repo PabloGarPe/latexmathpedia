@@ -34,7 +34,7 @@
     "@stdlib/stats-base-dists-t-cdf": "^0.2.3",
     "@stdlib/stats-base-dists-t-pdf": "^0.3.1",
     "@stdlib/stats-base-dists-t-quantile": "^0.2.3",
-    "@tanstack/react-query": "^5.105.1",
+    "@tanstack/react-query": "^5.108.7",
     "@types/katex": "^0.16.8",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
