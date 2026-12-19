@@ -28,6 +28,7 @@ import {
   unlikeComment,
   type AdminQueueStatus,
   type CommentDto,
+  type CommentSort,
   type CommentPageDto,
   type CreateCommentDto,
   type ModerationCategory,
@@ -68,12 +69,15 @@ export function useCommentConfig() {
   });
 }
 
-// Raíces del PDF (más recientes primero). `data.pages[0].total` es el nº de raíces (no cuenta
-// respuestas). Siguiente página con `fetchNextPage` mientras `hasNextPage`.
-export function useRootComments(pdfId: number, enabled = true) {
+// Raíces del PDF en el orden pedido (más recientes por defecto). `data.pages[0].total` es el nº de raíces (no
+// cuenta respuestas) y es el mismo en los dos órdenes. Cada orden tiene su propia consulta, para no mezclar
+// páginas; mientras llega la del orden nuevo se sigue viendo la lista anterior (`isPlaceholderData`).
+// Siguiente página con `fetchNextPage` mientras `hasNextPage`.
+export function useRootComments(pdfId: number, sort: CommentSort = "recent", enabled = true) {
   return useInfiniteQuery({
-    queryKey: queryKeys.comments.roots(pdfId),
-    queryFn: ({ pageParam }) => getRootComments(pdfId, pageParam, COMMENTS_PAGE_SIZE),
+    queryKey: queryKeys.comments.rootsSorted(pdfId, sort),
+    queryFn: ({ pageParam }) => getRootComments(pdfId, pageParam, COMMENTS_PAGE_SIZE, sort),
+    placeholderData: keepPreviousData,
     initialPageParam: 0,
     getNextPageParam: (last) => (last.hasNext ? (last.page ?? 0) + 1 : undefined),
     enabled: enabled && Number.isFinite(pdfId),
@@ -279,6 +283,13 @@ export function useToggleCommentLike() {
       if (typeof data.likeCount === "number") {
         patchCachedComments(queryClient, commentId, (c) => ({ ...c, likeCount: data.likeCount }));
       }
+      // Un me gusta cambia el orden «Más útiles» (#507). El orden que se está viendo ya está parcheado y no se
+      // reordena bajo los pies del usuario; el otro se marca como obsoleto y se relee al volver a él.
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.comments.pdfs(),
+        predicate: (query) => query.queryKey[3] === "roots",
+        refetchType: "inactive",
+      });
       if (typeof data.liked === "boolean") setCachedLiked(queryClient, email, commentId, data.liked);
     },
   });

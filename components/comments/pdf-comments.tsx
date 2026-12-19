@@ -1,12 +1,15 @@
 "use client"
 
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Loader2, MessageSquare, RefreshCw } from "lucide-react"
+import { Segmented } from "@/components/quizzes/segmented"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { CommentDto } from "@/lib/api/comments"
 import { useCommentContext, useCommentLikes, useRootComments } from "@/hooks/api/use-comments"
+import { COMMENT_SORT_OPTIONS, defaultCommentSort, showCommentSort, type CommentSortChoice } from "@/lib/comment-sort"
+import { cn } from "@/lib/utils"
 import { flattenPages } from "@/lib/comments"
 import { CommentComposer } from "./comment-composer"
 import { CommentThread } from "./comment-thread"
@@ -37,9 +40,9 @@ function CommentsSkeleton() {
   )
 }
 
-/** Nº de comentarios raíz publicados (las respuestas no cuentan). Comparte caché con la lista. */
+/** Nº de comentarios raíz publicados (las respuestas no cuentan). Es el mismo con cualquier orden: se lee de «Recientes». */
 export function useCommentTotal(pdfId: number) {
-  const { data } = useRootComments(pdfId)
+  const { data } = useRootComments(pdfId, "recent")
   return data?.pages[0]?.total
 }
 
@@ -50,7 +53,12 @@ export function PdfComments({ pdfId, composerSignal = 0 }: { pdfId: number; comp
   const searchParams = useSearchParams()
   const commentId = parseCommentParam(searchParams.get("comment"))
 
-  const roots = useRootComments(pdfId)
+  // Orden (#507): «Más útiles» por defecto con 5 comentarios o más; lo que elija el usuario manda. No va en la URL
+  // y `?comment=ID` no lo toca (el comentario enlazado sale aparte, arriba).
+  const total = useCommentTotal(pdfId)
+  const [choice, setChoice] = useState<CommentSortChoice | null>(null)
+  const sort = choice ?? defaultCommentSort(total)
+  const roots = useRootComments(pdfId, sort)
   const { data: context } = useCommentContext(commentId)
 
   const rootComments = useMemo(() => {
@@ -98,7 +106,14 @@ export function PdfComments({ pdfId, composerSignal = 0 }: { pdfId: number; comp
           </div>
         ) : (
           <>
-            <ul className="space-y-5">
+            {showCommentSort(total) && (
+              <div className="flex items-center justify-end gap-2">
+                <span className="text-xs text-muted-foreground">Ordenar por</span>
+                <Segmented label="Ordenar comentarios" value={sort} onChange={setChoice} options={COMMENT_SORT_OPTIONS} />
+              </div>
+            )}
+            {/* Al cambiar de orden se sigue viendo la lista anterior, atenuada, hasta que llega la nueva. */}
+            <ul className={cn("space-y-5 transition-opacity", roots.isPlaceholderData && "opacity-60")} aria-busy={roots.isPlaceholderData}>
               {rootComments.map((comment) => (
                 <li key={comment.id}>
                   <CommentThread root={comment} pdfId={pdfId} rootLiked={likedIds?.has(comment.id as number) ?? false} />
@@ -112,7 +127,7 @@ export function PdfComments({ pdfId, composerSignal = 0 }: { pdfId: number; comp
                   variant="outline"
                   size="sm"
                   className="cursor-pointer"
-                  disabled={roots.isFetchingNextPage}
+                  disabled={roots.isFetchingNextPage || roots.isPlaceholderData}
                   onClick={() => void roots.fetchNextPage()}
                 >
                   {roots.isFetchingNextPage && <Loader2 className="h-4 w-4 animate-spin" />}

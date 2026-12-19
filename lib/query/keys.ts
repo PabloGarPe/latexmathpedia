@@ -137,8 +137,10 @@ export const queryKeys = {
     all: () => ["comments"] as const,
     pdfs: () => ["comments", "pdf"] as const,
     pdf: (pdfId: number) => ["comments", "pdf", pdfId] as const,
-    // Raíces paginadas (infinita).
+    // Raíces paginadas (infinita), una consulta por orden (#507: «recent» y «top» no mezclan páginas). `roots`
+    // es el prefijo de las dos: sirve para invalidarlas juntas.
     roots: (pdfId: number) => ["comments", "pdf", pdfId, "roots"] as const,
+    rootsSorted: (pdfId: number, sort: "recent" | "top") => ["comments", "pdf", pdfId, "roots", sort] as const,
     // Respuestas de una raíz (infinita). Prefijo: replies(pdfId) cubre todas las del PDF.
     replies: (pdfId: number) => ["comments", "pdf", pdfId, "replies"] as const,
     repliesOf: (pdfId: number, rootId: number) => ["comments", "pdf", pdfId, "replies", rootId] as const,
