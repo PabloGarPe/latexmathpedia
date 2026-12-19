@@ -74,6 +74,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "calculadora-de-subredes": dynamic(() => import("@/components/tools/tools/subnet-tool").then((m) => m.SubnetTool), { loading }),
   "simulador-de-cache": dynamic(() => import("@/components/tools/tools/cache-tool").then((m) => m.CacheTool), { loading }),
   "planificacion-de-procesos": dynamic(() => import("@/components/tools/tools/scheduling-tool").then((m) => m.SchedulingTool), { loading }),
+  "reemplazo-de-paginas": dynamic(() => import("@/components/tools/tools/page-replacement-tool").then((m) => m.PageReplacementTool), { loading }),
+  "traduccion-de-direcciones-paginacion": dynamic(() => import("@/components/tools/tools/address-translation-tool").then((m) => m.AddressTranslationTool), { loading }),
   "simulador-automatas-finitos": dynamic(() => import("@/components/tools/tools/automata-tool").then((m) => m.AutomataTool), { loading }),
   "minimizacion-afd": dynamic(() => import("@/components/tools/tools/minimization-tool").then((m) => m.MinimizationTool), { loading }),
   "expresion-regular-a-automata": dynamic(() => import("@/components/tools/tools/regex-to-automaton-tool").then((m) => m.RegexToAutomatonTool), { loading }),

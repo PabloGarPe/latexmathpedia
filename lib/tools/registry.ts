@@ -39,6 +39,8 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { addressTranslationContent } from "./content/address-translation.ts"
+import { pageReplacementContent } from "./content/page-replacement.ts"
 import { schedulingContent } from "./content/scheduling.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
 import { decompositionContent } from "./content/decomposition.ts"
@@ -191,6 +193,8 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "traduccion-de-direcciones-paginacion",
+  "reemplazo-de-paginas",
   "planificacion-de-procesos",
   "simulador-automatas-finitos",
   "minimizacion-afd",
@@ -283,6 +287,7 @@ export const TOOL_GROUPS = [
   { id: "arquitectura:rep", category: "arquitectura", label: "Representación de datos" },
   { id: "arquitectura:cir", category: "arquitectura", label: "Circuitos, memoria y redes" },
   { id: "sistemas:cpu", category: "sistemas", label: "Procesos e interbloqueo" },
+  { id: "sistemas:mem", category: "sistemas", label: "Memoria" },
   { id: "informatica:aut", category: "informatica", label: "Autómatas y gramáticas" },
   { id: "informatica:gra", category: "informatica", label: "Grafos y árboles" },
   { id: "informatica:log", category: "informatica", label: "Lógica" },
@@ -1357,6 +1362,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["planificación", "planificador", "cpu", "gantt", "fcfs", "sjf", "srtf", "round robin", "quantum", "prioridades", "sistemas operativos", "tiempo de espera", "retorno"],
     updated: "2026-12-19",
     sections: schedulingContent,
+  },
+  {
+    slug: "reemplazo-de-paginas",
+    title: "Reemplazo de páginas: FIFO, LRU, óptimo y reloj",
+    description:
+      "Simula el reemplazo de páginas con FIFO, LRU, óptimo o reloj: contenido de los marcos, fallos de página, anomalía de Belady y comparación de algoritmos.",
+    summary: "Fallos de página con FIFO, LRU, óptimo y reloj, y el contenido de cada marco.",
+    category: "sistemas",
+    group: "sistemas:mem",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["reemplazo de páginas", "memoria virtual", "fallos de página", "fifo", "lru", "óptimo", "reloj", "segunda oportunidad", "belady", "marcos", "paginación"],
+    updated: "2026-12-19",
+    sections: pageReplacementContent,
+  },
+  {
+    slug: "traduccion-de-direcciones-paginacion",
+    title: "Traducción de direcciones con paginación",
+    description:
+      "Traduce direcciones lógicas a físicas con una tabla de páginas: número de página, desplazamiento, marco, dirección física y fallos de página.",
+    summary: "Página, desplazamiento, marco y dirección física, con fallos de página.",
+    category: "sistemas",
+    group: "sistemas:mem",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["paginación", "traducción de direcciones", "tabla de páginas", "dirección lógica", "dirección física", "desplazamiento", "marco", "memoria virtual"],
+    updated: "2026-12-19",
+    sections: addressTranslationContent,
   },
   {
     slug: "simulador-automatas-finitos",
