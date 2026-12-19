@@ -39,6 +39,17 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { sqlPlaygroundContent } from "./content/sql-playground.ts"
+import { relationalAlgebraContent } from "./content/relational-algebra.ts"
+import { transactionsContent } from "./content/transactions.ts"
+import { normalizationContent } from "./content/normalization.ts"
+import { filesystemContent } from "./content/filesystem.ts"
+import { diskSchedulingContent } from "./content/disk-scheduling.ts"
+import { contiguousContent } from "./content/contiguous.ts"
+import { bankerContent } from "./content/banker.ts"
+import { addressTranslationContent } from "./content/address-translation.ts"
+import { pageReplacementContent } from "./content/page-replacement.ts"
+import { schedulingContent } from "./content/scheduling.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
 import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
@@ -190,6 +201,17 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "zona-de-pruebas-sql",
+  "algebra-relacional",
+  "serializabilidad-de-transacciones",
+  "normalizacion-dependencias-funcionales",
+  "sistemas-de-ficheros-inodos",
+  "planificacion-de-disco",
+  "asignacion-contigua-de-memoria",
+  "algoritmo-del-banquero",
+  "traduccion-de-direcciones-paginacion",
+  "reemplazo-de-paginas",
+  "planificacion-de-procesos",
   "simulador-automatas-finitos",
   "minimizacion-afd",
   "expresion-regular-a-automata",
@@ -223,7 +245,7 @@ export const TOOL_SLUGS = [
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "sistemas" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
@@ -233,6 +255,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   optimizacion: "Optimización",
   algoritmia: "Algoritmos y estructuras de datos",
   arquitectura: "Arquitectura y redes",
+  sistemas: "Sistemas operativos y bases de datos",
   informatica: "Autómatas y matemática discreta",
   utilidades: "Utilidades",
 }
@@ -246,6 +269,7 @@ export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   optimizacion: "Programación lineal con el símplex y algoritmos de grafos y flujos, paso a paso.",
   algoritmia: "Árboles, montículos, tablas hash y ordenación, operación a operación.",
   arquitectura: "Bases, enteros con signo, coma flotante, Karnaugh, caché y subredes.",
+  sistemas: "Planificación, memoria, disco y ficheros, SQL, álgebra relacional, normalización y transacciones.",
   informatica: "Autómatas, gramáticas, grafos, lógica y aritmética modular.",
   utilidades: "Para escribir fórmulas en LaTeX y copiarlas donde quieras.",
 }
@@ -278,6 +302,10 @@ export const TOOL_GROUPS = [
   { id: "algoritmia:alg", category: "algoritmia", label: "Algoritmos y coste" },
   { id: "arquitectura:rep", category: "arquitectura", label: "Representación de datos" },
   { id: "arquitectura:cir", category: "arquitectura", label: "Circuitos, memoria y redes" },
+  { id: "sistemas:cpu", category: "sistemas", label: "Procesos e interbloqueo" },
+  { id: "sistemas:mem", category: "sistemas", label: "Memoria" },
+  { id: "sistemas:dis", category: "sistemas", label: "Disco y ficheros" },
+  { id: "sistemas:bd", category: "sistemas", label: "Bases de datos y transacciones" },
   { id: "informatica:aut", category: "informatica", label: "Autómatas y gramáticas" },
   { id: "informatica:gra", category: "informatica", label: "Grafos y árboles" },
   { id: "informatica:log", category: "informatica", label: "Lógica" },
@@ -327,6 +355,10 @@ const RING_THEORY_SUBJECTS = [27]
 const ODE_SUBJECTS = [26, 2]
 // Ecuaciones Diferenciales I.
 const DIFFERENTIAL_EQUATIONS_SUBJECTS = [2]
+// Sistemas Operativos (11), Bases de Datos (16) y Repositorios de la Información (33).
+const OPERATING_SYSTEMS_SUBJECTS = [11]
+const DATABASE_SUBJECTS = [16]
+const INFORMATION_REPOSITORIES_SUBJECTS = [33]
 // Fundamentos de Computadores y Redes (20), Tecnología Electrónica (12) y Arquitectura (4).
 const BINARY_SUBJECTS = [20, 12]
 const INTEGER_SUBJECTS = [20, 4]
@@ -1335,6 +1367,149 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["caché", "memoria", "etiqueta", "índice", "asociativa", "correspondencia directa", "lru", "fifo"],
     updated: "2026-12-13",
     sections: cacheContent,
+  },
+  {
+    slug: "planificacion-de-procesos",
+    title: "Planificación de procesos: FCFS, SJF, SRTF, prioridades y Round Robin",
+    description:
+      "Planifica procesos con FCFS, SJF, SRTF, prioridades o Round Robin: diagrama de Gantt, tiempos de espera, retorno y respuesta, y sus medias.",
+    summary: "Diagrama de Gantt y tiempos medios de FCFS, SJF, SRTF, prioridades y Round Robin.",
+    category: "sistemas",
+    group: "sistemas:cpu",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["planificación", "planificador", "cpu", "gantt", "fcfs", "sjf", "srtf", "round robin", "quantum", "prioridades", "sistemas operativos", "tiempo de espera", "retorno"],
+    updated: "2026-12-19",
+    sections: schedulingContent,
+  },
+  {
+    slug: "reemplazo-de-paginas",
+    title: "Reemplazo de páginas: FIFO, LRU, óptimo y reloj",
+    description:
+      "Simula el reemplazo de páginas con FIFO, LRU, óptimo o reloj: contenido de los marcos, fallos de página, anomalía de Belady y comparación de algoritmos.",
+    summary: "Fallos de página con FIFO, LRU, óptimo y reloj, y el contenido de cada marco.",
+    category: "sistemas",
+    group: "sistemas:mem",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["reemplazo de páginas", "memoria virtual", "fallos de página", "fifo", "lru", "óptimo", "reloj", "segunda oportunidad", "belady", "marcos", "paginación"],
+    updated: "2026-12-19",
+    sections: pageReplacementContent,
+  },
+  {
+    slug: "traduccion-de-direcciones-paginacion",
+    title: "Traducción de direcciones con paginación",
+    description:
+      "Traduce direcciones lógicas a físicas con una tabla de páginas: número de página, desplazamiento, marco, dirección física y fallos de página.",
+    summary: "Página, desplazamiento, marco y dirección física, con fallos de página.",
+    category: "sistemas",
+    group: "sistemas:mem",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["paginación", "traducción de direcciones", "tabla de páginas", "dirección lógica", "dirección física", "desplazamiento", "marco", "memoria virtual"],
+    updated: "2026-12-19",
+    sections: addressTranslationContent,
+  },
+  {
+    slug: "algoritmo-del-banquero",
+    title: "Algoritmo del banquero: estado seguro e interbloqueo",
+    description:
+      "Comprueba con el algoritmo del banquero si un estado es seguro, obtén la secuencia segura y decide si se puede conceder una petición de recursos.",
+    summary: "Estado seguro, secuencias seguras y peticiones de recursos con el banquero de Dijkstra.",
+    category: "sistemas",
+    group: "sistemas:cpu",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["banquero", "interbloqueo", "deadlock", "estado seguro", "secuencia segura", "dijkstra", "recursos", "necesidad", "sistemas operativos"],
+    updated: "2026-12-19",
+    sections: bankerContent,
+  },
+  {
+    slug: "asignacion-contigua-de-memoria",
+    title: "Asignación contigua de memoria: primer, mejor y peor ajuste",
+    description:
+      "Simula la asignación contigua con primer, mejor, peor y siguiente ajuste: mapa de la memoria en cada operación y fragmentación externa e interna.",
+    summary: "Primer, mejor, peor y siguiente ajuste, con el mapa de memoria y la fragmentación.",
+    category: "sistemas",
+    group: "sistemas:mem",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["asignación contigua", "primer ajuste", "mejor ajuste", "peor ajuste", "siguiente ajuste", "first fit", "best fit", "worst fit", "fragmentación", "huecos", "particiones"],
+    updated: "2026-12-19",
+    sections: contiguousContent,
+  },
+  {
+    slug: "planificacion-de-disco",
+    title: "Planificación de disco: FCFS, SSTF, SCAN, C-SCAN, LOOK y C-LOOK",
+    description:
+      "Planifica las peticiones al disco con FCFS, SSTF, SCAN, C-SCAN, LOOK o C-LOOK: recorrido del brazo dibujado y cilindros recorridos de cada algoritmo.",
+    summary: "Recorrido del brazo y cilindros recorridos con FCFS, SSTF, SCAN, C-SCAN, LOOK y C-LOOK.",
+    category: "sistemas",
+    group: "sistemas:dis",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["planificación de disco", "scan", "c-scan", "look", "c-look", "sstf", "fcfs", "cilindros", "brazo", "ascensor", "cabeza"],
+    updated: "2026-12-19",
+    sections: diskSchedulingContent,
+  },
+  {
+    slug: "sistemas-de-ficheros-inodos",
+    title: "Sistemas de ficheros: asignación contigua, FAT e i-nodos",
+    description:
+      "Compara la asignación contigua, enlazada, FAT e indexada con i-nodos: tamaño máximo de un fichero y accesos a disco para leer un bloque.",
+    summary: "Tamaño máximo con i-nodos y accesos a disco en asignación contigua, enlazada, FAT e indexada.",
+    category: "sistemas",
+    group: "sistemas:dis",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["sistema de ficheros", "i-nodo", "inodo", "fat", "indirecto", "asignación enlazada", "asignación indexada", "tamaño máximo de fichero", "punteros directos", "unix"],
+    updated: "2026-12-19",
+    sections: filesystemContent,
+  },
+  {
+    slug: "normalizacion-dependencias-funcionales",
+    title: "Normalización: claves, recubrimiento mínimo, 3FN y BCNF",
+    description:
+      "Calcula cierres, claves candidatas y el recubrimiento mínimo de unas dependencias funcionales, la forma normal y la descomposición en 3FN o BCNF.",
+    summary: "Cierre, claves candidatas, recubrimiento mínimo, forma normal y descomposición en 3FN o BCNF.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["normalización", "dependencias funcionales", "cierre de atributos", "claves candidatas", "recubrimiento mínimo", "3fn", "bcnf", "2fn", "forma normal", "descomposición", "bases de datos"],
+    updated: "2026-12-19",
+    sections: normalizationContent,
+  },
+  {
+    slug: "serializabilidad-de-transacciones",
+    title: "Serializabilidad de transacciones: grafo de precedencia y recuperabilidad",
+    description:
+      "Analiza una planificación de transacciones: grafo de precedencia, serializabilidad por conflictos, anomalías como la lectura sucia y recuperabilidad.",
+    summary: "Grafo de precedencia, serializabilidad por conflictos, anomalías y recuperabilidad de una planificación.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: INFORMATION_REPOSITORIES_SUBJECTS,
+    keywords: ["serializabilidad", "grafo de precedencia", "transacciones", "planificación", "conflictos", "lectura sucia", "actualización perdida", "lectura no repetible", "recuperable", "acid", "concurrencia"],
+    updated: "2026-12-19",
+    sections: transactionsContent,
+  },
+  {
+    slug: "algebra-relacional",
+    title: "Álgebra relacional: evaluador con resultado de cada operador y SQL",
+    description:
+      "Evalúa expresiones de álgebra relacional (σ, π, ×, ⋈, ∪, ∩, −, ρ y ←): resultado de cada operador y la consulta SQL equivalente sobre bases de ejemplo.",
+    summary: "Evalúa σ, π, ×, ⋈, ∪, ∩, −, ρ y ←, con cada resultado intermedio y su SQL equivalente.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["álgebra relacional", "selección", "proyección", "reunión", "join", "producto cartesiano", "unión", "intersección", "diferencia", "renombrado", "sql", "consulta", "relaciones"],
+    updated: "2026-12-19",
+    sections: relationalAlgebraContent,
+  },
+  {
+    slug: "zona-de-pruebas-sql",
+    title: "Zona de pruebas SQL con SQLite en el navegador",
+    description:
+      "Practica SQL con SQLite en tu navegador: bases de ejemplo de empleados, alumnos y proveedores, consultas, joins y agregaciones, sin instalar nada.",
+    summary: "SQLite en el navegador con bases de ejemplo para practicar consultas, joins y agregaciones.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["sql", "sqlite", "consultas", "select", "join", "group by", "bases de datos", "practicar", "sql.js", "webassembly"],
+    updated: "2026-12-19",
+    sections: sqlPlaygroundContent,
   },
   {
     slug: "simulador-automatas-finitos",

@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 // Etiqueta de la última miga de pan cuando solo la conoce la página (el título de un post del blog:
 // la cabecera es de cliente y no tiene los posts). La página la declara con <BreadcrumbLabel> y
@@ -11,12 +11,18 @@ type Value = { label: string | null; parents: BreadcrumbParent[]; setLabel: (lab
 
 const BreadcrumbLabelContext = createContext<Value>({ label: null, parents: [], setLabel: () => {} })
 
+const sameParents = (a: BreadcrumbParent[], b: BreadcrumbParent[]) => a.length === b.length && a.every((p, i) => p.label === b[i].label && p.href === b[i].href)
+
 export function BreadcrumbLabelProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<{ label: string | null; parents: BreadcrumbParent[] }>({ label: null, parents: [] })
-  const value = useMemo<Value>(
-    () => ({ ...state, setLabel: (label, parents = []) => setState({ label, parents }) }),
-    [state],
+  // `setLabel` tiene que ser estable y no cambiar el estado si no cambia nada: `BreadcrumbLabel` lo lleva en las
+  // dependencias de su efecto, y su limpieza lo llama con `null`; con una función nueva en cada estado, o un
+  // estado nuevo en cada llamada, el efecto se repetía sin fin (bucle de renderizados en blog, chuletas y herramientas).
+  const setLabel = useCallback(
+    (label: string | null, parents: BreadcrumbParent[] = []) => setState((previous) => (previous.label === label && sameParents(previous.parents, parents) ? previous : { label, parents })),
+    [],
   )
+  const value = useMemo<Value>(() => ({ ...state, setLabel }), [state, setLabel])
   return <BreadcrumbLabelContext.Provider value={value}>{children}</BreadcrumbLabelContext.Provider>
 }
 
