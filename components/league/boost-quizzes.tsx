@@ -1,25 +1,32 @@
 "use client"
 
 import Link from "next/link"
+import { useMemo } from "react"
 import { ArrowRight } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useAttemptsHistory } from "@/hooks/api/use-quizzes"
+import { useMyQuizStats, useMyQuizzesAttempts } from "@/hooks/api/use-quizzes"
 import { useSubjectQuizzes } from "@/hooks/api/use-subjects"
-import { boostQuizzes, formatBoostScore } from "@/lib/league"
+import { boostQuizzes, boostCandidates, formatBoostScore } from "@/lib/league"
 
 // «Para sumar puntos este mes» (#425): hasta tres cuestionarios de la asignatura, primero los que no se
-// han hecho este mes y después los de nota más baja (la nota ponderada, que es la que puntúa). Sale del
-// historial de intentos (el mismo de Actividad). Si ya está todo al máximo, o no hay cuestionarios, no
-// pinta nada.
+// han hecho este mes y después los de nota más baja (la nota ponderada, que es la que puntúa). La nota
+// ponderada solo viene en cada intento, así que se piden los intentos de los cuestionarios de la asignatura
+// que `GET /me/quiz-stats` dice que se hicieron en ese mes o después (`lastAttemptAt`): el resto no puede
+// tener intentos en él. Si ya está todo al máximo, o no hay cuestionarios, no pinta nada.
 export function BoostQuizzes({ subjectId, month }: { subjectId: number; month: string }) {
   const quizzes = useSubjectQuizzes(subjectId)
-  const history = useAttemptsHistory()
+  const quizStats = useMyQuizStats()
+  const candidates = useMemo(
+    () => (quizzes.data && quizStats.data ? boostCandidates(quizzes.data, quizStats.data, month) : []),
+    [quizzes.data, quizStats.data, month],
+  )
+  const history = useMyQuizzesAttempts(candidates, quizzes.isSuccess && quizStats.isSuccess)
 
-  // Con el historial a medias saldrían como pendientes cuestionarios que ya se han hecho.
-  if (quizzes.isLoading || history.isLoading || !(history.complete || history.truncated || history.isError)) {
+  // Con los intentos a medias saldrían como pendientes cuestionarios que ya se han hecho.
+  if (quizzes.isLoading || quizStats.isLoading || history.isLoading) {
     return <Skeleton className="h-40 rounded-xl" aria-hidden="true" />
   }
-  if (quizzes.isError) return null
+  if (quizzes.isError || quizStats.isError || history.isError) return null
 
   const items = boostQuizzes(quizzes.data ?? [], history.attempts, month)
   if (items.length === 0) return null

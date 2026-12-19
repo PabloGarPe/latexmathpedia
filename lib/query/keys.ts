@@ -104,8 +104,13 @@ export const queryKeys = {
   },
   attempts: {
     all: () => ["attempts"] as const,
-    page: (page: number, size: number) => ["attempts", page, size] as const,
     stats: () => ["attempts", "stats"] as const,
+    // Estado personal por cuestionario (`GET /me/quiz-stats`, #505). Cuelga de `["attempts"]`, así que
+    // entregar un cuestionario (que invalida `all()`) lo refresca junto al resto.
+    quizStats: (subjectId?: number, quizIds?: number[]) =>
+      ["attempts", "quiz-stats", subjectId ?? "all", quizIds?.join(",") ?? "all"] as const,
+    // Intentos de un cuestionario (`GET /quiz/{id}/attempts`).
+    ofQuiz: (quizId: number) => ["attempts", "quiz", quizId] as const,
   },
   profile: {
     me: () => ["profile", "me"] as const,

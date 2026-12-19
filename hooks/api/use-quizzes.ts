@@ -1,13 +1,14 @@
 "use client";
 
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
-import { groupAttempts } from "@/lib/activity";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { activityFromStats } from "@/lib/activity";
 import {
   createQuiz,
   deleteQuiz,
   getAllQuizzes,
-  getMyAttempts,
+  getMyQuizAttempts,
+  getMyQuizStats,
   getPublicQuizzes,
   getQuiz,
   getRecentQuizzes,
@@ -157,64 +158,60 @@ export function useSubmitReview() {
   return useMutation({ mutationFn: (body: SubmitQuizAttemptDto) => submitReview(body) });
 }
 
-export function useMyAttempts(page: number, size = 10) {
+// Mi estado en cada cuestionario que he intentado (`GET /me/quiz-stats`, #505): una sola petición, con el
+// número de intentos, la mejor nota y la fecha del último, del más reciente al más antiguo. Un cuestionario
+// sin intentos no viene (es un pendiente). Sin parámetros son todos, así que la ficha de asignatura,
+// `/cuestionarios`, Actividad, Inicio y la liga comparten una sola consulta; `subjectId` y `quizIds` (no
+// combinables) acotan. `enabled` en false (sin sesión: la ficha de asignatura es pública) no pide nada.
+// Entregar un cuestionario la invalida con el resto de `["attempts"]`.
+export function useMyQuizStats(enabled = true, params: { subjectId?: number; quizIds?: number[] } = {}) {
   return useQuery({
-    queryKey: queryKeys.attempts.page(page, size),
-    queryFn: () => getMyAttempts(page, size),
-    // Al cambiar de página se sigue viendo la anterior hasta que llega la nueva (sin parpadeo).
-    placeholderData: keepPreviousData,
-  });
-}
-
-// Historial completo para agrupar por cuestionario (/perfil/actividad, #413). El back solo
-// pagina, así que se bajan las páginas una tras otra hasta el tope: 10 × 50 intentos. Pasado el
-// tope `truncated` avisa de que faltan los más antiguos. Provisional: lo sustituye el resumen por
-// cuestionario del back (mathtexpedia-backend#154).
-export const ATTEMPTS_HISTORY_PAGE_SIZE = 50;
-export const ATTEMPTS_HISTORY_MAX_PAGES = 10;
-
-// `enabled` en false (sin sesión: la ficha de asignatura es pública) no pide nada.
-export function useAttemptsHistory(enabled = true) {
-  const query = useInfiniteQuery({
+    queryKey: queryKeys.attempts.quizStats(params.subjectId, params.quizIds),
+    queryFn: () => getMyQuizStats(params),
     enabled,
-    queryKey: [...queryKeys.attempts.all(), "history", ATTEMPTS_HISTORY_PAGE_SIZE],
-    queryFn: ({ pageParam }) => getMyAttempts(pageParam, ATTEMPTS_HISTORY_PAGE_SIZE),
-    initialPageParam: 0,
-    getNextPageParam: (last, pages) =>
-      pages.length < ATTEMPTS_HISTORY_MAX_PAGES && pages.length < (last.totalPages ?? 0) ? pages.length : undefined,
   });
-  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query;
-  useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
-
-  const pages = query.data?.pages;
-  const attempts = useMemo(() => pages?.flatMap((page) => page.content ?? []) ?? [], [pages]);
-  const total = query.data?.pages[0]?.totalElements ?? 0;
-  return {
-    attempts,
-    // Todos los intentos están cargados: las cifras agrupadas son exactas.
-    complete: query.isSuccess && !hasNextPage && !isFetchNextPageError && attempts.length >= total,
-    truncated: query.isSuccess && !hasNextPage && attempts.length < total,
-    isLoading: query.isLoading,
-    isError: query.isError,
-    refetch: query.refetch,
-  };
 }
 
-// Estado personal de cada cuestionario (intentos y mejor nota). Provisional: sale de agrupar el historial
-// de intentos en el cliente, igual que /perfil/actividad, hasta que exista `GET /me/quiz-stats`
-// (mathtexpedia-backend#154); entonces solo cambia este hook. `status` no tiene entrada de un cuestionario
-// sin intentos. Si el historial viene truncado se usa lo que hay.
+// Mis intentos de un cuestionario, del más reciente al más antiguo (el historial de una fila de Actividad
+// y las notas del mes de la liga). `enabled` en false no pide nada.
+export function useMyQuizAttempts(quizId: number | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.attempts.ofQuiz(quizId ?? -1),
+    queryFn: () => getMyQuizAttempts(quizId as number),
+    enabled: quizId != null && enabled,
+  });
+}
+
+// Los intentos de varios cuestionarios a la vez, con la misma clave que `useMyQuizAttempts` (comparten caché).
+// `attempts` va vacío hasta que han llegado todos; `isLoading`/`isError` valen para el conjunto.
+export function useMyQuizzesAttempts(quizIds: number[], enabled = true) {
+  return useQueries({
+    queries: quizIds.map((quizId) => ({
+      queryKey: queryKeys.attempts.ofQuiz(quizId),
+      queryFn: () => getMyQuizAttempts(quizId),
+      enabled,
+    })),
+    // `combine` se recalcula solo si cambian los resultados, así que `attempts` es estable entre renders.
+    combine: (results) => {
+      const isLoading = enabled && results.some((result) => result.isLoading);
+      const isError = results.some((result) => result.isError);
+      const attempts = enabled && !isLoading && !isError ? results.flatMap((result) => result.data ?? []) : [];
+      return { attempts, isLoading, isError };
+    },
+  });
+}
+
+// Estado personal de cada cuestionario (intentos y mejor nota) para las filas de la ficha de asignatura
+// (#346) y de `/cuestionarios` (#349). `status` no tiene entrada de un cuestionario sin intentos.
 export type QuizStatus = { best: number | null; count: number };
 
 export function useQuizStatus(enabled = true) {
-  const { attempts, isLoading, isError, truncated } = useAttemptsHistory(enabled);
+  const query = useMyQuizStats(enabled);
   const status = useMemo(
-    () => new Map<number, QuizStatus>(groupAttempts(attempts).map((item) => [item.quizId, { best: item.best, count: item.count }])),
-    [attempts],
+    () => new Map<number, QuizStatus>(activityFromStats(query.data).map((item) => [item.quizId, { best: item.best, count: item.count }])),
+    [query.data],
   );
-  return { status, isLoading: enabled && isLoading, isError, truncated };
+  return { status, isLoading: enabled && query.isLoading, isError: query.isError };
 }
 
 export function useMyStats(enabled = true) {

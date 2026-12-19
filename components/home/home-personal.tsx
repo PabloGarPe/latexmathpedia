@@ -9,9 +9,10 @@ import { StudyStreakCard } from "@/components/streak/streak-card";
 import { useAuth } from "@/contexts/auth-context";
 import { useMyRecentPdfs, useRecentSubscribedPdfs } from "@/hooks/api/use-pdfs";
 import { useMe } from "@/hooks/api/use-profile";
-import { useMyAttempts, usePublicQuizzes, useRecentSubscribedQuizzes } from "@/hooks/api/use-quizzes";
+import { useMyQuizStats, usePublicQuizzes, useRecentSubscribedQuizzes } from "@/hooks/api/use-quizzes";
 import { useMySubscriptions } from "@/hooks/api/use-subscriptions";
 import { useMyRoutes } from "@/hooks/api/use-study-path";
+import { activityFromStats } from "@/lib/activity";
 import { formatYearLong } from "@/lib/degrees";
 import { CONTINUE_LIMIT, continueFoot, mostRecent, parseTime, type ContinueEntry } from "@/lib/continue";
 import { countsLabel, type HomeSubjectStats } from "@/lib/home";
@@ -121,9 +122,10 @@ type ContinueCard = { key: string; href: string; label: string; subjectId?: numb
 // entra en el HTML del servidor. Sin historial, no se pinta la sección.
 function ContinueSection() {
   const pdfs = useMyRecentPdfs();
-  const attempts = useMyAttempts(0, 20);
-  const attemptList = useMemo(() => attempts.data?.content ?? [], [attempts.data]);
-  const quizzes = usePublicQuizzes(attemptList.length > 0);
+  // Un resumen por cuestionario intentado, con la mejor nota y la fecha del último intento (#505).
+  const quizStats = useMyQuizStats();
+  const activity = useMemo(() => activityFromStats(quizStats.data), [quizStats.data]);
+  const quizzes = usePublicQuizzes(activity.length > 0);
 
   const cards = useMemo<ContinueCard[]>(() => {
     const now = Date.now();
@@ -145,21 +147,11 @@ function ContinueSection() {
       });
     }
 
-    // Mejor nota y último intento de cada cuestionario.
-    const byQuiz = new Map<number, { best: number; last: number }>();
-    for (const attempt of attemptList) {
-      const at = parseTime(attempt.submittedAt);
-      if (attempt.quizId == null || at == null) continue;
-      const seen = byQuiz.get(attempt.quizId);
-      byQuiz.set(attempt.quizId, {
-        best: Math.max(seen?.best ?? 0, attempt.score ?? 0),
-        last: Math.max(seen?.last ?? 0, at),
-      });
-    }
     const catalog = new Map((quizzes.data ?? []).map((quiz) => [quiz.id, quiz]));
-    for (const [quizId, { best, last }] of byQuiz) {
+    for (const { quizId, best, lastAt } of activity) {
+      const last = parseTime(lastAt);
       const quiz = catalog.get(quizId);
-      if (!quiz?.name) continue;
+      if (last == null || !quiz?.name) continue;
       entries.push({
         at: last,
         item: {
@@ -174,7 +166,7 @@ function ContinueSection() {
     }
 
     return mostRecent(entries, CONTINUE_LIMIT).map((entry) => entry.item);
-  }, [pdfs.data, attemptList, quizzes.data]);
+  }, [pdfs.data, activity, quizzes.data]);
 
   if (cards.length === 0) return null;
   return (

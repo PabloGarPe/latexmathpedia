@@ -3,8 +3,10 @@
 import Link from "next/link"
 import { Fragment, useState } from "react"
 import { ChevronDown, ChevronRight, Trophy } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { useMyQuizAttempts } from "@/hooks/api/use-quizzes"
 import type { QuizActivity } from "@/lib/activity"
 import type { QuizDto } from "@/lib/api/quizzes"
 import { BEST_SCORE_PILL, bestScoreTone, formatScore } from "@/lib/quiz-score"
@@ -13,11 +15,25 @@ import { cn, formatRecentDate } from "@/lib/utils"
 const formatDateTime = (iso?: string) =>
   iso ? new Date(iso).toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" }) : undefined
 
-// Historial de intentos de un cuestionario, al desplegar su fila.
-function AttemptHistory({ activity }: { activity: QuizActivity }) {
+// Historial de intentos de un cuestionario, al desplegar su fila: se pide entonces (`GET /quiz/{id}/attempts`),
+// no al abrir la página.
+function AttemptHistory({ quizId }: { quizId: number }) {
+  const { data: attempts, isLoading, isError, refetch } = useMyQuizAttempts(quizId)
+
+  if (isLoading) return <Skeleton className="h-24 w-full rounded-lg" aria-busy="true" />
+  if (isError || !attempts) {
+    return (
+      <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+        No se pudieron cargar tus intentos.
+        <Button variant="outline" size="sm" className="cursor-pointer" onClick={() => void refetch()}>
+          Reintentar
+        </Button>
+      </div>
+    )
+  }
   return (
     <ul className="divide-y rounded-lg border bg-background">
-      {activity.attempts.map((attempt) => (
+      {attempts.map((attempt) => (
         <li key={attempt.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3.5 py-2.5 text-sm">
           <span className="w-20 font-medium">Intento {attempt.attemptNumber ?? "-"}</span>
           <span className="w-20 tabular-nums">
@@ -131,18 +147,14 @@ export function QuizActivityTable({
                     </button>
                   </td>
                   <td className="px-2 py-2.5">
-                    {row.best != null ? (
-                      <span
-                        className={cn(
-                          "inline-block min-w-10 rounded-full px-2 py-0.5 text-center text-[13px] font-semibold tabular-nums",
-                          BEST_SCORE_PILL[bestScoreTone(row.best)],
-                        )}
-                      >
-                        {formatScore(row.best)}
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground">-</span>
-                    )}
+                    <span
+                      className={cn(
+                        "inline-block min-w-10 rounded-full px-2 py-0.5 text-center text-[13px] font-semibold tabular-nums",
+                        BEST_SCORE_PILL[bestScoreTone(row.best)],
+                      )}
+                    >
+                      {formatScore(row.best)}
+                    </span>
                   </td>
                   <td className="px-2 py-2.5 whitespace-nowrap text-muted-foreground">
                     {row.lastAt ? <time dateTime={row.lastAt}>{formatRecentDate(row.lastAt)}</time> : "-"}
@@ -161,7 +173,7 @@ export function QuizActivityTable({
                 {expanded && (
                   <tr id={panelId} className="bg-muted/30">
                     <td colSpan={5} className="px-4 py-3">
-                      <AttemptHistory activity={row} />
+                      <AttemptHistory quizId={row.quizId} />
                     </td>
                   </tr>
                 )}
