@@ -94,6 +94,11 @@ export const queryKeys = {
     questions: (subjectId: number | null, mode: string, limit: number, round: number) =>
       ["review", subjectId, mode, limit, round] as const,
   },
+  // Simulacros de examen (#390, requieren sesión). `mine(undefined)` = el historial de todas las asignaturas.
+  simulations: {
+    all: () => ["simulations"] as const,
+    mine: (subjectId?: number) => ["simulations", "mine", subjectId ?? "all"] as const,
+  },
   questions: {
     options: (questionId: number) => ["questions", questionId, "options"] as const,
   },

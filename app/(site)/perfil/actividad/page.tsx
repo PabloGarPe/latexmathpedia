@@ -8,6 +8,7 @@ import { QuizActivityTable } from "@/components/activity/quiz-activity-table"
 import { SubjectProgressList } from "@/components/activity/subject-progress"
 import { MyLeagues } from "@/components/league/my-leagues"
 import { ReviewButton } from "@/components/quizzes/review-button"
+import { SimulationHistory } from "@/components/simulation/simulation-history"
 import { SettingsPageHeader } from "@/components/settings/settings-page-header"
 import { StudyStreakCard } from "@/components/streak/streak-card"
 import { Button } from "@/components/ui/button"
@@ -81,6 +82,7 @@ function ActivityBody({ stats }: { stats?: QuizAttemptStatsDto }) {
       )}
       <SubjectProgressList items={progress} />
       <MyLeagues />
+      <SimulationHistory />
 
       <section aria-labelledby="activity-quizzes" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -171,6 +173,7 @@ export default function ProfileActivityPage() {
       <>
         {header}
         <StudyStreakCard />
+        <SimulationHistory />
         <EmptyActivity />
       </>
     )
