@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import {
+  getPublicCheatsheets,
   getPublicDegrees,
   getPublicPdfs,
   getPublicQuizzes,
@@ -54,10 +55,13 @@ function toDate(value?: string): Date | undefined {
 // Un fichero de sitemap admite 50.000 URLs. Hoy hay unas 300; si se acercara habría que partirlo
 // con `generateSitemaps` (ver docs de Next).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [subjects, degrees, pdfs, quizzes] = await Promise.all([
+  const [subjects, degrees, pdfs, exercises, exams, cheatsheets, quizzes] = await Promise.all([
     safe("las asignaturas", getPublicSubjects),
     safe("los grados", getPublicDegrees),
-    safe("los PDFs", getPublicPdfs),
+    safe("los PDFs", () => getPublicPdfs()),
+    safe("los ejercicios resueltos", () => getPublicPdfs("EXERCISES")),
+    safe("los exámenes", () => getPublicPdfs("EXAM")),
+    safe("las chuletas", () => getPublicCheatsheets()),
     safe("los cuestionarios", getPublicQuizzes),
   ]);
 
@@ -78,9 +82,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const subject of subjects) {
     if (subject.id != null) entries.push({ url: url(`/asignaturas/${subject.id}`), priority: 0.8 });
   }
-  for (const pdf of pdfs) {
+  // Ejercicios resueltos y exámenes (#378) tienen su ficha como los apuntes, y cada asignatura con exámenes,
+  // la página «Exámenes resueltos de …».
+  const examSubjects = new Set(exams.flatMap((exam) => (exam.subject?.id != null ? [exam.subject.id] : [])));
+  for (const subjectId of examSubjects) {
+    entries.push({ url: url(`/asignaturas/${subjectId}/examenes`), priority: 0.7 });
+  }
+  for (const pdf of [...pdfs, ...exercises, ...exams]) {
     if (pdf.id != null) {
       entries.push({ url: url(`/apuntes/${pdf.id}`), lastModified: toDate(pdf.lastTimeEdited), priority: 0.6 });
+    }
+  }
+  // Chuletas (#379): cada una con su ficha (las PUBLIC, además, con todo el contenido).
+  for (const cheatsheet of cheatsheets) {
+    if (cheatsheet.id != null) {
+      entries.push({ url: url(`/chuletas/${cheatsheet.id}`), lastModified: toDate(cheatsheet.lastTimeEdited), priority: 0.6 });
     }
   }
   for (const quiz of quizzes) {

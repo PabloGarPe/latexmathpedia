@@ -2,6 +2,7 @@ import { apiClient, getFreshAccessToken } from "@/lib/api/client";
 import { API_URL } from "@/lib/env";
 import type { components } from "@/lib/api/schema";
 import { ApiError } from "@/lib/api/errors";
+import { onlyKind, type PdfKind } from "@/lib/pdf-kind";
 
 export type PDFDto = components["schemas"]["PDFDto"];
 export type CreatePDFDto = components["schemas"]["CreatePDFDto"];
@@ -16,9 +17,21 @@ export const MY_PDF_VOTES_MAX = 100;
 
 // Catálogo completo (solo metadatos). Es el único listado que expone el backend, tanto para
 // usuarios anónimos como autenticados y admin; el contenido se pide aparte con getPdfContent.
-export async function getPdfs() {
-  const { data, error } = await apiClient.GET("/public/pdf/no-link");
+// Sin `kind` el back da solo apuntes (#378); ejercicios resueltos y exámenes se piden con su tipo (`useAllPdfs`
+// junta los tres). Para los apuntes no se manda el parámetro (la URL de siempre) y `onlyKind` filtra aquí por si
+// el back aún no distingue tipos y devuelve todo.
+export async function getPdfs(kind: PdfKind = "NOTES") {
+  const { data, error } = await apiClient.GET("/public/pdf/no-link", {
+    params: { query: kind === "NOTES" ? {} : { kind } },
+  });
   if (error) throw error;
+  return onlyKind(data ?? [], kind);
+}
+
+// Ficha de un PDF sea del tipo que sea (GET /public/pdf/{id}): el catálogo `getPdfs` solo trae apuntes.
+export async function getPdfById(pdfId: number) {
+  const { data, response } = await apiClient.GET("/public/pdf/{pdfId}", { params: { path: { pdfId } } });
+  if (!response.ok || !data) throw new ApiError(response.status, "No se pudo cargar el PDF");
   return data;
 }
 

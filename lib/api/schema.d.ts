@@ -14,7 +14,7 @@ export interface paths {
         get?: never;
         /**
          * Reemplaza el cierre de la ruta de una asignatura
-         * @description Requiere rol ADMIN
+         * @description Requiere rol ADMIN. Admite PDF, QUIZ, TOOL, CHEATSHEET (solo chuletas sin tema) y SIMULATION (questionCount de 10 a 50, timeLimitMinutes opcional y minScore, 5 por defecto). Un simulacro está hecho si el usuario tiene alguno entregado de la asignatura, dentro de tiempo y con nota >= minScore, sea cual sea su número de preguntas
          */
         put: operations["replaceClosingPath"];
         post?: never;
@@ -54,7 +54,7 @@ export interface paths {
         get?: never;
         /**
          * Reemplaza la ruta de un tema
-         * @description Requiere rol ADMIN. El orden es el de la lista; vacía, quita la ruta
+         * @description Requiere rol ADMIN. El orden es el de la lista; vacía, quita la ruta. Pasos admitidos: PDF, QUIZ, TOOL y CHEATSHEET (la chuleta debe ser de la asignatura y, si es de un tema, de este mismo). SIMULATION solo se admite en el cierre
          */
         put: operations["replaceUnitPath"];
         post?: never;
@@ -405,7 +405,7 @@ export interface paths {
         };
         /**
          * Lee una chuleta completa
-         * @description Con todas las secciones y bloques. Exige sesión; según su 'accessLevel' (REGISTERED, o PREMIUM, que todavía solo pasa a administradores). Las chuletas PUBLIC también se pueden leer sin sesión en GET /public/cheatsheet/{id}/content. Para un usuario que no es administrador, una chuleta oculta no existe (404)
+         * @description Con todas las secciones y bloques. Exige sesión; según su 'accessLevel' (REGISTERED, o PREMIUM, que todavía solo pasa a administradores). Las chuletas PUBLIC también se pueden leer sin sesión en GET /public/cheatsheet/{id}/content. Para un usuario que no es administrador, una chuleta oculta no existe (404). Con sesión, registra la apertura (evento CHEATSHEET_VIEWED): es lo que da por hecho un paso CHEATSHEET de la ruta de estudio
          */
         get: operations["getCheatSheet"];
         /**
@@ -1010,7 +1010,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Ruta de estudio de una asignatura, con los cuestionarios ocultos
+         * Ruta de estudio de una asignatura, con los cuestionarios y chuletas ocultos
          * @description Requiere rol ADMIN
          */
         get: operations["getStudyPath"];
@@ -1411,7 +1411,7 @@ export interface paths {
         };
         /**
          * Ruta de estudio de una asignatura
-         * @description No incluye los pasos de cuestionarios ocultos. Los temas sin ruta no aparecen
+         * @description No incluye los pasos de cuestionarios ni de chuletas ocultos. Los temas sin ruta no aparecen
          */
         get: operations["getStudyPath_1"];
         put?: never;
@@ -1899,7 +1899,7 @@ export interface paths {
         };
         /**
          * Chuleta completa con JWT opcional
-         * @description Igual que GET /cheatsheet/{id}, pero accesible sin sesión cuando la chuleta es PUBLIC. El JWT es opcional y se exige según el 'accessLevel': PUBLIC no lo requiere, REGISTERED sí, y PREMIUM requiere además un plan (todavía no existen: solo pasan administradores). No se cachea
+         * @description Igual que GET /cheatsheet/{id}, pero accesible sin sesión cuando la chuleta es PUBLIC. El JWT es opcional y se exige según el 'accessLevel': PUBLIC no lo requiere, REGISTERED sí, y PREMIUM requiere además un plan (todavía no existen: solo pasan administradores). No se cachea. Con sesión, registra la apertura (evento CHEATSHEET_VIEWED), como GET /cheatsheet/{id}
          */
         get: operations["getContent_1"];
         put?: never;
@@ -2537,7 +2537,7 @@ export interface components {
         };
         SaveStudyPathStepDto: {
             /** @enum {string} */
-            kind: "PDF" | "QUIZ" | "TOOL";
+            kind: "PDF" | "QUIZ" | "TOOL" | "CHEATSHEET" | "SIMULATION";
             /**
              * Format: int64
              * @description Obligatorio en PDF y solo en PDF
@@ -2550,13 +2550,28 @@ export interface components {
             quizId?: number | null;
             /** @description Obligatorio en TOOL y solo en TOOL. Máximo 80 caracteres: a-z, 0-9 y guiones */
             toolSlug?: string | null;
+            /**
+             * Format: int64
+             * @description Obligatorio en CHEATSHEET y solo en CHEATSHEET. La chuleta debe ser de la asignatura y, si es de un tema, de ese mismo tema
+             */
+            cheatSheetId?: number | null;
+            /**
+             * Format: int32
+             * @description Obligatorio en SIMULATION y solo en SIMULATION (solo en el cierre): de 10 a 50
+             */
+            questionCount?: number | null;
+            /**
+             * Format: int32
+             * @description Solo en SIMULATION: de 1 a 180 minutos. Nulo = sin límite de tiempo
+             */
+            timeLimitMinutes?: number | null;
             /** @description Máximo 140 caracteres */
             note?: string | null;
             /** @description Por defecto false */
             optional?: boolean | null;
             /**
              * Format: double
-             * @description Solo en QUIZ: de 0 a 10 en pasos de 0,5
+             * @description Solo en QUIZ y SIMULATION: de 0 a 10 en pasos de 0,5
              */
             minScore?: number | null;
         };
@@ -2572,7 +2587,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** @enum {string} */
-            kind: "PDF" | "QUIZ" | "TOOL";
+            kind: "PDF" | "QUIZ" | "TOOL" | "CHEATSHEET" | "SIMULATION";
             /**
              * Format: int64
              * @description Solo en PDF
@@ -2585,13 +2600,28 @@ export interface components {
             quizId?: number;
             /** @description Solo en TOOL */
             toolSlug?: string;
+            /**
+             * Format: int64
+             * @description Solo en CHEATSHEET
+             */
+            cheatSheetId?: number;
+            /**
+             * Format: int32
+             * @description Solo en SIMULATION. Preguntas del simulacro (10-50)
+             */
+            questionCount?: number;
+            /**
+             * Format: int32
+             * @description Solo en SIMULATION. Minutos para entregarlo; si falta, sin límite
+             */
+            timeLimitMinutes?: number;
             /** @description Frase del administrador para el alumno */
             note?: string;
             /** @description Se ve, pero no cuenta para el progreso */
             optional: boolean;
             /**
              * Format: double
-             * @description Solo en QUIZ. Nota mínima para dar el paso por hecho; si falta, 5
+             * @description Solo en QUIZ y SIMULATION. Nota mínima para dar el paso por hecho; si falta, 5
              */
             minScore?: number;
         };

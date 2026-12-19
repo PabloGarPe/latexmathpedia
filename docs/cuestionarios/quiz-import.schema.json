@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathtexpedia.com/docs/cuestionarios/quiz-import.schema.json",
+  "title": "Cuestionario de MathTexpedia (importación)",
+  "description": "Un cuestionario tipo test. Los enunciados, opciones y explicaciones son Markdown con LaTeX ($…$ en línea, $$…$$ en bloque). En JSON, las barras invertidas se escriben dobles: \"\\\\frac{1}{2}\". Las posiciones se ignoran: el orden es el del array.",
+  "type": "object",
+  "required": ["name", "difficulty", "questions"],
+  "additionalProperties": true,
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "maxLength": 500 },
+    "difficulty": { "enum": ["EASY", "MEDIUM", "HARD"] },
+    "questions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/question" }
+    }
+  },
+  "$defs": {
+    "question": {
+      "type": "object",
+      "required": ["text", "type", "options"],
+      "additionalProperties": true,
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE"] },
+        "explanation": { "type": "string", "description": "Por qué la correcta lo es. Se enseña al corregir." },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/option" },
+          "description": "MULTIPLE_CHOICE: 2 o más opciones. TRUE_FALSE: exactamente 2 («Verdadero» y «Falso»). En ambos casos, exactamente una con correct=true."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "TRUE_FALSE" } } },
+          "then": { "properties": { "options": { "minItems": 2, "maxItems": 2 } } }
+        }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": true,
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "correct": { "type": "boolean", "default": false }
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { PdfLanding } from "@/components/pdf-view/pdf-landing"
 import { JsonLd } from "@/components/seo/json-ld"
 import { getPdf, parseId } from "@/lib/api/server"
 import { toPlainText } from "@/lib/rich-text"
+import { examMeta, kindOf, PDF_KIND_LABELS } from "@/lib/pdf-kind"
 import { pageMetadata, truncateDescription } from "@/lib/seo"
 import { breadcrumbJsonLd, learningResourceJsonLd } from "@/lib/seo/json-ld"
 
@@ -27,11 +28,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = pdf.name ?? "Apuntes"
   const subjectName = pdf.subject?.name
   const unit = pdf.subjectUnit?.name
+  const kind = kindOf(pdf)
+  // Un examen añade el curso, la convocatoria y si lleva solución: es lo que se busca (#378).
+  const exam = kind === "EXAM" ? examMeta(pdf, { year: true }) : ""
+  const noun = { NOTES: "Apuntes en PDF", EXERCISES: "Ejercicios resueltos en PDF", EXAM: "Examen en PDF" }[kind]
   const description = pdf.summary
     ? toPlainText(pdf.summary)
-    : `Apuntes en PDF${subjectName ? ` de ${subjectName}` : ""}: ${name}${unit && unit !== name ? ` (${unit})` : ""}. Léelos online en MathTexpedia, con valoraciones y comentarios de otros estudiantes de la UniOvi.`
+    : `${noun}${subjectName ? ` de ${subjectName}` : ""}: ${name}${unit && unit !== name ? ` (${unit})` : ""}${exam ? `. ${exam}` : ""}. Léelo online en MathTexpedia, con valoraciones y comentarios de otros estudiantes de la UniOvi.`
+  // Los apuntes llevan solo el nombre; los otros tipos lo dicen en el título para no confundirlos con ellos.
+  const kindSuffix = { NOTES: "", EXERCISES: " (ejercicios resueltos)", EXAM: pdf.academicYear ? ` (examen ${pdf.academicYear})` : " (examen)" }[kind]
   return pageMetadata({
-    title: subjectName ? `${subjectName} - ${name}` : `Apuntes ${name}`,
+    title: subjectName ? `${subjectName} - ${name}${kindSuffix}` : `${kind === "NOTES" ? "Apuntes " : ""}${name}${kindSuffix}`,
     description: truncateDescription(description),
     path: `/apuntes/${id}`,
     generatedImage: true,
@@ -64,6 +71,7 @@ export default async function Page({ params }: Props) {
             free: pdf.accessLevel === "PUBLIC",
             // Clase de la vista previa en pdf-landing.tsx y del visor en pdf-client.tsx.
             viewerSelector: ".pdf-viewer",
+            resourceType: PDF_KIND_LABELS[kindOf(pdf)].singular,
           }),
         ]}
       />

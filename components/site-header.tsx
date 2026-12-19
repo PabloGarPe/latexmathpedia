@@ -5,12 +5,12 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { GlobalSearch } from "@/components/search/global-search"
-import { usePdfs } from "@/hooks/api/use-pdfs"
+import { usePdfById, usePdfs } from "@/hooks/api/use-pdfs"
 import { useQuiz } from "@/hooks/api/use-quizzes"
 import { useDegree } from "@/hooks/api/use-degrees"
 import { useSubject } from "@/hooks/api/use-subjects"
 import { useAuth } from "@/contexts/auth-context"
-import { useBreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
+import { useBreadcrumbLabel, useBreadcrumbParents } from "@/contexts/breadcrumb-label-context"
 import { subjectHref } from "@/lib/routes"
 import {
   Breadcrumb,
@@ -27,6 +27,7 @@ import { useSidebar } from "@/components/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { NotificationBell } from "@/components/notifications/notification-bell"
 import { ModeToggle } from "./mode-toggle"
+import { cn } from "@/lib/utils"
 import logo from "@/public/icon-sm.png"
 
 function capitalizeFirstLetter(string: string) {
@@ -59,6 +60,8 @@ const SEGMENT_LABELS: Record<string, string> = {
   avisos: "Avisos",
   importar: "Importar",
   intento: "Intento",
+  examenes: "Exámenes",
+  chuletas: "Chuletas",
 }
 
 // Etiquetas que dependen de dónde cuelga el segmento.
@@ -89,6 +92,7 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
 
   const degreeId = idAfter("grados")
   const postTitle = useBreadcrumbLabel()
+  const labelParents = useBreadcrumbParents()
 
   const subject = useSubject(subjectId)
   const degree = useDegree(degreeId)
@@ -96,7 +100,10 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
   // GET /quiz/{id} exige sesión, igual que en las páginas. En admin (editor de cuestionario)
   // el breadcrumb sigue la URL, pero con el nombre en vez del id.
   const quiz = useQuiz(isAuthenticated ? (isAdmin ? idAfter("cuestionarios") : quizId) : null)
-  const pdf = pdfs.data?.find((p) => p.id === pdfId)
+  // El catálogo solo trae apuntes: un ejercicio resuelto o un examen (#378) se pide por su id.
+  const catalogPdf = pdfs.data?.find((p) => p.id === pdfId)
+  const otherPdf = usePdfById(pdfId, pdfs.isSuccess && !catalogPdf)
+  const pdf = catalogPdf ?? otherPdf.data
 
   const hrefAt = (index: number) => `/${pathSegments.slice(0, index + 1).join("/")}`
   const segmentLabel = (segment: string, index: number) => {
@@ -114,6 +121,11 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
       SEGMENT_LABELS[segment] ??
       capitalizeFirstLetter(segment)
     )
+  }
+
+  // Una chuleta (#379) cuelga de su asignatura y su tema: la página declara el camino entero.
+  if (pathSegments[0] === "chuletas" && pathSegments.length === 2) {
+    return [{ label: "Asignaturas", href: "/asignaturas" }, ...labelParents, { label: postTitle ?? "Chuleta", href: hrefAt(1) }]
   }
 
   if (pdfId == null && quizId == null) {
@@ -169,52 +181,67 @@ export function SiteHeader() {
         <Link href="/" className="shrink-0 sm:hidden" aria-label="MathTexpedia, inicio">
           <img src={logo.src} alt="" className="h-7 w-8 rounded-md" />
         </Link>
-        <Breadcrumb className="hidden sm:block">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href="/">MathTexpedia</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <ChevronRight size={13}/>
-            {crumbs.map((crumb, index) => {
-              const isLast = index === crumbs.length - 1
+        {/* Migas y aviso de beta comparten un hueco que se lleva lo que sobra (el buscador queda a la derecha):
+            es el contenedor al que miran las migas, porque el ancho que les queda no es el de la ventana —lo
+            comen el menú lateral y el buscador—. */}
+        <div className="@container flex min-w-0 flex-1 items-center gap-2">
+          {/* Una sola línea (#532): la cabecera mide lo que mide, así que con nombres largos (asignatura, apunte)
+              las migas se acortan con «…» (el nombre entero, en el `title`) en vez de partirse y salirse. Si ni así
+              caben se quitan primero las intermedias y luego «MathTexpedia», para que la última siga legible. */}
+          <Breadcrumb className="hidden min-w-0 sm:block">
+            <BreadcrumbList className="flex-nowrap">
+              <BreadcrumbItem className="hidden shrink-0 @2xs:inline-flex">
+                <BreadcrumbLink asChild>
+                  <Link href="/">MathTexpedia</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <ChevronRight size={13} className="hidden shrink-0 @2xs:block" />
+              {crumbs.map((crumb, index) => {
+                const isLast = index === crumbs.length - 1
 
-              return (
-                <BreadcrumbItem key={index}>
-                  {isLast ? (
-                    <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-                  ) : crumb.href ? (
-                    <BreadcrumbLink asChild>
-                      <Link href={crumb.href}>{crumb.label}</Link>
-                    </BreadcrumbLink>
-                  ) : (
-                    <span>{crumb.label}</span>
-                  )}
-                  {!isLast && <BreadcrumbSeparator />}
-                </BreadcrumbItem>
-              )
-            })}
-          </BreadcrumbList>
-        </Breadcrumb>
-        {/* Aviso de beta: siempre visible (también en móvil, donde el breadcrumb se oculta) y
-            enlaza al formulario de contacto para reportar fallos. */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Link href="/contacto" aria-label="Versión beta: informar de un problema">
-              <Badge
-                variant="outline"
-                className="shrink-0 border-amber-500/50 bg-amber-500/10 uppercase tracking-wide text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
-              >
-                Beta
-              </Badge>
-            </Link>
-          </TooltipTrigger>
-          <TooltipContent>
-            Estamos en beta: puede haber fallos. ¿Has encontrado alguno? Cuéntanoslo.
-          </TooltipContent>
-        </Tooltip>
-        <GlobalSearch className="ml-auto" />
+                return (
+                  // Las intermedias largas ceden antes que la última, que es donde estás; las cortas («Asignaturas») no.
+                  <BreadcrumbItem key={index} className={cn("min-w-0", isLast ? "shrink" : cn("hidden @xl:inline-flex", crumb.label.length <= 14 ? "shrink-0" : "shrink-[2]"))}>
+                    {isLast ? (
+                      <BreadcrumbPage className="truncate" title={crumb.label}>
+                        {crumb.label}
+                      </BreadcrumbPage>
+                    ) : crumb.href ? (
+                      <BreadcrumbLink asChild>
+                        <Link href={crumb.href} className="truncate" title={crumb.label}>
+                          {crumb.label}
+                        </Link>
+                      </BreadcrumbLink>
+                    ) : (
+                      <span className="truncate" title={crumb.label}>
+                        {crumb.label}
+                      </span>
+                    )}
+                    {!isLast && <BreadcrumbSeparator className="shrink-0" />}
+                  </BreadcrumbItem>
+                )
+              })}
+            </BreadcrumbList>
+          </Breadcrumb>
+          {/* Aviso de beta: siempre visible (también en móvil, donde el breadcrumb se oculta) y
+              enlaza al formulario de contacto para reportar fallos. */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link href="/contacto" aria-label="Versión beta: informar de un problema">
+                <Badge
+                  variant="outline"
+                  className="shrink-0 border-amber-500/50 bg-amber-500/10 uppercase tracking-wide text-amber-700 hover:bg-amber-500/20 dark:text-amber-400"
+                >
+                  Beta
+                </Badge>
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent>
+              Estamos en beta: puede haber fallos. ¿Has encontrado alguno? Cuéntanoslo.
+            </TooltipContent>
+          </Tooltip>
+        </div>
+        <GlobalSearch />
         <NotificationBell />
         <ModeToggle />
       </div>

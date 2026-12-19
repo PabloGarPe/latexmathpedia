@@ -4,47 +4,89 @@ import { useState } from "react"
 import { Lock, ThumbsUp } from "lucide-react"
 import { ContentRow } from "@/components/content-row"
 import { Button } from "@/components/ui/button"
+import { PdfKindBadge, SolutionBadge } from "@/components/pdf-kind-badge"
 import { QuizRow } from "@/components/quizzes/quiz-row"
 import { PROGRESS_OPTIONS, Segmented } from "@/components/quizzes/segmented"
 import { useAuth } from "@/contexts/auth-context"
 import type { QuizStatus } from "@/hooks/api/use-quizzes"
 import type { QuizDto } from "@/lib/api/quizzes"
 import { formatPdfAuthors, type DisplayPdf } from "@/lib/content/types"
+import type { CheatsheetDto } from "@/lib/api/cheatsheets"
+import { cheatsheetHref } from "@/lib/cheatsheet"
 import type { UnitToolInfo } from "@/lib/unit-tools"
+import { PDF_KIND_LABELS } from "@/lib/pdf-kind"
 import { positiveRatio, ratingVotes } from "@/lib/pdf-rating"
 import type { ProgressFilter } from "@/lib/quiz-catalog"
 
 // Cuántos tests salen antes de «Ver los N restantes».
 export const QUIZ_PREVIEW = 10
 
-function PdfRow({ pdf, actions }: { pdf: DisplayPdf; actions?: React.ReactNode }) {
+function PdfLock() {
+  return (
+    <span className="inline-flex items-center text-muted-foreground" title="Vista previa: inicia sesión para leerlo entero">
+      <Lock className="size-3.5" aria-hidden="true" />
+      <span className="sr-only">Vista previa: inicia sesión para leerlo entero</span>
+    </span>
+  )
+}
+
+function PdfLikes({ likePercent, pdf }: { likePercent: number; pdf: DisplayPdf }) {
+  return (
+    <span
+      className="inline-flex items-center gap-1 font-normal text-muted-foreground"
+      title={`${likePercent} % de valoraciones positivas (${ratingVotes(pdf.rating)} votos)`}
+    >
+      <ThumbsUp className="size-3.5" aria-hidden="true" />
+      <span aria-hidden="true">{likePercent} %</span>
+      <span className="sr-only">{likePercent} % de valoraciones positivas</span>
+    </span>
+  )
+}
+
+// Fila de un documento (apuntes, ejercicios resueltos o examen, #378). Un examen enseña su convocatoria en la
+// meta y «Con solución» detrás; con `showKind` (listas que mezclan tipos) lleva además la chapa del tipo.
+export function PdfRow({
+  pdf,
+  actions,
+  showKind,
+  omitSession,
+}: {
+  pdf: DisplayPdf
+  actions?: React.ReactNode
+  showKind?: boolean
+  // La convocatoria ya la dice el grupo en el que está la fila.
+  omitSession?: boolean
+}) {
   const href = `/apuntes/${pdf.id}`
   const { isAuthenticated } = useAuth()
   const likePercent = positiveRatio(pdf.rating)
+  const exam = pdf.kind === "EXAM"
+  const metaText = [exam && !omitSession ? pdf.examSession : undefined, formatPdfAuthors(pdf.authors) || undefined].filter(Boolean).join(" · ")
   return (
     <ContentRow
       href={href}
       kind="pdf"
+      label={PDF_KIND_LABELS[pdf.kind].singular}
       title={pdf.title}
       subjectId={pdf.subjectId}
-      meta={formatPdfAuthors(pdf.authors) || undefined}
+      meta={
+        showKind ? (
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <PdfKindBadge kind={pdf.kind} />
+            {metaText && <span className="truncate">{metaText}</span>}
+          </span>
+        ) : (
+          metaText || undefined
+        )
+      }
       keywords={pdf.keywords}
       actions={actions}
       trailing={
-        !isAuthenticated ? (
-          <span className="inline-flex items-center text-muted-foreground" title="Vista previa: inicia sesión para leerlo entero">
-            <Lock className="size-3.5" aria-hidden="true" />
-            <span className="sr-only">Vista previa: inicia sesión para leerlo entero</span>
-          </span>
-        ) : likePercent !== null ? (
-          <span
-            className="inline-flex items-center gap-1 font-normal text-muted-foreground"
-            title={`${likePercent} % de valoraciones positivas (${ratingVotes(pdf.rating)} votos)`}
-          >
-            <ThumbsUp className="size-3.5" aria-hidden="true" />
-            <span aria-hidden="true">{likePercent} %</span>
-            <span className="sr-only">{likePercent} % de valoraciones positivas</span>
-          </span>
+        (exam && pdf.hasSolutions) || !isAuthenticated || likePercent !== null ? (
+          <>
+            {exam && pdf.hasSolutions && <SolutionBadge iconOnlyOnMobile />}
+            {!isAuthenticated ? <PdfLock /> : likePercent !== null ? <PdfLikes likePercent={likePercent} pdf={pdf} /> : null}
+          </>
         ) : undefined
       }
     />
@@ -66,27 +108,50 @@ function Section({ title, count, extra, level = "h4", children }: { title: strin
   )
 }
 
+// Fila de una chuleta (#379): secciones en la meta y, para el admin, «Oculto» si no está publicada.
+export function CheatsheetRow({ cheatsheet, actions }: { cheatsheet: CheatsheetDto; actions?: React.ReactNode }) {
+  const sections = cheatsheet.sectionCount ?? 0
+  return (
+    <ContentRow
+      href={cheatsheetHref(cheatsheet.id as number)}
+      kind="cheatsheet"
+      title={cheatsheet.title ?? "Chuleta"}
+      subjectId={cheatsheet.subject?.id}
+      meta={sections > 0 ? `${sections} ${sections === 1 ? "sección" : "secciones"}` : undefined}
+      hidden={cheatsheet.visible === false}
+      actions={actions}
+    />
+  )
+}
+
 function ToolRow({ tool, subjectId }: { tool: UnitToolInfo; subjectId?: number }) {
   return <ContentRow href={`/herramientas/${tool.slug}`} kind="tool" title={tool.title} subjectId={subjectId} meta={tool.summary} />
 }
 
 const LIST = "m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2"
 
-// Contenido de un tema (o de «General»): «Apuntes (N)», «Cuestionarios (N)» y «Herramientas (N)» (#441), cada una con título y recuento
+// Contenido de un tema (o de «General»): «Apuntes (N)», «Ejercicios resueltos (N)» (#378), «Chuletas (N)» (#379), «Cuestionarios (N)» y «Herramientas (N)» (#441), cada una con título y recuento
 // y sin salir si está vacía, en filas compactas. `status` es el estado personal de los tests (solo con
 // sesión): trae ✓, mejor nota y el filtro Todos / Pendientes / Hechos. Con más de QUIZ_PREVIEW tests salen los
 // primeros y «Ver los N restantes»; los demás siguen en el DOM con `hidden` (también en el HTML del servidor).
 export function UnitContent({
   pdfs,
+  exercises = [],
+  cheatsheets = [],
   quizzes,
   tools = [],
   subjectId,
   status,
   pdfActions,
   quizActions,
+  cheatsheetActions,
   materialHeading,
 }: {
   pdfs: DisplayPdf[]
+  // Ejercicios resueltos del tema (#378): sección propia entre los apuntes y los cuestionarios.
+  exercises?: DisplayPdf[]
+  // Chuletas del tema (#379): después de los ejercicios, antes de los cuestionarios.
+  cheatsheets?: CheatsheetDto[]
   quizzes: QuizDto[]
   // Herramientas vinculadas al tema por el admin, ya resueltas contra el registro. Sin estado personal (ni ✓
   // ni nota) y fuera del filtro Todos / Pendientes / Hechos. Salen al final, tras los cuestionarios.
@@ -95,6 +160,7 @@ export function UnitContent({
   status?: Map<number, QuizStatus>
   pdfActions?: (pdf: DisplayPdf) => React.ReactNode
   quizActions?: (quiz: QuizDto) => React.ReactNode
+  cheatsheetActions?: (cheatsheet: CheatsheetDto) => React.ReactNode
   // En un tema con ruta (#391) esto es «Más material del tema»: lo que no está en la ruta, con este título.
   // Sin nada que enseñar no sale.
   materialHeading?: string
@@ -106,7 +172,7 @@ export function UnitContent({
   const shown = !status || filter === "all" ? quizzes : quizzes.filter((quiz) => (filter === "done") === isDone(quiz))
   const hiddenCount = expanded ? 0 : Math.max(0, shown.length - QUIZ_PREVIEW)
 
-  if (materialHeading && pdfs.length === 0 && quizzes.length === 0 && tools.length === 0) return null
+  if (materialHeading && pdfs.length === 0 && exercises.length === 0 && cheatsheets.length === 0 && quizzes.length === 0 && tools.length === 0) return null
   const level = materialHeading ? "h5" : "h4"
 
   return (
@@ -123,6 +189,30 @@ export function UnitContent({
             {pdfs.map((pdf) => (
               <li key={pdf.id}>
                 <PdfRow pdf={pdf} actions={pdfActions?.(pdf)} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {exercises.length > 0 && (
+        <Section title="Ejercicios resueltos" count={exercises.length} level={level}>
+          <ul className={LIST}>
+            {exercises.map((pdf) => (
+              <li key={pdf.id}>
+                <PdfRow pdf={pdf} actions={pdfActions?.(pdf)} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {cheatsheets.length > 0 && (
+        <Section title="Chuletas" count={cheatsheets.length} level={level}>
+          <ul className={LIST}>
+            {cheatsheets.map((cheatsheet) => (
+              <li key={cheatsheet.id}>
+                <CheatsheetRow cheatsheet={cheatsheet} actions={cheatsheetActions?.(cheatsheet)} />
               </li>
             ))}
           </ul>

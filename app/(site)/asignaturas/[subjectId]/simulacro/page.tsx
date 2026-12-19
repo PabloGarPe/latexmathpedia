@@ -1,5 +1,6 @@
 "use client"
 
+import { Suspense } from "react"
 import { useParams } from "next/navigation"
 import { PageContainer } from "@/components/page-shell"
 import { SimulationView } from "@/components/simulation/simulation-view"
@@ -28,5 +29,10 @@ export default function SubjectSimulationPage() {
     )
   }
 
-  return <SimulationView subjectId={subjectId} />
+  // `useSearchParams` (los parámetros que trae un paso de la ruta de estudio) pide una frontera de Suspense.
+  return (
+    <Suspense fallback={<p className="p-8 text-muted-foreground">Cargando...</p>}>
+      <SimulationView subjectId={subjectId} />
+    </Suspense>
+  )
 }

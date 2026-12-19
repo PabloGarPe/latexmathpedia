@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { searchItems, type SearchItem } from "./search.ts"
+import { groupByKind, SEARCH_KINDS, searchItems, type SearchItem } from "./search.ts"
 
 const subject: SearchItem = {
   kind: "subject",
@@ -63,5 +63,30 @@ describe("búsqueda con palabras clave", () => {
   it("sin palabras clave se comporta como antes", () => {
     assert.deepEqual(keys([other], "lineal"), ["subject-2"])
     assert.deepEqual(keys([other], "pye"), [])
+  })
+})
+
+describe("ejercicios resueltos y exámenes (#378)", () => {
+  const exam: SearchItem = {
+    kind: "exam",
+    key: "pdf-9",
+    title: "Examen final",
+    context: "Probabilidad y Estadística · Curso 2024-2025 · Ordinaria de enero · Con solución",
+    href: "/apuntes/9",
+    subjectId: 1,
+  }
+
+  it("el contexto del examen (curso, convocatoria, solución) cuenta al buscar", () => {
+    assert.deepEqual(keys([exam], "solucion"), ["pdf-9"])
+    assert.deepEqual(keys([exam], "2024 enero"), ["pdf-9"])
+    assert.deepEqual(keys([exam], "extraordinaria"), [])
+  })
+
+  it("cada tipo de documento tiene su grupo", () => {
+    const groups = groupByKind(searchItems([exam, pdf("1", "Examen de práctica")], "examen"))
+    assert.deepEqual(groups.exam.map((result) => result.key), ["pdf-9"])
+    assert.deepEqual(groups.pdf.map((result) => result.key), ["1"])
+    assert.deepEqual(groups.exercises, [])
+    assert.deepEqual(Object.keys(groups).sort(), [...SEARCH_KINDS].sort())
   })
 })

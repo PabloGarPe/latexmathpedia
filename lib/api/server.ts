@@ -3,6 +3,7 @@ import "server-only";
 import type { components } from "@/lib/api/schema";
 import { sortUnits } from "@/lib/api/subjects";
 import { API_URL } from "@/lib/env";
+import { onlyKind, type PdfKind } from "@/lib/pdf-kind";
 
 // Lectura de los endpoints públicos desde Server Components, sitemap y generateMetadata.
 // Sin token (son públicos) y con la caché de datos de Next: una petición al backend por
@@ -19,6 +20,7 @@ export type PublicSubject = Schemas["SubjectDetailDto"];
 export type PublicDegree = Schemas["DegreeDto"];
 export type PublicPdf = Schemas["PDFDto"];
 export type PublicQuiz = Schemas["QuizDto"];
+export type PublicCheatsheet = Schemas["CheatSheetDto"];
 export type PublicQuizDetail = Schemas["QuizDetailDto"];
 
 // null si el recurso no existe (404), para poder llamar a notFound(). Cualquier otro fallo
@@ -47,8 +49,11 @@ export async function getSubjectUnits(id: number) {
   return sortUnits((await fetchPublic<Schemas["SubjectUnitDetailDto"][]>(`/public/subject/${id}/units`)) ?? []);
 }
 
-export async function getSubjectPdfs(id: number) {
-  return (await fetchPublic<PublicPdf[]>(`/public/subject/${id}/pdfs`)) ?? [];
+// Documentos de un tipo (#378): lo mismo que `getSubjectPdfs` del cliente (sin `kind` para los apuntes y con el
+// filtro por si el back no distingue tipos), para que la caché hidratada sea idéntica.
+export async function getSubjectPdfs(id: number, kind: PdfKind = "NOTES") {
+  const query = kind === "NOTES" ? "" : `?kind=${kind}`;
+  return onlyKind((await fetchPublic<PublicPdf[]>(`/public/subject/${id}/pdfs${query}`)) ?? [], kind);
 }
 
 // Temas en los que está una herramienta (#441), ordenados por asignatura y posición; vacío si no está en
@@ -72,6 +77,26 @@ export async function getQuiz(id: number) {
   return fetchPublic<PublicQuizDetail>(`/public/quiz/${id}`);
 }
 
+// Ficha pública de una chuleta (metadatos e índice, sin contenido; #379). 404 si no existe o está oculta.
+export async function getCheatsheet(id: number) {
+  return fetchPublic<PublicCheatsheet>(`/public/cheatsheet/${id}`);
+}
+
+// Chuleta entera sin sesión: solo la sirve el back si es PUBLIC (401 si no). null si no se puede leer así.
+export async function getCheatsheetContent(id: number) {
+  const response = await fetch(`${API_URL}/public/cheatsheet/${id}/content`, {
+    headers: { Accept: "application/json" },
+    next: { revalidate: SERVER_REVALIDATE_SECONDS },
+  });
+  return response.ok ? ((await response.json()) as PublicCheatsheet) : null;
+}
+
+// Chuletas visibles, de una asignatura o (sin id) todas. Un back anterior a #160 da 404: sin chuletas.
+export async function getPublicCheatsheets(subjectId?: number) {
+  const query = subjectId != null ? `?subjectId=${subjectId}` : "";
+  return (await fetchPublic<PublicCheatsheet[]>(`/public/cheatsheet${query}`)) ?? [];
+}
+
 export async function getDegree(id: number) {
   return fetchPublic<PublicDegree>(`/public/degree/${id}`);
 }
@@ -84,8 +109,11 @@ export async function getPublicDegrees() {
   return (await fetchPublic<PublicDegree[]>("/public/degree")) ?? [];
 }
 
-export async function getPublicPdfs() {
-  return (await fetchPublic<PublicPdf[]>("/public/pdf/no-link")) ?? [];
+// Catálogo de un tipo (#378): sin `kind` el back da solo apuntes (misma URL de siempre); el filtro por si no
+// distingue tipos y devuelve todo.
+export async function getPublicPdfs(kind: PdfKind = "NOTES") {
+  const query = kind === "NOTES" ? "" : `?kind=${kind}`;
+  return onlyKind((await fetchPublic<PublicPdf[]>(`/public/pdf/no-link${query}`)) ?? [], kind);
 }
 
 // Plan de estudios completo (todos los años, también los vacíos), como `useCurriculum` sin filtros.

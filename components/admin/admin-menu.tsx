@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { MoreHorizontal, Pencil, Trash } from "lucide-react"
+import { Eye, EyeOff, MoreHorizontal, Pencil, Trash } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -20,6 +20,7 @@ export function AdminMenu({
   onDelete,
   deleteTitle,
   deleteDescription,
+  visibility,
   className,
 }: {
   // Nombre del elemento, para el aria-label del botón.
@@ -28,6 +29,8 @@ export function AdminMenu({
   onDelete: () => void | Promise<void>
   deleteTitle: string
   deleteDescription: React.ReactNode
+  // Publicar u ocultar (chuletas, #379): con él el menú lleva «Publicar» u «Ocultar» según el estado.
+  visibility?: { visible: boolean; onToggle: () => void }
   className?: string
 }) {
   const [confirming, setConfirming] = useState(false)
@@ -51,6 +54,12 @@ export function AdminMenu({
             <Pencil />
             Editar
           </DropdownMenuItem>
+          {visibility && (
+            <DropdownMenuItem className="cursor-pointer" onSelect={visibility.onToggle}>
+              {visibility.visible ? <EyeOff /> : <Eye />}
+              {visibility.visible ? "Ocultar" : "Publicar"}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"

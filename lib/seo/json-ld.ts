@@ -102,7 +102,37 @@ export function courseJsonLd(subject: { id: number; name: string; description: s
   });
 }
 
-// Apuntes. Si verlos enteros pide cuenta o plan se declara, con el selector de la parte restringida
+// Página «Exámenes resueltos de {asignatura}» (#378): una colección con cada examen como elemento de la lista.
+export function examCollectionJsonLd(page: {
+  subjectId: number
+  subjectName: string
+  name: string
+  description: string
+  exams: { id: number; name: string }[]
+}): JsonLdData {
+  return compact({
+    "@context": CONTEXT,
+    "@type": "CollectionPage",
+    name: page.name,
+    description: page.description,
+    url: absolute(`/asignaturas/${page.subjectId}/examenes`),
+    inLanguage: "es",
+    about: { "@type": "Course", name: page.subjectName, url: absolute(`/asignaturas/${page.subjectId}`) },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: page.exams.length,
+      itemListElement: page.exams.map((exam, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: absolute(`/apuntes/${exam.id}`),
+        name: exam.name,
+      })),
+    },
+    publisher: organizationRef,
+  })
+}
+
+// Apuntes (o ejercicios resueltos y exámenes, #378: `resourceType`). Si verlos enteros pide cuenta o plan se declara, con el selector de la parte restringida
 // (el visor), para que la vista previa pública no se considere cloaking.
 export function learningResourceJsonLd(pdf: {
   id: number;
@@ -113,15 +143,19 @@ export function learningResourceJsonLd(pdf: {
   dateModified?: string;
   free: boolean;
   viewerSelector: string;
+  // `learningResourceType`: «Apuntes» (por defecto), «Ejercicios resueltos» o «Examen».
+  resourceType?: string;
+  // Ruta de la página si no es la ficha de un PDF (`/apuntes/ID`): las chuletas (#379).
+  path?: string;
 }): JsonLdData {
   return compact({
     "@context": CONTEXT,
     "@type": "LearningResource",
     name: pdf.name,
     description: pdf.description,
-    url: absolute(`/apuntes/${pdf.id}`),
+    url: absolute(pdf.path ?? `/apuntes/${pdf.id}`),
     inLanguage: "es",
-    learningResourceType: "Apuntes",
+    learningResourceType: pdf.resourceType ?? "Apuntes",
     educationalLevel: "Universidad",
     about: pdf.subjectName,
     author: pdf.authors?.map((name) => ({ "@type": "Person", name })),

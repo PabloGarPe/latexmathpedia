@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { ArrowLeft, Timer } from "lucide-react"
 import { PageContainer } from "@/components/page-shell"
 import { SimulationHistory } from "@/components/simulation/simulation-history"
@@ -12,7 +13,7 @@ import { useStartSimulation } from "@/hooks/api/use-simulations"
 import { useSubject, useSubjectUnits } from "@/hooks/api/use-subjects"
 import { ApiError } from "@/lib/api/errors"
 import type { SimulationResultDto, StartSimulationDto } from "@/lib/api/simulations"
-import { deadlineFrom, parseSession, sessionKey, type SimulationSession } from "@/lib/simulation"
+import { deadlineFrom, parseSession, parseSimulationPreset, sessionKey, type SimulationSession } from "@/lib/simulation"
 
 type Finished = { result: SimulationResultDto; questions: SimulationSession["questions"] }
 
@@ -38,6 +39,9 @@ export function SimulationView({ subjectId }: { subjectId: number }) {
   const { data: subject, isLoading: subjectLoading, isError: subjectError } = useSubject(subjectId)
   const { data: units, isLoading: unitsLoading } = useSubjectUnits(subjectId)
   const start = useStartSimulation()
+  // Un paso de la ruta de estudio (#460) enlaza con `?preguntas=&minutos=`: el formulario sale ya rellenado.
+  const searchParams = useSearchParams()
+  const preset = parseSimulationPreset(searchParams.get("preguntas"), searchParams.get("minutos"))
 
   // `undefined` = aún no se ha mirado el almacenamiento (el servidor no lo tiene).
   const [session, setSession] = useState<SimulationSession | null | undefined>(undefined)
@@ -138,6 +142,7 @@ export function SimulationView({ subjectId }: { subjectId: number }) {
             units={(units ?? []).flatMap((unit) => (unit.id != null ? [{ id: unit.id, name: unit.name ?? `Tema ${unit.id}` }] : []))}
             starting={start.isPending}
             error={startError}
+            preset={preset}
             onStart={(body) => void handleStart(body)}
           />
           <SimulationHistory subjectId={subjectId} />

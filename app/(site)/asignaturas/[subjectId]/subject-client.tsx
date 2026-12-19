@@ -11,6 +11,8 @@ import {
   GripVertical,
   Layers,
   Wrench,
+  PencilRuler,
+  ScrollText,
   ListChecks,
   Pencil,
   Plus,
@@ -51,6 +53,8 @@ import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
 import { StudyPathEditor, type StudyPathTarget } from "@/components/admin/study-path-editor"
 import { AdminKeywordChips } from "@/components/admin/keyword-chips"
 import { StudyPathClosing, StudyPathHero, UnitPathSection, UnitRouteBadge } from "@/components/subjects/study-path"
+import { CheatsheetEditSheet } from "@/components/admin/cheatsheet/cheatsheet-edit-sheet"
+import { ExamSection } from "@/components/subjects/exam-section"
 import { UnitContent } from "@/components/subjects/unit-content"
 import type { UnitToolsTarget } from "@/components/admin/unit-tools-dialog"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
@@ -66,6 +70,9 @@ import {
 import { useAuth } from "@/contexts/auth-context"
 import { useEditMode } from "@/contexts/edit-mode-context"
 import { useDeletePdf } from "@/hooks/api/use-pdfs"
+import { useAdminSubjectCheatsheets, useDeleteCheatsheet, useSetCheatsheetVisibility, useSubjectCheatsheets } from "@/hooks/api/use-cheatsheets"
+import type { CheatsheetDto } from "@/lib/api/cheatsheets"
+import { cheatsheetImportHref, cheatsheetsOfUnit } from "@/lib/cheatsheet"
 import { useDeleteQuiz, useQuizStatus, type QuizStatus } from "@/hooks/api/use-quizzes"
 import { useToast } from "@/hooks/use-toast"
 import {
@@ -139,6 +146,8 @@ type UnitEditing = {
   onAddQuiz: () => void
   // Página de importación desde JSON con la asignatura/tema ya elegidos.
   importQuizHref: string
+  // Lo mismo para una chuleta (#379).
+  importCheatsheetHref: string
   // "General" no es un tema real: no se renombra, ni se borra, ni se reordena.
   onRename?: () => void
   onDelete?: () => void
@@ -164,6 +173,10 @@ type UnitItemProps = {
   title: string
   index?: number
   pdfs: DisplayPdf[]
+  // Ejercicios resueltos del tema (#378).
+  exercises: DisplayPdf[]
+  // Chuletas del tema (#379).
+  cheatsheets: CheatsheetDto[]
   quizzes: QuizDto[]
   // Herramientas vinculadas al tema por el admin (#441), ya resueltas contra el registro.
   tools: UnitToolInfo[]
@@ -179,6 +192,7 @@ type UnitItemProps = {
   editing?: UnitEditing
   pdfActions?: (pdf: DisplayPdf) => React.ReactNode
   quizActions?: (quiz: QuizDto) => React.ReactNode
+  cheatsheetActions?: (cheatsheet: CheatsheetDto) => React.ReactNode
   // Menú del admin de cada paso de la ruta (editar/eliminar el PDF o el test).
   stepActions?: (item: ResolvedStep) => React.ReactNode
   // Para dnd-kit (temas reordenables).
@@ -192,6 +206,8 @@ function UnitItem({
   title,
   index,
   pdfs,
+  exercises,
+  cheatsheets,
   quizzes,
   tools,
   status,
@@ -205,6 +221,7 @@ function UnitItem({
   editing,
   pdfActions,
   quizActions,
+  cheatsheetActions,
   stepActions,
   innerRef,
   style,
@@ -215,8 +232,9 @@ function UnitItem({
   // Con ruta, lo que ya es un paso no se repite en «Más material del tema» (tampoco las herramientas).
   const routeToolSlugs = new Set(routeSteps.flatMap((item) => (item.step.toolSlug ? [item.step.toolSlug] : [])))
   const unitTools = hasRoute ? tools.filter((tool) => !routeToolSlugs.has(tool.slug)) : tools
-  const hasItems = pdfs.length > 0 || quizzes.length > 0 || tools.length > 0 || hasRoute
-  const material = hasRoute ? splitMaterial(pdfs, quizzes, routeSteps.map((item) => item.step)) : { pdfs, quizzes }
+  const hasItems = pdfs.length > 0 || exercises.length > 0 || cheatsheets.length > 0 || quizzes.length > 0 || tools.length > 0 || hasRoute
+  const material = hasRoute ? splitMaterial(pdfs, quizzes, routeSteps.map((item) => item.step), cheatsheets) : { pdfs, quizzes, cheatsheets }
+  const materialExercises = hasRoute ? splitMaterial(exercises, [], routeSteps.map((item) => item.step)).pdfs : exercises
   // Con sesión, «3/16 hechos» (tests con algún intento / tests del tema); sin ella, los recuentos.
   const doneCount = status ? quizzes.filter((quiz) => quiz.id != null && (status.get(quiz.id)?.count ?? 0) > 0).length : 0
 
@@ -258,6 +276,12 @@ function UnitItem({
               <>
                 {pdfs.length > 0 && (
                   <Counter icon={FileText} count={pdfs.length} singular="PDF" plural="PDFs" />
+                )}
+                {exercises.length > 0 && (
+                  <Counter icon={PencilRuler} count={exercises.length} singular="ejercicio" plural="ejercicios" />
+                )}
+                {cheatsheets.length > 0 && (
+                  <Counter icon={ScrollText} count={cheatsheets.length} singular="chuleta" plural="chuletas" />
                 )}
                 {quizzes.length > 0 && (
                   <Counter
@@ -321,6 +345,12 @@ function UnitItem({
                 Importar JSON
               </Link>
             </Button>
+            <Button type="button" size="sm" variant="outline" className="cursor-pointer" asChild>
+              <Link href={editing.importCheatsheetHref} title="Crear una chuleta importándola desde un JSON">
+                <ScrollText className="h-4 w-4" />
+                Importar chuleta
+              </Link>
+            </Button>
             {editing.onEditTools && (
               <Button type="button" size="sm" variant="outline" className="cursor-pointer" onClick={editing.onEditTools}>
                 <Wrench className="h-4 w-4" />
@@ -376,12 +406,15 @@ function UnitItem({
             )}
             <UnitContent
               pdfs={material.pdfs}
+              exercises={materialExercises}
+              cheatsheets={material.cheatsheets}
               quizzes={material.quizzes}
               tools={unitTools}
               subjectId={subjectId}
               status={status}
               pdfActions={pdfActions}
               quizActions={quizActions}
+              cheatsheetActions={cheatsheetActions}
               materialHeading={hasRoute ? "Más material del tema" : undefined}
             />
           </div>
@@ -448,6 +481,14 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
   const { data: units, isLoading: unitsLoading } = useSubjectUnits(subjectId)
   // Pública, sin gating por auth (trae todos los PDFs de la asignatura de una vez).
   const { data: rawPdfs, isLoading: pdfsLoading } = useSubjectPdfs(subjectId)
+  // Ejercicios resueltos y exámenes (#378): cada tipo es su propia consulta (el back sin `kind` da solo apuntes).
+  // Llegan precargados del servidor; si el back aún no los distingue salen vacíos y la ficha queda como antes.
+  const { data: rawExercises } = useSubjectPdfs(subjectId, "EXERCISES")
+  const { data: rawExams } = useSubjectPdfs(subjectId, "EXAM")
+  // Chuletas (#379): llegan precargadas las visibles; en modo edición el admin pide también las ocultas.
+  const { data: publicCheatsheets } = useSubjectCheatsheets(subjectId)
+  const { data: adminCheatsheets } = useAdminSubjectCheatsheets(subjectId, editMode)
+  const cheatsheets = useMemo(() => (editMode && adminCheatsheets ? adminCheatsheets : (publicCheatsheets ?? [])), [editMode, adminCheatsheets, publicCheatsheets])
   // Requiere sesión: si no hay usuario autenticado, ni se pide (enabled=false) ni se
   // muestra la subsección de cuestionarios -- anónimo solo ve PDFs, igual que en el resto
   // de la app. En modo mock sin JWT real puede devolver 401 aunque isAuthenticated sea
@@ -464,6 +505,9 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
   const { status: quizStatus, isLoading: statusLoading, isError: statusError } = useQuizStatus(isAuthenticated)
   const status = isAuthenticated && !statusLoading && !statusError ? quizStatus : undefined
 
+  const setCheatsheetVisibility = useSetCheatsheetVisibility()
+  const deleteCheatsheet = useDeleteCheatsheet()
+  const [cheatsheetEdit, setCheatsheetEdit] = useState<CheatsheetDto | null>(null)
   const deleteSubject = useDeleteSubject()
   const createUnit = useCreateSubjectUnit()
   const updateUnit = useUpdateSubjectUnit()
@@ -487,19 +531,25 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
     () => (rawPdfs ?? []).map((pdf, index) => toDisplayPdf(pdf, index)),
     [rawPdfs],
   )
+  const exercises = useMemo(() => (rawExercises ?? []).map((pdf, index) => toDisplayPdf(pdf, index)), [rawExercises])
+  const exams = useMemo(() => (rawExams ?? []).map((pdf, index) => toDisplayPdf(pdf, index)), [rawExams])
+  // Un paso de la ruta o el editor pueden apuntar a un documento de cualquier tipo.
+  const allPdfs = useMemo(() => [...pdfs, ...exercises, ...exams], [pdfs, exercises, exams])
   const quizzes: QuizDto[] = useMemo(() => rawQuizzes ?? [], [rawQuizzes])
 
   // Slug → título y resumen de las herramientas que el servidor ha dejado en la página.
   const knownTools = useMemo(() => new Map<string, UnitToolInfo>([...tools, ...addedTools].map((tool) => [tool.slug, tool])), [tools, addedTools])
 
-  const pdfsByUnit = useMemo(() => {
-    const map = new Map<string, typeof pdfs>()
-    for (const pdf of pdfs) {
+  const groupByUnit = (list: DisplayPdf[]) => {
+    const map = new Map<string, DisplayPdf[]>()
+    for (const pdf of list) {
       const key = pdf.subjectUnitId != null ? String(pdf.subjectUnitId) : GENERAL_KEY
       map.set(key, [...(map.get(key) ?? []), pdf])
     }
     return map
-  }, [pdfs])
+  }
+  const pdfsByUnit = useMemo(() => groupByUnit(pdfs), [pdfs])
+  const exercisesByUnit = useMemo(() => groupByUnit(exercises), [exercises])
 
   const quizzesByUnit = useMemo(() => {
     const map = new Map<string, QuizDto[]>()
@@ -518,16 +568,25 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
   const { data: progress, isError: progressError } = useStudyPathProgress(subjectId, isAuthenticated)
   const progressSteps = useMemo(() => (isAuthenticated && !progressError ? progressByStep(progress) : undefined), [isAuthenticated, progressError, progress])
   const catalog: PathCatalog = useMemo(() => {
-    const pdfById = new Map(pdfs.map((pdf) => [pdf.id, pdf]))
+    const pdfById = new Map(allPdfs.map((pdf) => [pdf.id, pdf]))
     const quizById = new Map(quizzes.flatMap((quiz) => (quiz.id != null ? [[quiz.id, quiz] as const] : [])))
     const unitNames = new Map((units ?? []).map((unit) => [unit.id, unit.name]))
+    const cheatsheetById = new Map(
+      cheatsheets.flatMap((cheatsheet) =>
+        cheatsheet.id != null
+          ? [[cheatsheet.id, { id: cheatsheet.id, title: cheatsheet.title ?? "", subjectUnitId: cheatsheet.subjectUnit?.id ?? null, visible: cheatsheet.visible !== false, accessLevel: cheatsheet.accessLevel }] as const]
+          : [],
+      ),
+    )
     return {
+      subjectId,
+      cheatsheet: (id) => cheatsheetById.get(id),
       pdf: (id) => pdfById.get(id),
       quiz: (id) => quizById.get(id),
       tool: (slug) => tools.find((tool) => tool.slug === slug),
       unitName: (unitId) => (unitId == null ? "General" : (unitNames.get(unitId) ?? undefined)),
     }
-  }, [pdfs, quizzes, units, tools])
+  }, [allPdfs, quizzes, units, tools, cheatsheets, subjectId])
   const resolvedByUnit = useMemo(() => {
     const map = new Map<number, ResolvedStep[]>()
     for (const unit of path?.units ?? []) {
@@ -559,10 +618,12 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
   const firstUnit = (units ?? []).find((unit) => (resolvedByUnit.get(unit.id ?? -1) ?? []).length > 0)
   const firstStep = firstUnit?.id != null ? resolvedByUnit.get(firstUnit.id)?.[0] : undefined
 
+  const generalCheatsheets = cheatsheetsOfUnit(cheatsheets, null)
   const generalPdfs = pdfsByUnit.get(GENERAL_KEY) ?? []
+  const generalExercises = exercisesByUnit.get(GENERAL_KEY) ?? []
   const generalQuizzes = quizzesByUnit.get(GENERAL_KEY) ?? []
   // En modo edición "General" se muestra siempre, para poder añadirle contenido aunque esté vacío.
-  const showGeneral = generalPdfs.length > 0 || generalQuizzes.length > 0 || editMode
+  const showGeneral = generalPdfs.length > 0 || generalExercises.length > 0 || generalCheatsheets.length > 0 || generalQuizzes.length > 0 || editMode
 
   // Temas abiertos. Si se llega desde el clic en un tema de la sidebar (?unit=X) ese panel
   // arranca abierto, y si ya se está en la ficha y se pulsa otro tema en la sidebar, se abre
@@ -673,7 +734,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
         <AdminMenu
           label={pdf.title}
           onEdit={() => {
-            const dto = rawPdfs?.find((candidate) => candidate.id === pdf.id)
+            const dto = [...(rawPdfs ?? []), ...(rawExercises ?? []), ...(rawExams ?? [])].find((candidate) => candidate.id === pdf.id)
             if (dto) setPdfSheet({ mode: "edit", pdf: dto })
           }}
           onDelete={() => handleDeletePdf(pdf)}
@@ -695,18 +756,55 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
       )
     : undefined
 
-  // Los pasos de la ruta son enlaces a un PDF o test: en modo edición llevan el mismo menú que sus filas (#488).
+  // Chuletas (#379): publicar u ocultar, editar (abre el panel) y eliminar.
+  const toggleCheatsheet = async (cheatsheet: CheatsheetDto) => {
+    if (cheatsheet.id == null) return
+    const visible = cheatsheet.visible === false
+    try {
+      await setCheatsheetVisibility.mutateAsync({ id: cheatsheet.id, visible })
+      toast.success(visible ? "Chuleta publicada." : "Chuleta oculta.")
+    } catch {
+      toast.error("No se pudo cambiar la visibilidad de la chuleta.")
+    }
+  }
+  const handleDeleteCheatsheet = async (cheatsheet: CheatsheetDto) => {
+    if (cheatsheet.id == null) return
+    try {
+      await deleteCheatsheet.mutateAsync(cheatsheet.id)
+      toast.success("Chuleta eliminada.")
+    } catch {
+      toast.error("No se pudo eliminar la chuleta.")
+    }
+  }
+  const cheatsheetActions = editMode
+    ? (cheatsheet: CheatsheetDto) => (
+        <AdminMenu
+          label={cheatsheet.title ?? "chuleta"}
+          onEdit={() => setCheatsheetEdit(cheatsheet)}
+          onDelete={() => handleDeleteCheatsheet(cheatsheet)}
+          deleteTitle="¿Eliminar esta chuleta?"
+          deleteDescription="Se borrará con todas sus secciones y no se podrá recuperar."
+          visibility={{ visible: cheatsheet.visible !== false, onToggle: () => toggleCheatsheet(cheatsheet) }}
+        />
+      )
+    : undefined
+
+  // Los pasos de la ruta son enlaces a un PDF, test o chuleta: en modo edición llevan el mismo menú que sus filas (#488, #459).
   const stepActions =
-    pdfActions || quizActions
+    pdfActions || quizActions || cheatsheetActions
       ? (item: ResolvedStep) => {
-          const { pdfId, quizId } = item.step
+          const { pdfId, quizId, cheatSheetId } = item.step
           if (item.kind === "PDF" && pdfActions) {
-            const pdf = pdfs.find((candidate) => candidate.id === pdfId)
+            const pdf = allPdfs.find((candidate) => candidate.id === pdfId)
             return pdf ? pdfActions(pdf) : null
           }
           if (item.kind === "QUIZ" && quizActions) {
             const quiz = quizzes.find((candidate) => candidate.id === quizId)
             return quiz ? quizActions(quiz) : null
+          }
+          if (item.kind === "CHEATSHEET" && cheatsheetActions) {
+            const cheatsheet = cheatsheets.find((candidate) => candidate.id === cheatSheetId)
+            return cheatsheet ? cheatsheetActions(cheatsheet) : null
           }
           return null
         }
@@ -718,6 +816,11 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
           onAddPdf: () =>
             setPdfSheet({ mode: "create", subjectId, subjectUnitId: unit?.id ?? null }),
           onAddQuiz: () => setQuizDialog({ unitId: unit?.id ?? null }),
+          importCheatsheetHref: cheatsheetImportHref({
+            subjectId,
+            subjectUnitId: unit?.id ?? null,
+            returnTo: `/asignaturas/${subjectId}${unit?.id != null ? `?unit=${unit.id}` : ""}`,
+          }),
           importQuizHref: quizImportHref({
             subjectId,
             subjectUnitId: unit?.id ?? null,
@@ -766,6 +869,8 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
       ? []
       : [
           `${pdfs.length} ${pdfs.length === 1 ? "apunte" : "apuntes"}`,
+          ...(exercises.length > 0 ? [`${exercises.length} ${exercises.length === 1 ? "ejercicio" : "ejercicios"}`] : []),
+          ...(exams.length > 0 ? [`${exams.length} ${exams.length === 1 ? "examen" : "exámenes"}`] : []),
           `${quizzes.length} ${quizzes.length === 1 ? "test" : "tests"}`,
         ]),
     `${unitCount} ${unitCount === 1 ? "tema" : "temas"}`,
@@ -885,6 +990,8 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                   title="General"
                   general
                   pdfs={generalPdfs}
+                  exercises={generalExercises}
+                  cheatsheets={generalCheatsheets}
                   quizzes={generalQuizzes}
                   tools={[]}
                   status={status}
@@ -895,6 +1002,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                   editing={editingFor(null)}
                   pdfActions={pdfActions}
                   quizActions={quizActions}
+                  cheatsheetActions={cheatsheetActions}
                 />
               )}
               <DndContext
@@ -922,6 +1030,8 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                       title: unit.name ?? "",
                       index: index + 1,
                       pdfs: pdfsByUnit.get(key) ?? [],
+                      exercises: exercisesByUnit.get(key) ?? [],
+                      cheatsheets: unit.id != null ? cheatsheetsOfUnit(cheatsheets, unit.id) : [],
                       quizzes: quizzesByUnit.get(key) ?? [],
                       tools: resolveUnitTools(unit.tools, knownTools),
                       status,
@@ -933,6 +1043,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                       routeProgress: progressSteps,
                       pdfActions,
                       quizActions,
+                      cheatsheetActions,
                       stepActions,
                     }
                     const editing = editingFor(unit)
@@ -975,15 +1086,24 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
         </Button>
       )}
 
+      {/* Exámenes (#378): de toda la asignatura, por curso y convocatoria, no por tema. */}
+      <ExamSection
+        exams={exams}
+        subjectId={subjectId}
+        pdfActions={pdfActions}
+        onAdd={editMode ? () => setPdfSheet({ mode: "create", subjectId, subjectUnitId: null, kind: "EXAM" }) : undefined}
+      />
+
       <StudyPathEditor
         open={pathEditor != null && adminPath != null}
         onOpenChange={(open) => !open && setPathEditor(null)}
         subjectId={subjectId}
         target={pathEditor}
         steps={editorSteps}
-        pdfs={pdfs}
+        pdfs={allPdfs}
         quizzes={quizzes}
         tools={tools}
+        cheatsheets={cheatsheets}
       />
 
       {toolsTarget && (
@@ -994,6 +1114,8 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
           onSaved={(saved) => setAddedTools((current) => [...current, ...saved])}
         />
       )}
+
+      <CheatsheetEditSheet cheatsheet={cheatsheetEdit} onOpenChange={(open) => !open && setCheatsheetEdit(null)} />
 
       <PdfSheet target={pdfSheet} onOpenChange={(open) => !open && setPdfSheet(null)} />
 

@@ -15,7 +15,29 @@ export const SIMULATION_QUESTION_PRESETS = [10, 20, 30, 50] as const;
 // El simulacro no se corrige como un cuestionario normal: no cuenta para clasificaciones ni ligas.
 export const SIMULATION_NOT_COUNTED = "El simulacro no cuenta para la clasificación ni para la liga.";
 
-export const simulationHref = (subjectId: number) => `/asignaturas/${subjectId}/simulacro`;
+// Parámetros fijados por un paso de la ruta de estudio (#460): el simulacro llega con el formulario ya rellenado.
+export type SimulationPreset = { questionCount: number; timeLimitMinutes: number | null };
+
+export function simulationHref(subjectId: number, preset?: { questionCount?: number | null; timeLimitMinutes?: number | null }) {
+  const base = `/asignaturas/${subjectId}/simulacro`;
+  if (preset?.questionCount == null) return base;
+  const params = new URLSearchParams({ preguntas: String(preset.questionCount) });
+  if (preset.timeLimitMinutes != null) params.set("minutos", String(preset.timeLimitMinutes));
+  return `${base}?${params.toString()}`;
+}
+
+const inRange = (value: string | null, min: number, max: number) => {
+  if (value == null || !/^\d+$/.test(value)) return null;
+  const n = Number(value);
+  return n >= min && n <= max ? n : null;
+};
+
+// Lo contrario de `simulationHref`: sin `preguntas` válidas no hay preajuste; sin `minutos` válidos, sin límite de tiempo.
+export function parseSimulationPreset(questions: string | null, minutes: string | null): SimulationPreset | undefined {
+  const questionCount = inRange(questions, SIMULATION_MIN_QUESTIONS, SIMULATION_MAX_QUESTIONS);
+  if (questionCount == null) return undefined;
+  return { questionCount, timeLimitMinutes: inRange(minutes, SIMULATION_MIN_MINUTES, SIMULATION_MAX_MINUTES) };
+}
 
 // Tiempo razonable para n preguntas: minuto y medio cada una, redondeado a múltiplos de 5 y dentro de los límites.
 export function suggestedMinutes(questionCount: number): number {

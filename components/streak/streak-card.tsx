@@ -59,8 +59,10 @@ function DayStrip({ streak, count, showWeekdays, large }: { streak: StudyStreakD
 }
 
 // Racha de estudio. `full` (perfil → Actividad): cifra grande, mejor racha y calendario de 30 días.
-// `compact` (Inicio): la cifra y el mensaje a la izquierda y la última semana a la derecha (apiladas en móvil). Sin sesión, mientras carga o si
-// el back no responde (p. ej. modo mock, que da 401) no pinta nada.
+// `compact` (Inicio): la cifra y el mensaje a la izquierda y la última semana a la derecha, si la tarjeta es
+// ancha (por el ancho de la **tarjeta**, no de la ventana: con el menú lateral abierto, 768 px de ventana dejan
+// ~500 de tarjeta y el texto quedaba en una columna de una palabra, #533); si no, apiladas. Sin sesión,
+// mientras carga o si el back no responde (p. ej. modo mock, que da 401) no pinta nada.
 export function StudyStreakCard({ variant = "full", className }: { variant?: "full" | "compact"; className?: string }) {
   const { isAuthenticated } = useAuth()
   const { data: streak } = useMyStreak(isAuthenticated)
@@ -76,7 +78,7 @@ export function StudyStreakCard({ variant = "full", className }: { variant?: "fu
   const compact = variant === "compact"
 
   const summary = (
-    <div className="flex min-w-0 flex-wrap items-center gap-4 md:flex-1">
+    <div className={cn("flex min-w-0 flex-wrap items-center gap-x-4 gap-y-3", compact && "@3xl:flex-1")}>
       <span
         className={cn(
           "flex h-12 w-12 shrink-0 items-center justify-center rounded-full",
@@ -85,7 +87,7 @@ export function StudyStreakCard({ variant = "full", className }: { variant?: "fu
       >
         <Flame className={cn("h-6 w-6", active && streak.studiedToday && "fill-orange-500")} aria-hidden />
       </span>
-      <div className="min-w-0 flex-1 space-y-0.5">
+      <div className="min-w-0 flex-1 basis-48 space-y-0.5">
         <h2 className="text-lg font-semibold leading-tight">{title}</h2>
         <p className="text-sm text-muted-foreground">{text}</p>
         {variant === "full" && (
@@ -111,20 +113,22 @@ export function StudyStreakCard({ variant = "full", className }: { variant?: "fu
   )
 
   return (
-    <section
-      aria-label="Racha de estudio"
-      className={cn(
-        "rounded-xl border bg-card p-4",
-        // En Inicio, con ancho de sobra, el resumen y la semana van en la misma fila en vez de dejar la
-        // mitad derecha vacía (#444).
-        compact && "mb-6 md:flex md:items-center md:justify-between md:gap-8 md:px-5",
-        className,
-      )}
-    >
-      {summary}
-      <div className={cn("mt-4", compact && "md:mt-0 md:w-80 md:shrink-0 lg:w-96")}>
-        {compact ? <DayStrip streak={streak} count={7} showWeekdays large /> : <DayStrip streak={streak} count={30} />}
-      </div>
-    </section>
+    <div className="@container">
+      <section
+        aria-label="Racha de estudio"
+        className={cn(
+          "rounded-xl border bg-card p-4",
+          // En Inicio, con ancho de sobra, el resumen y la semana van en la misma fila en vez de dejar la
+          // mitad derecha vacía (#444).
+          compact && "mb-6 @3xl:flex @3xl:items-center @3xl:justify-between @3xl:gap-8 @3xl:px-5",
+          className,
+        )}
+      >
+        {summary}
+        <div className={cn("mt-4", compact && "@3xl:mt-0 @3xl:w-80 @3xl:shrink-0 @5xl:w-96")}>
+          {compact ? <DayStrip streak={streak} count={7} showWeekdays large /> : <DayStrip streak={streak} count={30} />}
+        </div>
+      </section>
+    </div>
   )
 }

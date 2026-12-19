@@ -1,6 +1,7 @@
 import { apiClient } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { ApiError } from "@/lib/api/errors";
+import { onlyKind, type PdfKind } from "@/lib/pdf-kind";
 
 export type SubjectDto = components["schemas"]["SubjectDto"];
 // SubjectDto + `placements` (grados en los que está colocada; [] si en ninguno). Es lo que
@@ -74,12 +75,15 @@ export async function getSubjectUnits(subjectId: number) {
   return sortUnits(data ?? []);
 }
 
-export async function getSubjectPdfs(subjectId: number) {
+// Documentos de una asignatura de un tipo (#378). Sin `kind` el back da solo apuntes, así que para ellos no se
+// manda (la misma URL de siempre); `onlyKind` también filtra aquí por si el back aún no distingue tipos y
+// ignora el parámetro (devolvería todo el catálogo). El servidor (`lib/api/server.ts`) hace lo mismo.
+export async function getSubjectPdfs(subjectId: number, kind: PdfKind = "NOTES") {
   const { data, error } = await apiClient.GET("/public/subject/{id}/pdfs", {
-    params: { path: { id: subjectId } },
+    params: { path: { id: subjectId }, query: kind === "NOTES" ? {} : { kind } },
   });
   if (error) throw error;
-  return data;
+  return onlyKind(data ?? [], kind);
 }
 
 // A diferencia de getSubjectPdfs, este endpoint sí exige sesión (401 documentado en

@@ -5,11 +5,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core"
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { GripVertical, Pencil, Plus, Search, Sparkles, Wrench, X } from "lucide-react"
+import { GripVertical, Pencil, Plus, Search, Sparkles, X } from "lucide-react"
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form"
 import { z } from "zod"
 import { ConfirmDialog } from "@/components/admin/confirm-dialog"
-import { ResourceSheet } from "@/components/resource-sheet"
+import { StepSheet, type StepSheetKind } from "@/components/subjects/step-sheet"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
@@ -19,17 +19,28 @@ import { Switch } from "@/components/ui/switch"
 import { Segmented } from "@/components/quizzes/segmented"
 import { useSaveStudyPath } from "@/hooks/api/use-study-path"
 import { useToast } from "@/hooks/use-toast"
+import type { CheatsheetDto } from "@/lib/api/cheatsheets"
 import type { QuizDto } from "@/lib/api/quizzes"
 import type { StudyPathStepDto } from "@/lib/api/study-path"
 import type { DisplayPdf } from "@/lib/content/types"
 import { normalizeForSearch } from "@/lib/pdf-search"
 import {
+  SIMULATION_MAX_MINUTES,
+  SIMULATION_MAX_QUESTIONS,
+  SIMULATION_MIN_MINUTES,
+  SIMULATION_MIN_QUESTIONS,
+  suggestedMinutes,
+} from "@/lib/simulation"
+import {
   DEFAULT_MIN_SCORE,
   MAX_CLOSING_STEPS,
   MAX_NOTE_LENGTH,
   MAX_UNIT_STEPS,
+  cheatsheetFitsTarget,
   draftFromStep,
+  newSimulationDraft,
   proposeOrder,
+  simulationDetail,
   stepKey,
   toSavePayload,
   validateDrafts,
@@ -41,23 +52,39 @@ import { cn } from "@/lib/utils"
 // Un tema (id) o el cierre de la asignatura (id null).
 export type StudyPathTarget = { unitId: number | null; title: string }
 
-const stepSchema = z.object({
-  kind: z.enum(["PDF", "QUIZ", "TOOL"]),
-  pdfId: z.number().nullish(),
-  quizId: z.number().nullish(),
-  toolSlug: z.string().nullish(),
-  note: z.string().refine((value) => [...value.trim()].length <= MAX_NOTE_LENGTH, `Máximo ${MAX_NOTE_LENGTH} caracteres`),
-  optional: z.boolean(),
-  minScore: z
-    .number({ message: "Pon un número" })
-    .min(0, "De 0 a 10")
-    .max(10, "De 0 a 10")
-    .refine((value) => Number.isInteger(value * 2), "En pasos de 0,5"),
-})
+const stepSchema = z
+  .object({
+    kind: z.enum(["PDF", "QUIZ", "TOOL", "CHEATSHEET", "SIMULATION"]),
+    pdfId: z.number().nullish(),
+    quizId: z.number().nullish(),
+    toolSlug: z.string().nullish(),
+    cheatSheetId: z.number().nullish(),
+    questionCount: z.number({ message: "Pon un número" }).nullish(),
+    timeLimitMinutes: z.number({ message: "Pon un número" }).nullish(),
+    note: z.string().refine((value) => [...value.trim()].length <= MAX_NOTE_LENGTH, `Máximo ${MAX_NOTE_LENGTH} caracteres`),
+    optional: z.boolean(),
+    minScore: z
+      .number({ message: "Pon un número" })
+      .min(0, "De 0 a 10")
+      .max(10, "De 0 a 10")
+      .refine((value) => Number.isInteger(value * 2), "En pasos de 0,5"),
+  })
+  // Los límites del simulacro (#460) solo cuentan en ese tipo de paso: en los demás los campos ni se ven.
+  .superRefine((step, ctx) => {
+    if (step.kind !== "SIMULATION") return
+    const count = step.questionCount
+    if (count == null || !Number.isInteger(count) || count < SIMULATION_MIN_QUESTIONS || count > SIMULATION_MAX_QUESTIONS) {
+      ctx.addIssue({ code: "custom", path: ["questionCount"], message: `De ${SIMULATION_MIN_QUESTIONS} a ${SIMULATION_MAX_QUESTIONS}` })
+    }
+    const minutes = step.timeLimitMinutes
+    if (minutes != null && (!Number.isInteger(minutes) || minutes < SIMULATION_MIN_MINUTES || minutes > SIMULATION_MAX_MINUTES)) {
+      ctx.addIssue({ code: "custom", path: ["timeLimitMinutes"], message: `De ${SIMULATION_MIN_MINUTES} a ${SIMULATION_MAX_MINUTES}` })
+    }
+  })
 const formSchema = z.object({ steps: z.array(stepSchema) })
 type FormValues = z.infer<typeof formSchema>
 
-type Info = { title: string; meta: string; kind: "pdf" | "quiz" | "tool"; subjectId?: number; hidden?: boolean }
+type Info = { title: string; meta: string; kind: StepSheetKind; subjectId?: number; hidden?: boolean }
 
 type Props = {
   open: boolean
@@ -71,6 +98,8 @@ type Props = {
   quizzes: QuizDto[]
   // Herramientas de la asignatura (y las que ya salen en pasos), con título.
   tools: ToolInfo[]
+  // Todas las chuletas de la asignatura, ocultas incluidas.
+  cheatsheets: CheatsheetDto[]
 }
 
 // Editor de la ruta de un tema o del cierre (#391): a la izquierda el contenido disponible, a la derecha los
@@ -85,7 +114,7 @@ export function StudyPathEditor({ open, onOpenChange, target, ...props }: Props)
   )
 }
 
-function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }: Omit<Props, "open" | "onOpenChange"> & { target: StudyPathTarget; onClose: () => void }) {
+function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools, cheatsheets }: Omit<Props, "open" | "onOpenChange"> & { target: StudyPathTarget; onClose: () => void }) {
   const toast = useToast()
   const save = useSaveStudyPath(subjectId)
   const closing = target.unitId == null
@@ -111,6 +140,8 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
   // Título, tipo y tema de cada contenido, para pintar los pasos y la lista de disponibles.
   const infoByKey = useMemo(() => {
     const map = new Map<string, Info & { unitId: number | null }>()
+    // El simulacro es del cierre de la asignatura y no es contenido de la asignatura: va el primero de la lista.
+    if (closing) map.set("simulation", { title: "Simulacro de examen", meta: "Preguntas al azar de los tests de la asignatura", kind: "simulation", subjectId, unitId: null })
     for (const pdf of pdfs) {
       map.set(`pdf:${pdf.id}`, { title: pdf.title, meta: "Apuntes", kind: "pdf", subjectId, unitId: pdf.subjectUnitId ?? null })
     }
@@ -120,8 +151,13 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
       map.set(`quiz:${quiz.id}`, { title: quiz.name ?? "", meta: `Test${difficulty ? ` · ${difficulty}` : ""}`, kind: "quiz", subjectId, hidden: quiz.visible === false, unitId: quiz.subjectUnit?.id ?? null })
     }
     for (const tool of tools) map.set(`tool:${tool.slug}`, { title: tool.title, meta: "Herramienta", kind: "tool", subjectId, unitId: null })
+    // El back (#198) solo acepta una chuleta de este mismo tema o sin tema, y en el cierre solo sin tema.
+    for (const cheatsheet of cheatsheets) {
+      if (cheatsheet.id == null || !cheatsheetFitsTarget({ subjectUnitId: cheatsheet.subjectUnit?.id }, target.unitId)) continue
+      map.set(`cheatsheet:${cheatsheet.id}`, { title: cheatsheet.title ?? "", meta: "Chuleta", kind: "cheatsheet", subjectId, hidden: cheatsheet.visible === false, unitId: cheatsheet.subjectUnit?.id ?? null })
+    }
     return map
-  }, [pdfs, quizzes, tools, subjectId])
+  }, [pdfs, quizzes, tools, cheatsheets, subjectId, closing, target.unitId])
 
   const inRoute = useMemo(() => new Set((values ?? []).map((value) => stepKey(value))), [values])
   const draftOf = (key: string): DraftStep => {
@@ -129,6 +165,8 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
     const base = { note: "", optional: false, minScore: DEFAULT_MIN_SCORE }
     if (kind === "pdf") return { ...base, kind: "PDF", pdfId: Number(id) }
     if (kind === "quiz") return { ...base, kind: "QUIZ", quizId: Number(id) }
+    if (kind === "cheatsheet") return { ...base, kind: "CHEATSHEET", cheatSheetId: Number(id) }
+    if (kind === "simulation") return newSimulationDraft()
     return { ...base, kind: "TOOL", toolSlug: id }
   }
 
@@ -141,13 +179,18 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
     })
   }, [infoByKey, scope, query, target.unitId])
 
-  const unitPdfs = pdfs.filter((pdf) => (pdf.subjectUnitId ?? null) === target.unitId)
+  // «Proponer orden» no mete exámenes (#378): son de toda la asignatura, no un paso de estudio de un tema. A mano sí.
+  const unitPdfs = pdfs.filter((pdf) => pdf.kind !== "EXAM" && (pdf.subjectUnitId ?? null) === target.unitId)
   const unitQuizzes = quizzes.filter((quiz) => (quiz.subjectUnit?.id ?? null) === target.unitId)
+
+  const asInfo = (cheatsheet: CheatsheetDto) => ({ id: cheatsheet.id as number, title: cheatsheet.title ?? "", subjectUnitId: cheatsheet.subjectUnit?.id ?? null, visible: cheatsheet.visible !== false })
+  const unitCheatsheets = cheatsheets.filter((cheatsheet) => cheatsheet.id != null && (cheatsheet.subjectUnit?.id ?? null) === target.unitId).map(asInfo)
+  const generalCheatsheets = cheatsheets.filter((cheatsheet) => cheatsheet.id != null && cheatsheet.subjectUnit?.id == null).map(asInfo)
 
   const propose = () => {
     const proposal = proposeOrder(
-      { pdfs: unitPdfs, quizzes: unitQuizzes },
-      { pdfs: pdfs.filter((pdf) => pdf.subjectUnitId == null) },
+      { pdfs: unitPdfs, quizzes: unitQuizzes, cheatsheets: unitCheatsheets },
+      { pdfs: pdfs.filter((pdf) => pdf.kind !== "EXAM" && pdf.subjectUnitId == null), cheatsheets: generalCheatsheets },
       limit,
     )
     replace(proposal)
@@ -178,7 +221,7 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
   const submit = handleSubmit(
     async (form) => {
       const drafts = form.steps as DraftStep[]
-      const problem = validateDrafts(drafts, limit)
+      const problem = validateDrafts(drafts, limit, closing)
       setFormError(problem)
       if (!problem) await persist(drafts, drafts.length === 0 ? "Ruta quitada." : "Ruta guardada.")
     },
@@ -192,7 +235,7 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
   const atLimit = fields.length >= limit
 
   return (
-    <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+    <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
       <header className="space-y-1 border-b px-6 pb-4 pt-5 pr-12">
         <DialogTitle className="text-[19px] font-bold">{closing ? "Cierre de la asignatura" : `Ruta · ${target.title}`}</DialogTitle>
         <DialogDescription>
@@ -209,7 +252,7 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
           </h2>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar apuntes o tests" aria-label="Buscar contenido" className="bg-card pl-9" />
+            <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar apuntes, chuletas o tests" aria-label="Buscar contenido" className="bg-card pl-9" />
           </div>
           {!closing && (
             <Segmented
@@ -299,11 +342,11 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
                               <span className="flex min-w-0 flex-1 flex-col">
                                 <span className="truncate text-[13.5px] font-semibold">{info.title}</span>
                                 <span className="truncate text-[11.5px] text-muted-foreground">
-                                  {info.meta}
+                                  {value.kind === "SIMULATION" ? simulationDetail(value.questionCount, value.timeLimitMinutes) : info.meta}
                                   {value.note?.trim() ? ` · «${value.note.trim()}»` : " · sin nota"}
                                 </span>
                               </span>
-                              {value.kind === "QUIZ" && <Tag>Mínimo {String(value.minScore).replace(".", ",")}</Tag>}
+                              {(value.kind === "QUIZ" || value.kind === "SIMULATION") && <Tag>Mínimo {String(value.minScore).replace(".", ",")}</Tag>}
                               {value.optional && <Tag strong>Opcional</Tag>}
                               {info.hidden && <Tag>Oculto</Tag>}
                               <Button
@@ -337,7 +380,7 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
                                   <Input id={`note-${field.id}`} {...register(`steps.${index}.note`)} aria-invalid={!!errors?.note} />
                                   {errors?.note && <p className="text-xs text-destructive">{errors.note.message}</p>}
                                 </div>
-                                {value.kind === "QUIZ" ? (
+                                {value.kind === "QUIZ" || value.kind === "SIMULATION" ? (
                                   <div className="grid gap-1.5">
                                     <Label htmlFor={`min-${field.id}`}>Nota mínima</Label>
                                     <Input id={`min-${field.id}`} type="number" min={0} max={10} step={0.5} {...register(`steps.${index}.minScore`, { valueAsNumber: true })} aria-invalid={!!errors?.minScore} />
@@ -356,6 +399,57 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
                                     </label>
                                   )}
                                 />
+                                {value.kind === "SIMULATION" && (
+                                  <div className="grid gap-3 sm:col-span-3 sm:grid-cols-[130px_1fr] sm:items-end">
+                                    <div className="grid gap-1.5">
+                                      <Label htmlFor={`count-${field.id}`}>Preguntas</Label>
+                                      <Input
+                                        id={`count-${field.id}`}
+                                        type="number"
+                                        min={SIMULATION_MIN_QUESTIONS}
+                                        max={SIMULATION_MAX_QUESTIONS}
+                                        step={1}
+                                        {...register(`steps.${index}.questionCount`, { valueAsNumber: true })}
+                                        aria-invalid={!!errors?.questionCount}
+                                      />
+                                      {errors?.questionCount && <p className="text-xs text-destructive">{errors.questionCount.message}</p>}
+                                    </div>
+                                    <Controller
+                                      control={control}
+                                      name={`steps.${index}.timeLimitMinutes`}
+                                      render={({ field: limitField }) => (
+                                        <div className="flex flex-wrap items-end gap-3">
+                                          <label className="flex h-9 items-center gap-2 text-sm font-medium">
+                                            <Switch
+                                              checked={limitField.value != null}
+                                              onCheckedChange={(on) => {
+                                                const count = Number(value.questionCount)
+                                                limitField.onChange(on ? suggestedMinutes(Number.isFinite(count) ? count : SIMULATION_MIN_QUESTIONS) : null)
+                                              }}
+                                            />
+                                            Con límite de tiempo
+                                          </label>
+                                          {limitField.value != null && (
+                                            <div className="grid w-[130px] gap-1.5">
+                                              <Label htmlFor={`minutes-${field.id}`}>Minutos</Label>
+                                              <Input
+                                                id={`minutes-${field.id}`}
+                                                type="number"
+                                                min={SIMULATION_MIN_MINUTES}
+                                                max={SIMULATION_MAX_MINUTES}
+                                                step={1}
+                                                value={Number.isNaN(limitField.value) ? "" : limitField.value}
+                                                onChange={(event) => limitField.onChange(event.target.value === "" ? Number.NaN : Number(event.target.value))}
+                                                aria-invalid={!!errors?.timeLimitMinutes}
+                                              />
+                                              {errors?.timeLimitMinutes && <p className="text-xs text-destructive">{errors.timeLimitMinutes.message}</p>}
+                                            </div>
+                                          )}
+                                        </div>
+                                      )}
+                                    />
+                                  </div>
+                                )}
                               </div>
                             )}
                           </>
@@ -403,14 +497,7 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
 }
 
 function Sheet({ info }: { info: Info }) {
-  if (info.kind === "tool") {
-    return (
-      <span aria-hidden="true" className="grid h-[35px] w-[26px] shrink-0 place-items-center rounded-[3px] border bg-muted text-muted-foreground">
-        <Wrench className="size-3.5" />
-      </span>
-    )
-  }
-  return <ResourceSheet kind={info.kind} subjectId={info.subjectId} size="sm" />
+  return <StepSheet kind={info.kind} subjectId={info.subjectId} />
 }
 
 function Tag({ children, strong }: { children: React.ReactNode; strong?: boolean }) {
