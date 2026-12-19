@@ -28,12 +28,14 @@ export type AttemptFormProps = {
   onAnswer: (questionId: number, optionId: number) => void
   onSubmit: () => void
   submitting: boolean
+  // Algo fijo en la cabecera junto al progreso: el cronómetro del simulacro (#390).
+  timer?: React.ReactNode
 }
 
 // Respuesta del intento. Escritorio: todas las preguntas en scroll, con la rejilla de navegación
 // fija al lado. Móvil: una pregunta por pantalla y barra inferior (anterior, rejilla, siguiente,
 // entregar). La cabecera con el progreso y "Entregar" queda siempre visible.
-export function AttemptForm({ title, meta, questions, answers, onAnswer, onSubmit, submitting }: AttemptFormProps) {
+export function AttemptForm({ title, meta, questions, answers, onAnswer, onSubmit, submitting, timer }: AttemptFormProps) {
   const [current, setCurrent] = useState(0)
   const [flagged, setFlagged] = useState<Set<number>>(() => new Set())
   const [gridOpen, setGridOpen] = useState(false)
@@ -126,6 +128,7 @@ export function AttemptForm({ title, meta, questions, answers, onAnswer, onSubmi
               {[meta, `${total} ${total === 1 ? "pregunta" : "preguntas"}`].filter(Boolean).join(" · ")}
             </p>
           </div>
+          {timer}
           <Sheet open={gridOpen} onOpenChange={setGridOpen}>
             <SheetTrigger asChild>
               <Button variant="outline" size="sm" className="hidden cursor-pointer gap-1.5 tabular-nums md:inline-flex lg:hidden">
