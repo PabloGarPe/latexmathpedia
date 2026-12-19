@@ -148,3 +148,14 @@ export function sampleScript(db: SampleDb): string {
     })
     .join("\n")
 }
+
+// Consulta con la que arranca la zona de pruebas SQL en cada base.
+export const DEFAULT_QUERIES: Record<string, string> = {
+  empresa:
+    "SELECT d.nombre AS departamento, COUNT(*) AS empleados, ROUND(AVG(e.salario), 1) AS salario_medio\nFROM Empleado e JOIN Departamento d ON e.cod_dep = d.cod\nGROUP BY d.nombre\nORDER BY empleados DESC;",
+  universidad:
+    "SELECT a.nombre, ROUND(AVG(m.nota), 2) AS nota_media, COUNT(*) AS asignaturas\nFROM Alumno a JOIN Matricula m ON m.id_alumno = a.id\nGROUP BY a.id\nHAVING COUNT(*) > 1\nORDER BY nota_media DESC;",
+  proveedores:
+    "SELECT s.nombre, SUM(sp.cantidad) AS piezas\nFROM S s JOIN SP sp ON sp.sn = s.sn\nGROUP BY s.sn\nORDER BY piezas DESC;",
+}
+export const defaultQuery = (id: string) => DEFAULT_QUERIES[getSampleDb(id).id]

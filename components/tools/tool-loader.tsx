@@ -83,6 +83,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "normalizacion-dependencias-funcionales": dynamic(() => import("@/components/tools/tools/normalization-tool").then((m) => m.NormalizationTool), { loading }),
   "serializabilidad-de-transacciones": dynamic(() => import("@/components/tools/tools/transactions-tool").then((m) => m.TransactionsTool), { loading }),
   "algebra-relacional": dynamic(() => import("@/components/tools/tools/relational-algebra-tool").then((m) => m.RelationalAlgebraTool), { loading }),
+  "zona-de-pruebas-sql": dynamic(() => import("@/components/tools/tools/sql-playground-tool").then((m) => m.SqlPlaygroundTool), { loading }),
   "simulador-automatas-finitos": dynamic(() => import("@/components/tools/tools/automata-tool").then((m) => m.AutomataTool), { loading }),
   "minimizacion-afd": dynamic(() => import("@/components/tools/tools/minimization-tool").then((m) => m.MinimizationTool), { loading }),
   "expresion-regular-a-automata": dynamic(() => import("@/components/tools/tools/regex-to-automaton-tool").then((m) => m.RegexToAutomatonTool), { loading }),

@@ -39,6 +39,7 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { sqlPlaygroundContent } from "./content/sql-playground.ts"
 import { relationalAlgebraContent } from "./content/relational-algebra.ts"
 import { transactionsContent } from "./content/transactions.ts"
 import { normalizationContent } from "./content/normalization.ts"
@@ -200,6 +201,7 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "zona-de-pruebas-sql",
   "algebra-relacional",
   "serializabilidad-de-transacciones",
   "normalizacion-dependencias-funcionales",
@@ -1495,6 +1497,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["álgebra relacional", "selección", "proyección", "reunión", "join", "producto cartesiano", "unión", "intersección", "diferencia", "renombrado", "sql", "consulta", "relaciones"],
     updated: "2026-12-19",
     sections: relationalAlgebraContent,
+  },
+  {
+    slug: "zona-de-pruebas-sql",
+    title: "Zona de pruebas SQL con SQLite en el navegador",
+    description:
+      "Practica SQL con SQLite en tu navegador: bases de ejemplo de empleados, alumnos y proveedores, consultas, joins y agregaciones, sin instalar nada.",
+    summary: "SQLite en el navegador con bases de ejemplo para practicar consultas, joins y agregaciones.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["sql", "sqlite", "consultas", "select", "join", "group by", "bases de datos", "practicar", "sql.js", "webassembly"],
+    updated: "2026-12-19",
+    sections: sqlPlaygroundContent,
   },
   {
     slug: "simulador-automatas-finitos",
