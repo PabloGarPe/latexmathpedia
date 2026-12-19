@@ -17,6 +17,7 @@ import { createContext, useContext, useCallback, useEffect, useMemo, useState, P
 import { useRouter } from 'next/navigation';
 import { SessionProvider, getSession, signIn, signOut, useSession } from 'next-auth/react';
 import { AUTH_MODE } from '@/lib/env';
+import { setSessionMark } from '@/lib/session-mark';
 import { setApiAccessToken, setApiTokenRefresher } from '@/lib/api/client';
 import { useSyncUserAccount } from '@/hooks/api/use-profile';
 
@@ -96,6 +97,11 @@ function MockAuthProvider({ children }: PropsWithChildren) {
 
   const isAuthenticated = identity !== 'anonymous';
   const isAdmin = identity === 'admin';
+
+  // Marca de sesión para pintar la portada con sesión desde el primer fotograma (#526).
+  useEffect(() => {
+    if (!loading) setSessionMark(isAuthenticated);
+  }, [loading, isAuthenticated]);
   const email = identity === 'anonymous' ? '' : MOCK_ACCOUNTS[identity].email;
   const displayName = identity === 'anonymous' ? '' : MOCK_ACCOUNTS[identity].displayName;
 
@@ -205,6 +211,9 @@ function KeycloakAuthState({ children }: PropsWithChildren) {
 
   const login = useCallback(
     async ({ redirectTo = '/', idpHint }: LoginOptions = {}) => {
+      // Al volver de Keycloak la portada ya sale con el esqueleto de la versión con sesión (#526); si se
+      // abandona el formulario, la marca se quita sola cuando se sabe que no hay sesión.
+      setSessionMark(true);
       await signIn('keycloak', { redirectTo }, idpHint ? { kc_idp_hint: idpHint } : undefined);
     },
     []
@@ -213,6 +222,7 @@ function KeycloakAuthState({ children }: PropsWithChildren) {
   // Provider que abre directamente el formulario de registro de Keycloak (ver auth.ts)
   const register = useCallback(
     async ({ redirectTo = '/' }: Pick<LoginOptions, 'redirectTo'> = {}) => {
+      setSessionMark(true);
       await signIn('keycloak-register', { redirectTo });
     },
     []
@@ -271,6 +281,13 @@ function KeycloakAuthState({ children }: PropsWithChildren) {
   const givenName = isAuthenticated ? session?.givenName : undefined;
   const familyName = isAuthenticated ? session?.familyName : undefined;
   const loading = status === 'loading';
+
+  // Marca de sesión (#526): se guarda al tener sesión y se quita al cerrarla o caducar, pero no mientras se
+  // averigua (`loading`), para no borrarla en cada carga.
+  useEffect(() => {
+    if (status === 'authenticated' && !session?.error) setSessionMark(true);
+    else if (status === 'unauthenticated' || (status === 'authenticated' && session?.error)) setSessionMark(false);
+  }, [status, session?.error]);
 
   // Al iniciar sesión o registrarse, asegura que exista el UserAccount en el backend
   useSyncUserAccount(isAuthenticated ? email || undefined : undefined);

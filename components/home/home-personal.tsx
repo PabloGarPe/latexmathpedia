@@ -5,6 +5,7 @@ import Link from "next/link";
 import { HomeLeagueCard } from "@/components/league/home-league-card";
 import { PdfFeedbackCard } from "@/components/pdf-feedback-card";
 import { RouteProgressLine } from "@/components/subjects/study-path";
+import { HomeFollowSkeleton, HomeHeadSkeleton, HomeZone, useHomeReady } from "@/components/home/home-zones";
 import { StudyStreakCard } from "@/components/streak/streak-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/auth-context";
@@ -29,23 +30,43 @@ const CARD = "flex flex-col gap-1.5 rounded-xl border p-3.5 hover:bg-muted/50";
 
 // Con sesión la portada cambia de cabecera (#348): saludo, "Sigue donde lo dejaste" y "Mis
 // asignaturas". Lo que depende de la sesión se pide aquí, en el cliente; el servidor solo pinta la
-// versión sin sesión. Sin sesión pinta lo que recibe en `anon` (la cabecera y el plan por cursos).
+// versión sin sesión. Sin sesión pinta lo que recibe en `anon` (la cabecera y el plan por cursos) y, oculto,
+// el esqueleto de la versión con sesión: si la última vez había sesión (`data-session` en `<html>`, #526) el
+// CSS enseña ese esqueleto desde el primer fotograma y oculta la cabecera pública, así que no hay un cambio
+// de una a otra al llegar la sesión. Google no tiene la marca y ve la versión pública. Con sesión, dos zonas
+// (`home-zones.tsx`) que aparecen enteras cuando tienen todos sus datos.
 export function HomeEntry({ anon, stats }: { anon: ReactNode; stats: HomeSubjectStats }) {
   const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) return <>{anon}</>;
+  if (isAuthenticated) return <PersonalHome stats={stats} />;
   return (
     <>
-      <div className="flex flex-col gap-5">
+      {/* `contents`: los hijos siguen siendo hijos directos del contenedor flex (mismo espacio entre ellos). */}
+      <div className="contents in-data-[session=1]:hidden">{anon}</div>
+      <div className="hidden in-data-[session=1]:contents" aria-hidden="true">
+        <HomeHeadSkeleton />
+        <HomeFollowSkeleton />
+      </div>
+    </>
+  );
+}
+
+function PersonalHome({ stats }: { stats: HomeSubjectStats }) {
+  const ready = useHomeReady();
+  return (
+    <>
+      <HomeZone name="head" ready={ready.head} skeleton={<HomeHeadSkeleton />} className="flex flex-col gap-5">
         <Greeting />
         <PdfFeedbackCard />
         <div className="mb-6 flex flex-col gap-3">
           <StudyStreakCard variant="compact" className="mb-0" />
           <HomeLeagueCard />
         </div>
-      </div>
-      <RouteSection />
-      <ContinueSection />
-      <MySubjects stats={stats} />
+      </HomeZone>
+      <HomeZone name="follow" ready={ready.follow} skeleton={<HomeFollowSkeleton />} className="flex flex-col gap-9 md:gap-14">
+        <RouteSection />
+        <ContinueSection />
+        <MySubjects stats={stats} />
+      </HomeZone>
     </>
   );
 }
