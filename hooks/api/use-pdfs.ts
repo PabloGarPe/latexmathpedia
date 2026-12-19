@@ -5,7 +5,7 @@ import {
   createPdf,
   deletePdf,
   getMyPdfVotes,
-  getMyTopPdfs,
+  getMyRecentPdfs,
   getPdfContent,
   getPdfPreview,
   getPdfs,
@@ -62,14 +62,16 @@ export function useTopRatedPdfs(limit = PDF_ROW_LIMIT, enabled = true) {
   });
 }
 
-// Solo con sesión; la clave incluye el email para no mezclar cachés entre usuarios. Sin
-// reintentos largos: en modo mock el back responde 401 y no tiene sentido insistir.
-export function useMyTopPdfs(limit = PDF_ROW_LIMIT) {
+// Apuntes abiertos, del más reciente al más antiguo, con `lastViewedAt` (#506). Solo con sesión. Los comparten
+// «Sigue donde lo dejaste» y «¿Te sirvieron?» de Inicio, así que piden siempre lo mismo (`RECENT_PDFS_LIMIT`) y
+// es una sola petición. Abrir un PDF la invalida (`useInvalidatePdfViews`, que cubre todo ["pdfs"]).
+export const RECENT_PDFS_LIMIT = 20;
+export function useMyRecentPdfs(enabled = true) {
   const { isAuthenticated, email } = useAuth();
   return useQuery({
-    queryKey: queryKeys.pdfs.topMe(email, limit),
-    queryFn: () => getMyTopPdfs(limit),
-    enabled: isAuthenticated,
+    queryKey: queryKeys.pdfs.recentMe(email, RECENT_PDFS_LIMIT),
+    queryFn: () => getMyRecentPdfs(RECENT_PDFS_LIMIT),
+    enabled: enabled && isAuthenticated,
     staleTime: ROW_STALE_TIME,
     retry: 1,
   });

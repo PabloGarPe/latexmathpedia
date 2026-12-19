@@ -26,13 +26,14 @@ export const queryKeys = {
     all: () => ["pdfs"] as const,
     content: (pdfId: number) => ["pdfs", pdfId, "content"] as const,
     preview: (pdfId: number) => ["pdfs", pdfId, "preview"] as const,
-    // Hileras del feed. "top" es prefijo de "top/me": invalidar ["pdfs","top"] cubre ambas.
+    // Hileras del feed.
     recent: (limit: number) => ["pdfs", "recent", limit] as const,
     // De mis asignaturas (por usuario). Cuelga de ["pdfs"]: lo cubren las invalidaciones de vistas.
     recentSubscribed: (userKey: string, limit: number) => ["pdfs", "recent-subscribed", userKey, limit] as const,
     top: (limit: number) => ["pdfs", "top", limit] as const,
-    // Lleva el email del usuario en la clave para no servir la caché de otra sesión.
-    topMe: (userKey: string, limit: number) => ["pdfs", "top", "me", userKey, limit] as const,
+    // Apuntes abiertos por el usuario (`/pdf/recent/me`, #506). Lleva el email en la clave para no servir la
+    // caché de otra sesión y cuelga de ["pdfs"]: abrir un PDF la invalida.
+    recentMe: (userKey: string, limit: number) => ["pdfs", "recent-me", userKey, limit] as const,
     // Hilera "Mejor valorados" (pública). Cuelga de ["pdfs"]: la cubren las invalidaciones de listas.
     topRated: (limit: number) => ["pdfs", "top-rated", limit] as const,
     // Valoración del PDF y mi voto (visor). Se gestiona aparte de las listas: ver useVotePdf.

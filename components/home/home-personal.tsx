@@ -7,19 +7,19 @@ import { PdfFeedbackCard } from "@/components/pdf-feedback-card";
 import { RouteProgressLine } from "@/components/subjects/study-path";
 import { StudyStreakCard } from "@/components/streak/streak-card";
 import { useAuth } from "@/contexts/auth-context";
-import { useMyTopPdfs, useRecentSubscribedPdfs } from "@/hooks/api/use-pdfs";
+import { useMyRecentPdfs, useRecentSubscribedPdfs } from "@/hooks/api/use-pdfs";
 import { useMe } from "@/hooks/api/use-profile";
 import { useMyAttempts, usePublicQuizzes, useRecentSubscribedQuizzes } from "@/hooks/api/use-quizzes";
 import { useMySubscriptions } from "@/hooks/api/use-subscriptions";
 import { useMyRoutes } from "@/hooks/api/use-study-path";
 import { formatYearLong } from "@/lib/degrees";
+import { CONTINUE_LIMIT, continueFoot, mostRecent, parseTime, type ContinueEntry } from "@/lib/continue";
 import { countsLabel, type HomeSubjectStats } from "@/lib/home";
 import { formatScore } from "@/lib/quiz-score";
 import { routesInProgress } from "@/lib/study-path";
 import { getSubjectTheme } from "@/lib/subject-theme";
 import { cn } from "@/lib/utils";
 
-const CONTINUE_LIMIT = 3;
 const NEW_DAYS = 7;
 
 const CARD = "flex flex-col gap-1.5 rounded-xl border p-3.5 hover:bg-muted/50";
@@ -115,32 +115,41 @@ function RouteSection() {
 
 type ContinueCard = { key: string; href: string; label: string; subjectId?: number; title: string; foot: string };
 
-// Hasta tres tarjetas: apuntes más vistos por el usuario (hasta que exista GET /pdf/recent/me,
-// mathtexpedia-backend#155, no hay fecha de apertura) y cuestionarios con su mejor nota, sacados
-// de sus intentos. Sin historial, no se pinta la sección.
+// Las tres cosas más recientes que el usuario ha abierto o hecho (#506): apuntes con la fecha de su última
+// apertura (`GET /pdf/recent/me`) y cuestionarios con la de su último intento, mezclados por fecha. En el pie,
+// «Abierto hace 2 horas» / «Hecho hace 3 días». Es solo de cliente (datos con sesión), así que el «hace…» no
+// entra en el HTML del servidor. Sin historial, no se pinta la sección.
 function ContinueSection() {
-  const pdfs = useMyTopPdfs(2);
+  const pdfs = useMyRecentPdfs();
   const attempts = useMyAttempts(0, 20);
   const attemptList = useMemo(() => attempts.data?.content ?? [], [attempts.data]);
   const quizzes = usePublicQuizzes(attemptList.length > 0);
 
   const cards = useMemo<ContinueCard[]>(() => {
-    const pdfCards: ContinueCard[] = (pdfs.data ?? [])
-      .filter((pdf) => pdf.id != null && pdf.name)
-      .map((pdf) => ({
-        key: `pdf-${pdf.id}`,
-        href: `/apuntes/${pdf.id}`,
-        label: `${pdf.subject?.name ?? "Apunte"}${pdf.subject?.name ? " · Apunte" : ""}`,
-        subjectId: pdf.subject?.id,
-        title: pdf.name as string,
-        foot: "Entre tus apuntes más vistos",
-      }));
+    const now = Date.now();
+    const entries: ContinueEntry<ContinueCard>[] = [];
 
-    // Mejor nota por cuestionario, del intento más reciente al más antiguo.
+    for (const pdf of pdfs.data ?? []) {
+      const at = parseTime(pdf.lastViewedAt);
+      if (pdf.id == null || !pdf.name || at == null) continue;
+      entries.push({
+        at,
+        item: {
+          key: `pdf-${pdf.id}`,
+          href: `/apuntes/${pdf.id}`,
+          label: `${pdf.subject?.name ?? "Apunte"}${pdf.subject?.name ? " · Apunte" : ""}`,
+          subjectId: pdf.subject?.id,
+          title: pdf.name,
+          foot: continueFoot("Abierto", at, now),
+        },
+      });
+    }
+
+    // Mejor nota y último intento de cada cuestionario.
     const byQuiz = new Map<number, { best: number; last: number }>();
     for (const attempt of attemptList) {
-      if (attempt.quizId == null) continue;
-      const at = Date.parse(attempt.submittedAt ?? "") || 0;
+      const at = parseTime(attempt.submittedAt);
+      if (attempt.quizId == null || at == null) continue;
       const seen = byQuiz.get(attempt.quizId);
       byQuiz.set(attempt.quizId, {
         best: Math.max(seen?.best ?? 0, attempt.score ?? 0),
@@ -148,32 +157,23 @@ function ContinueSection() {
       });
     }
     const catalog = new Map((quizzes.data ?? []).map((quiz) => [quiz.id, quiz]));
-    const quizCards: ContinueCard[] = [...byQuiz.entries()]
-      .sort((a, b) => b[1].last - a[1].last)
-      .flatMap(([quizId, { best }]) => {
-        const quiz = catalog.get(quizId);
-        if (!quiz?.name) return [];
-        return [
-          {
-            key: `quiz-${quizId}`,
-            href: `/cuestionarios/${quizId}`,
-            label: `${quiz.subject?.name ?? "Cuestionario"}${quiz.subject?.name ? " · Cuestionario" : ""}`,
-            subjectId: quiz.subject?.id,
-            title: quiz.name,
-            foot: `Tu mejor nota: ${formatScore(best)}/10 · Reintentar →`,
-          },
-        ];
+    for (const [quizId, { best, last }] of byQuiz) {
+      const quiz = catalog.get(quizId);
+      if (!quiz?.name) continue;
+      entries.push({
+        at: last,
+        item: {
+          key: `quiz-${quizId}`,
+          href: `/cuestionarios/${quizId}`,
+          label: `${quiz.subject?.name ?? "Cuestionario"}${quiz.subject?.name ? " · Cuestionario" : ""}`,
+          subjectId: quiz.subject?.id,
+          title: quiz.name,
+          foot: `${continueFoot("Hecho", last, now)} · Mejor nota: ${formatScore(best)}/10`,
+        },
       });
-
-    // Hasta dos apuntes y el resto cuestionarios, alternados (apunte, cuestionario, apunte…).
-    const pdfPart = pdfCards.slice(0, 2);
-    const quizPart = quizCards.slice(0, CONTINUE_LIMIT - pdfPart.length);
-    const result: ContinueCard[] = [];
-    for (let i = 0; i < Math.max(pdfPart.length, quizPart.length); i++) {
-      if (pdfPart[i]) result.push(pdfPart[i]);
-      if (quizPart[i]) result.push(quizPart[i]);
     }
-    return result;
+
+    return mostRecent(entries, CONTINUE_LIMIT).map((entry) => entry.item);
   }, [pdfs.data, attemptList, quizzes.data]);
 
   if (cards.length === 0) return null;
