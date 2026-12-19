@@ -1,4 +1,4 @@
-import { BookOpen, FileText, GraduationCap, ListChecks, Newspaper, PencilRuler, Wrench, type LucideIcon } from "lucide-react"
+import { BookOpen, FileText, GraduationCap, ListChecks, Newspaper, PencilRuler, ScrollText, Wrench, type LucideIcon } from "lucide-react"
 import { useAuth } from "@/contexts/auth-context"
 import type { SearchKind, SearchResult } from "@/lib/search"
 import { getSubjectTheme } from "@/lib/subject-theme"
@@ -9,6 +9,7 @@ export const SEARCH_KIND_ICONS: Record<SearchKind, LucideIcon> = {
   pdf: FileText,
   exercises: PencilRuler,
   exam: GraduationCap,
+  cheatsheet: ScrollText,
   quiz: ListChecks,
   tool: Wrench,
   blog: Newspaper,

@@ -10,7 +10,7 @@ import { useQuiz } from "@/hooks/api/use-quizzes"
 import { useDegree } from "@/hooks/api/use-degrees"
 import { useSubject } from "@/hooks/api/use-subjects"
 import { useAuth } from "@/contexts/auth-context"
-import { useBreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
+import { useBreadcrumbLabel, useBreadcrumbParents } from "@/contexts/breadcrumb-label-context"
 import { subjectHref } from "@/lib/routes"
 import {
   Breadcrumb,
@@ -61,6 +61,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   importar: "Importar",
   intento: "Intento",
   examenes: "Exámenes",
+  chuletas: "Chuletas",
 }
 
 // Etiquetas que dependen de dónde cuelga el segmento.
@@ -91,6 +92,7 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
 
   const degreeId = idAfter("grados")
   const postTitle = useBreadcrumbLabel()
+  const labelParents = useBreadcrumbParents()
 
   const subject = useSubject(subjectId)
   const degree = useDegree(degreeId)
@@ -119,6 +121,11 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
       SEGMENT_LABELS[segment] ??
       capitalizeFirstLetter(segment)
     )
+  }
+
+  // Una chuleta (#379) cuelga de su asignatura y su tema: la página declara el camino entero.
+  if (pathSegments[0] === "chuletas" && pathSegments.length === 2) {
+    return [{ label: "Asignaturas", href: "/asignaturas" }, ...labelParents, { label: postTitle ?? "Chuleta", href: hrefAt(1) }]
   }
 
   if (pdfId == null && quizId == null) {

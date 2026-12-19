@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import {
+  getPublicCheatsheets,
   getPublicDegrees,
   getPublicPdfs,
   getPublicQuizzes,
@@ -54,12 +55,13 @@ function toDate(value?: string): Date | undefined {
 // Un fichero de sitemap admite 50.000 URLs. Hoy hay unas 300; si se acercara habría que partirlo
 // con `generateSitemaps` (ver docs de Next).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [subjects, degrees, pdfs, exercises, exams, quizzes] = await Promise.all([
+  const [subjects, degrees, pdfs, exercises, exams, cheatsheets, quizzes] = await Promise.all([
     safe("las asignaturas", getPublicSubjects),
     safe("los grados", getPublicDegrees),
     safe("los PDFs", () => getPublicPdfs()),
     safe("los ejercicios resueltos", () => getPublicPdfs("EXERCISES")),
     safe("los exámenes", () => getPublicPdfs("EXAM")),
+    safe("las chuletas", () => getPublicCheatsheets()),
     safe("los cuestionarios", getPublicQuizzes),
   ]);
 
@@ -89,6 +91,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const pdf of [...pdfs, ...exercises, ...exams]) {
     if (pdf.id != null) {
       entries.push({ url: url(`/apuntes/${pdf.id}`), lastModified: toDate(pdf.lastTimeEdited), priority: 0.6 });
+    }
+  }
+  // Chuletas (#379): cada una con su ficha (las PUBLIC, además, con todo el contenido).
+  for (const cheatsheet of cheatsheets) {
+    if (cheatsheet.id != null) {
+      entries.push({ url: url(`/chuletas/${cheatsheet.id}`), lastModified: toDate(cheatsheet.lastTimeEdited), priority: 0.6 });
     }
   }
   for (const quiz of quizzes) {

@@ -158,3 +158,21 @@
 .katex-display {
   overflow-x: scroll;
 }
+
+/* Imprimir una chuleta (#379): solo la página, sin menú lateral, cabecera, pie ni el chat. El marcador
+   `.cheatsheet-print` lo lleva la chuleta; el resto de páginas se imprimen como siempre. */
+@media print {
+  body:has(.cheatsheet-print) :is(header, footer, [data-slot="sidebar"], [data-slot="sidebar-container"], [data-slot="sidebar-gap"], [data-chat-widget]) {
+    display: none !important;
+  }
+  body:has(.cheatsheet-print) [data-slot="sidebar-inset"] {
+    margin: 0 !important;
+  }
+  body:has(.cheatsheet-print) .cheatsheet-print {
+    max-width: none;
+    padding: 0;
+  }
+  @page {
+    margin: 12mm;
+  }
+}

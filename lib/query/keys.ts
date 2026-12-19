@@ -52,6 +52,17 @@ export const queryKeys = {
     // Mis votos en un lote (tarjeta "¿Te sirvieron?" de Inicio). Cuelga de ["pdfs"]: votar la refresca.
     myVotes: (userKey: string, idsKey: string) => ["pdfs", "my-votes", userKey, idsKey] as const,
   },
+  // Chuletas (#379). Todo cuelga de ["cheatsheets"]: publicar, ocultar, editar, importar o borrar la invalidan.
+  cheatsheets: {
+    all: () => ["cheatsheets"] as const,
+    catalog: () => ["cheatsheets", "catalog"] as const,
+    // Listado público de una asignatura (solo visibles) y el del admin (con las ocultas).
+    ofSubject: (subjectId: number) => ["cheatsheets", "subject", subjectId] as const,
+    adminOfSubject: (subjectId: number) => ["cheatsheets", "admin", subjectId] as const,
+    // Contenido completo. El del admin (GET /cheatsheet/{id}, también ocultas) es distinto del público.
+    content: (id: number) => ["cheatsheets", id, "content"] as const,
+    adminContent: (id: number) => ["cheatsheets", id, "admin-content"] as const,
+  },
   quizzes: {
     all: () => ["quizzes"] as const,
     // Catálogo completo del admin (GET /quiz, incluye ocultos); distinto del público.

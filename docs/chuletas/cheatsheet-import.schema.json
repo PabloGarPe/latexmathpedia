@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mathtexpedia.com/docs/chuletas/cheatsheet-import.schema.json",
+  "title": "Chuleta de MathTexpedia (importación)",
+  "description": "Cuerpo de POST /cheatsheet/import. Los textos son Markdown con LaTeX ($…$ en línea, $$…$$ en bloque). En JSON, las barras invertidas se escriben dobles: \"\\\\frac{1}{2}\".",
+  "type": "object",
+  "required": ["title", "sections"],
+  "additionalProperties": false,
+  "properties": {
+    "subjectId": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Id de la asignatura. Opcional en el JSON: si falta, se elige en el formulario de importación."
+    },
+    "subjectUnitId": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Id del tema. Null o ausente: chuleta general de la asignatura."
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "description": { "type": ["string", "null"], "maxLength": 500 },
+    "publish": {
+      "type": "boolean",
+      "default": false,
+      "description": "Con false (por defecto) nace oculta y se publica después desde la asignatura."
+    },
+    "accessLevel": {
+      "enum": ["PUBLIC", "REGISTERED", "PREMIUM"],
+      "default": "REGISTERED",
+      "description": "Quién la lee entera: cualquiera, con cuenta o solo con plan."
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/section" }
+    }
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "required": ["title", "blocks"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "blocks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": { "$ref": "#/$defs/block" }
+        }
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": ["type", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["definition", "theorem", "formula", "procedure", "example", "note"],
+          "description": "definition: definición · theorem: teorema/propiedad · formula: fórmula · procedure: método paso a paso · example: ejemplo resuelto · note: nota o advertencia."
+        },
+        "title": { "type": ["string", "null"], "maxLength": 120 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    }
+  }
+}

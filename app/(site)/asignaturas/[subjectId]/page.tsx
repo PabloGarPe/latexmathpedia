@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { formatDegree } from "@/lib/degrees"
 import { ServerHydration } from "@/components/providers/server-hydration"
-import { getPublicQuizzes, getStudyPath, getSubject, getSubjectPdfs, getSubjectUnits, parseId, type PublicSubject } from "@/lib/api/server"
+import { getPublicCheatsheets, getPublicQuizzes, getStudyPath, getSubject, getSubjectPdfs, getSubjectUnits, parseId, type PublicSubject } from "@/lib/api/server"
 import { queryKeys } from "@/lib/query/keys"
 import { prefetchQueries } from "@/lib/query/server"
 import { PageContainer } from "@/components/page-shell"
@@ -99,6 +99,8 @@ export default async function Page({ params }: Props) {
     getSubjectPdfs(id, "EXERCISES").catch(() => null),
     getSubjectPdfs(id, "EXAM").catch(() => null),
   ])
+  // Chuletas visibles (#379). Un back anterior a #160 da 404: sin chuletas. Si falla, las pide el cliente.
+  const cheatsheets = await getPublicCheatsheets(id).catch(() => null)
   // Ruta de estudio (#391). Si falla, la ficha sale sin ella y el cliente la pide.
   const studyPath = await getStudyPath(id).catch(() => null)
   // Títulos de las herramientas de la asignatura, de las que salen en la ruta y de las que el admin ha
@@ -124,6 +126,7 @@ export default async function Page({ params }: Props) {
     [queryKeys.subjects.detail(id), () => Promise.resolve(subject)],
     [queryKeys.subjects.units(id), () => Promise.resolve(units)],
     [queryKeys.subjects.pdfs(id), () => Promise.resolve(pdfs)],
+    [queryKeys.cheatsheets.ofSubject(id), () => (cheatsheets ? Promise.resolve(cheatsheets) : Promise.reject(new Error("sin chuletas")))],
     [queryKeys.subjects.pdfs(id, "EXERCISES"), () => (exercises ? Promise.resolve(exercises) : Promise.reject(new Error("sin ejercicios")))],
     [queryKeys.subjects.pdfs(id, "EXAM"), () => (exams ? Promise.resolve(exams) : Promise.reject(new Error("sin exámenes")))],
     // Si el backend falló no se precarga (una lista vacía se tomaría por buena): lo pide el cliente.

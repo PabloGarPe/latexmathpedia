@@ -14,6 +14,7 @@ const PUBLIC_HTML_PATHS = [
   '/grados/:degreeId(\\d+)',
   '/apuntes',
   '/apuntes/:pdfId(\\d+)',
+  '/chuletas/:cheatsheetId(\\d+)',
   '/cuestionarios',
   '/cuestionarios/:quizId(\\d+)',
   '/herramientas',

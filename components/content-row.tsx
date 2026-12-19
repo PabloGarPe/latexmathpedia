@@ -1,16 +1,17 @@
 "use client"
 
 import Link from "next/link"
-import { Check, ChevronRight, Wrench } from "lucide-react"
+import { Check, ChevronRight, ScrollText, Wrench } from "lucide-react"
 import { AdminKeywordChips } from "@/components/admin/keyword-chips"
 import { ResourceSheet, type ResourceKind } from "@/components/resource-sheet"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
 
 // Las herramientas (#441) no tienen hojita: llevan una llave en un recuadro del mismo tamaño.
-type RowKind = ResourceKind | "tool"
+// Las chuletas (#379) tampoco: un pergamino en el mismo recuadro.
+type RowKind = ResourceKind | "tool" | "cheatsheet"
 
-const KIND_LABEL: Record<RowKind, string> = { pdf: "PDF", quiz: "Cuestionario", blog: "Artículo", tool: "Herramienta" }
+const KIND_LABEL: Record<RowKind, string> = { pdf: "PDF", quiz: "Cuestionario", blog: "Artículo", tool: "Herramienta", cheatsheet: "Chuleta" }
 
 type ContentRowProps = {
   href: string
@@ -85,9 +86,9 @@ export function ContentRow({
           {state === "done" && <Check className="size-3" strokeWidth={3} />}
         </span>
       )}
-      {kind === "tool" ? (
+      {kind === "tool" || kind === "cheatsheet" ? (
         <span aria-hidden="true" className="grid h-[35px] w-[26px] shrink-0 place-items-center rounded-[3px] border bg-muted text-muted-foreground">
-          <Wrench className="size-3.5" />
+          {kind === "tool" ? <Wrench className="size-3.5" /> : <ScrollText className="size-3.5" />}
         </span>
       ) : (
         <ResourceSheet kind={kind} subjectId={subjectId} size="sm" />

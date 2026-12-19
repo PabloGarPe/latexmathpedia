@@ -2,12 +2,14 @@
 
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { useCheatsheetCatalog } from "@/hooks/api/use-cheatsheets"
 import { useAllPdfs } from "@/hooks/api/use-pdfs"
 import { usePublicQuizzes } from "@/hooks/api/use-quizzes"
 import { useSubjects } from "@/hooks/api/use-subjects"
 import { getBlogIndex } from "@/lib/content/blog-index"
 import { queryKeys } from "@/lib/query/keys"
 import { toolHref, TOOLS } from "@/lib/tools/registry"
+import { cheatsheetHref } from "@/lib/cheatsheet"
 import { examMeta, kindOf, type PdfKind } from "@/lib/pdf-kind"
 import { searchItems, type SearchItem, type SearchKind, type SearchResult } from "@/lib/search"
 
@@ -21,6 +23,7 @@ export function useGlobalSearch(query: string, enabled: boolean) {
   const subjects = useSubjects({}, enabled)
   // Apuntes, ejercicios resueltos y exámenes (#378): cada tipo es su propia consulta.
   const pdfs = useAllPdfs(enabled)
+  const cheatsheets = useCheatsheetCatalog(enabled)
   const quizzes = usePublicQuizzes(enabled)
   const blog = useQuery({
     queryKey: queryKeys.blog.index(),
@@ -62,6 +65,18 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         subjectId: pdf.subject?.id,
       })
     }
+    for (const cheatsheet of cheatsheets.data ?? []) {
+      if (cheatsheet.id == null) continue
+      list.push({
+        kind: "cheatsheet",
+        key: `cheatsheet-${cheatsheet.id}`,
+        title: cheatsheet.title ?? "",
+        context: joinContext(cheatsheet.subject?.name, cheatsheet.subjectUnit?.name),
+        inheritedKeywords: inherited(cheatsheet.subject),
+        href: cheatsheetHref(cheatsheet.id),
+        subjectId: cheatsheet.subject?.id,
+      })
+    }
     for (const quiz of quizzes.data ?? []) {
       if (quiz.id == null) continue
       list.push({
@@ -98,7 +113,7 @@ export function useGlobalSearch(query: string, enabled: boolean) {
       })
     }
     return list
-  }, [subjects.data, pdfs.data, quizzes.data, blog.data])
+  }, [subjects.data, pdfs.data, cheatsheets.data, quizzes.data, blog.data])
 
   const results = useMemo<SearchResult[]>(() => searchItems(items, query), [items, query])
   const loading = enabled && (subjects.isPending || pdfs.isPending || quizzes.isPending || blog.isPending)
