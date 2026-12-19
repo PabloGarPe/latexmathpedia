@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { GlobalSearch } from "@/components/search/global-search"
-import { usePdfs } from "@/hooks/api/use-pdfs"
+import { usePdfById, usePdfs } from "@/hooks/api/use-pdfs"
 import { useQuiz } from "@/hooks/api/use-quizzes"
 import { useDegree } from "@/hooks/api/use-degrees"
 import { useSubject } from "@/hooks/api/use-subjects"
@@ -60,6 +60,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   avisos: "Avisos",
   importar: "Importar",
   intento: "Intento",
+  examenes: "Exámenes",
 }
 
 // Etiquetas que dependen de dónde cuelga el segmento.
@@ -97,7 +98,10 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
   // GET /quiz/{id} exige sesión, igual que en las páginas. En admin (editor de cuestionario)
   // el breadcrumb sigue la URL, pero con el nombre en vez del id.
   const quiz = useQuiz(isAuthenticated ? (isAdmin ? idAfter("cuestionarios") : quizId) : null)
-  const pdf = pdfs.data?.find((p) => p.id === pdfId)
+  // El catálogo solo trae apuntes: un ejercicio resuelto o un examen (#378) se pide por su id.
+  const catalogPdf = pdfs.data?.find((p) => p.id === pdfId)
+  const otherPdf = usePdfById(pdfId, pdfs.isSuccess && !catalogPdf)
+  const pdf = catalogPdf ?? otherPdf.data
 
   const hrefAt = (index: number) => `/${pathSegments.slice(0, index + 1).join("/")}`
   const segmentLabel = (segment: string, index: number) => {

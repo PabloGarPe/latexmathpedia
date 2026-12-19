@@ -7,6 +7,8 @@ import { formatPdfDate } from "@/lib/format-date"
 import { positiveRatio } from "@/lib/pdf-rating"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
+import { PdfKindBadge, SolutionBadge } from "@/components/pdf-kind-badge"
+import { examMeta, kindOf } from "@/lib/pdf-kind"
 import { PdfPreview } from "./pdf-preview"
 import { PdfPublicComments } from "./pdf-public-comments"
 
@@ -19,6 +21,7 @@ export function PdfLanding({ id, pdf }: { id: number; pdf: PDFDto }) {
   const updated = formatPdfDate(pdf.lastTimeEdited, { day: "numeric", month: "short", year: "numeric" })
   const ratio = positiveRatio(pdf.rating)
   const outline = pdf.outline ?? []
+  const kind = kindOf(pdf)
 
   return (
     <article className="mx-auto w-full max-w-4xl space-y-6 px-4 py-6 sm:px-6">
@@ -39,6 +42,14 @@ export function PdfLanding({ id, pdf }: { id: number; pdf: PDFDto }) {
           </p>
         )}
         <h1 className="text-2xl font-bold tracking-tight">{pdf.name ?? "Apuntes"}</h1>
+        {/* El tipo y, en un examen, su curso y convocatoria (#378). Los apuntes no llevan chapa: son lo habitual. */}
+        {kind !== "NOTES" && (
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+            <PdfKindBadge kind={kind} />
+            {kind === "EXAM" && examMeta({ ...pdf, hasSolutions: false }, { year: true }) && <span>{examMeta({ ...pdf, hasSolutions: false }, { year: true })}</span>}
+            {kind === "EXAM" && pdf.hasSolutions && <SolutionBadge />}
+          </p>
+        )}
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] text-muted-foreground [&>*+*]:before:mr-1.5 [&>*+*]:before:content-['·']">
           {authors.length > 0 && <span>{authors.join(", ")}</span>}
           {updated && <span>Actualizado el {updated}</span>}

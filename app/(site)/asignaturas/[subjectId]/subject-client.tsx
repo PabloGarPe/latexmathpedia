@@ -11,6 +11,7 @@ import {
   GripVertical,
   Layers,
   Wrench,
+  PencilRuler,
   ListChecks,
   Pencil,
   Plus,
@@ -51,6 +52,7 @@ import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
 import { StudyPathEditor, type StudyPathTarget } from "@/components/admin/study-path-editor"
 import { AdminKeywordChips } from "@/components/admin/keyword-chips"
 import { StudyPathClosing, StudyPathHero, UnitPathSection, UnitRouteBadge } from "@/components/subjects/study-path"
+import { ExamSection } from "@/components/subjects/exam-section"
 import { UnitContent } from "@/components/subjects/unit-content"
 import type { UnitToolsTarget } from "@/components/admin/unit-tools-dialog"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
@@ -164,6 +166,8 @@ type UnitItemProps = {
   title: string
   index?: number
   pdfs: DisplayPdf[]
+  // Ejercicios resueltos del tema (#378).
+  exercises: DisplayPdf[]
   quizzes: QuizDto[]
   // Herramientas vinculadas al tema por el admin (#441), ya resueltas contra el registro.
   tools: UnitToolInfo[]
@@ -192,6 +196,7 @@ function UnitItem({
   title,
   index,
   pdfs,
+  exercises,
   quizzes,
   tools,
   status,
@@ -215,8 +220,9 @@ function UnitItem({
   // Con ruta, lo que ya es un paso no se repite en «Más material del tema» (tampoco las herramientas).
   const routeToolSlugs = new Set(routeSteps.flatMap((item) => (item.step.toolSlug ? [item.step.toolSlug] : [])))
   const unitTools = hasRoute ? tools.filter((tool) => !routeToolSlugs.has(tool.slug)) : tools
-  const hasItems = pdfs.length > 0 || quizzes.length > 0 || tools.length > 0 || hasRoute
+  const hasItems = pdfs.length > 0 || exercises.length > 0 || quizzes.length > 0 || tools.length > 0 || hasRoute
   const material = hasRoute ? splitMaterial(pdfs, quizzes, routeSteps.map((item) => item.step)) : { pdfs, quizzes }
+  const materialExercises = hasRoute ? splitMaterial(exercises, [], routeSteps.map((item) => item.step)).pdfs : exercises
   // Con sesión, «3/16 hechos» (tests con algún intento / tests del tema); sin ella, los recuentos.
   const doneCount = status ? quizzes.filter((quiz) => quiz.id != null && (status.get(quiz.id)?.count ?? 0) > 0).length : 0
 
@@ -258,6 +264,9 @@ function UnitItem({
               <>
                 {pdfs.length > 0 && (
                   <Counter icon={FileText} count={pdfs.length} singular="PDF" plural="PDFs" />
+                )}
+                {exercises.length > 0 && (
+                  <Counter icon={PencilRuler} count={exercises.length} singular="ejercicio" plural="ejercicios" />
                 )}
                 {quizzes.length > 0 && (
                   <Counter
@@ -376,6 +385,7 @@ function UnitItem({
             )}
             <UnitContent
               pdfs={material.pdfs}
+              exercises={materialExercises}
               quizzes={material.quizzes}
               tools={unitTools}
               subjectId={subjectId}
@@ -448,6 +458,10 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
   const { data: units, isLoading: unitsLoading } = useSubjectUnits(subjectId)
   // Pública, sin gating por auth (trae todos los PDFs de la asignatura de una vez).
   const { data: rawPdfs, isLoading: pdfsLoading } = useSubjectPdfs(subjectId)
+  // Ejercicios resueltos y exámenes (#378): cada tipo es su propia consulta (el back sin `kind` da solo apuntes).
+  // Llegan precargados del servidor; si el back aún no los distingue salen vacíos y la ficha queda como antes.
+  const { data: rawExercises } = useSubjectPdfs(subjectId, "EXERCISES")
+  const { data: rawExams } = useSubjectPdfs(subjectId, "EXAM")
   // Requiere sesión: si no hay usuario autenticado, ni se pide (enabled=false) ni se
   // muestra la subsección de cuestionarios -- anónimo solo ve PDFs, igual que en el resto
   // de la app. En modo mock sin JWT real puede devolver 401 aunque isAuthenticated sea
@@ -487,19 +501,25 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
     () => (rawPdfs ?? []).map((pdf, index) => toDisplayPdf(pdf, index)),
     [rawPdfs],
   )
+  const exercises = useMemo(() => (rawExercises ?? []).map((pdf, index) => toDisplayPdf(pdf, index)), [rawExercises])
+  const exams = useMemo(() => (rawExams ?? []).map((pdf, index) => toDisplayPdf(pdf, index)), [rawExams])
+  // Un paso de la ruta o el editor pueden apuntar a un documento de cualquier tipo.
+  const allPdfs = useMemo(() => [...pdfs, ...exercises, ...exams], [pdfs, exercises, exams])
   const quizzes: QuizDto[] = useMemo(() => rawQuizzes ?? [], [rawQuizzes])
 
   // Slug → título y resumen de las herramientas que el servidor ha dejado en la página.
   const knownTools = useMemo(() => new Map<string, UnitToolInfo>([...tools, ...addedTools].map((tool) => [tool.slug, tool])), [tools, addedTools])
 
-  const pdfsByUnit = useMemo(() => {
-    const map = new Map<string, typeof pdfs>()
-    for (const pdf of pdfs) {
+  const groupByUnit = (list: DisplayPdf[]) => {
+    const map = new Map<string, DisplayPdf[]>()
+    for (const pdf of list) {
       const key = pdf.subjectUnitId != null ? String(pdf.subjectUnitId) : GENERAL_KEY
       map.set(key, [...(map.get(key) ?? []), pdf])
     }
     return map
-  }, [pdfs])
+  }
+  const pdfsByUnit = useMemo(() => groupByUnit(pdfs), [pdfs])
+  const exercisesByUnit = useMemo(() => groupByUnit(exercises), [exercises])
 
   const quizzesByUnit = useMemo(() => {
     const map = new Map<string, QuizDto[]>()
@@ -518,7 +538,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
   const { data: progress, isError: progressError } = useStudyPathProgress(subjectId, isAuthenticated)
   const progressSteps = useMemo(() => (isAuthenticated && !progressError ? progressByStep(progress) : undefined), [isAuthenticated, progressError, progress])
   const catalog: PathCatalog = useMemo(() => {
-    const pdfById = new Map(pdfs.map((pdf) => [pdf.id, pdf]))
+    const pdfById = new Map(allPdfs.map((pdf) => [pdf.id, pdf]))
     const quizById = new Map(quizzes.flatMap((quiz) => (quiz.id != null ? [[quiz.id, quiz] as const] : [])))
     const unitNames = new Map((units ?? []).map((unit) => [unit.id, unit.name]))
     return {
@@ -527,7 +547,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
       tool: (slug) => tools.find((tool) => tool.slug === slug),
       unitName: (unitId) => (unitId == null ? "General" : (unitNames.get(unitId) ?? undefined)),
     }
-  }, [pdfs, quizzes, units, tools])
+  }, [allPdfs, quizzes, units, tools])
   const resolvedByUnit = useMemo(() => {
     const map = new Map<number, ResolvedStep[]>()
     for (const unit of path?.units ?? []) {
@@ -560,9 +580,10 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
   const firstStep = firstUnit?.id != null ? resolvedByUnit.get(firstUnit.id)?.[0] : undefined
 
   const generalPdfs = pdfsByUnit.get(GENERAL_KEY) ?? []
+  const generalExercises = exercisesByUnit.get(GENERAL_KEY) ?? []
   const generalQuizzes = quizzesByUnit.get(GENERAL_KEY) ?? []
   // En modo edición "General" se muestra siempre, para poder añadirle contenido aunque esté vacío.
-  const showGeneral = generalPdfs.length > 0 || generalQuizzes.length > 0 || editMode
+  const showGeneral = generalPdfs.length > 0 || generalExercises.length > 0 || generalQuizzes.length > 0 || editMode
 
   // Temas abiertos. Si se llega desde el clic en un tema de la sidebar (?unit=X) ese panel
   // arranca abierto, y si ya se está en la ficha y se pulsa otro tema en la sidebar, se abre
@@ -673,7 +694,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
         <AdminMenu
           label={pdf.title}
           onEdit={() => {
-            const dto = rawPdfs?.find((candidate) => candidate.id === pdf.id)
+            const dto = [...(rawPdfs ?? []), ...(rawExercises ?? []), ...(rawExams ?? [])].find((candidate) => candidate.id === pdf.id)
             if (dto) setPdfSheet({ mode: "edit", pdf: dto })
           }}
           onDelete={() => handleDeletePdf(pdf)}
@@ -701,7 +722,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
       ? (item: ResolvedStep) => {
           const { pdfId, quizId } = item.step
           if (item.kind === "PDF" && pdfActions) {
-            const pdf = pdfs.find((candidate) => candidate.id === pdfId)
+            const pdf = allPdfs.find((candidate) => candidate.id === pdfId)
             return pdf ? pdfActions(pdf) : null
           }
           if (item.kind === "QUIZ" && quizActions) {
@@ -766,6 +787,8 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
       ? []
       : [
           `${pdfs.length} ${pdfs.length === 1 ? "apunte" : "apuntes"}`,
+          ...(exercises.length > 0 ? [`${exercises.length} ${exercises.length === 1 ? "ejercicio" : "ejercicios"}`] : []),
+          ...(exams.length > 0 ? [`${exams.length} ${exams.length === 1 ? "examen" : "exámenes"}`] : []),
           `${quizzes.length} ${quizzes.length === 1 ? "test" : "tests"}`,
         ]),
     `${unitCount} ${unitCount === 1 ? "tema" : "temas"}`,
@@ -885,6 +908,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                   title="General"
                   general
                   pdfs={generalPdfs}
+                  exercises={generalExercises}
                   quizzes={generalQuizzes}
                   tools={[]}
                   status={status}
@@ -922,6 +946,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                       title: unit.name ?? "",
                       index: index + 1,
                       pdfs: pdfsByUnit.get(key) ?? [],
+                      exercises: exercisesByUnit.get(key) ?? [],
                       quizzes: quizzesByUnit.get(key) ?? [],
                       tools: resolveUnitTools(unit.tools, knownTools),
                       status,
@@ -975,13 +1000,21 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
         </Button>
       )}
 
+      {/* Exámenes (#378): de toda la asignatura, por curso y convocatoria, no por tema. */}
+      <ExamSection
+        exams={exams}
+        subjectId={subjectId}
+        pdfActions={pdfActions}
+        onAdd={editMode ? () => setPdfSheet({ mode: "create", subjectId, subjectUnitId: null, kind: "EXAM" }) : undefined}
+      />
+
       <StudyPathEditor
         open={pathEditor != null && adminPath != null}
         onOpenChange={(open) => !open && setPathEditor(null)}
         subjectId={subjectId}
         target={pathEditor}
         steps={editorSteps}
-        pdfs={pdfs}
+        pdfs={allPdfs}
         quizzes={quizzes}
         tools={tools}
       />

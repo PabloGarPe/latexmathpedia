@@ -141,13 +141,14 @@ function EditorBody({ target, onClose, subjectId, steps, pdfs, quizzes, tools }:
     })
   }, [infoByKey, scope, query, target.unitId])
 
-  const unitPdfs = pdfs.filter((pdf) => (pdf.subjectUnitId ?? null) === target.unitId)
+  // «Proponer orden» no mete exámenes (#378): son de toda la asignatura, no un paso de estudio de un tema. A mano sí.
+  const unitPdfs = pdfs.filter((pdf) => pdf.kind !== "EXAM" && (pdf.subjectUnitId ?? null) === target.unitId)
   const unitQuizzes = quizzes.filter((quiz) => (quiz.subjectUnit?.id ?? null) === target.unitId)
 
   const propose = () => {
     const proposal = proposeOrder(
       { pdfs: unitPdfs, quizzes: unitQuizzes },
-      { pdfs: pdfs.filter((pdf) => pdf.subjectUnitId == null) },
+      { pdfs: pdfs.filter((pdf) => pdf.kind !== "EXAM" && pdf.subjectUnitId == null) },
       limit,
     )
     replace(proposal)

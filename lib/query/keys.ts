@@ -1,3 +1,5 @@
+import type { PdfKind } from "@/lib/pdf-kind";
+
 // Query keys centralizadas para TanStack Query.
 // Las claves son jerárquicas: invalidar un prefijo (p. ej. ["subjects"]) invalida también
 // las claves más específicas que cuelgan de él (p. ej. ["subjects", 3, "units"]).
@@ -10,7 +12,12 @@ export const queryKeys = {
       ["subjects", "filtered", filters] as const,
     detail: (subjectId: number) => ["subjects", subjectId] as const,
     units: (subjectId: number) => ["subjects", subjectId, "units"] as const,
-    pdfs: (subjectId: number) => ["subjects", subjectId, "pdfs"] as const,
+    // Apuntes (sin tipo, la clave de siempre) o, con `kind` (#378), ejercicios resueltos o exámenes: cada tipo es
+    // su propia consulta y la raíz `["subjects", id, "pdfs"]` las invalida todas.
+    pdfs: (subjectId: number, kind: PdfKind = "NOTES") =>
+      kind === "NOTES"
+        ? (["subjects", subjectId, "pdfs"] as const)
+        : (["subjects", subjectId, "pdfs", kind] as const),
     quizzes: (subjectId: number) => ["subjects", subjectId, "quizzes"] as const,
     publicQuizzes: (subjectId: number) => ["subjects", subjectId, "quizzes", "public"] as const,
   },
@@ -24,6 +31,10 @@ export const queryKeys = {
   },
   pdfs: {
     all: () => ["pdfs"] as const,
+    // Catálogo de ejercicios resueltos o exámenes (#378); el de apuntes es `all()`. Cuelgan de ["pdfs"].
+    catalog: (kind: PdfKind) => ["pdfs", "catalog", kind] as const,
+    // Ficha de un PDF de cualquier tipo (GET /public/pdf/{id}).
+    detail: (pdfId: number) => ["pdfs", pdfId] as const,
     content: (pdfId: number) => ["pdfs", pdfId, "content"] as const,
     preview: (pdfId: number) => ["pdfs", pdfId, "preview"] as const,
     // Hileras del feed.

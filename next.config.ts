@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 // Páginas públicas cuyo HTML no cambia según quién lo pide (sin `cookies()`/`headers()` en el servidor).
+// `/asignaturas/:id/examenes` (#378) es pública y solo depende de la URL, como la ficha.
 // Fuera, a propósito: lo privado (`/perfil`, `/admin`, `/notificaciones`, `/facturacion`, `/auth`), lo que
 // lleva estado de usuario (`/cuestionarios/:id/intento`, `/cuestionarios/repaso`, `/asignaturas/:id/liga`, `/asignaturas/:id/simulacro`)
 // y `/buscar`. Los ids van restringidos a dígitos (`(\d+)`) para no alcanzar a `/cuestionarios/repaso` ni a las subrutas de arriba.
@@ -8,6 +9,7 @@ const PUBLIC_HTML_PATHS = [
   '/',
   '/asignaturas',
   '/asignaturas/:subjectId(\\d+)',
+  '/asignaturas/:subjectId(\\d+)/examenes',
   '/grados',
   '/grados/:degreeId(\\d+)',
   '/apuntes',

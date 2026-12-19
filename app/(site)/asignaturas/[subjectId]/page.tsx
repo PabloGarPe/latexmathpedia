@@ -37,7 +37,7 @@ function subjectBlurb(subject: PublicSubject) {
 }
 
 // Párrafo de texto propio de la ficha (además de las tarjetas): lo que contiene y dónde se cursa.
-function subjectSummary(subject: PublicSubject, counts: { units: number; pdfs: number; quizzes: number; posts: number }) {
+function subjectSummary(subject: PublicSubject, counts: { units: number; pdfs: number; exercises: number; exams: number; quizzes: number; posts: number }) {
   const name = subject.name ?? "La asignatura"
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
   const placement = subject.placements?.[0]
@@ -49,6 +49,8 @@ function subjectSummary(subject: PublicSubject, counts: { units: number; pdfs: n
   const contents = [
     counts.units > 0 && plural(counts.units, "tema", "temas"),
     counts.pdfs > 0 && `${plural(counts.pdfs, "apunte", "apuntes")} en PDF`,
+    counts.exercises > 0 && `${plural(counts.exercises, "documento", "documentos")} de ejercicios resueltos`,
+    counts.exams > 0 && plural(counts.exams, "examen", "exámenes"),
     counts.quizzes > 0 && plural(counts.quizzes, "cuestionario tipo test", "cuestionarios tipo test"),
     counts.posts > 0 && plural(counts.posts, "artículo del blog", "artículos del blog"),
   ].filter((item): item is string => !!item)
@@ -91,6 +93,12 @@ export default async function Page({ params }: Props) {
   const posts = postsOfSubject(getAllBlogPosts(), subject.name)
   const tools = toolsOfSubject(id)
   const [units, pdfs] = await Promise.all([getSubjectUnits(id), getSubjectPdfs(id)])
+  // Ejercicios resueltos y exámenes (#378). Si el back falla no se precargan (una lista vacía se tomaría por
+  // buena) y los pide el cliente.
+  const [exercises, exams] = await Promise.all([
+    getSubjectPdfs(id, "EXERCISES").catch(() => null),
+    getSubjectPdfs(id, "EXAM").catch(() => null),
+  ])
   // Ruta de estudio (#391). Si falla, la ficha sale sin ella y el cliente la pide.
   const studyPath = await getStudyPath(id).catch(() => null)
   // Títulos de las herramientas de la asignatura, de las que salen en la ruta y de las que el admin ha
@@ -116,6 +124,8 @@ export default async function Page({ params }: Props) {
     [queryKeys.subjects.detail(id), () => Promise.resolve(subject)],
     [queryKeys.subjects.units(id), () => Promise.resolve(units)],
     [queryKeys.subjects.pdfs(id), () => Promise.resolve(pdfs)],
+    [queryKeys.subjects.pdfs(id, "EXERCISES"), () => (exercises ? Promise.resolve(exercises) : Promise.reject(new Error("sin ejercicios")))],
+    [queryKeys.subjects.pdfs(id, "EXAM"), () => (exams ? Promise.resolve(exams) : Promise.reject(new Error("sin exámenes")))],
     // Si el backend falló no se precarga (una lista vacía se tomaría por buena): lo pide el cliente.
     [queryKeys.subjects.publicQuizzes(id), () => (publicQuizzes ? Promise.resolve(quizzes) : Promise.reject(new Error("sin cuestionarios")))],
     [queryKeys.studyPath.public(id), () => (studyPath ? Promise.resolve(studyPath) : Promise.reject(new Error("sin ruta")))],
@@ -145,7 +155,7 @@ export default async function Page({ params }: Props) {
         <SubjectPostsSection posts={posts} subjectId={id} />
         <SubjectAboutCard
           subject={subject}
-          summary={subjectSummary(subject, { units: units.length, pdfs: pdfs.length, quizzes: quizzes.length, posts: posts.length })}
+          summary={subjectSummary(subject, { units: units.length, pdfs: pdfs.length, exercises: exercises?.length ?? 0, exams: exams?.length ?? 0, quizzes: quizzes.length, posts: posts.length })}
         />
       </PageContainer>
     </>

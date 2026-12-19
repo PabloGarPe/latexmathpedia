@@ -11,10 +11,12 @@ import {
 import { PdfBatchForm } from "@/components/admin/pdf-batch-form"
 import { PdfEditForm } from "@/components/admin/pdf-edit-form"
 import type { PDFDto } from "@/lib/api/pdfs"
+import type { PdfKind } from "@/lib/pdf-kind"
 
 // Qué abre el panel: subir PDFs (con la asignatura/tema de partida) o editar uno existente.
 export type PdfSheetTarget =
-  | { mode: "create"; subjectId: number | null; subjectUnitId: number | null }
+  // `kind`: el tipo con el que arranca el formulario (#378; «Añadir examen» lo pone en EXAM).
+  | { mode: "create"; subjectId: number | null; subjectUnitId: number | null; kind?: PdfKind }
   | { mode: "edit"; pdf: PDFDto }
 
 // Panel lateral único para crear (varios a la vez) y editar PDFs, desde la ficha de una
@@ -39,7 +41,7 @@ export function PdfSheet({
     >
       <SheetContent className="w-full gap-0 sm:max-w-2xl">
         <SheetHeader>
-          <SheetTitle>{target?.mode === "edit" ? "Editar PDF" : "Subir PDFs"}</SheetTitle>
+          <SheetTitle>{target?.mode === "edit" ? "Editar documento" : "Subir documentos"}</SheetTitle>
           <SheetDescription>
             {target?.mode === "edit"
               ? "Cambia los datos del documento o sustituye el fichero."
@@ -51,6 +53,7 @@ export function PdfSheet({
           <PdfBatchForm
             initialSubjectId={target.subjectId}
             initialSubjectUnitId={target.subjectUnitId}
+            initialKind={target.kind}
             onBusyChange={setBusy}
             onDone={() => onOpenChange(false)}
           />

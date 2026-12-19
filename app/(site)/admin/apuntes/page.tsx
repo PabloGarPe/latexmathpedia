@@ -24,16 +24,19 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useAdminRoute } from "@/hooks/use-protected-route"
-import { useDeletePdf, usePdfs } from "@/hooks/api/use-pdfs"
+import { useAllPdfs, useDeletePdf } from "@/hooks/api/use-pdfs"
 import { useSubjects, useSubjectUnits } from "@/hooks/api/use-subjects"
 import { useToast } from "@/hooks/use-toast"
 import type { PDFDto } from "@/lib/api/pdfs"
+import { PdfKindBadge, SolutionBadge } from "@/components/pdf-kind-badge"
 import { formatPdfAuthors } from "@/lib/content/types"
+import { examMeta, kindOf, PDF_KINDS, type PdfKind } from "@/lib/pdf-kind"
 import { formatCompactCount, formatDate } from "@/lib/utils"
 
 const ALL = "all"
 // Solo para el filtro de tema: los PDFs de una asignatura que no cuelgan de ningún tema.
 const NO_UNIT = "none"
+const KIND_LABELS_PLURAL: Record<PdfKind, string> = { NOTES: "Apuntes", EXERCISES: "Ejercicios resueltos", EXAM: "Exámenes" }
 const PAGE_SIZE = 50
 
 type SortKey = "recent" | "views" | "name"
@@ -62,9 +65,15 @@ function PdfRow({ pdf, onEdit }: { pdf: PDFDto; onEdit: () => void }) {
   return (
     <TableRow className="hover:bg-transparent">
       <TableCell className="max-w-72">
-        <div className="truncate font-medium">{pdf.name}</div>
+        <div className="flex items-center gap-2">
+          <span className="truncate font-medium">{pdf.name}</span>
+          <PdfKindBadge kind={kindOf(pdf)} />
+          {pdf.hasSolutions && <SolutionBadge />}
+        </div>
         <div className="truncate text-xs text-muted-foreground">
-          {authors || "Sin autores asignados"}
+          {[kindOf(pdf) === "EXAM" ? examMeta({ ...pdf, hasSolutions: false }, { year: true }) : "", authors || "Sin autores asignados"]
+            .filter(Boolean)
+            .join(" · ")}
         </div>
       </TableCell>
       <TableCell>
@@ -109,12 +118,14 @@ export default function AdminPdfsPage() {
   const { isAuthenticated, isAdmin, loading: authLoading } = useAdminRoute()
   const enabled = isAuthenticated && isAdmin
 
-  const { data: pdfs, isLoading, isError } = usePdfs(enabled)
+  // Apuntes, ejercicios resueltos y exámenes (#378).
+  const { data: pdfs, isLoading, isError } = useAllPdfs(enabled)
   const { data: subjects } = useSubjects()
 
   const [searchTerm, setSearchTerm] = useState("")
   const [subjectFilter, setSubjectFilter] = useState(ALL)
   const [unitFilter, setUnitFilter] = useState(ALL)
+  const [kindFilter, setKindFilter] = useState<PdfKind | typeof ALL>(ALL)
   const [sort, setSort] = useState<SortKey>("recent")
   const [visible, setVisible] = useState(PAGE_SIZE)
   const [sheet, setSheet] = useState<PdfSheetTarget | null>(null)
@@ -125,6 +136,7 @@ export default function AdminPdfsPage() {
     const term = searchTerm.trim().toLowerCase()
     return (pdfs ?? [])
       .filter((pdf) => {
+        if (kindFilter !== ALL && kindOf(pdf) !== kindFilter) return false
         if (subjectFilter !== ALL && String(pdf.subject?.id) !== subjectFilter) return false
         if (unitFilter === NO_UNIT && pdf.subjectUnit?.id != null) return false
         if (unitFilter !== ALL && unitFilter !== NO_UNIT && String(pdf.subjectUnit?.id) !== unitFilter) {
@@ -138,7 +150,7 @@ export default function AdminPdfsPage() {
         )
       })
       .sort(SORTERS[sort])
-  }, [pdfs, searchTerm, subjectFilter, unitFilter, sort])
+  }, [pdfs, searchTerm, subjectFilter, unitFilter, kindFilter, sort])
 
   // Mostrar loading mientras se verifica la autenticación
   if (authLoading) {
@@ -154,13 +166,13 @@ export default function AdminPdfsPage() {
     return null
   }
 
-  const hasFilters = searchTerm !== "" || subjectFilter !== ALL
+  const hasFilters = searchTerm !== "" || subjectFilter !== ALL || kindFilter !== ALL
   const total = pdfs?.length ?? 0
 
   return (
     <PageContainer>
       <PageHeader
-        title="PDFs"
+        title="Documentos"
         description="Vista global de todos los documentos. Para añadir o ajustar contenido en su sitio, usa el modo edición dentro de cada asignatura."
         actions={
           <Button
@@ -168,7 +180,7 @@ export default function AdminPdfsPage() {
             onClick={() => setSheet({ mode: "create", subjectId: null, subjectUnitId: null })}
           >
             <Upload className="h-4 w-4" />
-            Subir PDFs
+            Subir documentos
           </Button>
         }
       />
@@ -230,6 +242,26 @@ export default function AdminPdfsPage() {
           </SelectContent>
         </Select>
 
+        <Select
+          value={kindFilter}
+          onValueChange={(value) => {
+            setKindFilter(value as PdfKind | typeof ALL)
+            setVisible(PAGE_SIZE)
+          }}
+        >
+          <SelectTrigger className="w-44 cursor-pointer" aria-label="Filtrar por tipo">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL}>Todos los tipos</SelectItem>
+            {PDF_KINDS.map((kind) => (
+              <SelectItem key={kind} value={kind}>
+                {KIND_LABELS_PLURAL[kind]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
         <Select value={sort} onValueChange={(value) => setSort(value as SortKey)}>
           <SelectTrigger className="w-44 cursor-pointer" aria-label="Ordenar por">
             <SelectValue />
@@ -250,6 +282,7 @@ export default function AdminPdfsPage() {
               setSearchTerm("")
               setSubjectFilter(ALL)
               setUnitFilter(ALL)
+              setKindFilter(ALL)
               setVisible(PAGE_SIZE)
             }}
           >

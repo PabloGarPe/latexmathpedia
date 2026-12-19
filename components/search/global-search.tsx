@@ -11,7 +11,7 @@ import { useGlobalSearch } from "@/hooks/use-global-search"
 import { groupByKind, OPEN_SEARCH_EVENT, SEARCH_KIND_LABELS, SEARCH_KINDS, searchHref, type SearchKind } from "@/lib/search"
 import { cn } from "@/lib/utils"
 
-const GROUP_LIMITS: Record<SearchKind, number> = { subject: 4, pdf: 5, quiz: 5, tool: 3, blog: 3 }
+const GROUP_LIMITS: Record<SearchKind, number> = { subject: 4, pdf: 5, exercises: 3, exam: 4, quiz: 5, tool: 3, blog: 3 }
 
 // Buscador global: botón del header (lupa en móvil) que abre una paleta con asignaturas, apuntes,
 // cuestionarios y blog. También se abre con Ctrl/⌘ K desde cualquier página.
