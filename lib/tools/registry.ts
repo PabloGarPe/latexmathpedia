@@ -39,6 +39,7 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { normalizationContent } from "./content/normalization.ts"
 import { filesystemContent } from "./content/filesystem.ts"
 import { diskSchedulingContent } from "./content/disk-scheduling.ts"
 import { contiguousContent } from "./content/contiguous.ts"
@@ -197,6 +198,7 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "normalizacion-dependencias-funcionales",
   "sistemas-de-ficheros-inodos",
   "planificacion-de-disco",
   "asignacion-contigua-de-memoria",
@@ -297,6 +299,7 @@ export const TOOL_GROUPS = [
   { id: "sistemas:cpu", category: "sistemas", label: "Procesos e interbloqueo" },
   { id: "sistemas:mem", category: "sistemas", label: "Memoria" },
   { id: "sistemas:dis", category: "sistemas", label: "Disco y ficheros" },
+  { id: "sistemas:bd", category: "sistemas", label: "Bases de datos y transacciones" },
   { id: "informatica:aut", category: "informatica", label: "Autómatas y gramáticas" },
   { id: "informatica:gra", category: "informatica", label: "Grafos y árboles" },
   { id: "informatica:log", category: "informatica", label: "Lógica" },
@@ -1449,6 +1452,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["sistema de ficheros", "i-nodo", "inodo", "fat", "indirecto", "asignación enlazada", "asignación indexada", "tamaño máximo de fichero", "punteros directos", "unix"],
     updated: "2026-12-19",
     sections: filesystemContent,
+  },
+  {
+    slug: "normalizacion-dependencias-funcionales",
+    title: "Normalización: claves, recubrimiento mínimo, 3FN y BCNF",
+    description:
+      "Calcula cierres, claves candidatas y el recubrimiento mínimo de unas dependencias funcionales, la forma normal y la descomposición en 3FN o BCNF.",
+    summary: "Cierre, claves candidatas, recubrimiento mínimo, forma normal y descomposición en 3FN o BCNF.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["normalización", "dependencias funcionales", "cierre de atributos", "claves candidatas", "recubrimiento mínimo", "3fn", "bcnf", "2fn", "forma normal", "descomposición", "bases de datos"],
+    updated: "2026-12-19",
+    sections: normalizationContent,
   },
   {
     slug: "simulador-automatas-finitos",

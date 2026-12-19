@@ -80,6 +80,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "asignacion-contigua-de-memoria": dynamic(() => import("@/components/tools/tools/contiguous-tool").then((m) => m.ContiguousTool), { loading }),
   "planificacion-de-disco": dynamic(() => import("@/components/tools/tools/disk-scheduling-tool").then((m) => m.DiskSchedulingTool), { loading }),
   "sistemas-de-ficheros-inodos": dynamic(() => import("@/components/tools/tools/filesystem-tool").then((m) => m.FilesystemTool), { loading }),
+  "normalizacion-dependencias-funcionales": dynamic(() => import("@/components/tools/tools/normalization-tool").then((m) => m.NormalizationTool), { loading }),
   "simulador-automatas-finitos": dynamic(() => import("@/components/tools/tools/automata-tool").then((m) => m.AutomataTool), { loading }),
   "minimizacion-afd": dynamic(() => import("@/components/tools/tools/minimization-tool").then((m) => m.MinimizationTool), { loading }),
   "expresion-regular-a-automata": dynamic(() => import("@/components/tools/tools/regex-to-automaton-tool").then((m) => m.RegexToAutomatonTool), { loading }),
