@@ -71,13 +71,30 @@ function FeedbackRow({ pdf, openedAt, onDone }: { pdf: PDFDto; openedAt: number;
 
 type OpenedPdf = { pdf: PDFDto; at: number }
 
+// Los PDFs abiertos en los últimos 30 días y las valoraciones que ya hay de ellos. Lo comparten la tarjeta y
+// `useHomeReady` (Inicio espera a saber si la tarjeta sale antes de pintar su zona, #526).
+export function useOpenedPdfs(enabled = true) {
+  const { isAuthenticated } = useAuth()
+  const recent = useMyRecentPdfs()
+  const opened = useMemo<OpenedPdf[]>(() => {
+    const now = Date.now()
+    return (recent.data ?? []).flatMap((pdf) => {
+      const at = parseTime(pdf.lastViewedAt)
+      return pdf.id != null && at != null && now - at <= OPENED_MAX_AGE_MS ? [{ pdf, at }] : []
+    })
+  }, [recent.data])
+  const ids = useMemo(() => opened.map((entry) => entry.pdf.id as number), [opened])
+  const active = isAuthenticated && enabled && ids.length > 0
+  const votes = useMyPdfVotes(ids, active)
+  return { opened, active, votes, loading: recent.isLoading || votes.isLoading }
+}
+
 // "¿Te sirvieron estos apuntes?" en Inicio: PDFs abiertos en los últimos 30 días que aún no has valorado.
 // Salen de `GET /pdf/recent/me` (#506), así que funciona en todos los dispositivos; la memoria del navegador
 // solo guarda «Ahora no». Al volver otro día es cuando mejor se sabe si sirvieron.
 export function PdfFeedbackCard() {
   const { isAuthenticated, email } = useAuth()
   const { data: me } = useMe(isAuthenticated)
-  const recent = useMyRecentPdfs()
   const [done, setDone] = useState<number[]>([])
   // localStorage solo en el cliente y tras montar, para no descuadrar la hidratación.
   const [snoozed, setSnoozed] = useState(false)
@@ -86,18 +103,7 @@ export function PdfFeedbackCard() {
     if (email) setSnoozed(isFeedbackSnoozed(email))
   }, [email])
 
-  const opened = useMemo<OpenedPdf[]>(() => {
-    const now = Date.now()
-    return (recent.data ?? []).flatMap((pdf) => {
-      const at = parseTime(pdf.lastViewedAt)
-      return pdf.id != null && at != null && now - at <= OPENED_MAX_AGE_MS ? [{ pdf, at }] : []
-    })
-  }, [recent.data])
-
-  const ids = useMemo(() => opened.map((entry) => entry.pdf.id as number), [opened])
-  const active = isAuthenticated && !snoozed && ids.length > 0
-  const votes = useMyPdfVotes(ids, active)
-
+  const { opened, active, votes } = useOpenedPdfs(!snoozed)
   const rows = useMemo(() => {
     if (!votes.data) return []
     const voted = new Set(votes.data.map((v) => v.pdfId))

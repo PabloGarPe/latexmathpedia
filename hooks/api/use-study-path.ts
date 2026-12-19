@@ -58,13 +58,19 @@ export function useMyStudyPaths(subjectIds: number[], enabled = true) {
 // Rutas de las asignaturas a las que está suscrito el usuario, por id de asignatura (solo las que tienen
 // ruta). Vacío sin sesión, sin suscripciones o si el back no responde.
 export function useMyRoutes() {
+  return useMyRoutesState().routes;
+}
+
+// Lo mismo, más si el resumen está pidiéndose (`loading`): Inicio espera a tenerlo para pintar su zona de una vez.
+export function useMyRoutesState() {
   const subscriptions = useMySubscriptions();
   const ids = useMemo(
     () => (subscriptions.data ?? []).flatMap((s) => (s.subject?.id != null ? [s.subject.id] : [])),
     [subscriptions.data],
   );
   const summaries = useMyStudyPaths(ids);
-  return useMemo(() => summarizeRoutes(summaries.data), [summaries.data]);
+  const routes = useMemo(() => summarizeRoutes(summaries.data), [summaries.data]);
+  return { routes, loading: summaries.isLoading };
 }
 
 // Guardar la ruta de un tema (`unitId`) o el cierre (`unitId` null): reemplaza la actual. Refresca la ruta
