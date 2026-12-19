@@ -39,6 +39,8 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { contiguousContent } from "./content/contiguous.ts"
+import { bankerContent } from "./content/banker.ts"
 import { addressTranslationContent } from "./content/address-translation.ts"
 import { pageReplacementContent } from "./content/page-replacement.ts"
 import { schedulingContent } from "./content/scheduling.ts"
@@ -193,6 +195,8 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "asignacion-contigua-de-memoria",
+  "algoritmo-del-banquero",
   "traduccion-de-direcciones-paginacion",
   "reemplazo-de-paginas",
   "planificacion-de-procesos",
@@ -1388,6 +1392,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["paginación", "traducción de direcciones", "tabla de páginas", "dirección lógica", "dirección física", "desplazamiento", "marco", "memoria virtual"],
     updated: "2026-12-19",
     sections: addressTranslationContent,
+  },
+  {
+    slug: "algoritmo-del-banquero",
+    title: "Algoritmo del banquero: estado seguro e interbloqueo",
+    description:
+      "Comprueba con el algoritmo del banquero si un estado es seguro, obtén la secuencia segura y decide si se puede conceder una petición de recursos.",
+    summary: "Estado seguro, secuencias seguras y peticiones de recursos con el banquero de Dijkstra.",
+    category: "sistemas",
+    group: "sistemas:cpu",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["banquero", "interbloqueo", "deadlock", "estado seguro", "secuencia segura", "dijkstra", "recursos", "necesidad", "sistemas operativos"],
+    updated: "2026-12-19",
+    sections: bankerContent,
+  },
+  {
+    slug: "asignacion-contigua-de-memoria",
+    title: "Asignación contigua de memoria: primer, mejor y peor ajuste",
+    description:
+      "Simula la asignación contigua con primer, mejor, peor y siguiente ajuste: mapa de la memoria en cada operación y fragmentación externa e interna.",
+    summary: "Primer, mejor, peor y siguiente ajuste, con el mapa de memoria y la fragmentación.",
+    category: "sistemas",
+    group: "sistemas:mem",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["asignación contigua", "primer ajuste", "mejor ajuste", "peor ajuste", "siguiente ajuste", "first fit", "best fit", "worst fit", "fragmentación", "huecos", "particiones"],
+    updated: "2026-12-19",
+    sections: contiguousContent,
   },
   {
     slug: "simulador-automatas-finitos",
