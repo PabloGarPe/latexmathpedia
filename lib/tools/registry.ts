@@ -19,6 +19,9 @@ import { graphPropertiesContent } from "./content/graph-properties.ts"
 import { cykContent } from "./content/cyk.ts"
 import { grammarContent } from "./content/grammar.ts"
 import { crtContent } from "./content/crt.ts"
+import { znRingContent } from "./content/zn-ring.ts"
+import { polynomialRingContent } from "./content/polynomial-ring.ts"
+import { equivalenceRelationContent } from "./content/equivalence-relation.ts"
 import { modularContent } from "./content/modular.ts"
 import { combinatoricsContent } from "./content/combinatorics.ts"
 import { turingContent } from "./content/turing.ts"
@@ -197,6 +200,9 @@ export const TOOL_SLUGS = [
   "calculadora-combinatoria",
   "mcd-extendido-inverso-modular",
   "teorema-chino-del-resto",
+  "anillo-zn-unidades-ideales",
+  "polinomios-sobre-q-y-zp",
+  "relaciones-de-equivalencia",
   "simplificacion-gramaticas-chomsky",
   "cyk-derivaciones-gramaticas",
   "grafos-grados-accesibilidad",
@@ -221,7 +227,7 @@ export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ec
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
-  algebra: "Álgebra lineal",
+  algebra: "Álgebra",
   "analisis-numerico": "Métodos numéricos",
   "ecuaciones-diferenciales": "Ecuaciones diferenciales",
   optimizacion: "Optimización",
@@ -263,6 +269,8 @@ const RNEDO_SUBJECTS = [26]
 // Álgebra 1 y Análisis Numérico Matricial.
 const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
+// Álgebra 1: teoría de anillos (en sus apuntes no hay álgebra lineal; ver ALGEBRA_SUBJECTS).
+const RING_THEORY_SUBJECTS = [27]
 // Resolución Numérica de EDOs y Ecuaciones Diferenciales I.
 const ODE_SUBJECTS = [26, 2]
 // Ecuaciones Diferenciales I.
@@ -1319,6 +1327,42 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["teorema chino del resto", "sistema de congruencias", "congruencias", "módulos no coprimos", "aritmética modular", "mcm", "álgebra", "matemática discreta"],
     updated: "2026-12-14",
     sections: crtContent,
+  },
+  {
+    slug: "anillo-zn-unidades-ideales",
+    title: "Anillo ℤ/nℤ: unidades, divisores de cero e ideales",
+    description:
+      "Estudia el anillo ℤ/nℤ: unidades, divisores de cero, nilpotentes, idempotentes, ideales con su retículo, inversos por Euclides, Cayley e isomorfismo chino.",
+    summary: "Unidades, divisores de cero, ideales y tablas de ℤ/nℤ, con el inverso por Euclides y el isomorfismo chino.",
+    category: "algebra",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["anillo", "enteros módulo n", "ℤ/nℤ", "unidades", "divisores de cero", "nilpotentes", "idempotentes", "ideales", "tabla de cayley", "teorema chino", "característica", "cuerpo finito", "álgebra"],
+    updated: "2026-12-19",
+    sections: znRingContent,
+  },
+  {
+    slug: "polinomios-sobre-q-y-zp",
+    title: "Polinomios sobre ℚ y ℤ/pℤ: división, mcd e irreducibilidad",
+    description:
+      "Divide polinomios con resto, calcula el mcd con Bézout, halla raíces, factoriza en 𝔽ₚ[X], decide la irreducibilidad (Eisenstein) y construye 𝔽ₚ[X]/(f).",
+    summary: "División, mcd con Bézout, raíces, factorización en 𝔽ₚ[X], irreducibilidad en ℚ[X] y el cuerpo 𝔽ₚ[X]/(f).",
+    category: "algebra",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["polinomios", "división de polinomios", "mcd de polinomios", "bézout", "irreducible", "eisenstein", "reducción módulo p", "raíces racionales", "factorización", "cuerpo finito", "anillo de polinomios", "álgebra"],
+    updated: "2026-12-19",
+    sections: polynomialRingContent,
+  },
+  {
+    slug: "relaciones-de-equivalencia",
+    title: "Relaciones de equivalencia: clases y conjunto cociente",
+    description:
+      "Comprueba si una relación es reflexiva, simétrica y transitiva con contraejemplos, calcula su clausura de equivalencia, las clases y el conjunto cociente.",
+    summary: "Propiedades de una relación, clausura de equivalencia, clases, conjunto cociente y partición inducida.",
+    category: "algebra",
+    subjectIds: [...RING_THEORY_SUBJECTS, ...AUTOMATA_SUBJECTS],
+    keywords: ["relación de equivalencia", "reflexiva", "simétrica", "transitiva", "clases de equivalencia", "conjunto cociente", "partición", "clausura transitiva", "warshall", "números de bell", "matemática discreta"],
+    updated: "2026-12-19",
+    sections: equivalenceRelationContent,
   },
   {
     slug: "simplificacion-gramaticas-chomsky",

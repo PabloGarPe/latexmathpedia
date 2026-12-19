@@ -2,6 +2,7 @@
 
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
+import { EuclidTable } from "@/components/tools/euclid-table"
 import { SelectField, TextField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
 import { MathBlock } from "@/components/tools/math-block"
@@ -10,7 +11,7 @@ import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
-import { abs, extendedGcd, mod, modInverse, modPow, parseInteger, solveLinear, type ExtendedGcd } from "@/lib/tools/discrete/modular"
+import { abs, extendedGcd, mod, modInverse, modPow, parseInteger, solveLinear } from "@/lib/tools/discrete/modular"
 
 const MODES = [
   { value: "mcd", label: "mcd extendido (identidad de Bézout)" },
@@ -67,26 +68,6 @@ export function ModularTool({ initial }: ToolProps) {
         <InvalidNotice />
       )}
     </ToolLayout>
-  )
-}
-
-function EuclidTable({ euclid, caption }: { euclid: ExtendedGcd; caption: string }) {
-  return (
-    <DataTable
-      caption={caption}
-      columns={["Paso", "Cociente q", "Resto r", "s", "t"]}
-      rows={euclid.rows.map((row, index) => ({
-        key: index,
-        highlighted: row.remainder === euclid.gcd && index === euclid.rows.length - 2,
-        cells: [
-          index === 0 ? "a" : index === 1 ? "b" : String(index - 1),
-          row.quotient == null ? "—" : row.quotient.toString(),
-          row.remainder.toString(),
-          row.s.toString(),
-          row.t.toString(),
-        ],
-      }))}
-    />
   )
 }
 
