@@ -6,9 +6,11 @@ import { HomeLeagueCard } from "@/components/league/home-league-card";
 import { PdfFeedbackCard } from "@/components/pdf-feedback-card";
 import { RouteProgressLine } from "@/components/subjects/study-path";
 import { StudyStreakCard } from "@/components/streak/streak-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/auth-context";
 import { useMyRecentPdfs, useRecentSubscribedPdfs } from "@/hooks/api/use-pdfs";
 import { useMe } from "@/hooks/api/use-profile";
+import { useUserName } from "@/hooks/use-user-name";
 import { useMyQuizStats, usePublicQuizzes, useRecentSubscribedQuizzes } from "@/hooks/api/use-quizzes";
 import { useMySubscriptions } from "@/hooks/api/use-subscriptions";
 import { useMyRoutes } from "@/hooks/api/use-study-path";
@@ -49,15 +51,27 @@ export function HomeEntry({ anon, stats }: { anon: ReactNode; stats: HomeSubject
 }
 
 function Greeting() {
-  const { displayName } = useAuth();
   const me = useMe();
-  const name = me.data?.username || displayName;
+  // El mismo nombre que el menú lateral; hasta que llega `/me`, un hueco del mismo alto (#526).
+  const { name, pending: namePending } = useUserName();
   const degree = me.data?.degree;
   const year = me.data?.currentYear;
 
   return (
     <section className="flex flex-col gap-1.5">
-      <h1 className="text-[28px] font-bold tracking-tight md:text-[32px]">Hola de nuevo{name ? `, ${name}` : ""}</h1>
+      <h1 className="text-[28px] font-bold tracking-tight md:text-[32px]">
+        Hola de nuevo
+        {namePending ? (
+          <>
+            {", "}
+            <Skeleton className="inline-block h-[0.8em] w-32 align-baseline" aria-label="Cargando tu nombre" />
+          </>
+        ) : name ? (
+          `, ${name}`
+        ) : (
+          ""
+        )}
+      </h1>
       {degree?.name ? (
         <p className="text-[15px] text-muted-foreground">
           {degree.name}

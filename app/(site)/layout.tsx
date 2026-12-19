@@ -37,7 +37,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 PDFs) ensanchaba toda la página en vez de ajustarse al hueco junto a la barra. */}
             <SidebarInset className="flex min-w-0 flex-col">
               {isAuthenticated && <ProfileCompletionBanner />}
-              <div className="min-w-0 flex-1">
+              {/* min-h: el pie no asoma en la primera pantalla mientras una página carga por trozos;
+                  su salto al llegar el contenido, fuera de la vista, no cuenta como desplazamiento (#526). */}
+              <div className="min-h-[calc(100svh-var(--header-height))] min-w-0 flex-1">
                 {children}
               </div>
               <MainFooter />
