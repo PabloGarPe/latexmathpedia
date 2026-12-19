@@ -48,10 +48,11 @@ export async function getTopRatedPdfs(limit: number) {
   return data;
 }
 
-// Requiere JWT (lo añade el middleware de apiClient); [] si el usuario aún no ha abierto nada.
-// Un 401 llega con el cuerpo vacío (error === ""), así que se comprueba response.ok y no `error`.
-export async function getMyTopPdfs(limit: number) {
-  const { data, response } = await apiClient.GET("/pdf/top/me", {
+// Apuntes abiertos por el usuario, del último abierto al más antiguo y sin repetir (#506). Cada uno trae
+// `lastViewedAt` (UTC), que no sale en ningún otro endpoint. 10 por defecto y 20 como máximo; sin `kind`, solo
+// apuntes. Requiere JWT; [] si aún no ha abierto nada.
+export async function getMyRecentPdfs(limit: number) {
+  const { data, response } = await apiClient.GET("/pdf/recent/me", {
     params: { query: { limit } },
   });
   if (!response.ok || !data) throw new ApiError(response.status, "No se pudo cargar la hilera de PDFs");

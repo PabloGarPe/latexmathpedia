@@ -1,42 +1,29 @@
-import type { QuizAttemptDto, QuizDto } from "@/lib/api/quizzes";
+import type { QuizDto, QuizUserStatsDto } from "./api/quizzes.ts";
 
-// Lógica pura de /perfil/actividad (#413): agrupa los intentos por cuestionario y calcula el
-// progreso por asignatura. Hasta que el backend ofrezca el resumen por cuestionario
-// (mathtexpedia-backend#154, `GET /me/quiz-stats`), se calcula en el cliente sobre los intentos
-// que se han bajado. Sin React.
+// Lógica pura de /perfil/actividad (#413) y del estado personal de los tests (#346, #349): pasa lo que
+// da `GET /me/quiz-stats` (un resumen por cuestionario intentado, #505) a filas y calcula el progreso
+// por asignatura. Sin React.
 
 export type QuizActivity = {
   quizId: number;
-  // Del más reciente al más antiguo.
-  attempts: QuizAttemptDto[];
   count: number;
-  // Mejor nota sobre 10; null si ningún intento trae nota.
-  best: number | null;
+  // Mejor nota sobre 10.
+  best: number;
   lastAt: string | null;
 };
 
 const time = (iso?: string | null) => (iso ? Date.parse(iso) || 0 : 0);
 
-// Un resumen por cuestionario, el de actividad más reciente primero. Los intentos sin `quizId`
-// no se pueden agrupar y se ignoran.
-export function groupAttempts(attempts: QuizAttemptDto[]): QuizActivity[] {
-  const byQuiz = new Map<number, QuizAttemptDto[]>();
-  for (const attempt of attempts) {
-    if (attempt.quizId == null) continue;
-    byQuiz.set(attempt.quizId, [...(byQuiz.get(attempt.quizId) ?? []), attempt]);
-  }
-  return [...byQuiz.entries()]
-    .map(([quizId, list]) => {
-      const sorted = [...list].sort((a, b) => time(b.submittedAt) - time(a.submittedAt));
-      const scores = sorted.map((attempt) => attempt.score).filter((score): score is number => score != null);
-      return {
-        quizId,
-        attempts: sorted,
-        count: sorted.length,
-        best: scores.length > 0 ? Math.max(...scores) : null,
-        lastAt: sorted[0]?.submittedAt ?? null,
-      };
-    })
+// Una fila por cuestionario, el de actividad más reciente primero (el back ya lo manda así; se
+// reordena igualmente para no depender de ello). Se ignora lo que no se puede identificar o no tiene
+// intentos: no deberían venir, pero «0 intentos» y «pendiente» son lo mismo.
+export function activityFromStats(stats: QuizUserStatsDto[] | undefined): QuizActivity[] {
+  return (stats ?? [])
+    .flatMap((item) =>
+      item.quizId != null && (item.totalAttempts ?? 0) > 0
+        ? [{ quizId: item.quizId, count: item.totalAttempts ?? 0, best: item.bestScore ?? 0, lastAt: item.lastAttemptAt ?? null }]
+        : [],
+    )
     .sort((a, b) => time(b.lastAt) - time(a.lastAt));
 }
 

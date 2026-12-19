@@ -16,13 +16,15 @@ export type AttemptAnswerSubmissionDto = components["schemas"]["AttemptAnswerSub
 export type QuizAttemptResultDto = components["schemas"]["QuizAttemptResultDto"];
 export type AttemptAnswerResultDto = components["schemas"]["AttemptAnswerResultDto"];
 export type QuizAttemptDto = components["schemas"]["QuizAttemptDto"];
-export type PageQuizAttemptDto = components["schemas"]["PageQuizAttemptDto"];
+export type QuizUserStatsDto = components["schemas"]["QuizUserStatsDto"];
 export type CreateQuizDto = components["schemas"]["CreateQuizDto"];
 export type UpdateQuizDto = components["schemas"]["UpdateQuizDto"];
 export type QuizExportableDto = components["schemas"]["QuizExportableDto"];
 export type QuestionExportableDto = components["schemas"]["QuestionExportableDto"];
 export type OptionExportableDto = components["schemas"]["OptionExportableDto"];
 export type ImportQuestionsDto = components["schemas"]["ImportQuestionsDto"];
+export type QuestionStatsDto = components["schemas"]["QuestionStatsDto"];
+export type OptionStatsDto = components["schemas"]["OptionStatsDto"];
 export type QuizAttemptStatsDto = components["schemas"]["QuizAttemptStatsDto"];
 export type LeaderboardEntryDto = components["schemas"]["LeaderboardEntryDto"];
 export type PageLeaderboardEntryDto = components["schemas"]["PageLeaderboardEntryDto"];
@@ -148,22 +150,30 @@ export async function submitQuizAttempt(id: number, body: SubmitQuizAttemptDto) 
   return data;
 }
 
-// El parámetro de la operación se llama "pageable" en el OpenAPI, pero Spring
-// (PageableHandlerMethodArgumentResolver) espera page=&size= planos, no pageable[page]=
-// como serializa por defecto openapi-fetch (style: "deepObject") para objetos anidados. Se
-// fuerza aquí un querySerializer propio para esta llamada; sin él, la paginación es un no-op
-// silencioso (confirmado leyendo node_modules/openapi-fetch/src/index.js).
-export async function getMyAttempts(page: number, size: number) {
-  const { data, error, response } = await apiClient.GET("/attempts", {
-    params: { query: { pageable: { page, size } } },
-    querySerializer: (query: { pageable?: { page?: number; size?: number } }) => {
+// Mi estado en varios cuestionarios a la vez (#505, backend#154): una entrada por cuestionario
+// intentado (los que no se han hecho no vienen: son pendientes), del último intento al más antiguo.
+// `subjectId` y `quizIds` (hasta 500) no se pueden combinar: el back da 400 y el tipo lo impide.
+export type MyQuizStatsParams = { subjectId?: number; quizIds?: number[] };
+
+export async function getMyQuizStats(params: MyQuizStatsParams = {}) {
+  const { data, error, response } = await apiClient.GET("/me/quiz-stats", {
+    params: { query: { subjectId: params.subjectId, quizIds: params.quizIds } },
+    // Una lista vacía de ids da una lista vacía; sin `quizIds` no se manda el parámetro.
+    querySerializer: (query: { subjectId?: number; quizIds?: number[] }) => {
       const search = new URLSearchParams();
-      if (query.pageable?.page != null) search.set("page", String(query.pageable.page));
-      if (query.pageable?.size != null) search.set("size", String(query.pageable.size));
+      if (query.subjectId != null) search.set("subjectId", String(query.subjectId));
+      if (query.quizIds) search.set("quizIds", query.quizIds.join(","));
       return search.toString();
     },
   });
-  if (error || !response.ok || data === undefined) throw new ApiError(response.status, "No se pudo cargar la información del cuestionario");
+  if (error || !response.ok || data === undefined) throw new ApiError(response.status, "No se pudo cargar tu estado en los cuestionarios");
+  return data;
+}
+
+// Mis intentos de un cuestionario, del más reciente al más antiguo (solo los propios, sin paginar).
+export async function getMyQuizAttempts(id: number) {
+  const { data, error, response } = await apiClient.GET("/quiz/{id}/attempts", { params: { path: { id } } });
+  if (error || !response.ok || data === undefined) throw new ApiError(response.status, "No se pudieron cargar tus intentos");
   return data;
 }
 
@@ -198,6 +208,17 @@ export async function getQuizQuestions(id: number) {
     params: { path: { id } },
   });
   if (error || !response.ok || data === undefined) throw new ApiError(response.status, "No se pudo cargar la información del cuestionario");
+  return data;
+}
+
+// Estadísticas de acierto de cada pregunta (solo admin): de la más fallada a la más acertada, y las que aún
+// no tienen 10 respuestas al final, con `successRate` y `percentage` a null. Solo cuenta el primer intento de
+// cada usuario en cuestionarios publicados.
+export async function getQuizQuestionStats(id: number) {
+  const { data, error, response } = await apiClient.GET("/quiz/{id}/questions/stats", {
+    params: { path: { id } },
+  });
+  if (error || !response.ok || data === undefined) throw new ApiError(response.status, "No se pudieron cargar las estadísticas");
   return data;
 }
 

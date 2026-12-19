@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Podium, type PodiumEntry } from "@/components/leaderboard/podium"
-import { BoostQuizzes } from "@/components/league/boost-quizzes"
+import { BoostQuizzes, useBoostItems } from "@/components/league/boost-quizzes"
 import { LeagueHeader } from "@/components/league/league-header"
 import { LeagueRules } from "@/components/league/league-rules"
 import { LeagueTable, type LeagueRow } from "@/components/league/league-table"
@@ -45,7 +45,7 @@ export function LeagueView({ subjectId }: { subjectId: number }) {
   const top = useLeague(subjectId, month, 0, PAGE_SIZE)
   // Con la lista desplegada, la página que se mira; la primera ya está en `top`.
   const listed = useLeague(subjectId, month, page, PAGE_SIZE, expanded && page > 0)
-  const { data: standing } = useMyLeagueStanding(subjectId, month)
+  const { data: standing, isLoading: standingLoading } = useMyLeagueStanding(subjectId, month)
 
   const topEntries = top.data?.content ?? []
   const total = standing?.totalParticipants ?? top.data?.totalElements ?? null
@@ -89,7 +89,12 @@ export function LeagueView({ subjectId }: { subjectId: number }) {
 
   const hasMore = (total ?? 0) > PAGE_SIZE
   const empty = top.isSuccess && topEntries.length === 0
-  const showBoost = isCurrent && standing != null && standing.participating
+  const showBoost = isCurrent && standing != null && standing.participating === true
+  const boost = useBoostItems(subjectId, month, showBoost)
+  // La liga aparece de una vez cuando tiene todo lo que decide qué se pinta: tu posición, «para sumar puntos»
+  // y la clasificación. Antes cada bloque entraba cuando le llegaban sus datos (y el esqueleto de «para sumar
+  // puntos» desaparecía si no había nada que enseñar) y empujaba lo de debajo (#526).
+  const loading = top.isLoading || standingLoading || boost.loading
   const header = (
     <LeagueHeader
       subjectId={subjectId}
@@ -106,14 +111,14 @@ export function LeagueView({ subjectId }: { subjectId: number }) {
     <div className="space-y-6">
       {header}
 
-      {standing && (
-        <div className={showBoost ? "grid grid-cols-1 items-start gap-4 md:grid-cols-2" : undefined}>
+      {!loading && standing && (
+        <div className={showBoost && boost.items.length > 0 ? "grid grid-cols-1 items-start gap-4 md:grid-cols-2" : undefined}>
           <MyPosition standing={standing} month={month} isCurrent={isCurrent} daysLeft={daysLeft} advice={advice} />
-          {showBoost && <BoostQuizzes subjectId={subjectId} month={month} />}
+          {showBoost && <BoostQuizzes items={boost.items} />}
         </div>
       )}
 
-      {top.isLoading ? (
+      {loading ? (
         <div className="space-y-3" aria-busy="true">
           <Skeleton className="h-40 w-full rounded-xl" />
           <Skeleton className="h-64 w-full rounded-xl" />
@@ -176,7 +181,7 @@ export function LeagueView({ subjectId }: { subjectId: number }) {
         </>
       )}
 
-      <LeagueRules />
+      {!loading && <LeagueRules />}
     </div>
   )
 }

@@ -6,19 +6,15 @@ import { formatScore } from "@/lib/quiz-score"
 export function ActivitySummary({
   stats,
   quizzesDone,
-  quizzesDoneIsMinimum,
 }: {
   stats: QuizAttemptStatsDto
-  // Cuestionarios distintos con algún intento, contados sobre los intentos bajados (null mientras
-  // se bajan).
+  // Cuestionarios distintos con algún intento (null mientras llega el resumen por cuestionario).
   quizzesDone: number | null
-  // Con el historial truncado, la cifra es un mínimo.
-  quizzesDoneIsMinimum: boolean
 }) {
   const items: { label: string; value: string }[] = [
     {
       label: "Cuestionarios hechos",
-      value: quizzesDone != null ? `${quizzesDone}${quizzesDoneIsMinimum ? "+" : ""}` : "-",
+      value: quizzesDone != null ? String(quizzesDone) : "-",
     },
     { label: "Intentos", value: String(stats.totalAttempts ?? 0) },
     { label: "Nota media", value: stats.averageScore != null ? formatScore(stats.averageScore) : "-" },

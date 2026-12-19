@@ -1,4 +1,4 @@
-import { findPublicQuiz, parseId } from "@/lib/api/server"
+import { getQuiz, parseId } from "@/lib/api/server"
 import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
 import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/seo/og-image"
 import { getSubjectTheme } from "@/lib/subject-theme"
@@ -10,9 +10,9 @@ export const contentType = OG_CONTENT_TYPE
 export default async function Image({ params }: { params: Promise<{ quizId: string }> }) {
   const id = parseId((await params).quizId)
   return ogImage(async () => {
-    const quiz = id == null ? null : await findPublicQuiz(id)
-    // La página responde 200 con cualquier id numérico (#396): sin cuestionario en el listado, tarjeta genérica.
-    if (!quiz) return { kind: "Test", title: "Cuestionario tipo test", subtitle: "Practica y mide tu nivel" }
+    const quiz = id == null ? null : await getQuiz(id)
+    // Inexistente u oculto: 404, como su página.
+    if (!quiz) return null
     return {
       kind: "Test",
       title: quiz.name ?? "Cuestionario",
@@ -21,5 +21,5 @@ export default async function Image({ params }: { params: Promise<{ quizId: stri
         .join(" · "),
       hex: getSubjectTheme(quiz.subject?.id).hex,
     }
-  })
+  }, { kind: "Test", title: "Cuestionario tipo test", subtitle: "Practica y mide tu nivel" })
 }

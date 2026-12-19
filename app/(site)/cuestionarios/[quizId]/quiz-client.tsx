@@ -15,7 +15,7 @@ import { QuizDifficultyBadge } from "@/components/ui/quiz-difficulty-badge"
 import { QuizLeaderboard } from "@/components/quiz-leaderboard"
 import { ShareQuizButton } from "@/components/quizzes/share-quiz-button"
 import { StatTile } from "@/components/quizzes/stat-tile"
-import { useProtectedRoute } from "@/hooks/use-protected-route"
+import { useAuth } from "@/contexts/auth-context"
 import { useEditMode } from "@/contexts/edit-mode-context"
 import { useDeleteQuiz, useQuiz, useQuizStats } from "@/hooks/api/use-quizzes"
 import { useToast } from "@/hooks/use-toast"
@@ -84,8 +84,9 @@ export default function QuizDetailPage() {
   const [editingQuiz, setEditingQuiz] = useState(false)
   const [deletingQuiz, setDeletingQuiz] = useState(false)
 
-  // Ficha: requiere sesión (GET /quiz/{id} no es público, aunque no exige rol admin)
-  const { isAuthenticated, loading: authLoading } = useProtectedRoute()
+  // Se monta desde `QuizAccess` solo con sesión (GET /quiz/{id} no es público, aunque no exige rol admin);
+  // sin ella se ve la ficha pública del servidor.
+  const { isAuthenticated, loading: authLoading } = useAuth()
   const { data: quiz, isLoading, error: quizError } = useQuiz(isAuthenticated ? quizId : null)
 
   if (authLoading) {

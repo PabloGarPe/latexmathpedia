@@ -5,7 +5,7 @@ import { ToolCatalog } from "@/components/tools/tool-catalog"
 import { getPublicSubjects } from "@/lib/api/server"
 import { pageMetadata } from "@/lib/seo"
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
-import { TOOL_CATEGORY_LABELS, toolHref, toolShortTitle, TOOLS, type ToolCategory } from "@/lib/tools/registry"
+import { TOOL_CATEGORY_DESCRIPTIONS, TOOL_CATEGORY_LABELS, TOOL_GROUPS, toolHref, toolShortTitle, TOOLS, type ToolCategory } from "@/lib/tools/registry"
 
 export const metadata: Metadata = pageMetadata({
   title: "Herramientas y calculadoras de matemáticas",
@@ -22,17 +22,20 @@ export default async function Page() {
   const subjects = await getPublicSubjects().catch(() => [])
   const nameById = new Map(subjects.map((subject) => [subject.id, subject.name]))
 
-  // Cada herramienta una sola vez, en el área que le toca (#474); el orden de las áreas es el de las etiquetas.
+  // Cada herramienta una sola vez, en el área que le toca (#474), partida en grupos (#527); el orden de las áreas es el de las etiquetas.
   const areas = (Object.keys(TOOL_CATEGORY_LABELS) as ToolCategory[])
     .filter((category) => TOOLS.some((tool) => tool.category === category))
-    .map((category) => ({ category, label: TOOL_CATEGORY_LABELS[category] }))
+    .map((category) => ({ category, label: TOOL_CATEGORY_LABELS[category], description: TOOL_CATEGORY_DESCRIPTIONS[category] }))
+  const groups = TOOL_GROUPS.map((group) => ({ id: group.id, category: group.category, label: group.label }))
   const tools = TOOLS.map((tool) => ({
     slug: tool.slug,
     title: toolShortTitle(tool.title),
     href: toolHref(tool.slug),
     summary: tool.summary,
     category: tool.category,
+    group: tool.group,
     subjectIds: tool.subjectIds,
+    keywords: tool.keywords,
   }))
   const subjectOptions = [...new Set(TOOLS.flatMap((tool) => tool.subjectIds))]
     .flatMap((id) => {
@@ -52,7 +55,7 @@ export default async function Page() {
           { value: areas.length, one: "área", many: "áreas" },
         ]}
       />
-      <ToolCatalog tools={tools} areas={areas} subjects={subjectOptions} />
+      <ToolCatalog tools={tools} areas={areas} groups={groups} subjects={subjectOptions} />
     </PageContainer>
   )
 }

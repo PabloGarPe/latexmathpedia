@@ -5,58 +5,94 @@ import Link from "next/link";
 import { HomeLeagueCard } from "@/components/league/home-league-card";
 import { PdfFeedbackCard } from "@/components/pdf-feedback-card";
 import { RouteProgressLine } from "@/components/subjects/study-path";
+import { HomeFollowSkeleton, HomeHeadSkeleton, HomeZone, useHomeReady } from "@/components/home/home-zones";
 import { StudyStreakCard } from "@/components/streak/streak-card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/auth-context";
-import { useMyTopPdfs, useRecentSubscribedPdfs } from "@/hooks/api/use-pdfs";
+import { useMyRecentPdfs, useRecentSubscribedPdfs } from "@/hooks/api/use-pdfs";
 import { useMe } from "@/hooks/api/use-profile";
-import { useMyAttempts, usePublicQuizzes, useRecentSubscribedQuizzes } from "@/hooks/api/use-quizzes";
+import { useUserName } from "@/hooks/use-user-name";
+import { useMyQuizStats, usePublicQuizzes, useRecentSubscribedQuizzes } from "@/hooks/api/use-quizzes";
 import { useMySubscriptions } from "@/hooks/api/use-subscriptions";
 import { useMyRoutes } from "@/hooks/api/use-study-path";
+import { activityFromStats } from "@/lib/activity";
 import { formatYearLong } from "@/lib/degrees";
+import { CONTINUE_LIMIT, continueFoot, mostRecent, parseTime, type ContinueEntry } from "@/lib/continue";
 import { countsLabel, type HomeSubjectStats } from "@/lib/home";
 import { formatScore } from "@/lib/quiz-score";
 import { routesInProgress } from "@/lib/study-path";
 import { getSubjectTheme } from "@/lib/subject-theme";
 import { cn } from "@/lib/utils";
 
-const CONTINUE_LIMIT = 3;
 const NEW_DAYS = 7;
 
 const CARD = "flex flex-col gap-1.5 rounded-xl border p-3.5 hover:bg-muted/50";
 
 // Con sesión la portada cambia de cabecera (#348): saludo, "Sigue donde lo dejaste" y "Mis
 // asignaturas". Lo que depende de la sesión se pide aquí, en el cliente; el servidor solo pinta la
-// versión sin sesión. Sin sesión pinta lo que recibe en `anon` (la cabecera y el plan por cursos).
+// versión sin sesión. Sin sesión pinta lo que recibe en `anon` (la cabecera y el plan por cursos) y, oculto,
+// el esqueleto de la versión con sesión: si la última vez había sesión (`data-session` en `<html>`, #526) el
+// CSS enseña ese esqueleto desde el primer fotograma y oculta la cabecera pública, así que no hay un cambio
+// de una a otra al llegar la sesión. Google no tiene la marca y ve la versión pública. Con sesión, dos zonas
+// (`home-zones.tsx`) que aparecen enteras cuando tienen todos sus datos.
 export function HomeEntry({ anon, stats }: { anon: ReactNode; stats: HomeSubjectStats }) {
   const { isAuthenticated } = useAuth();
-  if (!isAuthenticated) return <>{anon}</>;
+  if (isAuthenticated) return <PersonalHome stats={stats} />;
   return (
     <>
-      <div className="flex flex-col gap-5">
+      {/* `contents`: los hijos siguen siendo hijos directos del contenedor flex (mismo espacio entre ellos). */}
+      <div className="contents in-data-[session=1]:hidden">{anon}</div>
+      <div className="hidden in-data-[session=1]:contents" aria-hidden="true">
+        <HomeHeadSkeleton />
+        <HomeFollowSkeleton />
+      </div>
+    </>
+  );
+}
+
+function PersonalHome({ stats }: { stats: HomeSubjectStats }) {
+  const ready = useHomeReady();
+  return (
+    <>
+      <HomeZone name="head" ready={ready.head} skeleton={<HomeHeadSkeleton />} className="flex flex-col gap-5">
         <Greeting />
         <PdfFeedbackCard />
         <div className="mb-6 flex flex-col gap-3">
           <StudyStreakCard variant="compact" className="mb-0" />
           <HomeLeagueCard />
         </div>
-      </div>
-      <RouteSection />
-      <ContinueSection />
-      <MySubjects stats={stats} />
+      </HomeZone>
+      <HomeZone name="follow" ready={ready.follow} skeleton={<HomeFollowSkeleton />} className="flex flex-col gap-9 md:gap-14">
+        <RouteSection />
+        <ContinueSection />
+        <MySubjects stats={stats} />
+      </HomeZone>
     </>
   );
 }
 
 function Greeting() {
-  const { displayName } = useAuth();
   const me = useMe();
-  const name = me.data?.username || displayName;
+  // El mismo nombre que el menú lateral; hasta que llega `/me`, un hueco del mismo alto (#526).
+  const { name, pending: namePending } = useUserName();
   const degree = me.data?.degree;
   const year = me.data?.currentYear;
 
   return (
     <section className="flex flex-col gap-1.5">
-      <h1 className="text-[28px] font-bold tracking-tight md:text-[32px]">Hola de nuevo{name ? `, ${name}` : ""}</h1>
+      <h1 className="text-[28px] font-bold tracking-tight md:text-[32px]">
+        Hola de nuevo
+        {namePending ? (
+          <>
+            {", "}
+            <Skeleton className="inline-block h-[0.8em] w-32 align-baseline" aria-label="Cargando tu nombre" />
+          </>
+        ) : name ? (
+          `, ${name}`
+        ) : (
+          ""
+        )}
+      </h1>
       {degree?.name ? (
         <p className="text-[15px] text-muted-foreground">
           {degree.name}
@@ -115,66 +151,57 @@ function RouteSection() {
 
 type ContinueCard = { key: string; href: string; label: string; subjectId?: number; title: string; foot: string };
 
-// Hasta tres tarjetas: apuntes más vistos por el usuario (hasta que exista GET /pdf/recent/me,
-// mathtexpedia-backend#155, no hay fecha de apertura) y cuestionarios con su mejor nota, sacados
-// de sus intentos. Sin historial, no se pinta la sección.
+// Las tres cosas más recientes que el usuario ha abierto o hecho (#506): apuntes con la fecha de su última
+// apertura (`GET /pdf/recent/me`) y cuestionarios con la de su último intento, mezclados por fecha. En el pie,
+// «Abierto hace 2 horas» / «Hecho hace 3 días». Es solo de cliente (datos con sesión), así que el «hace…» no
+// entra en el HTML del servidor. Sin historial, no se pinta la sección.
 function ContinueSection() {
-  const pdfs = useMyTopPdfs(2);
-  const attempts = useMyAttempts(0, 20);
-  const attemptList = useMemo(() => attempts.data?.content ?? [], [attempts.data]);
-  const quizzes = usePublicQuizzes(attemptList.length > 0);
+  const pdfs = useMyRecentPdfs();
+  // Un resumen por cuestionario intentado, con la mejor nota y la fecha del último intento (#505).
+  const quizStats = useMyQuizStats();
+  const activity = useMemo(() => activityFromStats(quizStats.data), [quizStats.data]);
+  const quizzes = usePublicQuizzes(activity.length > 0);
 
   const cards = useMemo<ContinueCard[]>(() => {
-    const pdfCards: ContinueCard[] = (pdfs.data ?? [])
-      .filter((pdf) => pdf.id != null && pdf.name)
-      .map((pdf) => ({
-        key: `pdf-${pdf.id}`,
-        href: `/apuntes/${pdf.id}`,
-        label: `${pdf.subject?.name ?? "Apunte"}${pdf.subject?.name ? " · Apunte" : ""}`,
-        subjectId: pdf.subject?.id,
-        title: pdf.name as string,
-        foot: "Entre tus apuntes más vistos",
-      }));
+    const now = Date.now();
+    const entries: ContinueEntry<ContinueCard>[] = [];
 
-    // Mejor nota por cuestionario, del intento más reciente al más antiguo.
-    const byQuiz = new Map<number, { best: number; last: number }>();
-    for (const attempt of attemptList) {
-      if (attempt.quizId == null) continue;
-      const at = Date.parse(attempt.submittedAt ?? "") || 0;
-      const seen = byQuiz.get(attempt.quizId);
-      byQuiz.set(attempt.quizId, {
-        best: Math.max(seen?.best ?? 0, attempt.score ?? 0),
-        last: Math.max(seen?.last ?? 0, at),
+    for (const pdf of pdfs.data ?? []) {
+      const at = parseTime(pdf.lastViewedAt);
+      if (pdf.id == null || !pdf.name || at == null) continue;
+      entries.push({
+        at,
+        item: {
+          key: `pdf-${pdf.id}`,
+          href: `/apuntes/${pdf.id}`,
+          label: `${pdf.subject?.name ?? "Apunte"}${pdf.subject?.name ? " · Apunte" : ""}`,
+          subjectId: pdf.subject?.id,
+          title: pdf.name,
+          foot: continueFoot("Abierto", at, now),
+        },
       });
     }
+
     const catalog = new Map((quizzes.data ?? []).map((quiz) => [quiz.id, quiz]));
-    const quizCards: ContinueCard[] = [...byQuiz.entries()]
-      .sort((a, b) => b[1].last - a[1].last)
-      .flatMap(([quizId, { best }]) => {
-        const quiz = catalog.get(quizId);
-        if (!quiz?.name) return [];
-        return [
-          {
-            key: `quiz-${quizId}`,
-            href: `/cuestionarios/${quizId}`,
-            label: `${quiz.subject?.name ?? "Cuestionario"}${quiz.subject?.name ? " · Cuestionario" : ""}`,
-            subjectId: quiz.subject?.id,
-            title: quiz.name,
-            foot: `Tu mejor nota: ${formatScore(best)}/10 · Reintentar →`,
-          },
-        ];
+    for (const { quizId, best, lastAt } of activity) {
+      const last = parseTime(lastAt);
+      const quiz = catalog.get(quizId);
+      if (last == null || !quiz?.name) continue;
+      entries.push({
+        at: last,
+        item: {
+          key: `quiz-${quizId}`,
+          href: `/cuestionarios/${quizId}`,
+          label: `${quiz.subject?.name ?? "Cuestionario"}${quiz.subject?.name ? " · Cuestionario" : ""}`,
+          subjectId: quiz.subject?.id,
+          title: quiz.name,
+          foot: `${continueFoot("Hecho", last, now)} · Mejor nota: ${formatScore(best)}/10`,
+        },
       });
-
-    // Hasta dos apuntes y el resto cuestionarios, alternados (apunte, cuestionario, apunte…).
-    const pdfPart = pdfCards.slice(0, 2);
-    const quizPart = quizCards.slice(0, CONTINUE_LIMIT - pdfPart.length);
-    const result: ContinueCard[] = [];
-    for (let i = 0; i < Math.max(pdfPart.length, quizPart.length); i++) {
-      if (pdfPart[i]) result.push(pdfPart[i]);
-      if (quizPart[i]) result.push(quizPart[i]);
     }
-    return result;
-  }, [pdfs.data, attemptList, quizzes.data]);
+
+    return mostRecent(entries, CONTINUE_LIMIT).map((entry) => entry.item);
+  }, [pdfs.data, activity, quizzes.data]);
 
   if (cards.length === 0) return null;
   return (

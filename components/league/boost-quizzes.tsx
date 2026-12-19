@@ -1,27 +1,40 @@
 "use client"
 
 import Link from "next/link"
+import { useMemo } from "react"
 import { ArrowRight } from "lucide-react"
-import { Skeleton } from "@/components/ui/skeleton"
-import { useAttemptsHistory } from "@/hooks/api/use-quizzes"
+import { useMyQuizStats, useMyQuizzesAttempts } from "@/hooks/api/use-quizzes"
 import { useSubjectQuizzes } from "@/hooks/api/use-subjects"
-import { boostQuizzes, formatBoostScore } from "@/lib/league"
+import { boostCandidates, boostQuizzes, formatBoostScore, type BoostItem } from "@/lib/league"
 
 // «Para sumar puntos este mes» (#425): hasta tres cuestionarios de la asignatura, primero los que no se
-// han hecho este mes y después los de nota más baja (la nota ponderada, que es la que puntúa). Sale del
-// historial de intentos (el mismo de Actividad). Si ya está todo al máximo, o no hay cuestionarios, no
-// pinta nada.
-export function BoostQuizzes({ subjectId, month }: { subjectId: number; month: string }) {
-  const quizzes = useSubjectQuizzes(subjectId)
-  const history = useAttemptsHistory()
+// han hecho este mes y después los de nota más baja (la nota ponderada, que es la que puntúa). La nota
+// ponderada solo viene en cada intento, así que se piden los intentos de los cuestionarios de la asignatura
+// que `GET /me/quiz-stats` dice que se hicieron en ese mes o después (`lastAttemptAt`): el resto no puede
+// tener intentos en él. Si ya está todo al máximo, o no hay cuestionarios, no hay nada que pintar.
+//
+// Los datos se piden en `LeagueView` (con `useBoostItems`), no aquí: la liga espera a tenerlos para pintar de
+// una vez «tu posición», esta tarjeta y la tabla, en vez de dejar un esqueleto que desaparece y mueve lo de
+// debajo si no hay nada que enseñar (#526).
+export function useBoostItems(subjectId: number, month: string, enabled: boolean) {
+  const quizzes = useSubjectQuizzes(subjectId, enabled)
+  const quizStats = useMyQuizStats(enabled)
+  const candidates = useMemo(
+    () => (quizzes.data && quizStats.data ? boostCandidates(quizzes.data, quizStats.data, month) : []),
+    [quizzes.data, quizStats.data, month],
+  )
+  const history = useMyQuizzesAttempts(candidates, enabled && quizzes.isSuccess && quizStats.isSuccess)
 
-  // Con el historial a medias saldrían como pendientes cuestionarios que ya se han hecho.
-  if (quizzes.isLoading || history.isLoading || !(history.complete || history.truncated || history.isError)) {
-    return <Skeleton className="h-40 rounded-xl" aria-hidden="true" />
-  }
-  if (quizzes.isError) return null
+  const loading = enabled && (quizzes.isLoading || quizStats.isLoading || history.isLoading)
+  const failed = quizzes.isError || quizStats.isError || history.isError
+  const items = useMemo(
+    () => (enabled && !loading && !failed ? boostQuizzes(quizzes.data ?? [], history.attempts, month) : []),
+    [enabled, loading, failed, quizzes.data, history.attempts, month],
+  )
+  return { loading, items }
+}
 
-  const items = boostQuizzes(quizzes.data ?? [], history.attempts, month)
+export function BoostQuizzes({ items }: { items: BoostItem[] }) {
   if (items.length === 0) return null
 
   return (

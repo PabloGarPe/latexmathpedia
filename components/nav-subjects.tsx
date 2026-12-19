@@ -20,6 +20,7 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/contexts/auth-context"
 import { useMySubscriptions } from "@/hooks/api/use-subscriptions"
 import { useSubjectUnits } from "@/hooks/api/use-subjects"
@@ -124,10 +125,13 @@ export function NavSubjects({ title = "Mis asignaturas" }: { title?: string }) {
       <SidebarGroupLabel>{title}</SidebarGroupLabel>
       <SidebarMenu>
         {isAuthenticated && isLoading && (
-          <SidebarMenuItem>
-            <SidebarMenuButton disabled>
-              <span className="text-muted-foreground text-sm">Cargando asignaturas...</span>
-            </SidebarMenuButton>
+          // Dos líneas, como el aviso «Suscríbete a tus asignaturas…» que suele sustituirlo (con
+          // «Cargando asignaturas…» en una línea, el menú de debajo se movía al llegar la lista, #526).
+          <SidebarMenuItem role="status" aria-label="Cargando tus asignaturas" className="group-data-[collapsible=icon]:hidden">
+            <div className="flex flex-col px-2 py-1" aria-hidden="true">
+              <Skeleton className="my-0.5 h-3 w-full" />
+              <Skeleton className="my-0.5 h-3 w-2/3" />
+            </div>
           </SidebarMenuItem>
         )}
         {isAuthenticated && subjects.map((subject) => (

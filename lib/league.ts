@@ -1,5 +1,5 @@
 import type { LeagueEntryDto } from "@/lib/api/leagues"
-import type { QuizAttemptDto, QuizDto } from "@/lib/api/quizzes"
+import type { QuizAttemptDto, QuizDto, QuizUserStatsDto } from "@/lib/api/quizzes"
 
 // Meses y cuentas de las ligas (#411, #425). Los meses son "yyyy-MM" en hora de Madrid, igual que el
 // back (que reinicia la liga el día 1). Lógica pura, sin React.
@@ -143,6 +143,18 @@ const MAX_SCORE = 10
 
 // Lo que cuenta de un intento en la liga es la nota ponderada.
 const attemptPoints = (attempt: QuizAttemptDto) => attempt.adjustedScore ?? attempt.score ?? null
+
+// Los cuestionarios de la asignatura de los que hay que mirar los intentos para saber su nota de `month`:
+// los que tienen algún intento en ese mes o después (`lastAttemptAt`, de `GET /me/quiz-stats`). Los demás
+// no pueden tener ninguno en él, así que se salvan sus peticiones.
+export function boostCandidates(quizzes: QuizDto[], stats: QuizUserStatsDto[], month: string): number[] {
+  const ids = new Set(quizzes.flatMap((quiz) => (quiz.id != null ? [quiz.id] : [])))
+  return stats.flatMap((item) => {
+    if (item.quizId == null || !ids.has(item.quizId) || !item.lastAttemptAt) return []
+    const last = new Date(item.lastAttemptAt)
+    return Number.isNaN(last.getTime()) || currentMonth(last) < month ? [] : [item.quizId]
+  })
+}
 
 // Hasta `limit` cuestionarios de la asignatura donde se puede sumar: primero los que no se han hecho
 // este mes y después los de nota más baja este mes. Los que ya están al máximo no salen.

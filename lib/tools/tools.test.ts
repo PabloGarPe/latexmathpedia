@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe as suite, test } from "node:test"
 import { formatNumber, formatPercent, texNumber } from "./format.ts"
 import { parseNumber, parseNumberList } from "./parse-number.ts"
-import { toolShortTitle, TOOLS, TOOL_SLUGS } from "./registry.ts"
+import { toolShortTitle, TOOLS, TOOL_CATEGORY_DESCRIPTIONS, TOOL_CATEGORY_LABELS, TOOL_GROUPS, TOOL_SLUGS, type ToolCategory } from "./registry.ts"
 import { buildDiscreteQuery, discreteWindow, niceTicks, queryRange, queryTex } from "./stats/discrete-form.ts"
 
 suite("parseNumber", () => {
@@ -118,5 +118,32 @@ suite("toolShortTitle", () => {
     assert.equal(toolShortTitle("Calculadora del tamaño de muestra"), "Tamaño de muestra")
     assert.equal(toolShortTitle("Calculadora de estadística descriptiva"), "Estadística descriptiva")
     assert.equal(toolShortTitle("Conversor IEEE 754"), "Conversor IEEE 754")
+  })
+})
+
+suite("grupos del explorador (#527)", () => {
+  test("cada herramienta tiene un grupo de su misma área", () => {
+    const byId = new Map(TOOL_GROUPS.map((group) => [group.id, group]))
+    assert.equal(byId.size, TOOL_GROUPS.length, "ids de grupo únicos")
+    for (const tool of TOOLS) {
+      assert.equal(byId.get(tool.group)?.category, tool.category, tool.slug)
+    }
+  })
+  test("ningún grupo queda vacío ni pasa de 9", () => {
+    for (const group of TOOL_GROUPS) {
+      const size = TOOLS.filter((tool) => tool.group === group.id).length
+      assert.ok(size >= 1 && size <= 9, `${group.id}: ${size}`)
+    }
+  })
+  test("cada área con herramientas tiene frase y al menos un grupo", () => {
+    for (const category of Object.keys(TOOL_CATEGORY_LABELS) as ToolCategory[]) {
+      assert.ok(TOOL_CATEGORY_DESCRIPTIONS[category].length > 20, category)
+      if (TOOLS.some((tool) => tool.category === category)) assert.ok(TOOL_GROUPS.some((group) => group.category === category), category)
+    }
+  })
+  test("los grupos van agrupados por área, en el orden de las áreas", () => {
+    const order = Object.keys(TOOL_CATEGORY_LABELS)
+    const seen = TOOL_GROUPS.map((group) => order.indexOf(group.category))
+    assert.deepEqual(seen, [...seen].sort((a, b) => a - b))
   })
 })

@@ -26,3 +26,12 @@ export function questionIssue(options: OptionDto[] | undefined): string | null {
 // fórmulas en bloque pasan a fluir en línea y sin scroll propio, y lo que sobra lo corta el clamp.
 export const CLAMPED_RICH_TEXT_CLASS =
   "[&_.katex-display]:my-0 [&_.katex-display]:inline-block [&_.katex-display]:overflow-hidden [&_.katex-display]:align-middle"
+
+// Chapa de acierto (#490): rojo por debajo del 40 %, ámbar del 40 al 70, neutro desde el 70 y gris si aún no
+// hay porcentaje. Mismo vocabulario de color que los avisos del editor (`questionIssue`).
+export const RATE_TONE_CLASS = {
+  low: "bg-red-500/15 text-red-700 dark:text-red-300",
+  mid: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  high: "bg-muted text-foreground/80",
+  none: "bg-muted text-muted-foreground",
+} as const

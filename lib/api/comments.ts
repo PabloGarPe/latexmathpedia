@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/client";
-import type { components } from "@/lib/api/schema";
+import type { components, operations } from "@/lib/api/schema";
 import { ApiError } from "@/lib/api/errors";
 
 export type CommentDto = components["schemas"]["CommentDto"];
@@ -54,10 +54,15 @@ const COMMA_ARRAYS = { array: { style: "form", explode: false } } as const;
 
 /* ------------------------------ Lectura pública ------------------------------ */
 
-// Raíces del PDF, de la más reciente a la más antigua. `page` desde 0.
-export async function getRootComments(pdfId: number, page: number, size: number) {
+// Orden de las raíces (#507): `recent` (por defecto, de la más reciente a la más antigua) o `top` (más me gusta,
+// luego más respuestas publicadas, luego más reciente: un orden total, así que se puede paginar). Las
+// respuestas van siempre en orden cronológico.
+export type CommentSort = NonNullable<NonNullable<operations["getRoots"]["parameters"]["query"]>["sort"]>;
+
+// Raíces del PDF en el orden pedido. `page` desde 0.
+export async function getRootComments(pdfId: number, page: number, size: number, sort: CommentSort = "recent") {
   const { data, response } = await apiClient.GET("/public/pdf/{pdfId}/comments", {
-    params: { path: { pdfId }, query: { page, size } },
+    params: { path: { pdfId }, query: { page, size, sort } },
   });
   if (!response.ok || !data) throw new ApiError(response.status, "No se pudieron cargar los comentarios");
   return data;

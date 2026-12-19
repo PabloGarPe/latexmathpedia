@@ -15,6 +15,7 @@ import {
   Pencil,
   Plus,
   Route,
+  Timer,
   Trash,
   Trophy,
   Upload,
@@ -45,6 +46,7 @@ import { NameDialog } from "@/components/admin/name-dialog"
 import { PdfSheet, type PdfSheetTarget } from "@/components/admin/pdf-sheet"
 import { QuizFormDialog } from "@/components/admin/quiz-form-dialog"
 import { ReviewButton } from "@/components/quizzes/review-button"
+import { SimulationHistory } from "@/components/simulation/simulation-history"
 import { SubjectFormDialog } from "@/components/admin/subject-form-dialog"
 import { StudyPathEditor, type StudyPathTarget } from "@/components/admin/study-path-editor"
 import { AdminKeywordChips } from "@/components/admin/keyword-chips"
@@ -94,6 +96,7 @@ import {
   type ToolInfo,
 } from "@/lib/study-path"
 import { quizImportHref } from "@/lib/quiz-import"
+import { simulationHref } from "@/lib/simulation"
 import { resolveUnitTools, type UnitToolInfo } from "@/lib/unit-tools"
 import { ApiError } from "@/lib/api/errors"
 import type { QuizDto } from "@/lib/api/quizzes"
@@ -823,6 +826,15 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
           )}
           {/* Sin cuestionarios en la asignatura no hay fallos que repasar. */}
           {isAuthenticated && quizzes.length > 0 && <ReviewButton subjectId={subject.id} subjectName={subject.name} />}
+          {/* El simulacro saca las preguntas de los cuestionarios: sin ellos no hay nada que simular (#390). */}
+          {isAuthenticated && quizzes.length > 0 && (
+            <Button asChild variant="outline" size="sm">
+              <Link href={simulationHref(subjectId)}>
+                <Timer className="h-4 w-4" />
+                Hacer un simulacro
+              </Link>
+            </Button>
+          )}
           <span className="text-[13px] text-muted-foreground sm:ml-auto">{heroCounts}</span>
         </div>
         {hasPath(path) && (
@@ -840,6 +852,9 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
           />
         )}
       </SubjectFolder>
+
+      {/* Últimos simulacros de la asignatura (solo con sesión; no pinta nada si no hay). */}
+      {isAuthenticated && <SimulationHistory subjectId={subject.id} limit={3} title="Tus últimos simulacros" />}
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">

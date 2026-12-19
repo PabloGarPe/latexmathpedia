@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 import { arrayMove } from "@dnd-kit/sortable"
-import { AlertTriangle, ArrowLeft, CheckCircle2, Eye, EyeOff, FileJson, ListChecks, Pencil, Trash } from "lucide-react"
+import { AlertTriangle, ArrowLeft, BarChart3, CheckCircle2, Eye, EyeOff, FileJson, ListChecks, Pencil, Trash } from "lucide-react"
 import { ConfirmDialog } from "@/components/admin/confirm-dialog"
 import { QuestionCard } from "@/components/admin/quiz-editor/question-card"
 import { QuestionComposer } from "@/components/admin/quiz-editor/question-composer"
 import { CLAMPED_RICH_TEXT_CLASS, questionIssue, sortByPosition } from "@/components/admin/quiz-editor/constants"
+import { QuestionStatsSheet } from "@/components/admin/quiz-editor/question-stats-sheet"
 import { SortableList } from "@/components/admin/quiz-editor/sortable"
 import { ImportQuestionsSheet } from "@/components/admin/quiz-import/import-questions-sheet"
 import { QuizFormDialog } from "@/components/admin/quiz-form-dialog"
@@ -19,7 +20,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { QuizStatusBadge, QuizVisibilityToggle, isQuizHidden } from "@/components/admin/quiz-visibility"
 import { QuizDifficultyBadge } from "@/components/ui/quiz-difficulty-badge"
-import { useDeleteQuiz, useQuiz, useQuizQuestions } from "@/hooks/api/use-quizzes"
+import { useDeleteQuiz, useQuiz, useQuizQuestionStats, useQuizQuestions } from "@/hooks/api/use-quizzes"
 import { useQuestionsOptions, useReorderQuestions } from "@/hooks/api/use-questions"
 import { useAdminRoute } from "@/hooks/use-protected-route"
 import { useToast } from "@/hooks/use-toast"
@@ -51,11 +52,19 @@ export default function QuizEditorPage() {
     [sortedQuestions],
   )
   const { byQuestion, isLoading: optionsLoading } = useQuestionsOptions(questionIds)
+  // Acierto por pregunta (#490). Si el back aún no lo da o falla, el editor sigue igual, sin chapas.
+  const { data: questionStats, isLoading: statsLoading, isError: statsFailed } = useQuizQuestionStats(quizId, enabled)
+  const statsByQuestion = useMemo(
+    () => new Map((questionStats ?? []).flatMap((stats) => (stats.questionId != null ? [[stats.questionId, stats] as const] : []))),
+    [questionStats],
+  )
+  const questionNumbers = useMemo(() => new Map(questionIds.map((id, index) => [id, index + 1])), [questionIds])
 
   const [openIds, setOpenIds] = useState<number[]>([])
   const [editingQuiz, setEditingQuiz] = useState(false)
   const [deletingQuiz, setDeletingQuiz] = useState(false)
   const [importingQuestions, setImportingQuestions] = useState(false)
+  const [statsOpen, setStatsOpen] = useState(false)
   // Primera pregunta recién importada: cuando la lista ya la pinta (tras el refetch) se lleva hasta ella.
   const [scrollToId, setScrollToId] = useState<number | null>(null)
   // Arrastrar una pregunta abierta es incómodo (es muy alta): al empezar se pliegan y al soltar se restauran.
@@ -91,6 +100,12 @@ export default function QuizEditorPage() {
     requestAnimationFrame(() =>
       document.getElementById(`question-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
     )
+  }
+
+  // Desde el panel de estadísticas: se cierra y, cuando acaba de irse (el panel bloquea el scroll), se abre la pregunta.
+  const showQuestion = (id: number) => {
+    setStatsOpen(false)
+    window.setTimeout(() => focusQuestion(id), 300)
   }
 
   const handleReorder = (activeId: string, overId: string) => {
@@ -196,17 +211,33 @@ export default function QuizEditorPage() {
               <h2 className="text-lg font-semibold">Preguntas</h2>
               <p className="text-xs text-muted-foreground">Arrastra el asa para reordenarlas</p>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="cursor-pointer"
-              disabled={questionsLoading}
-              onClick={() => setImportingQuestions(true)}
-            >
-              <FileJson className="h-4 w-4" />
-              Importar preguntas (JSON)
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              {/* Solo si el back da estadísticas: con un back antiguo el botón no tendría nada que abrir. */}
+              {!statsFailed && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="cursor-pointer"
+                  disabled={questionsLoading || sortedQuestions.length === 0}
+                  onClick={() => setStatsOpen(true)}
+                >
+                  <BarChart3 className="h-4 w-4" />
+                  Estadísticas
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="cursor-pointer"
+                disabled={questionsLoading}
+                onClick={() => setImportingQuestions(true)}
+              >
+                <FileJson className="h-4 w-4" />
+                Importar preguntas (JSON)
+              </Button>
+            </div>
           </div>
 
           {questionsLoading ? (
@@ -237,6 +268,7 @@ export default function QuizEditorPage() {
                       question={question}
                       index={index + 1}
                       options={question.id != null ? byQuestion.get(question.id) : undefined}
+                      stats={question.id != null ? statsByQuestion.get(question.id) : undefined}
                       open={question.id != null && openIds.includes(question.id)}
                       onOpenChange={(open) =>
                         setOpenIds((prev) =>
@@ -342,6 +374,16 @@ export default function QuizEditorPage() {
       </div>
 
       <QuizFormDialog open={editingQuiz} onOpenChange={setEditingQuiz} quiz={quiz} />
+
+      <QuestionStatsSheet
+        open={statsOpen}
+        onOpenChange={setStatsOpen}
+        stats={questionStats}
+        loading={statsLoading}
+        failed={statsFailed}
+        numbers={questionNumbers}
+        onSelect={showQuestion}
+      />
 
       <ImportQuestionsSheet
         open={importingQuestions}

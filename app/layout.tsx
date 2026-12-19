@@ -7,6 +7,7 @@ import { QueryProvider } from "@/components/providers/query-provider";
 import { Toaster } from "react-hot-toast";
 import { AdsenseScript } from "@/components/adsense-script";
 import { SITE_URL } from "@/lib/env";
+import { SESSION_MARK_SCRIPT } from "@/lib/session-mark";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -121,6 +122,9 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
+        {/* Antes de pintar: si la última vez había sesión, `data-session` en <html> hace que la portada
+            enseñe ya el esqueleto de la versión con sesión (#526; ver lib/session-mark.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: SESSION_MARK_SCRIPT }} />
         <meta
           name="google-adsense-account"
           content="ca-pub-6477110291995241"

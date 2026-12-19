@@ -10,8 +10,8 @@ export default async function Image({ params }: { params: Promise<{ pdfId: strin
   const id = parseId((await params).pdfId)
   return ogImage(async () => {
     const pdf = id == null ? null : await getPdf(id)
-    // Sin PDF (id inexistente), tarjeta genérica.
-    if (!pdf) return { kind: "Apuntes", title: "Apuntes universitarios en PDF", subtitle: "Universidad de Oviedo" }
+    // Sin PDF (id inexistente): 404, como su página.
+    if (!pdf) return null
     // Los PDFs se llaman «Tema I», «Completos»…: lo que identifica los apuntes es la asignatura.
     const subjectName = pdf.subject?.name
     return {
@@ -20,5 +20,5 @@ export default async function Image({ params }: { params: Promise<{ pdfId: strin
       subtitle: [subjectName ? pdf.name : null, pdf.subjectUnit?.name].filter(Boolean).join(" · "),
       hex: getSubjectTheme(pdf.subject?.id).hex,
     }
-  })
+  }, { title: "Apuntes universitarios en PDF", subtitle: "Universidad de Oviedo" })
 }

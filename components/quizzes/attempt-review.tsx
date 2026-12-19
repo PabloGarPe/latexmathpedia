@@ -5,6 +5,7 @@ import { RichText } from "@/components/rich-text"
 import type { AttemptQuestion } from "@/components/quizzes/attempt-form"
 import { QuestionOrigin } from "@/components/quizzes/question-origin"
 import type { AttemptAnswerResultDto } from "@/lib/api/quizzes"
+import { studentRateLabel } from "@/lib/question-stats"
 import { SCORE_TONE_TEXT, scoreTone } from "@/lib/quiz-score"
 import { cn } from "@/lib/utils"
 
@@ -26,6 +27,8 @@ export function AttemptReview({
         if (!question) return null
         const selectedOption = question.options?.find((o) => o.id === answer.selectedOptionId)
         const correctOption = question.options?.find((o) => o.id === answer.correctOptionId)
+        // «Acierta el 70 %» (#490): solo si el back lo da (10 respuestas como mínimo; un intento pasado no lo trae).
+        const rateLabel = studentRateLabel(answer.successRate, answer.correct)
 
         return (
           <Card
@@ -48,6 +51,7 @@ export function AttemptReview({
                   <span className="shrink-0">{index + 1}.</span>
                   <RichText variant="full" content={question.text ?? ""} className="min-w-0 flex-1" />
                 </div>
+                {rateLabel && <p className="mt-1 text-xs text-muted-foreground">{rateLabel}</p>}
               </div>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">

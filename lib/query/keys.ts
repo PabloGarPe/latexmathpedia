@@ -26,13 +26,14 @@ export const queryKeys = {
     all: () => ["pdfs"] as const,
     content: (pdfId: number) => ["pdfs", pdfId, "content"] as const,
     preview: (pdfId: number) => ["pdfs", pdfId, "preview"] as const,
-    // Hileras del feed. "top" es prefijo de "top/me": invalidar ["pdfs","top"] cubre ambas.
+    // Hileras del feed.
     recent: (limit: number) => ["pdfs", "recent", limit] as const,
     // De mis asignaturas (por usuario). Cuelga de ["pdfs"]: lo cubren las invalidaciones de vistas.
     recentSubscribed: (userKey: string, limit: number) => ["pdfs", "recent-subscribed", userKey, limit] as const,
     top: (limit: number) => ["pdfs", "top", limit] as const,
-    // Lleva el email del usuario en la clave para no servir la caché de otra sesión.
-    topMe: (userKey: string, limit: number) => ["pdfs", "top", "me", userKey, limit] as const,
+    // Apuntes abiertos por el usuario (`/pdf/recent/me`, #506). Lleva el email en la clave para no servir la
+    // caché de otra sesión y cuelga de ["pdfs"]: abrir un PDF la invalida.
+    recentMe: (userKey: string, limit: number) => ["pdfs", "recent-me", userKey, limit] as const,
     // Hilera "Mejor valorados" (pública). Cuelga de ["pdfs"]: la cubren las invalidaciones de listas.
     topRated: (limit: number) => ["pdfs", "top-rated", limit] as const,
     // Valoración del PDF y mi voto (visor). Se gestiona aparte de las listas: ver useVotePdf.
@@ -52,6 +53,10 @@ export const queryKeys = {
     attempt: (quizId: number) => ["quizzes", quizId, "attempt"] as const,
     questions: (quizId: number) => ["quizzes", quizId, "questions"] as const,
     stats: (quizId: number) => ["quizzes", quizId, "stats"] as const,
+    // Estadísticas de acierto por pregunta (admin, #490). Es distinta de `stats` (las del alumno). La raíz
+    // sin id sirve para invalidarlas todas: las mutaciones de opciones no saben a qué cuestionario pertenecen.
+    questionStatsAll: () => ["quizzes", "question-stats"] as const,
+    questionStats: (quizId: number) => ["quizzes", "question-stats", quizId] as const,
     leaderboard: (quizId: number, page: number, size: number) => ["quizzes", quizId, "leaderboard", page, size] as const,
   },
   // Ligas mensuales por asignatura (requieren sesión). `month` undefined = mes en curso.
@@ -89,13 +94,23 @@ export const queryKeys = {
     questions: (subjectId: number | null, mode: string, limit: number, round: number) =>
       ["review", subjectId, mode, limit, round] as const,
   },
+  // Simulacros de examen (#390, requieren sesión). `mine(undefined)` = el historial de todas las asignaturas.
+  simulations: {
+    all: () => ["simulations"] as const,
+    mine: (subjectId?: number) => ["simulations", "mine", subjectId ?? "all"] as const,
+  },
   questions: {
     options: (questionId: number) => ["questions", questionId, "options"] as const,
   },
   attempts: {
     all: () => ["attempts"] as const,
-    page: (page: number, size: number) => ["attempts", page, size] as const,
     stats: () => ["attempts", "stats"] as const,
+    // Estado personal por cuestionario (`GET /me/quiz-stats`, #505). Cuelga de `["attempts"]`, así que
+    // entregar un cuestionario (que invalida `all()`) lo refresca junto al resto.
+    quizStats: (subjectId?: number, quizIds?: number[]) =>
+      ["attempts", "quiz-stats", subjectId ?? "all", quizIds?.join(",") ?? "all"] as const,
+    // Intentos de un cuestionario (`GET /quiz/{id}/attempts`).
+    ofQuiz: (quizId: number) => ["attempts", "quiz", quizId] as const,
   },
   profile: {
     me: () => ["profile", "me"] as const,
@@ -132,8 +147,10 @@ export const queryKeys = {
     all: () => ["comments"] as const,
     pdfs: () => ["comments", "pdf"] as const,
     pdf: (pdfId: number) => ["comments", "pdf", pdfId] as const,
-    // Raíces paginadas (infinita).
+    // Raíces paginadas (infinita), una consulta por orden (#507: «recent» y «top» no mezclan páginas). `roots`
+    // es el prefijo de las dos: sirve para invalidarlas juntas.
     roots: (pdfId: number) => ["comments", "pdf", pdfId, "roots"] as const,
+    rootsSorted: (pdfId: number, sort: "recent" | "top") => ["comments", "pdf", pdfId, "roots", sort] as const,
     // Respuestas de una raíz (infinita). Prefijo: replies(pdfId) cubre todas las del PDF.
     replies: (pdfId: number) => ["comments", "pdf", pdfId, "replies"] as const,
     repliesOf: (pdfId: number, rootId: number) => ["comments", "pdf", pdfId, "replies", rootId] as const,
