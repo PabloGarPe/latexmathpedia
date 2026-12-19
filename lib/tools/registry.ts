@@ -39,6 +39,7 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { schedulingContent } from "./content/scheduling.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
 import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
@@ -190,6 +191,7 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "planificacion-de-procesos",
   "simulador-automatas-finitos",
   "minimizacion-afd",
   "expresion-regular-a-automata",
@@ -223,7 +225,7 @@ export const TOOL_SLUGS = [
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "sistemas" | "informatica" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
@@ -233,6 +235,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   optimizacion: "Optimización",
   algoritmia: "Algoritmos y estructuras de datos",
   arquitectura: "Arquitectura y redes",
+  sistemas: "Sistemas operativos y bases de datos",
   informatica: "Autómatas y matemática discreta",
   utilidades: "Utilidades",
 }
@@ -246,6 +249,7 @@ export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   optimizacion: "Programación lineal con el símplex y algoritmos de grafos y flujos, paso a paso.",
   algoritmia: "Árboles, montículos, tablas hash y ordenación, operación a operación.",
   arquitectura: "Bases, enteros con signo, coma flotante, Karnaugh, caché y subredes.",
+  sistemas: "Planificación, memoria, disco y ficheros, SQL, álgebra relacional, normalización y transacciones.",
   informatica: "Autómatas, gramáticas, grafos, lógica y aritmética modular.",
   utilidades: "Para escribir fórmulas en LaTeX y copiarlas donde quieras.",
 }
@@ -278,6 +282,7 @@ export const TOOL_GROUPS = [
   { id: "algoritmia:alg", category: "algoritmia", label: "Algoritmos y coste" },
   { id: "arquitectura:rep", category: "arquitectura", label: "Representación de datos" },
   { id: "arquitectura:cir", category: "arquitectura", label: "Circuitos, memoria y redes" },
+  { id: "sistemas:cpu", category: "sistemas", label: "Procesos e interbloqueo" },
   { id: "informatica:aut", category: "informatica", label: "Autómatas y gramáticas" },
   { id: "informatica:gra", category: "informatica", label: "Grafos y árboles" },
   { id: "informatica:log", category: "informatica", label: "Lógica" },
@@ -327,6 +332,10 @@ const RING_THEORY_SUBJECTS = [27]
 const ODE_SUBJECTS = [26, 2]
 // Ecuaciones Diferenciales I.
 const DIFFERENTIAL_EQUATIONS_SUBJECTS = [2]
+// Sistemas Operativos (11), Bases de Datos (16) y Repositorios de la Información (33).
+const OPERATING_SYSTEMS_SUBJECTS = [11]
+const DATABASE_SUBJECTS = [16]
+const INFORMATION_REPOSITORIES_SUBJECTS = [33]
 // Fundamentos de Computadores y Redes (20), Tecnología Electrónica (12) y Arquitectura (4).
 const BINARY_SUBJECTS = [20, 12]
 const INTEGER_SUBJECTS = [20, 4]
@@ -1335,6 +1344,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["caché", "memoria", "etiqueta", "índice", "asociativa", "correspondencia directa", "lru", "fifo"],
     updated: "2026-12-13",
     sections: cacheContent,
+  },
+  {
+    slug: "planificacion-de-procesos",
+    title: "Planificación de procesos: FCFS, SJF, SRTF, prioridades y Round Robin",
+    description:
+      "Planifica procesos con FCFS, SJF, SRTF, prioridades o Round Robin: diagrama de Gantt, tiempos de espera, retorno y respuesta, y sus medias.",
+    summary: "Diagrama de Gantt y tiempos medios de FCFS, SJF, SRTF, prioridades y Round Robin.",
+    category: "sistemas",
+    group: "sistemas:cpu",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["planificación", "planificador", "cpu", "gantt", "fcfs", "sjf", "srtf", "round robin", "quantum", "prioridades", "sistemas operativos", "tiempo de espera", "retorno"],
+    updated: "2026-12-19",
+    sections: schedulingContent,
   },
   {
     slug: "simulador-automatas-finitos",

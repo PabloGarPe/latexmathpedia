@@ -73,6 +73,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "algebra-de-boole-karnaugh": dynamic(() => import("@/components/tools/tools/boolean-tool").then((m) => m.BooleanTool), { loading }),
   "calculadora-de-subredes": dynamic(() => import("@/components/tools/tools/subnet-tool").then((m) => m.SubnetTool), { loading }),
   "simulador-de-cache": dynamic(() => import("@/components/tools/tools/cache-tool").then((m) => m.CacheTool), { loading }),
+  "planificacion-de-procesos": dynamic(() => import("@/components/tools/tools/scheduling-tool").then((m) => m.SchedulingTool), { loading }),
   "simulador-automatas-finitos": dynamic(() => import("@/components/tools/tools/automata-tool").then((m) => m.AutomataTool), { loading }),
   "minimizacion-afd": dynamic(() => import("@/components/tools/tools/minimization-tool").then((m) => m.MinimizationTool), { loading }),
   "expresion-regular-a-automata": dynamic(() => import("@/components/tools/tools/regex-to-automaton-tool").then((m) => m.RegexToAutomatonTool), { loading }),
