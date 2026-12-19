@@ -39,6 +39,7 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { transactionsContent } from "./content/transactions.ts"
 import { normalizationContent } from "./content/normalization.ts"
 import { filesystemContent } from "./content/filesystem.ts"
 import { diskSchedulingContent } from "./content/disk-scheduling.ts"
@@ -198,6 +199,7 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "serializabilidad-de-transacciones",
   "normalizacion-dependencias-funcionales",
   "sistemas-de-ficheros-inodos",
   "planificacion-de-disco",
@@ -1465,6 +1467,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["normalización", "dependencias funcionales", "cierre de atributos", "claves candidatas", "recubrimiento mínimo", "3fn", "bcnf", "2fn", "forma normal", "descomposición", "bases de datos"],
     updated: "2026-12-19",
     sections: normalizationContent,
+  },
+  {
+    slug: "serializabilidad-de-transacciones",
+    title: "Serializabilidad de transacciones: grafo de precedencia y recuperabilidad",
+    description:
+      "Analiza una planificación de transacciones: grafo de precedencia, serializabilidad por conflictos, anomalías como la lectura sucia y recuperabilidad.",
+    summary: "Grafo de precedencia, serializabilidad por conflictos, anomalías y recuperabilidad de una planificación.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: INFORMATION_REPOSITORIES_SUBJECTS,
+    keywords: ["serializabilidad", "grafo de precedencia", "transacciones", "planificación", "conflictos", "lectura sucia", "actualización perdida", "lectura no repetible", "recuperable", "acid", "concurrencia"],
+    updated: "2026-12-19",
+    sections: transactionsContent,
   },
   {
     slug: "simulador-automatas-finitos",
