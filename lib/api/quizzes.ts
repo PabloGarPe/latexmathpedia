@@ -23,6 +23,8 @@ export type QuizExportableDto = components["schemas"]["QuizExportableDto"];
 export type QuestionExportableDto = components["schemas"]["QuestionExportableDto"];
 export type OptionExportableDto = components["schemas"]["OptionExportableDto"];
 export type ImportQuestionsDto = components["schemas"]["ImportQuestionsDto"];
+export type QuestionStatsDto = components["schemas"]["QuestionStatsDto"];
+export type OptionStatsDto = components["schemas"]["OptionStatsDto"];
 export type QuizAttemptStatsDto = components["schemas"]["QuizAttemptStatsDto"];
 export type LeaderboardEntryDto = components["schemas"]["LeaderboardEntryDto"];
 export type PageLeaderboardEntryDto = components["schemas"]["PageLeaderboardEntryDto"];
@@ -198,6 +200,17 @@ export async function getQuizQuestions(id: number) {
     params: { path: { id } },
   });
   if (error || !response.ok || data === undefined) throw new ApiError(response.status, "No se pudo cargar la información del cuestionario");
+  return data;
+}
+
+// Estadísticas de acierto de cada pregunta (solo admin): de la más fallada a la más acertada, y las que aún
+// no tienen 10 respuestas al final, con `successRate` y `percentage` a null. Solo cuenta el primer intento de
+// cada usuario en cuestionarios publicados.
+export async function getQuizQuestionStats(id: number) {
+  const { data, error, response } = await apiClient.GET("/quiz/{id}/questions/stats", {
+    params: { path: { id } },
+  });
+  if (error || !response.ok || data === undefined) throw new ApiError(response.status, "No se pudieron cargar las estadísticas");
   return data;
 }
 

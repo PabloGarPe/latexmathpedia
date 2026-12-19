@@ -19,6 +19,7 @@ export function useCreateOption() {
       if (body.questionId != null) {
         queryClient.invalidateQueries({ queryKey: queryKeys.questions.options(body.questionId) });
       }
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questionStatsAll() });
     },
   });
 }
@@ -33,6 +34,7 @@ export function useUpdateOption() {
           queryKey: queryKeys.questions.options(variables.body.questionId),
         });
       }
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questionStatsAll() });
     },
   });
 }
@@ -43,6 +45,7 @@ export function useDeleteOption() {
     mutationFn: ({ id }: { id: number; questionId: number }) => deleteOption(id),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.questions.options(variables.questionId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questionStatsAll() });
     },
   });
 }
@@ -84,6 +87,8 @@ export function useSetCorrectOption() {
     },
     onSettled: (_data, _error, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.questions.options(variables.questionId) });
+      // Cambiar la correcta recalcula los porcentajes hacia atrás (#490).
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questionStatsAll() });
     },
   });
 }

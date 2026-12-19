@@ -396,6 +396,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cheatsheet/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lee una chuleta completa
+         * @description Con todas las secciones y bloques. Exige sesión; según su 'accessLevel' (REGISTERED, o PREMIUM, que todavía solo pasa a administradores). Las chuletas PUBLIC también se pueden leer sin sesión en GET /public/cheatsheet/{id}/content. Para un usuario que no es administrador, una chuleta oculta no existe (404)
+         */
+        get: operations["getCheatSheet"];
+        /**
+         * Reemplaza una chuleta
+         * @description Sustituye título, descripción, asignatura/tema y secciones por los enviados. No cambia la visibilidad (para eso, PATCH /cheatsheet/{id}/visibility) y 'accessLevel' nulo conserva el actual. Misma validación y mismos 400 con cuerpo { field, message } que al importar. Requiere rol ADMIN
+         */
+        put: operations["updateCheatSheet"];
+        post?: never;
+        /**
+         * Elimina una chuleta
+         * @description Requiere rol ADMIN
+         */
+        delete: operations["deleteCheatSheet"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/subject/{subjectId}/unit/create": {
         parameters: {
             query?: never;
@@ -430,6 +458,46 @@ export interface paths {
          * @description Requiere rol ADMIN. Opcionalmente la coloca en grados con 'placements' (sin colocaciones si es nulo o vacío)
          */
         post: operations["createSubject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/simulation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Empieza un simulacro
+         * @description Elige 'questionCount' (10 a 50) preguntas al azar de los cuestionarios VISIBLES de la asignatura (o de los temas indicados), repartidas entre los temas en proporción a las preguntas que tiene cada uno, y las devuelve sin respuestas correctas ni explicaciones, como GET /quiz/{id}/attempt. El servidor guarda qué preguntas se sirvieron y cuándo caduca ('expiresAt', nulo si no se manda 'timeLimitMinutes'). Cualquier error de validación devuelve 400 con { field, message }; también si no hay tantas preguntas visibles como se piden
+         */
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/simulation/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Entrega un simulacro
+         * @description Mismo formato de respuestas que POST /quiz/{id}/submit. Se corrige en el servidor y devuelve la nota sobre 10, los aciertos por tema y la corrección de cada pregunta con su explicación. Si llega pasado 'expiresAt' más 30 s de margen se corrige igual con 'outOfTime': true. Solo se puede entregar una vez. Las respuestas a preguntas que no se sirvieron se ignoran
+         */
+        post: operations["submit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -676,6 +744,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cheatsheet/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Importa una chuleta desde JSON
+         * @description Nace OCULTA salvo con "publish": true. 'accessLevel' es opcional (por defecto REGISTERED). Límites: 20 secciones, 30 bloques por sección, 2.000 caracteres por bloque, títulos de hasta 120 y descripción de hasta 500. Los 'type' válidos son definition, theorem, formula, procedure, example y note. Los textos se recortan y un título de bloque vacío se guarda como null. Cualquier error de validación devuelve 400 con cuerpo { field, message } que dice qué campo falla, p. ej. {"field": "sections[2].blocks[0].content", "message": "must have at most 2000 characters"}. Requiere rol ADMIN
+         */
+        post: operations["importCheatSheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/chatbot/chat": {
         parameters: {
             query?: never;
@@ -832,6 +920,26 @@ export interface paths {
         head?: never;
         /** Marca todas las notificaciones como leídas */
         patch: operations["markAllAsRead"];
+        trace?: never;
+    };
+    "/cheatsheet/{id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Publica u oculta una chuleta
+         * @description Las ocultas solo las ve un administrador. Solo la primera publicación fija 'publishedAt'. Requiere rol ADMIN
+         */
+        patch: operations["updateVisibility"];
         trace?: never;
     };
     "/users/{userId}/badges": {
@@ -994,6 +1102,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/simulation/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mi historial de simulacros
+         * @description Simulacros entregados del usuario, del más reciente al más antiguo (máximo 100), con fecha, nota y desglose por tema. Con subjectId, solo los de esa asignatura. Los empezados y no entregados no aparecen
+         */
+        get: operations["getMySimulations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/quiz": {
         parameters: {
             query?: never;
@@ -1066,6 +1194,26 @@ export interface paths {
          * @description Incluye la explicación de la respuesta correcta, por lo que es solo para edición. Para resolver el cuestionario usar GET /quiz/{id}/attempt. Requiere rol ADMIN
          */
         get: operations["getQuizQuestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quiz/{id}/questions/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Obtiene las estadísticas de acierto de las preguntas de un cuestionario
+         * @description Por pregunta: respuestas contadas, porcentaje de acierto y cuántas veces se eligió cada opción. Solo cuenta el primer intento de cada usuario en el cuestionario publicado, y el porcentaje (successRate y percentage de las opciones) es null mientras la pregunta tenga menos de 10 respuestas. Ordenadas de la más fallada a la más acertada; las que aún no tienen datos suficientes van al final. Requiere rol ADMIN
+         */
+        get: operations["getQuizQuestionStats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1318,7 +1466,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Obtiene todos los pdfs de una asignatura */
+        /** Obtiene los pdfs de una asignatura */
         get: operations["getSubjectPDFs"];
         put?: never;
         post?: never;
@@ -1494,7 +1642,7 @@ export interface paths {
         };
         /**
          * Comentarios raíz de un PDF
-         * @description Del más reciente al más antiguo por fecha de publicación. Cada raíz incluye 'replyCount'. Una raíz borrada, oculta o rechazada que conserva respuestas publicadas se devuelve con 'available' a false y sin texto ni autor
+         * @description Con sort=recent (por defecto), del más reciente al más antiguo por fecha de publicación; con sort=top, por número de me gusta, luego de respuestas publicadas, luego más recientes (las raíces no disponibles cuentan 0 me gusta). Cada raíz incluye 'replyCount'. Una raíz borrada, oculta o rechazada que conserva respuestas publicadas se devuelve con 'available' a false y sin texto ni autor
          */
         get: operations["getRoots"];
         put?: never;
@@ -1702,6 +1850,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/public/cheatsheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista las chuletas visibles
+         * @description Solo metadatos y número de secciones, sin el contenido, por orden alfabético de título. Los dos filtros son opcionales y se combinan; sin ninguno, devuelve todas. Las ocultas nunca aparecen
+         */
+        get: operations["getCheatSheets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/cheatsheet/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ficha pública de una chuleta
+         * @description Metadatos, nivel de acceso e índice ('index': títulos de las secciones). Sin el contenido
+         */
+        get: operations["getCheatSheet_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public/cheatsheet/{id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chuleta completa con JWT opcional
+         * @description Igual que GET /cheatsheet/{id}, pero accesible sin sesión cuando la chuleta es PUBLIC. El JWT es opcional y se exige según el 'accessLevel': PUBLIC no lo requiere, REGISTERED sí, y PREMIUM requiere además un plan (todavía no existen: solo pasan administradores). No se cachea
+         */
+        get: operations["getContent_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/profile": {
         parameters: {
             query?: never;
@@ -1774,6 +1982,26 @@ export interface paths {
          * @description Como GET /public/pdf/recent pero solo de las asignaturas suscritas, del más reciente al más antiguo. Lista vacía si el usuario no tiene suscripciones
          */
         get: operations["getRecentSubscribedPDFs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pdf/recent/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * PDFs abiertos más recientemente por el usuario autenticado
+         * @description Ordenados por la última apertura del usuario del token, del más reciente al más antiguo, sin repetir PDFs. Cada PDF lleva 'lastViewedAt' (ISO-8601, UTC) con esa fecha. Si aún no ha abierto ningún PDF devuelve una lista vacía (el front puede ocultar la sección). Los PDFs borrados no aparecen
+         */
+        get: operations["getMyRecentlyViewedPDFs"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1939,6 +2167,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/quiz-stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mi estado en varios cuestionarios a la vez
+         * @description Para cada cuestionario que el usuario del token ha intentado: 'totalAttempts', 'bestScore' (sobre 10), 'averageScore', 'completionRate', 'accuracyPercentage' (los mismos datos que GET /quiz/{id}/stats) y 'lastAttemptAt'. Del último intento al más antiguo. Los cuestionarios sin intentos no aparecen: el front los trata como pendientes. Sin parámetros devuelve todos los que ha intentado. Los cuestionarios ocultos solo salen para administradores
+         */
+        get: operations["getMyQuizStats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/pdf-ratings": {
         parameters: {
             query?: never;
@@ -1991,6 +2239,26 @@ export interface paths {
          * @description Devuelve todo el catálogo de insignias con el progreso del usuario autenticado (valor actual de la métrica y si la tiene). Al consultarlo se conceden las que ya cumple, así que es también lo que hay que llamar para que aparezcan las nuevas
          */
         get: operations["getMyBadges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cheatsheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista todas las chuletas, también las ocultas
+         * @description Solo metadatos y número de secciones. Es lo que necesita el panel de administración. Requiere rol ADMIN
+         */
+        get: operations["getAll"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2731,6 +2999,23 @@ export interface components {
              *     ]
              */
             keywords?: string[] | null;
+            /**
+             * @description Tipo de documento: NOTES, EXERCISES o EXAM. Si se omite, no cambia. Al pasar a otro tipo distinto de EXAM se borran curso, convocatoria y 'hasSolutions'
+             * @enum {string|null}
+             */
+            kind?: "NOTES" | "EXERCISES" | "EXAM" | null;
+            /**
+             * @description Curso del examen en formato AAAA-AAAA con años consecutivos. Si se omite, no cambia; vacío lo borra. Solo con kind = EXAM (si no, 400)
+             * @example 2024-2025
+             */
+            academicYear?: string | null;
+            /**
+             * @description Convocatoria del examen en texto corto. Si se omite, no cambia; vacío la borra. Solo con kind = EXAM (si no, 400)
+             * @example Ordinaria de enero
+             */
+            examSession?: string | null;
+            /** @description Si el examen incluye su resolución. Si se omite, no cambia. Solo con kind = EXAM (true con otro tipo da 400) */
+            hasSolutions?: boolean | null;
         };
         AuthorDto: {
             /**
@@ -2808,6 +3093,30 @@ export interface components {
             pageCount?: number | null;
             /** @description Palabras clave de la apunte para el buscador (abreviaturas, variantes, profesores…). La web no las muestra, pero van en la respuesta de la API y las puede ver cualquiera. Lista vacía si no tiene */
             keywords?: string[];
+            /**
+             * @description Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (examen)
+             * @example NOTES
+             * @enum {string}
+             */
+            kind?: "NOTES" | "EXERCISES" | "EXAM";
+            /**
+             * @description Curso del examen. Solo en EXAM y si se indicó; nulo en el resto
+             * @example 2024-2025
+             */
+            academicYear?: string | null;
+            /**
+             * @description Convocatoria del examen en texto corto. Solo en EXAM y si se indicó; nulo en el resto
+             * @example Ordinaria de enero
+             */
+            examSession?: string | null;
+            /** @description Si el examen incluye su resolución. Nulo si 'kind' no es EXAM */
+            hasSolutions?: boolean | null;
+            /**
+             * Format: date-time
+             * @description Última vez que el usuario autenticado abrió el PDF (ISO-8601, UTC). Solo viene en GET /pdf/recent/me; en el resto de endpoints no aparece
+             * @example 2026-12-12T16:33:15Z
+             */
+            lastViewedAt?: string | null;
         };
         /** @description Datos de la opción a actualizar */
         UpdateOptionDto: {
@@ -3108,6 +3417,104 @@ export interface components {
              */
             liked?: boolean;
         };
+        /** @description Bloque de una sección de la chuleta */
+        CheatSheetBlock: {
+            /**
+             * @description Tipo de bloque
+             * @example formula
+             * @enum {string}
+             */
+            type?: "definition" | "theorem" | "formula" | "procedure" | "example" | "note";
+            /**
+             * @description Título del bloque (opcional, máximo 120 caracteres)
+             * @example Binomial
+             */
+            title?: string | null;
+            /**
+             * @description Contenido en Markdown con LaTeX plano (máximo 2.000 caracteres)
+             * @example $P(X=k)=\binom{n}{k}p^k(1-p)^{n-k}$
+             */
+            content?: string;
+        };
+        /** @description Sección de una chuleta: un título y sus bloques, en orden */
+        CheatSheetSection: {
+            /**
+             * @description Título de la sección (máximo 120 caracteres)
+             * @example Distribuciones discretas
+             */
+            title?: string;
+            /** @description Bloques de la sección, en orden (de 1 a 30) */
+            blocks?: components["schemas"]["CheatSheetBlock"][];
+        };
+        /** @description Nuevo contenido de la chuleta; sustituye al anterior por completo. No cambia la visibilidad */
+        UpdateCheatSheetDto: {
+            /**
+             * Format: int64
+             * @description Asignatura de la chuleta (obligatoria)
+             * @example 22
+             */
+            subjectId?: number;
+            /**
+             * Format: int64
+             * @description Tema de la chuleta. Nulo = de toda la asignatura
+             * @example 105
+             */
+            subjectUnitId?: number | null;
+            /** @description Título (obligatorio, máximo 120 caracteres) */
+            title?: string;
+            /** @description Descripción corta (opcional, máximo 500 caracteres) */
+            description?: string | null;
+            /**
+             * @description Quién puede leerla entera. Nulo conserva el actual
+             * @enum {string|null}
+             */
+            accessLevel?: "PUBLIC" | "REGISTERED" | "PREMIUM" | null;
+            /** @description Secciones en orden (de 1 a 20) */
+            sections?: components["schemas"]["CheatSheetSection"][];
+        };
+        /** @description Chuleta. El listado lleva solo los metadatos; la ficha pública añade 'index'; la lectura completa añade 'sections' */
+        CheatSheetDto: {
+            /**
+             * Format: int64
+             * @description Identificador de la chuleta
+             */
+            readonly id?: number;
+            /** @description Título de la chuleta */
+            title?: string;
+            /** @description Descripción corta */
+            description?: string | null;
+            /** @description Asignatura de la chuleta */
+            subject?: components["schemas"]["SubjectDto"];
+            /** @description Tema de la chuleta. Nulo si es de toda la asignatura */
+            subjectUnit?: components["schemas"]["SubjectUnitDto"];
+            /** @description Si la chuleta es visible para los usuarios. Las ocultas solo las ve un administrador */
+            visible?: boolean;
+            /**
+             * @description Quién puede leerla entera: PUBLIC (cualquiera), REGISTERED (con sesión) o PREMIUM (con plan; de momento solo administradores)
+             * @enum {string}
+             */
+            accessLevel?: "PUBLIC" | "REGISTERED" | "PREMIUM";
+            /**
+             * Format: date-time
+             * @description Fecha de última edición
+             */
+            readonly lastTimeEdited?: string;
+            /**
+             * Format: date-time
+             * @description Fecha de la primera publicación. Nula si nunca se ha publicado
+             */
+            readonly publishedAt?: string | null;
+            /**
+             * Format: int32
+             * @description Número de secciones
+             * @example 4
+             */
+            sectionCount?: number;
+            /** @description Índice: títulos de las secciones, en orden. Solo en la ficha pública y en la lectura completa */
+            index?: string[] | null;
+            /** @description Secciones con todos sus bloques. Solo en la lectura completa */
+            sections?: components["schemas"]["CheatSheetSection"][] | null;
+        };
         /** @description Datos del tema a crear */
         CreateSubjectUnitDto: {
             /**
@@ -3141,6 +3548,84 @@ export interface components {
              *     ]
              */
             keywords?: string[] | null;
+        };
+        /** @description Petición para empezar un simulacro de examen */
+        StartSimulationDto: {
+            /**
+             * Format: int64
+             * @description Asignatura del simulacro (obligatoria)
+             * @example 22
+             */
+            subjectId?: number;
+            /**
+             * @description Temas de los que salen las preguntas. Nulo o vacío = todos los de la asignatura (y los cuestionarios sin tema). Cada uno debe ser de la asignatura
+             * @example [
+             *       105,
+             *       106
+             *     ]
+             */
+            subjectUnitIds?: number[] | null;
+            /**
+             * Format: int32
+             * @description Número de preguntas (de 10 a 50)
+             * @example 20
+             */
+            questionCount?: number;
+            /**
+             * Format: int32
+             * @description Tiempo máximo en minutos (de 1 a 180). Nulo = sin límite: 'expiresAt' es nulo y nunca queda fuera de tiempo
+             * @example 30
+             */
+            timeLimitMinutes?: number | null;
+        };
+        OptionForAttemptDto: {
+            /** Format: int64 */
+            id?: number;
+            text?: string;
+            /** Format: int32 */
+            position?: number;
+        };
+        QuestionForAttemptDto: {
+            /** Format: int64 */
+            id?: number;
+            text?: string;
+            /** @enum {string} */
+            type?: "MULTIPLE_CHOICE" | "TRUE_FALSE";
+            /** Format: int32 */
+            position?: number;
+            options?: components["schemas"]["OptionForAttemptDto"][];
+        };
+        /** @description Simulacro recién creado: preguntas sin respuestas correctas ni explicaciones, como GET /quiz/{id}/attempt */
+        SimulationStartDto: {
+            /**
+             * Format: int64
+             * @description Identificador del simulacro; hay que mandarlo en la entrega
+             * @example 17
+             */
+            simulationId?: number;
+            /**
+             * Format: int64
+             * @description Asignatura del simulacro
+             * @example 22
+             */
+            subjectId?: number;
+            /**
+             * Format: date-time
+             * @description Cuándo empezó (el reloj del servidor)
+             */
+            startedAt?: string;
+            /**
+             * Format: int32
+             * @description Tiempo máximo en minutos. Nulo = sin límite
+             */
+            timeLimitMinutes?: number | null;
+            /**
+             * Format: date-time
+             * @description Cuándo caduca. Nulo = sin límite. Una entrega posterior (con 30 s de margen) se corrige igual pero con 'outOfTime': true
+             */
+            expiresAt?: string | null;
+            /** @description Preguntas servidas, mezcladas */
+            questions?: components["schemas"]["QuestionForAttemptDto"][];
         };
         AttemptAnswerSubmissionDto: {
             /**
@@ -3185,7 +3670,84 @@ export interface components {
              * @example La respuesta correcta es la opción 3 porque...
              */
             explanation?: string;
+            /**
+             * Format: double
+             * @description Porcentaje de acierto (0-100) de la pregunta entre el primer intento de cada usuario; null si aún hay menos de 10 respuestas
+             * @example 70
+             */
+            successRate?: number | null;
             correct?: boolean;
+        };
+        /** @description Simulacro corregido */
+        SimulationResultDto: {
+            /**
+             * Format: int64
+             * @description Identificador del simulacro
+             */
+            simulationId?: number;
+            /**
+             * Format: double
+             * @description Nota sobre 10, con la misma fórmula que los cuestionarios (cada fallo resta 1/(opciones-1) de acierto; nunca baja de 0)
+             * @example 7.5
+             */
+            score?: number;
+            /** Format: int32 */
+            totalQuestions?: number;
+            /** Format: int32 */
+            correctAnswers?: number;
+            /** Format: int32 */
+            incorrectAnswers?: number;
+            /** Format: int32 */
+            unansweredQuestions?: number;
+            /**
+             * Format: double
+             * @description Porcentaje de aciertos
+             * @example 75
+             */
+            percentage?: number;
+            /** @description true si se entregó después de 'expiresAt' (más 30 s de margen). Se corrige igual */
+            outOfTime?: boolean;
+            /**
+             * Format: date-time
+             * @description Cuándo caducaba. Nulo si no tenía límite
+             */
+            expiresAt?: string | null;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** @description Aciertos por tema */
+            topics?: components["schemas"]["SimulationTopicResultDto"][];
+            /** @description Corrección de cada pregunta, con su explicación y el porcentaje de acierto global ('successRate'), si lo hay */
+            answers?: components["schemas"]["AttemptAnswerResultDto"][];
+        };
+        /** @description Resultado de un simulacro en un tema */
+        SimulationTopicResultDto: {
+            /**
+             * Format: int64
+             * @description Tema. Nulo para las preguntas de cuestionarios sin tema
+             */
+            subjectUnitId?: number | null;
+            /** @description Nombre del tema. Nulo si no tiene tema */
+            subjectUnitName?: string | null;
+            /**
+             * Format: int32
+             * @description Preguntas de este tema en el simulacro
+             */
+            totalQuestions?: number;
+            /**
+             * Format: int32
+             * @description Aciertos
+             */
+            correctAnswers?: number;
+            /**
+             * Format: int32
+             * @description Fallos
+             */
+            incorrectAnswers?: number;
+            /**
+             * Format: int32
+             * @description Sin responder
+             */
+            unansweredQuestions?: number;
         };
         QuizAttemptResultDto: {
             /**
@@ -3456,6 +4018,23 @@ export interface components {
              *     ]
              */
             keywords?: string[] | null;
+            /**
+             * @description Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (examen). Por defecto NOTES
+             * @enum {string|null}
+             */
+            kind?: "NOTES" | "EXERCISES" | "EXAM" | null;
+            /**
+             * @description Curso del examen en formato AAAA-AAAA con años consecutivos. Solo con kind = EXAM (si no, 400). Opcional
+             * @example 2024-2025
+             */
+            academicYear?: string | null;
+            /**
+             * @description Convocatoria del examen en texto corto. Solo con kind = EXAM (si no, 400). Opcional
+             * @example Ordinaria de enero
+             */
+            examSession?: string | null;
+            /** @description Si el examen incluye su resolución. Solo con kind = EXAM (true con otro tipo da 400). Por defecto false */
+            hasSolutions?: boolean | null;
         };
         /** @description Datos de la opción a crear */
         CreateOptionDto: {
@@ -3523,6 +4102,43 @@ export interface components {
             /** @enum {string} */
             reason: "HATE" | "HARASSMENT" | "ILLEGAL" | "SEXUAL" | "SPAM" | "OTHER";
         };
+        /** @description Chuleta a importar */
+        ImportCheatSheetDto: {
+            /**
+             * Format: int64
+             * @description Asignatura de la chuleta (obligatoria)
+             * @example 22
+             */
+            subjectId?: number;
+            /**
+             * Format: int64
+             * @description Tema de la chuleta. Sin tema, la chuleta es de toda la asignatura. Debe ser de la asignatura indicada
+             * @example 105
+             */
+            subjectUnitId?: number | null;
+            /**
+             * @description Título (obligatorio, máximo 120 caracteres)
+             * @example Variables aleatorias discretas
+             */
+            title?: string;
+            /**
+             * @description Descripción corta (opcional, máximo 500 caracteres)
+             * @example Lo imprescindible del tema 3
+             */
+            description?: string | null;
+            /**
+             * @description true para publicarla al importarla. Por defecto false: nace oculta
+             * @default false
+             */
+            publish: boolean | null;
+            /**
+             * @description Quién puede leerla entera. Por defecto REGISTERED
+             * @enum {string|null}
+             */
+            accessLevel?: "PUBLIC" | "REGISTERED" | "PREMIUM" | null;
+            /** @description Secciones en orden (de 1 a 20) */
+            sections?: components["schemas"]["CheatSheetSection"][];
+        };
         ChatMessage: {
             /**
              * @description Quién emitió el mensaje
@@ -3581,6 +4197,13 @@ export interface components {
              * @example 5
              */
             updated?: number;
+        };
+        UpdateCheatSheetVisibilityDto: {
+            /**
+             * @description true para publicar la chuleta, false para ocultarla
+             * @example true
+             */
+            visible: boolean;
         };
         BadgeDto: {
             /**
@@ -3829,6 +4452,46 @@ export interface components {
              */
             totalParticipants?: number;
         };
+        /** @description Simulacro entregado, para el historial */
+        SimulationSummaryDto: {
+            /** Format: int64 */
+            simulationId?: number;
+            /** Format: int64 */
+            subjectId?: number;
+            subjectName?: string;
+            /**
+             * Format: date-time
+             * @description Cuándo empezó
+             */
+            startedAt?: string;
+            /**
+             * Format: date-time
+             * @description Cuándo se entregó
+             */
+            submittedAt?: string;
+            /**
+             * Format: double
+             * @description Nota sobre 10
+             * @example 7.5
+             */
+            score?: number;
+            /** Format: int32 */
+            totalQuestions?: number;
+            /** Format: int32 */
+            correctAnswers?: number;
+            /** Format: int32 */
+            incorrectAnswers?: number;
+            /** Format: int32 */
+            unansweredQuestions?: number;
+            /**
+             * Format: int32
+             * @description Tiempo máximo en minutos. Nulo = sin límite
+             */
+            timeLimitMinutes?: number | null;
+            outOfTime?: boolean;
+            /** @description Aciertos por tema */
+            topics?: components["schemas"]["SimulationTopicResultDto"][];
+        };
         QuizAttemptStatsDto: {
             /**
              * Format: int32
@@ -3860,6 +4523,59 @@ export interface components {
              * @example 8
              */
             bestScore?: number;
+        };
+        OptionStatsDto: {
+            /**
+             * Format: int64
+             * @description Identificador interno de la opción
+             * @example 12
+             */
+            optionId?: number;
+            /** @description Texto de la opción */
+            text?: string;
+            /**
+             * Format: int64
+             * @description Veces que se ha elegido la opción en el primer intento de cada usuario
+             * @example 7
+             */
+            picks?: number;
+            /**
+             * Format: double
+             * @description Porcentaje de las respuestas de la pregunta que eligieron esta opción; null si la pregunta aún no tiene respuestas suficientes
+             * @example 35
+             */
+            percentage?: number | null;
+            correct?: boolean;
+        };
+        QuestionStatsDto: {
+            /**
+             * Format: int64
+             * @description Identificador interno de la pregunta
+             * @example 5
+             */
+            questionId?: number;
+            /** @description Texto de la pregunta */
+            text?: string;
+            /**
+             * Format: int32
+             * @description Posición de la pregunta en el cuestionario
+             * @example 3
+             */
+            position?: number;
+            /**
+             * Format: int64
+             * @description Respuestas contadas (solo el primer intento de cada usuario; las no respondidas no cuentan)
+             * @example 42
+             */
+            totalAnswers?: number;
+            /**
+             * Format: double
+             * @description Porcentaje de acierto (0-100); null mientras haya menos respuestas que el mínimo para mostrarlo
+             * @example 30
+             */
+            successRate?: number | null;
+            /** @description Veces que se ha elegido cada opción, en el orden de la pregunta */
+            options?: components["schemas"]["OptionStatsDto"][];
         };
         LeaderboardEntryDto: {
             /**
@@ -3948,23 +4664,6 @@ export interface components {
              * @description Fecha y hora en que se envió el intento de quiz
              */
             readonly submittedAt?: string;
-        };
-        OptionForAttemptDto: {
-            /** Format: int64 */
-            id?: number;
-            text?: string;
-            /** Format: int32 */
-            position?: number;
-        };
-        QuestionForAttemptDto: {
-            /** Format: int64 */
-            id?: number;
-            text?: string;
-            /** @enum {string} */
-            type?: "MULTIPLE_CHOICE" | "TRUE_FALSE";
-            /** Format: int32 */
-            position?: number;
-            options?: components["schemas"]["OptionForAttemptDto"][];
         };
         QuizForAttemptDto: {
             /** Format: int64 */
@@ -4316,6 +5015,50 @@ export interface components {
             today?: string;
             /** @description Días con actividad de los últimos 30 (incluido hoy), de más antiguo a más reciente; sirve para pintar un calendario */
             activeDaysLast30?: string[];
+        };
+        QuizUserStatsDto: {
+            /**
+             * Format: int32
+             * @description Número de intentos del usuario autenticado; 0 significa que aún no ha intentado el cuestionario
+             * @example 3
+             */
+            totalAttempts?: number;
+            /**
+             * Format: double
+             * @description Porcentaje de intentos sin preguntas sin responder
+             * @example 100
+             */
+            completionRate?: number;
+            /**
+             * Format: double
+             * @description Porcentaje de aciertos sobre las preguntas respondidas
+             * @example 75
+             */
+            accuracyPercentage?: number;
+            /**
+             * Format: double
+             * @description Puntuación media sobre 10
+             * @example 6.5
+             */
+            averageScore?: number;
+            /**
+             * Format: double
+             * @description Mejor puntuación sobre 10 (0 si no hay intentos)
+             * @example 8
+             */
+            bestScore?: number;
+            /**
+             * Format: int64
+             * @description Id del cuestionario
+             * @example 58
+             */
+            quizId?: number;
+            /**
+             * Format: date-time
+             * @description Fecha del último intento (ISO-8601, UTC)
+             * @example 2026-12-01T10:12:00Z
+             */
+            lastAttemptAt?: string;
         };
         MyPdfVoteDto: {
             /**
@@ -5751,6 +6494,145 @@ export interface operations {
             };
         };
     };
+    getCheatSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la chuleta */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Chuleta con todas sus secciones */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description No autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description La chuleta es PREMIUM y el usuario no tiene plan (cuerpo con 'code': PLAN_REQUIRED) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description No existe ninguna chuleta con ese id (o está oculta y no eres administrador) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+        };
+    };
+    updateCheatSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la chuleta */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCheatSheetDto"];
+            };
+        };
+        responses: {
+            /** @description Chuleta actualizada, con todas sus secciones */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description Datos inválidos; el cuerpo dice qué campo */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description No autorizado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description No existe la chuleta, la asignatura o el tema */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+        };
+    };
+    deleteCheatSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la chuleta */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Chuleta eliminada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autorizado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No existe ninguna chuleta con ese id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     createSubjectUnit: {
         parameters: {
             query?: never;
@@ -5861,6 +6743,111 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SubjectDetailDto"];
+                };
+            };
+        };
+    };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartSimulationDto"];
+            };
+        };
+        responses: {
+            /** @description Simulacro creado */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimulationStartDto"];
+                };
+            };
+            /** @description Datos inválidos; el cuerpo dice qué campo */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimulationStartDto"];
+                };
+            };
+            /** @description No autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimulationStartDto"];
+                };
+            };
+            /** @description No existe la asignatura */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimulationStartDto"];
+                };
+            };
+        };
+    };
+    submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id del simulacro */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitQuizAttemptDto"];
+            };
+        };
+        responses: {
+            /** @description Simulacro corregido */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimulationResultDto"];
+                };
+            };
+            /** @description No autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimulationResultDto"];
+                };
+            };
+            /** @description No existe el simulacro o no es del usuario */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimulationResultDto"];
+                };
+            };
+            /** @description El simulacro ya se entregó */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimulationResultDto"];
                 };
             };
         };
@@ -6533,6 +7520,57 @@ export interface operations {
             };
         };
     };
+    importCheatSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportCheatSheetDto"];
+            };
+        };
+        responses: {
+            /** @description Chuleta creada, con todas sus secciones */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description Datos inválidos; el cuerpo dice qué campo */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description No autorizado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description No existe la asignatura o el tema indicados */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+        };
+    };
     chat: {
         parameters: {
             query?: never;
@@ -6888,6 +7926,60 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MarkAllReadResultDto"];
+                };
+            };
+        };
+    };
+    updateVisibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la chuleta */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCheatSheetVisibilityDto"];
+            };
+        };
+        responses: {
+            /** @description Visibilidad actualizada (también si ya estaba en ese estado) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description Datos de entrada inválidos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description No autorizado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description No existe ninguna chuleta con ese id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
                 };
             };
         };
@@ -7263,6 +8355,38 @@ export interface operations {
             };
         };
     };
+    getMySimulations: {
+        parameters: {
+            query?: {
+                /** @description Solo los de esa asignatura */
+                subjectId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Historial (vacío si no hay) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimulationSummaryDto"][];
+                };
+            };
+            /** @description No autenticado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SimulationSummaryDto"][];
+                };
+            };
+        };
+    };
     getAllQuizzes: {
         parameters: {
             query?: never;
@@ -7393,6 +8517,47 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["QuestionDto"][];
+                };
+            };
+        };
+    };
+    getQuizQuestionStats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID del cuestionario */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estadísticas obtenidas correctamente */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuestionStatsDto"][];
+                };
+            };
+            /** @description No autorizado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuestionStatsDto"][];
+                };
+            };
+            /** @description No existe ningún cuestionario con el ID proporcionado */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuestionStatsDto"][];
                 };
             };
         };
@@ -7852,6 +9017,8 @@ export interface operations {
             query?: {
                 /** @description Orden del listado: RATING (mejor valorados primero), VIEWS (más vistos), RECENT (editados más recientemente) o NAME (alfabético sin distinguir mayúsculas ni acentos). Si se omite, orden por defecto */
                 sort?: "RATING" | "VIEWS" | "RECENT" | "NAME";
+                /** @description Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (exámenes). Si se omite, NOTES, para que los exámenes no aparezcan en las vistas que no los piden */
+                kind?: "NOTES" | "EXERCISES" | "EXAM";
             };
             header?: never;
             path: {
@@ -8142,6 +9309,8 @@ export interface operations {
                 page?: number;
                 /** @description Tamaño de página (por defecto 20, máximo 50) */
                 size?: number;
+                /** @description Orden de las raíces: 'recent' (más recientes primero, por defecto) o 'top' (más útiles primero). Las respuestas no se ven afectadas: siempre van en orden cronológico */
+                sort?: "recent" | "top";
             };
             header?: never;
             path: {
@@ -8154,6 +9323,15 @@ export interface operations {
         responses: {
             /** @description Página de comentarios (puede estar vacía) */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CommentPageDto"];
+                };
+            };
+            /** @description Valor de 'sort' no válido */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8177,6 +9355,8 @@ export interface operations {
             query?: {
                 /** @description Máximo de PDFs a devolver (por defecto 10, máximo 20) */
                 limit?: number;
+                /** @description Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (exámenes). Si se omite, NOTES, para que los exámenes no aparezcan en las vistas que no los piden */
+                kind?: "NOTES" | "EXERCISES" | "EXAM";
             };
             header?: never;
             path?: never;
@@ -8200,6 +9380,8 @@ export interface operations {
             query?: {
                 /** @description Máximo de PDFs a devolver (por defecto 10, máximo 20) */
                 limit?: number;
+                /** @description Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (exámenes). Si se omite, NOTES, para que los exámenes no aparezcan en las vistas que no los piden */
+                kind?: "NOTES" | "EXERCISES" | "EXAM";
             };
             header?: never;
             path?: never;
@@ -8223,6 +9405,8 @@ export interface operations {
             query?: {
                 /** @description Máximo de PDFs a devolver (por defecto 10, máximo 20) */
                 limit?: number;
+                /** @description Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (exámenes). Si se omite, NOTES, para que los exámenes no aparezcan en las vistas que no los piden */
+                kind?: "NOTES" | "EXERCISES" | "EXAM";
             };
             header?: never;
             path?: never;
@@ -8246,6 +9430,8 @@ export interface operations {
             query?: {
                 /** @description Orden del listado: RATING (mejor valorados primero), VIEWS (más vistos), RECENT (editados más recientemente) o NAME (alfabético sin distinguir mayúsculas ni acentos). Si se omite, orden por defecto */
                 sort?: "RATING" | "VIEWS" | "RECENT" | "NAME";
+                /** @description Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (exámenes). Si se omite, NOTES, para que los exámenes no aparezcan en las vistas que no los piden */
+                kind?: "NOTES" | "EXERCISES" | "EXAM";
             };
             header?: never;
             path?: never;
@@ -8451,6 +9637,113 @@ export interface operations {
             };
         };
     };
+    getCheatSheets: {
+        parameters: {
+            query?: {
+                /** @description Solo las de esa asignatura (incluye las de sus temas) */
+                subjectId?: number;
+                /** @description Solo las de ese tema */
+                subjectUnitId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lista de chuletas (vacía si ninguna cumple) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"][];
+                };
+            };
+        };
+    };
+    getCheatSheet_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la chuleta */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ficha de la chuleta */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description No existe ninguna chuleta visible con ese id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+        };
+    };
+    getContent_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Id de la chuleta */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Chuleta con todas sus secciones */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description La chuleta no es PUBLIC y no hay token, o el token no es válido */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description La chuleta es PREMIUM y el usuario no tiene plan (cuerpo con 'code': PLAN_REQUIRED) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+            /** @description No existe ninguna chuleta visible con ese id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"];
+                };
+            };
+        };
+    };
     getProfile: {
         parameters: {
             query?: never;
@@ -8517,6 +9810,8 @@ export interface operations {
             query?: {
                 /** @description Máximo de PDFs a devolver (por defecto 10, máximo 20) */
                 limit?: number;
+                /** @description Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (exámenes). Si se omite, NOTES, para que los exámenes no aparezcan en las vistas que no los piden */
+                kind?: "NOTES" | "EXERCISES" | "EXAM";
             };
             header?: never;
             path?: never;
@@ -8549,6 +9844,42 @@ export interface operations {
             query?: {
                 /** @description Máximo de PDFs a devolver (por defecto 10, máximo 20) */
                 limit?: number;
+                /** @description Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (exámenes). Si se omite, NOTES, para que los exámenes no aparezcan en las vistas que no los piden */
+                kind?: "NOTES" | "EXERCISES" | "EXAM";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lista de PDFs (puede estar vacía) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PDFDto"][];
+                };
+            };
+            /** @description Sin token válido o cuenta de usuario inactiva */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PDFDto"][];
+                };
+            };
+        };
+    };
+    getMyRecentlyViewedPDFs: {
+        parameters: {
+            query?: {
+                /** @description Máximo de PDFs a devolver (por defecto 10, máximo 20) */
+                limit?: number;
+                /** @description Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (exámenes). Si se omite, NOTES, para que los exámenes no aparezcan en las vistas que no los piden */
+                kind?: "NOTES" | "EXERCISES" | "EXAM";
             };
             header?: never;
             path?: never;
@@ -8862,6 +10193,52 @@ export interface operations {
             };
         };
     };
+    getMyQuizStats: {
+        parameters: {
+            query?: {
+                /** @description Solo los cuestionarios de esta asignatura. No se puede combinar con 'quizIds' */
+                subjectId?: number;
+                /**
+                 * @description Solo estos cuestionarios, separados por comas (máximo 500). No se puede combinar con 'subjectId'. Vacío da una lista vacía
+                 * @example 58,59,60
+                 */
+                quizIds?: number[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Estadísticas por cuestionario (puede estar vacía) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuizUserStatsDto"][];
+                };
+            };
+            /** @description 'subjectId' y 'quizIds' a la vez, más de 500 ids o ids no numéricos */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuizUserStatsDto"][];
+                };
+            };
+            /** @description Sin token válido o cuenta de usuario inactiva */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["QuizUserStatsDto"][];
+                };
+            };
+        };
+    };
     getMyVotes: {
         parameters: {
             query: {
@@ -8975,6 +10352,40 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UserBadgesDto"];
+                };
+            };
+        };
+    };
+    getAll: {
+        parameters: {
+            query?: {
+                /** @description Solo las de esa asignatura */
+                subjectId?: number;
+                /** @description Solo las de ese tema */
+                subjectUnitId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lista de chuletas */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"][];
+                };
+            };
+            /** @description No autorizado */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheatSheetDto"][];
                 };
             };
         };
