@@ -2,13 +2,16 @@
 
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { usePdfs } from "@/hooks/api/use-pdfs"
+import { useAllPdfs } from "@/hooks/api/use-pdfs"
 import { usePublicQuizzes } from "@/hooks/api/use-quizzes"
 import { useSubjects } from "@/hooks/api/use-subjects"
 import { getBlogIndex } from "@/lib/content/blog-index"
 import { queryKeys } from "@/lib/query/keys"
 import { toolHref, TOOLS } from "@/lib/tools/registry"
-import { searchItems, type SearchItem, type SearchResult } from "@/lib/search"
+import { examMeta, kindOf, type PdfKind } from "@/lib/pdf-kind"
+import { searchItems, type SearchItem, type SearchKind, type SearchResult } from "@/lib/search"
+
+const SEARCH_KIND_OF_PDF: Record<PdfKind, SearchKind> = { NOTES: "pdf", EXERCISES: "exercises", EXAM: "exam" }
 
 const joinContext = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" · ")
 
@@ -16,7 +19,8 @@ const joinContext = (...parts: (string | null | undefined)[]) => parts.filter(Bo
 // caché: no añade peticiones si ya están cargados). Solo pide datos con `enabled`.
 export function useGlobalSearch(query: string, enabled: boolean) {
   const subjects = useSubjects({}, enabled)
-  const pdfs = usePdfs(enabled)
+  // Apuntes, ejercicios resueltos y exámenes (#378): cada tipo es su propia consulta.
+  const pdfs = useAllPdfs(enabled)
   const quizzes = usePublicQuizzes(enabled)
   const blog = useQuery({
     queryKey: queryKeys.blog.index(),
@@ -45,11 +49,13 @@ export function useGlobalSearch(query: string, enabled: boolean) {
     }
     for (const pdf of pdfs.data ?? []) {
       if (pdf.id == null) continue
+      const kind = kindOf(pdf)
       list.push({
-        kind: "pdf",
+        kind: SEARCH_KIND_OF_PDF[kind],
         key: `pdf-${pdf.id}`,
         title: pdf.name ?? "",
-        context: joinContext(pdf.subject?.name, pdf.subjectUnit?.name),
+        // En un examen cuentan también el curso, la convocatoria y «con solución» («examen 2024 solución»).
+        context: joinContext(pdf.subject?.name, pdf.subjectUnit?.name, kind === "EXAM" ? examMeta(pdf, { year: true }) : undefined),
         keywords: pdf.keywords,
         inheritedKeywords: inherited(pdf.subject),
         href: `/apuntes/${pdf.id}`,

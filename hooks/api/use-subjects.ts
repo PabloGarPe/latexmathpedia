@@ -24,6 +24,7 @@ import {
 } from "@/lib/api/subjects";
 import { getPublicQuizzes } from "@/lib/api/quizzes";
 import { queryKeys } from "@/lib/query/keys";
+import type { PdfKind } from "@/lib/pdf-kind";
 
 // Sin filtros (o con todos vacíos), el catálogo completo bajo ["subjects"]; con filtros, su
 // propia clave. Los campos undefined no cuentan como filtro.
@@ -58,10 +59,11 @@ export function useSubjectUnits(subjectId: number | null | undefined) {
   });
 }
 
-export function useSubjectPdfs(subjectId: number | null | undefined) {
+// Documentos de la asignatura de un tipo (#378): apuntes por defecto; ejercicios resueltos o exámenes con `kind`.
+export function useSubjectPdfs(subjectId: number | null | undefined, kind: PdfKind = "NOTES") {
   return useQuery({
-    queryKey: queryKeys.subjects.pdfs(subjectId ?? -1),
-    queryFn: () => getSubjectPdfs(subjectId as number),
+    queryKey: queryKeys.subjects.pdfs(subjectId ?? -1, kind),
+    queryFn: () => getSubjectPdfs(subjectId as number, kind),
     enabled: subjectId != null,
   });
 }

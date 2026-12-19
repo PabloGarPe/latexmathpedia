@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createPdf,
@@ -8,6 +9,7 @@ import {
   getMyRecentPdfs,
   getPdfContent,
   getPdfPreview,
+  getPdfById,
   getPdfs,
   getRecentPdfs,
   getPdfRating,
@@ -27,6 +29,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { ApiError } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/query/keys";
 import { PDF_ROW_LIMIT } from "@/lib/feed";
+import type { PdfKind } from "@/lib/pdf-kind";
 
 // Se re-exporta para no tocar a quien ya lo importa de aquí.
 export { PDF_ROW_LIMIT };
@@ -107,8 +110,46 @@ export function useInvalidatePdfViews() {
 export function usePdfs(enabled = true) {
   return useQuery({
     queryKey: queryKeys.pdfs.all(),
-    queryFn: getPdfs,
+    queryFn: () => getPdfs(),
     enabled,
+  });
+}
+
+// Catálogo de un tipo (#378). Los apuntes comparten clave con `usePdfs`; los otros dos tienen la suya.
+export function usePdfsOfKind(kind: PdfKind, enabled = true) {
+  return useQuery({
+    queryKey: kind === "NOTES" ? queryKeys.pdfs.all() : queryKeys.pdfs.catalog(kind),
+    queryFn: () => getPdfs(kind),
+    enabled,
+  });
+}
+
+// Apuntes, ejercicios resueltos y exámenes juntos (el buscador y el listado del admin). `data` sale cuando han
+// llegado los apuntes (lo que antes era todo el catálogo) y se completa con los otros tipos a medida que llegan;
+// un fallo de ejercicios o exámenes (un back sin #159) no tumba lo demás.
+export function useAllPdfs(enabled = true) {
+  const notes = usePdfsOfKind("NOTES", enabled);
+  const exercises = usePdfsOfKind("EXERCISES", enabled);
+  const exams = usePdfsOfKind("EXAM", enabled);
+  const data = useMemo(
+    () => (notes.data ? [...notes.data, ...(exercises.data ?? []), ...(exams.data ?? [])] : undefined),
+    [notes.data, exercises.data, exams.data],
+  );
+  return {
+    data,
+    isPending: notes.isPending,
+    isLoading: notes.isLoading,
+    isError: notes.isError,
+    refetch: () => Promise.all([notes.refetch(), exercises.refetch(), exams.refetch()]),
+  };
+}
+
+// Un PDF de cualquier tipo por su id. Para quien lo busca en el catálogo de apuntes y no lo encuentra (#378).
+export function usePdfById(pdfId: number | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.pdfs.detail(pdfId ?? -1),
+    queryFn: () => getPdfById(pdfId as number),
+    enabled: enabled && pdfId != null,
   });
 }
 

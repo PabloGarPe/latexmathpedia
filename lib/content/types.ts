@@ -2,6 +2,7 @@ import type { AuthorDto } from "@/lib/api/profile";
 import type { QuizDto } from "@/lib/api/quizzes";
 import type { components } from "@/lib/api/schema";
 import type { BlogPostMeta } from "@/lib/content/posts";
+import { kindOf, type PdfKind } from "@/lib/pdf-kind";
 
 // Shape normalizado de un PDF para la UI. El contenido nunca viene en el DTO: se abre en el
 // visor (/apuntes/[id]), que lo pide autenticado. Vive aquí
@@ -25,6 +26,11 @@ export type DisplayPdf = {
   rating: { likeCount: number; dislikeCount: number; score: number };
   // Palabras clave del buscador (#365): solo las enseña el modo edición del admin.
   keywords?: string[];
+  // Tipo de documento (#378): apuntes, ejercicios resueltos o examen. Los datos de examen solo vienen en EXAM.
+  kind: PdfKind;
+  academicYear?: string;
+  examSession?: string;
+  hasSolutions?: boolean;
 };
 
 // Unión discriminada que homogeneiza los tres tipos de recurso que hoy mezcla el feed
@@ -51,6 +57,10 @@ export function toDisplayPdf(pdf: components["schemas"]["PDFDto"], fallbackId: n
     authors: pdf.authors ?? [],
     viewCount: pdf.viewCount ?? 0,
     keywords: pdf.keywords,
+    kind: kindOf(pdf),
+    academicYear: pdf.academicYear || undefined,
+    examSession: pdf.examSession || undefined,
+    hasSolutions: pdf.hasSolutions ?? undefined,
     rating: {
       likeCount: pdf.rating?.likeCount ?? 0,
       dislikeCount: pdf.rating?.dislikeCount ?? 0,

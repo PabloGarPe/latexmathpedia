@@ -32,6 +32,9 @@ import {
   summarySchema,
 } from "@/lib/pdf-access"
 import { Textarea } from "@/components/ui/textarea"
+import { ExamFields, PdfKindSelect } from "@/components/admin/pdf-kind-fields"
+import { academicYearSchema, examCreatePayload, examIssues, examSessionSchema, kindSchema } from "@/lib/pdf-kind-form"
+import type { PdfKind } from "@/lib/pdf-kind"
 import { cn } from "@/lib/utils"
 
 const itemSchema = z.object({
@@ -43,6 +46,10 @@ const itemSchema = z.object({
   subjectUnitId: z.number().nullable(),
   authors: ownAuthorsSchema,
   summary: summarySchema,
+  // Datos de examen de cada fichero (#378): solo se mandan si el lote es de exámenes.
+  academicYear: academicYearSchema,
+  examSession: examSessionSchema,
+  hasSolutions: z.boolean(),
 })
 
 const batchSchema = z
@@ -52,11 +59,18 @@ const batchSchema = z
     authors: authorsSchema,
     accessLevel: z.enum(ACCESS_LEVELS),
     previewPages: previewPagesSchema,
+    // Tipo de todo el lote (#378): apuntes, ejercicios resueltos o exámenes.
+    kind: kindSchema,
     items: z.array(itemSchema).min(1, "Añade al menos un PDF"),
   })
   .refine((data) => data.subjectId != null, {
     message: "Selecciona una asignatura",
     path: ["subjectId"],
+  })
+  .superRefine((data, ctx) => {
+    data.items.forEach((item, index) => {
+      for (const issue of examIssues(data.kind, item)) ctx.addIssue({ code: "custom", message: issue.message, path: ["items", index, issue.field] })
+    })
   })
 
 type BatchValues = z.infer<typeof batchSchema>
@@ -140,11 +154,13 @@ function Dropzone({
 export function PdfBatchForm({
   initialSubjectId,
   initialSubjectUnitId,
+  initialKind = "NOTES",
   onBusyChange,
   onDone,
 }: {
   initialSubjectId: number | null
   initialSubjectUnitId: number | null
+  initialKind?: PdfKind
   onBusyChange: (busy: boolean) => void
   onDone: () => void
 }) {
@@ -170,6 +186,7 @@ export function PdfBatchForm({
       authors: emptyAuthors,
       accessLevel: "REGISTERED",
       previewPages: DEFAULT_PREVIEW_PAGES,
+      kind: initialKind,
       items: [],
     },
   })
@@ -179,6 +196,7 @@ export function PdfBatchForm({
   const subjectUnitId = useWatch({ control, name: "subjectUnitId" })
   const items = useWatch({ control, name: "items" })
   const accessLevel = useWatch({ control, name: "accessLevel" })
+  const kind = useWatch({ control, name: "kind" })
 
   const setUpload = (key: string, state: UploadState) =>
     setUploads((prev) => ({ ...prev, [key]: state }))
@@ -202,6 +220,9 @@ export function PdfBatchForm({
         subjectUnitId: currentUnit,
         authors: [],
         summary: "",
+        academicYear: "",
+        examSession: "",
+        hasSolutions: false,
       })),
     )
   }
@@ -224,6 +245,7 @@ export function PdfBatchForm({
             accessLevel: values.accessLevel,
             previewPages: values.previewPages,
             summary: item.summary || undefined,
+            ...examCreatePayload(values.kind, item),
           },
           file: item.file,
           onProgress: (fraction) =>
@@ -281,6 +303,12 @@ export function PdfBatchForm({
             El tema se aplica a todos los ficheros de la lista; después puedes cambiarlo en cada uno.
           </p>
           <AuthorEmailsField control={control} errors={errors.authors} idPrefix="batch" />
+          <PdfKindSelect
+            idPrefix="batch"
+            kind={kind}
+            onKindChange={(next) => setValue("kind", next)}
+            hint={kind === "EXAM" ? "Cada fichero lleva su curso, convocatoria y si incluye la solución." : "Se aplica a todos los ficheros de la lista."}
+          />
           <PdfVisibilityFields
             idPrefix="batch"
             accessLevel={accessLevel}
@@ -358,6 +386,19 @@ export function PdfBatchForm({
                     </div>
                   </div>
 
+                  {kind === "EXAM" && (
+                    <ExamFields
+                      idPrefix={`item-${field.id}`}
+                      compact
+                      academicYearProps={register(`items.${index}.academicYear`)}
+                      academicYearError={itemErrors?.academicYear?.message}
+                      examSessionProps={register(`items.${index}.examSession`)}
+                      examSessionError={itemErrors?.examSession?.message}
+                      hasSolutions={items?.[index]?.hasSolutions ?? false}
+                      onHasSolutionsChange={(value) => setValue(`items.${index}.hasSolutions`, value)}
+                    />
+                  )}
+
                   <div className="grid gap-1.5">
                     <Label htmlFor={`item-${field.id}-summary`} className="text-xs font-normal text-muted-foreground">
                       Resumen público (opcional)
@@ -421,9 +462,9 @@ export function PdfBatchForm({
               Subiendo…
             </>
           ) : count > 1 ? (
-            `Subir ${count} PDFs`
+            `Subir ${count} documentos`
           ) : (
-            "Subir PDF"
+            "Subir documento"
           )}
         </Button>
       </SheetFooter>

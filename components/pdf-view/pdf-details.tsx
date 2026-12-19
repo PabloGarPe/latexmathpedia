@@ -7,6 +7,8 @@ import { authorLabel } from "@/lib/content/types"
 import { formatPdfDate } from "@/lib/format-date"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
+import { PdfKindBadge, SolutionBadge } from "@/components/pdf-kind-badge"
+import { kindOf } from "@/lib/pdf-kind"
 import { PdfRatingCard } from "./pdf-rating"
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -33,6 +35,7 @@ export function PdfDetails({
   const authors = pdf?.authors ?? []
   const updated = formatPdfDate(pdf?.lastTimeEdited)
   const subjectId = pdf?.subject?.id
+  const kind = pdf ? kindOf(pdf) : "NOTES"
 
   return (
     <div className="space-y-5 p-4">
@@ -54,6 +57,16 @@ export function PdfDetails({
             )}
           </Row>
         )}
+        {kind !== "NOTES" && (
+          <Row label="Tipo">
+            <span className="inline-flex flex-wrap items-center justify-end gap-1.5">
+              <PdfKindBadge kind={kind} />
+              {pdf?.hasSolutions && <SolutionBadge />}
+            </span>
+          </Row>
+        )}
+        {kind === "EXAM" && pdf?.academicYear && <Row label="Curso">{pdf.academicYear}</Row>}
+        {kind === "EXAM" && pdf?.examSession && <Row label="Convocatoria">{pdf.examSession}</Row>}
         {updated && <Row label="Actualizado">{updated}</Row>}
         {pdf?.viewCount != null && <Row label="Vistas">{pdf.viewCount.toLocaleString("es-ES")}</Row>}
         {authors.length > 0 && (

@@ -3,6 +3,7 @@ import "server-only";
 import type { components } from "@/lib/api/schema";
 import { sortUnits } from "@/lib/api/subjects";
 import { API_URL } from "@/lib/env";
+import { onlyKind, type PdfKind } from "@/lib/pdf-kind";
 
 // Lectura de los endpoints públicos desde Server Components, sitemap y generateMetadata.
 // Sin token (son públicos) y con la caché de datos de Next: una petición al backend por
@@ -47,8 +48,11 @@ export async function getSubjectUnits(id: number) {
   return sortUnits((await fetchPublic<Schemas["SubjectUnitDetailDto"][]>(`/public/subject/${id}/units`)) ?? []);
 }
 
-export async function getSubjectPdfs(id: number) {
-  return (await fetchPublic<PublicPdf[]>(`/public/subject/${id}/pdfs`)) ?? [];
+// Documentos de un tipo (#378): lo mismo que `getSubjectPdfs` del cliente (sin `kind` para los apuntes y con el
+// filtro por si el back no distingue tipos), para que la caché hidratada sea idéntica.
+export async function getSubjectPdfs(id: number, kind: PdfKind = "NOTES") {
+  const query = kind === "NOTES" ? "" : `?kind=${kind}`;
+  return onlyKind((await fetchPublic<PublicPdf[]>(`/public/subject/${id}/pdfs${query}`)) ?? [], kind);
 }
 
 // Temas en los que está una herramienta (#441), ordenados por asignatura y posición; vacío si no está en
@@ -84,8 +88,11 @@ export async function getPublicDegrees() {
   return (await fetchPublic<PublicDegree[]>("/public/degree")) ?? [];
 }
 
-export async function getPublicPdfs() {
-  return (await fetchPublic<PublicPdf[]>("/public/pdf/no-link")) ?? [];
+// Catálogo de un tipo (#378): sin `kind` el back da solo apuntes (misma URL de siempre); el filtro por si no
+// distingue tipos y devuelve todo.
+export async function getPublicPdfs(kind: PdfKind = "NOTES") {
+  const query = kind === "NOTES" ? "" : `?kind=${kind}`;
+  return onlyKind((await fetchPublic<PublicPdf[]>(`/public/pdf/no-link${query}`)) ?? [], kind);
 }
 
 // Plan de estudios completo (todos los años, también los vacíos), como `useCurriculum` sin filtros.

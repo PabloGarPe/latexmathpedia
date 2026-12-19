@@ -18,6 +18,8 @@ type ContentRowProps = {
   onNavigate?: (event: React.MouseEvent<HTMLAnchorElement>) => void
   // Decide el dibujo de la hojita en miniatura.
   kind: RowKind
+  // Lo que lee un lector de pantalla antes del título, si no es el del `kind` («Examen» en un PDF de examen, #378).
+  label?: string
   title: string
   subjectId?: number
   // Delante, solo si se pasa: ✓ (hecho) o círculo vacío (pendiente). Solo con sesión.
@@ -46,6 +48,7 @@ export function ContentRow({
   href,
   onNavigate,
   kind,
+  label,
   title,
   subjectId,
   state,
@@ -92,7 +95,7 @@ export function ContentRow({
       <div className="flex min-w-0 flex-1 flex-col gap-px">
         <Link href={href} onClick={onNavigate} className="truncate text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-[10px]">
           <span className="sr-only">
-            {KIND_LABEL[kind]}
+            {label ?? KIND_LABEL[kind]}
             {state ? (state === "done" ? " hecho" : " pendiente") : ""}:{" "}
           </span>
           {title}

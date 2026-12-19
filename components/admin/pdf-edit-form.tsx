@@ -34,6 +34,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { KeywordsField } from "@/components/ui/keywords-field"
 import { cleanKeywords } from "@/lib/keywords"
 import { Controller } from "react-hook-form"
+import { ExamFields, PdfKindSelect } from "@/components/admin/pdf-kind-fields"
+import { academicYearSchema, examSessionSchema, examIssues, examUpdatePayload, kindSchema } from "@/lib/pdf-kind-form"
+import { kindOf } from "@/lib/pdf-kind"
 
 const updatePdfSchema = z
   .object({
@@ -48,10 +51,18 @@ const updatePdfSchema = z
     previewPages: previewPagesSchema,
     summary: summarySchema,
     keywords: z.array(z.string()),
+    // Tipo y datos de examen (#378).
+    kind: kindSchema,
+    academicYear: academicYearSchema,
+    examSession: examSessionSchema,
+    hasSolutions: z.boolean(),
   })
   .refine((data) => data.subjectId != null, {
     message: "Selecciona una asignatura",
     path: ["subjectId"],
+  })
+  .superRefine((data, ctx) => {
+    for (const issue of examIssues(data.kind, data)) ctx.addIssue({ code: "custom", message: issue.message, path: [issue.field] })
   })
 
 type UpdatePdfValues = z.infer<typeof updatePdfSchema>
@@ -91,6 +102,10 @@ export function PdfEditForm({
       previewPages: pdf.previewPages ?? DEFAULT_PREVIEW_PAGES,
       summary: pdf.summary ?? "",
       keywords: pdf.keywords ?? [],
+      kind: kindOf(pdf),
+      academicYear: pdf.academicYear ?? "",
+      examSession: pdf.examSession ?? "",
+      hasSolutions: pdf.hasSolutions ?? false,
     },
   })
 
@@ -99,6 +114,8 @@ export function PdfEditForm({
   const subjectId = watch("subjectId")
   const subjectUnitId = watch("subjectUnitId")
   const accessLevel = watch("accessLevel")
+  const kind = watch("kind")
+  const hasSolutions = watch("hasSolutions")
   const outline = pdf.outline ?? []
 
   const onSubmit = async (values: UpdatePdfValues) => {
@@ -121,6 +138,8 @@ export function PdfEditForm({
           summary: values.summary,
           // La lista completa: en el update, una lista reemplaza las actuales.
           keywords: cleanKeywords(values.keywords),
+          // Sin ser examen solo se manda el tipo (el back borra los datos de examen al cambiar).
+          ...examUpdatePayload(values.kind, values),
         },
         file,
         onProgress: (fraction) => setProgress(Math.round(fraction * 100)),
@@ -156,6 +175,19 @@ export function PdfEditForm({
           />
           {progress != null && <Progress value={progress} className="h-1.5" />}
         </div>
+
+        <PdfKindSelect idPrefix="edit-pdf" kind={kind} onKindChange={(next) => setValue("kind", next)} />
+        {kind === "EXAM" && (
+          <ExamFields
+            idPrefix="edit-pdf"
+            academicYearProps={register("academicYear")}
+            academicYearError={errors.academicYear?.message}
+            examSessionProps={register("examSession")}
+            examSessionError={errors.examSession?.message}
+            hasSolutions={hasSolutions}
+            onHasSolutionsChange={(value) => setValue("hasSolutions", value)}
+          />
+        )}
 
         <div className="grid gap-2">
           <Label htmlFor="edit-pdf-description">Descripción</Label>
