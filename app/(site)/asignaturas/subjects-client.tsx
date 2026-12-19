@@ -52,7 +52,7 @@ function SubjectsCatalog() {
   const searchParams = useSearchParams()
   const { isAuthenticated } = useAuth()
   const { editing } = useEditMode()
-  const { data: me, isLoading: meLoading } = useMe(isAuthenticated)
+  const { data: me } = useMe(isAuthenticated)
   const { data: degrees, isLoading: degreesLoading } = useDegrees()
   // Las cifras de la cabecera son las del catálogo entero, no las del filtro (la query del servidor).
   const { data: allSubjects } = useSubjects()
@@ -87,15 +87,15 @@ function SubjectsCatalog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo debe reaccionar a que haya algo que preseleccionar
   }, [preselect, profileDegreeId, profileYear])
 
-  // Hasta saber si el perfil trae grado no se pide el catálogo: evita un parpadeo con todas las
-  // asignaturas y una petición que se descartaría al aplicar la preselección.
-  const awaitingProfile = isAuthenticated && degreeParam == null && meLoading
+  // Mientras llega el perfil se sigue viendo el catálogo que pintó el servidor (todos los grados): al
+  // llegar y aplicarse la preselección, la lista anterior se queda, atenuada, hasta tener la filtrada
+  // (`placeholderData`). Nunca se sustituye lo que ya hay por un esqueleto (#526).
   const {
     data: subjects,
-    isLoading: subjectsLoading,
+    isLoading,
+    isPlaceholderData: refreshing,
     error,
-  } = useSubjects({ degreeId, year, semester }, !awaitingProfile && !preselect)
-  const isLoading = awaitingProfile || preselect || subjectsLoading
+  } = useSubjects({ degreeId, year, semester })
   // El back da 404 si el grado de la URL no existe (borrado o enlace antiguo).
   const unknownDegree = degreeId != null && error instanceof ApiError && error.status === 404
 
@@ -224,7 +224,13 @@ function SubjectsCatalog() {
           ))}
         </div>
       ) : subjects && subjects.length > 0 ? (
-        <div className={GRID}>
+        // `key` por contenido: al llegar la lista filtrada se monta una rejilla nueva en vez de reordenar las
+        // tarjetas de la anterior (que se verían correr por la pantalla, y cuentan como desplazamiento).
+        <div
+          key={`${subjects.length}:${subjects[0]?.id}:${subjects[subjects.length - 1]?.id}`}
+          className={cn(GRID, refreshing && "opacity-60 transition-opacity")}
+          aria-busy={refreshing}
+        >
           {subjects.map((subject) => {
             return (
               <SubjectFolder
