@@ -15,24 +15,16 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/contexts/auth-context"
-import {
-  ATTEMPTS_HISTORY_MAX_PAGES,
-  ATTEMPTS_HISTORY_PAGE_SIZE,
-  useAllQuizzes,
-  useAttemptsHistory,
-  useMyStats,
-  usePublicQuizzes,
-} from "@/hooks/api/use-quizzes"
+import { useAllQuizzes, useMyQuizStats, useMyStats, usePublicQuizzes } from "@/hooks/api/use-quizzes"
 import { useMySubscriptions } from "@/hooks/api/use-subscriptions"
-import { groupAttempts, subjectProgress } from "@/lib/activity"
+import { activityFromStats, subjectProgress } from "@/lib/activity"
 import type { QuizAttemptStatsDto } from "@/lib/api/quizzes"
 
-// «Por asignatura» y «Tus cuestionarios» agrupan los intentos en el cliente mientras el back no
-// ofrezca el resumen por cuestionario (mathtexpedia-backend#154, `GET /me/quiz-stats`): al llegar,
-// cambia la fuente de datos (`useAttemptsHistory`) sin tocar el diseño.
+// «Por asignatura» y «Tus cuestionarios» salen del resumen por cuestionario (`GET /me/quiz-stats`, #505);
+// el historial de intentos de cada fila se pide al desplegarla.
 function ActivityBody({ stats }: { stats?: QuizAttemptStatsDto }) {
   const { isAdmin } = useAuth()
-  const history = useAttemptsHistory()
+  const quizStats = useMyQuizStats()
 
   // Los intentos solo traen quizId: nombre y asignatura salen del catálogo. El admin usa el
   // completo para resolver también los cuestionarios ocultos.
@@ -45,7 +37,7 @@ function ActivityBody({ stats }: { stats?: QuizAttemptStatsDto }) {
   )
   const subscriptions = useMySubscriptions()
 
-  const activity = useMemo(() => groupAttempts(history.attempts), [history.attempts])
+  const activity = useMemo(() => activityFromStats(quizStats.data), [quizStats.data])
   const subscribed = useMemo(
     () =>
       (subscriptions.data ?? []).flatMap(({ subject }) =>
@@ -53,23 +45,19 @@ function ActivityBody({ stats }: { stats?: QuizAttemptStatsDto }) {
       ),
     [subscriptions.data],
   )
-  // Con el historial a medias, N de M saldría mal: «Por asignatura» espera a tenerlo entero.
+  // Con el resumen sin llegar, N de M saldría mal: «Por asignatura» espera a tenerlo.
   const progress = useMemo(
-    () => (history.complete && publicQuizzes.data ? subjectProgress(activity, publicQuizzes.data, subscribed) : []),
-    [history.complete, publicQuizzes.data, activity, subscribed],
+    () => (quizStats.isSuccess && publicQuizzes.data ? subjectProgress(activity, publicQuizzes.data, subscribed) : []),
+    [quizStats.isSuccess, publicQuizzes.data, activity, subscribed],
   )
 
   return (
     <>
       <StudyStreakCard />
       {stats && (
-        <ActivitySummary
-          stats={stats}
-          quizzesDone={history.complete || history.truncated ? activity.length : null}
-          quizzesDoneIsMinimum={history.truncated}
-        />
+        <ActivitySummary stats={stats} quizzesDone={quizStats.isSuccess ? activity.length : null} />
       )}
-      {history.attempts.length > 0 && (
+      {activity.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4.5 py-3.5">
           <div className="min-w-0">
             <p className="font-medium">Repasa tus fallos</p>
@@ -94,16 +82,16 @@ function ActivityBody({ stats }: { stats?: QuizAttemptStatsDto }) {
           </span>
         </div>
 
-        {history.isLoading ? (
+        {quizStats.isLoading ? (
           <div className="space-y-2" aria-busy="true">
             {[0, 1, 2, 3].map((key) => (
               <Skeleton key={key} className="h-12 w-full rounded-lg" />
             ))}
           </div>
-        ) : history.isError ? (
+        ) : quizStats.isError ? (
           <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-8 text-center">
             <p className="text-sm text-muted-foreground">No se pudo cargar tu historial.</p>
-            <Button variant="outline" size="sm" className="cursor-pointer" onClick={() => void history.refetch()}>
+            <Button variant="outline" size="sm" className="cursor-pointer" onClick={() => void quizStats.refetch()}>
               Reintentar
             </Button>
           </div>
@@ -113,12 +101,6 @@ function ActivityBody({ stats }: { stats?: QuizAttemptStatsDto }) {
           </p>
         ) : (
           <QuizActivityTable rows={activity} quizById={quizById} quizzesLoading={quizzes.isLoading} />
-        )}
-
-        {history.truncated && (
-          <p className="text-xs text-muted-foreground">
-            Se muestran tus últimos {ATTEMPTS_HISTORY_MAX_PAGES * ATTEMPTS_HISTORY_PAGE_SIZE} intentos.
-          </p>
         )}
       </section>
     </>

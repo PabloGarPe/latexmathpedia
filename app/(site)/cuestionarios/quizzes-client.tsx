@@ -41,7 +41,7 @@ export default function QuizzesPage() {
   const { status: quizStatus, isLoading: statusLoading, isError: statusError } = useQuizStatus(isAuthenticated)
   const onlyMine = subjectFilter === MY_SUBJECTS
 
-  // El estado personal (provisional, hasta backend#154) solo se usa cuando ha cargado bien.
+  // El estado personal (`GET /me/quiz-stats`) solo se usa cuando ha cargado bien.
   const status = isAuthenticated && !statusLoading && !statusError ? quizStatus : undefined
 
   const subjectIds = useMemo(() => {
