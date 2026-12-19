@@ -39,6 +39,8 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { filesystemContent } from "./content/filesystem.ts"
+import { diskSchedulingContent } from "./content/disk-scheduling.ts"
 import { contiguousContent } from "./content/contiguous.ts"
 import { bankerContent } from "./content/banker.ts"
 import { addressTranslationContent } from "./content/address-translation.ts"
@@ -195,6 +197,8 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "sistemas-de-ficheros-inodos",
+  "planificacion-de-disco",
   "asignacion-contigua-de-memoria",
   "algoritmo-del-banquero",
   "traduccion-de-direcciones-paginacion",
@@ -292,6 +296,7 @@ export const TOOL_GROUPS = [
   { id: "arquitectura:cir", category: "arquitectura", label: "Circuitos, memoria y redes" },
   { id: "sistemas:cpu", category: "sistemas", label: "Procesos e interbloqueo" },
   { id: "sistemas:mem", category: "sistemas", label: "Memoria" },
+  { id: "sistemas:dis", category: "sistemas", label: "Disco y ficheros" },
   { id: "informatica:aut", category: "informatica", label: "Autómatas y gramáticas" },
   { id: "informatica:gra", category: "informatica", label: "Grafos y árboles" },
   { id: "informatica:log", category: "informatica", label: "Lógica" },
@@ -1418,6 +1423,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["asignación contigua", "primer ajuste", "mejor ajuste", "peor ajuste", "siguiente ajuste", "first fit", "best fit", "worst fit", "fragmentación", "huecos", "particiones"],
     updated: "2026-12-19",
     sections: contiguousContent,
+  },
+  {
+    slug: "planificacion-de-disco",
+    title: "Planificación de disco: FCFS, SSTF, SCAN, C-SCAN, LOOK y C-LOOK",
+    description:
+      "Planifica las peticiones al disco con FCFS, SSTF, SCAN, C-SCAN, LOOK o C-LOOK: recorrido del brazo dibujado y cilindros recorridos de cada algoritmo.",
+    summary: "Recorrido del brazo y cilindros recorridos con FCFS, SSTF, SCAN, C-SCAN, LOOK y C-LOOK.",
+    category: "sistemas",
+    group: "sistemas:dis",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["planificación de disco", "scan", "c-scan", "look", "c-look", "sstf", "fcfs", "cilindros", "brazo", "ascensor", "cabeza"],
+    updated: "2026-12-19",
+    sections: diskSchedulingContent,
+  },
+  {
+    slug: "sistemas-de-ficheros-inodos",
+    title: "Sistemas de ficheros: asignación contigua, FAT e i-nodos",
+    description:
+      "Compara la asignación contigua, enlazada, FAT e indexada con i-nodos: tamaño máximo de un fichero y accesos a disco para leer un bloque.",
+    summary: "Tamaño máximo con i-nodos y accesos a disco en asignación contigua, enlazada, FAT e indexada.",
+    category: "sistemas",
+    group: "sistemas:dis",
+    subjectIds: OPERATING_SYSTEMS_SUBJECTS,
+    keywords: ["sistema de ficheros", "i-nodo", "inodo", "fat", "indirecto", "asignación enlazada", "asignación indexada", "tamaño máximo de fichero", "punteros directos", "unix"],
+    updated: "2026-12-19",
+    sections: filesystemContent,
   },
   {
     slug: "simulador-automatas-finitos",

@@ -78,6 +78,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "traduccion-de-direcciones-paginacion": dynamic(() => import("@/components/tools/tools/address-translation-tool").then((m) => m.AddressTranslationTool), { loading }),
   "algoritmo-del-banquero": dynamic(() => import("@/components/tools/tools/banker-tool").then((m) => m.BankerTool), { loading }),
   "asignacion-contigua-de-memoria": dynamic(() => import("@/components/tools/tools/contiguous-tool").then((m) => m.ContiguousTool), { loading }),
+  "planificacion-de-disco": dynamic(() => import("@/components/tools/tools/disk-scheduling-tool").then((m) => m.DiskSchedulingTool), { loading }),
+  "sistemas-de-ficheros-inodos": dynamic(() => import("@/components/tools/tools/filesystem-tool").then((m) => m.FilesystemTool), { loading }),
   "simulador-automatas-finitos": dynamic(() => import("@/components/tools/tools/automata-tool").then((m) => m.AutomataTool), { loading }),
   "minimizacion-afd": dynamic(() => import("@/components/tools/tools/minimization-tool").then((m) => m.MinimizationTool), { loading }),
   "expresion-regular-a-automata": dynamic(() => import("@/components/tools/tools/regex-to-automaton-tool").then((m) => m.RegexToAutomatonTool), { loading }),
