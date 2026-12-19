@@ -149,11 +149,9 @@
   "paths": {
     "/subject/{subjectId}/study-path/closing": {
       "put": {
-        "tags": [
-          "Rutas de estudio"
-        ],
+        "tags": ["Rutas de estudio"],
         "summary": "Reemplaza el cierre de la ruta de una asignatura",
-        "description": "Requiere rol ADMIN",
+        "description": "Requiere rol ADMIN. Admite PDF, QUIZ, TOOL, CHEATSHEET (solo chuletas sin tema) y SIMULATION (questionCount de 10 a 50, timeLimitMinutes opcional y minScore, 5 por defecto). Un simulacro está hecho si el usuario tiene alguno entregado de la asignatura, dentro de tiempo y con nota \u003E= minScore, sea cual sea su número de preguntas",
         "operationId": "replaceClosingPath",
         "parameters": [
           {
@@ -223,9 +221,7 @@
     },
     "/subject/update/{id}": {
       "put": {
-        "tags": [
-          "Subjects"
-        ],
+        "tags": ["Subjects"],
         "summary": "Actualiza una asignatura del catálogo",
         "description": "Requiere rol ADMIN. Si 'placements' es nulo no se tocan las colocaciones; si es una lista (también vacía) reemplaza el conjunto completo de colocaciones",
         "operationId": "updateSubject",
@@ -307,11 +303,9 @@
     },
     "/subject/unit/{unitId}/study-path": {
       "put": {
-        "tags": [
-          "Rutas de estudio"
-        ],
+        "tags": ["Rutas de estudio"],
         "summary": "Reemplaza la ruta de un tema",
-        "description": "Requiere rol ADMIN. El orden es el de la lista; vacía, quita la ruta",
+        "description": "Requiere rol ADMIN. El orden es el de la lista; vacía, quita la ruta. Pasos admitidos: PDF, QUIZ, TOOL y CHEATSHEET (la chuleta debe ser de la asignatura y, si es de un tema, de este mismo). SIMULATION solo se admite en el cierre",
         "operationId": "replaceUnitPath",
         "parameters": [
           {
@@ -381,9 +375,7 @@
     },
     "/subject/unit/{id}/tools": {
       "put": {
-        "tags": [
-          "Subjects"
-        ],
+        "tags": ["Subjects"],
         "summary": "Vincula herramientas del frontend a un tema",
         "description": "Requiere rol ADMIN. Reemplaza la lista de herramientas del tema (como placements en la asignatura): una lista vacía quita todas y el orden del array es el orden de las herramientas. El backend no conoce las herramientas, solo guarda sus slugs: no se validan contra ninguna lista, el frontend descarta los que no conozca. El 400 lleva un cuerpo { field, message } que dice qué campo falla",
         "operationId": "setSubjectUnitTools",
@@ -455,9 +447,7 @@
     },
     "/subject/unit/update/{id}": {
       "put": {
-        "tags": [
-          "Subjects"
-        ],
+        "tags": ["Subjects"],
         "summary": "Actualiza un tema de una asignatura",
         "description": "Requiere rol ADMIN",
         "operationId": "updateSubjectUnit",
@@ -529,9 +519,7 @@
     },
     "/quiz/update/{id}": {
       "put": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Actualiza un cuestionario por su ID",
         "description": "Requiere rol ADMIN",
         "operationId": "updateQuiz",
@@ -613,9 +601,7 @@
     },
     "/question/update/{id}": {
       "put": {
-        "tags": [
-          "Question"
-        ],
+        "tags": ["Question"],
         "summary": "Actualiza una pregunta por su ID",
         "description": "Requiere rol ADMIN",
         "operationId": "updateQuestion",
@@ -697,9 +683,7 @@
     },
     "/pdf/{pdfId}/rating": {
       "get": {
-        "tags": [
-          "Valoraciones de PDFs"
-        ],
+        "tags": ["Valoraciones de PDFs"],
         "summary": "Valoración de un PDF y mi voto",
         "description": "Resumen público de votos, el voto del usuario autenticado (nulo si no ha votado) y si puede votar ahora. Si no puede, 'cannotVoteReason' indica el motivo: AUTHOR (es autor del PDF) o NOT_VIEWED (todavía no lo ha abierto)",
         "operationId": "getRating",
@@ -749,9 +733,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Valoraciones de PDFs"
-        ],
+        "tags": ["Valoraciones de PDFs"],
         "summary": "Voto un PDF o cambio mi voto",
         "description": "Idempotente: votar de nuevo sustituye el voto anterior. Solo puede votar quien haya abierto el PDF (GET /public/pdf/{pdfId}/content con JWT) al menos una vez y no sea su autor. Devuelve la valoración recalculada",
         "operationId": "rate",
@@ -831,9 +813,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Valoraciones de PDFs"
-        ],
+        "tags": ["Valoraciones de PDFs"],
         "summary": "Retiro mi voto de un PDF",
         "description": "Idempotente: devuelve 204 también si no había voto. Siempre permitido, incluso si el usuario ya no podría votar",
         "operationId": "removeRating",
@@ -864,9 +844,7 @@
     },
     "/pdf/update/{pdfId}": {
       "put": {
-        "tags": [
-          "PDFs"
-        ],
+        "tags": ["PDFs"],
         "summary": "Actualiza un PDF existente",
         "description": "multipart/form-data con la parte 'data' (JSON) y, opcionalmente, la parte 'file' si se quiere reemplazar el contenido. 'data.authorEmails' sustituye por completo a los autores actuales: el primero es el autor principal (obligatorio) y el resto, coautores (opcionales). Requiere rol ADMIN",
         "operationId": "updatePDF",
@@ -897,9 +875,7 @@
                     "description": "Nuevo fichero PDF (opcional)"
                   }
                 },
-                "required": [
-                  "data"
-                ]
+                "required": ["data"]
               }
             }
           }
@@ -960,9 +936,7 @@
     },
     "/option/update/{id}": {
       "put": {
-        "tags": [
-          "Option"
-        ],
+        "tags": ["Option"],
         "summary": "Actualiza una opción por su ID",
         "description": "Requiere rol ADMIN",
         "operationId": "updateOption",
@@ -1044,9 +1018,7 @@
     },
     "/notifications/preferences": {
       "get": {
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "summary": "Mis preferencias de notificación",
         "description": "Matriz completa de tipos configurables por canal, con los valores por defecto donde el usuario no ha elegido. Los tipos no configurables (bienvenida, avisos) no aparecen porque se entregan siempre",
         "operationId": "getMyPreferences",
@@ -1080,9 +1052,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "summary": "Actualiza mis preferencias de notificación",
         "description": "Cambio parcial: solo se modifican las preferencias indicadas. Devuelve la matriz completa actualizada",
         "operationId": "updateMyPreferences",
@@ -1141,9 +1111,7 @@
     },
     "/me": {
       "get": {
-        "tags": [
-          "Perfil"
-        ],
+        "tags": ["Perfil"],
         "summary": "Perfil del usuario autenticado",
         "description": "Si es el primer acceso del usuario, crea su perfil a partir del JWT",
         "operationId": "getMe",
@@ -1171,9 +1139,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Perfil"
-        ],
+        "tags": ["Perfil"],
         "summary": "Actualiza el perfil del usuario autenticado",
         "description": "Sustituye todos los datos del perfil: el username es obligatorio y los demás campos, opcionales; uno que no se envíe (o venga en blanco) se borra. El primer guardado marca el perfil como completado. El grado y el curso (degreeId, currentYear) siguen la misma regla: nulos se borran. No toca la foto de perfil",
         "operationId": "updateMe",
@@ -1243,9 +1209,7 @@
     },
     "/me/subscriptions/{subjectId}": {
       "put": {
-        "tags": [
-          "Suscripciones"
-        ],
+        "tags": ["Suscripciones"],
         "summary": "Me suscribo a una asignatura",
         "description": "Idempotente: si ya estaba suscrito devuelve la suscripción existente con 200",
         "operationId": "subscribe",
@@ -1295,9 +1259,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Suscripciones"
-        ],
+        "tags": ["Suscripciones"],
         "summary": "Me doy de baja de una asignatura",
         "description": "Idempotente: devuelve 204 también si no estaba suscrito",
         "operationId": "unsubscribe",
@@ -1325,9 +1287,7 @@
     },
     "/me/subscriptions/degree/{degreeId}/year/{year}": {
       "put": {
-        "tags": [
-          "Suscripciones"
-        ],
+        "tags": ["Suscripciones"],
         "summary": "Me suscribo a un curso entero",
         "description": "Suscribe a todas las asignaturas colocadas ahora en ese grado y año (y cuatrimestre, si se indica) y recuerda la suscripción al curso: las asignaturas que se coloquen después en él se suscriben solas (las anuales, solo si la suscripción es al año entero). Suscribirse al año entero sustituye a las suscripciones a sus cuatrimestres. Idempotente: las que ya estaban suscritas se conservan. Devuelve las suscripciones a las asignaturas de ese curso, ordenadas por nombre",
         "operationId": "subscribeToCourse",
@@ -1419,9 +1379,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Suscripciones"
-        ],
+        "tags": ["Suscripciones"],
         "summary": "Me doy de baja de un curso entero",
         "description": "Da de baja de todas las asignaturas colocadas ahora en ese grado y año (y cuatrimestre, si se indica), también de las que estén colocadas además en otro curso al que el usuario siga suscrito, y olvida la suscripción al curso. Darse de baja del año entero borra también las de sus cuatrimestres; darse de baja de un cuatrimestre estando suscrito al año entero deja la suscripción solo al otro cuatrimestre. Idempotente: devuelve 204 también si no había ninguna suscripción",
         "operationId": "unsubscribeFromCourse",
@@ -1475,9 +1433,7 @@
     },
     "/me/leaderboard": {
       "put": {
-        "tags": [
-          "Perfil"
-        ],
+        "tags": ["Perfil"],
         "summary": "Apunta o quita mi participación en las clasificaciones",
         "description": "Participar es voluntario: por defecto nadie aparece. Con visible=true se aparece, con el username, en la clasificación de cada cuestionario y en las ligas por asignatura; con visible=false se deja de aparecer en todas a la vez (los intentos se conservan). Devuelve el perfil actualizado (leaderboardVisible)",
         "operationId": "updateLeaderboardVisibility",
@@ -1527,9 +1483,7 @@
     },
     "/me/avatar": {
       "put": {
-        "tags": [
-          "Perfil"
-        ],
+        "tags": ["Perfil"],
         "summary": "Sube o cambia mi foto de perfil",
         "description": "multipart/form-data con la parte 'file': imagen JPEG o PNG de hasta 2 MB y al menos 64x64 píxeles. Se recorta a cuadrado, se reduce a 256 px como máximo y se guarda como JPEG; la imagen original no se conserva. Sustituye a la anterior. Devuelve el perfil actualizado (con hasAvatar y avatarUpdatedAt)",
         "operationId": "updateAvatar",
@@ -1545,9 +1499,7 @@
                     "description": "Imagen JPEG o PNG"
                   }
                 },
-                "required": [
-                  "file"
-                ]
+                "required": ["file"]
               }
             }
           }
@@ -1596,9 +1548,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Perfil"
-        ],
+        "tags": ["Perfil"],
         "summary": "Elimina mi foto de perfil",
         "description": "Idempotente: si no tenía foto no hace nada. Devuelve el perfil actualizado",
         "operationId": "deleteAvatar",
@@ -1628,9 +1578,7 @@
     },
     "/degree/update/{id}": {
       "put": {
-        "tags": [
-          "Degrees"
-        ],
+        "tags": ["Degrees"],
         "summary": "Actualiza un grado del catálogo",
         "description": "Requiere rol ADMIN. Reemplaza todos los campos. Si reduce los años, los usuarios con un curso mayor en su perfil lo pierden",
         "operationId": "updateDegree",
@@ -1702,9 +1650,7 @@
     },
     "/comments/{commentId}/like": {
       "put": {
-        "tags": [
-          "Likes de comentarios"
-        ],
+        "tags": ["Likes de comentarios"],
         "summary": "Doy like a un comentario",
         "description": "Idempotente: repetirlo no suma más likes. Solo comentarios publicados y que no sean del propio usuario. Devuelve el número de likes actualizado",
         "operationId": "like",
@@ -1774,9 +1720,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Likes de comentarios"
-        ],
+        "tags": ["Likes de comentarios"],
         "summary": "Quito mi like de un comentario",
         "description": "Idempotente: también devuelve 200 si no había like. Siempre permitido, aunque el comentario ya no esté publicado",
         "operationId": "unlike",
@@ -1828,11 +1772,9 @@
     },
     "/cheatsheet/{id}": {
       "get": {
-        "tags": [
-          "Chuletas"
-        ],
+        "tags": ["Chuletas"],
         "summary": "Lee una chuleta completa",
-        "description": "Con todas las secciones y bloques. Exige sesión; según su 'accessLevel' (REGISTERED, o PREMIUM, que todavía solo pasa a administradores). Las chuletas PUBLIC también se pueden leer sin sesión en GET /public/cheatsheet/{id}/content. Para un usuario que no es administrador, una chuleta oculta no existe (404)",
+        "description": "Con todas las secciones y bloques. Exige sesión; según su 'accessLevel' (REGISTERED, o PREMIUM, que todavía solo pasa a administradores). Las chuletas PUBLIC también se pueden leer sin sesión en GET /public/cheatsheet/{id}/content. Para un usuario que no es administrador, una chuleta oculta no existe (404). Con sesión, registra la apertura (evento CHEATSHEET_VIEWED): es lo que da por hecho un paso CHEATSHEET de la ruta de estudio",
         "operationId": "getCheatSheet",
         "parameters": [
           {
@@ -1890,9 +1832,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Chuletas"
-        ],
+        "tags": ["Chuletas"],
         "summary": "Reemplaza una chuleta",
         "description": "Sustituye título, descripción, asignatura/tema y secciones por los enviados. No cambia la visibilidad (para eso, PATCH /cheatsheet/{id}/visibility) y 'accessLevel' nulo conserva el actual. Misma validación y mismos 400 con cuerpo { field, message } que al importar. Requiere rol ADMIN",
         "operationId": "updateCheatSheet",
@@ -1962,9 +1902,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Chuletas"
-        ],
+        "tags": ["Chuletas"],
         "summary": "Elimina una chuleta",
         "description": "Requiere rol ADMIN",
         "operationId": "deleteCheatSheet",
@@ -1995,9 +1933,7 @@
     },
     "/subject/{subjectId}/unit/create": {
       "post": {
-        "tags": [
-          "Subjects"
-        ],
+        "tags": ["Subjects"],
         "summary": "Crea un nuevo tema para una asignatura",
         "description": "Requiere rol ADMIN",
         "operationId": "createSubjectUnit",
@@ -2069,9 +2005,7 @@
     },
     "/subject/create": {
       "post": {
-        "tags": [
-          "Subjects"
-        ],
+        "tags": ["Subjects"],
         "summary": "Crea una nueva asignatura en el catálogo",
         "description": "Requiere rol ADMIN. Opcionalmente la coloca en grados con 'placements' (sin colocaciones si es nulo o vacío)",
         "operationId": "createSubject",
@@ -2141,9 +2075,7 @@
     },
     "/simulation": {
       "post": {
-        "tags": [
-          "Simulacros"
-        ],
+        "tags": ["Simulacros"],
         "summary": "Empieza un simulacro",
         "description": "Elige 'questionCount' (10 a 50) preguntas al azar de los cuestionarios VISIBLES de la asignatura (o de los temas indicados), repartidas entre los temas en proporción a las preguntas que tiene cada uno, y las devuelve sin respuestas correctas ni explicaciones, como GET /quiz/{id}/attempt. El servidor guarda qué preguntas se sirvieron y cuándo caduca ('expiresAt', nulo si no se manda 'timeLimitMinutes'). Cualquier error de validación devuelve 400 con { field, message }; también si no hay tantas preguntas visibles como se piden",
         "operationId": "start",
@@ -2203,9 +2135,7 @@
     },
     "/simulation/{id}/submit": {
       "post": {
-        "tags": [
-          "Simulacros"
-        ],
+        "tags": ["Simulacros"],
         "summary": "Entrega un simulacro",
         "description": "Mismo formato de respuestas que POST /quiz/{id}/submit. Se corrige en el servidor y devuelve la nota sobre 10, los aciertos por tema y la corrección de cada pregunta con su explicación. Si llega pasado 'expiresAt' más 30 s de margen se corrige igual con 'outOfTime': true. Solo se puede entregar una vez. Las respuestas a preguntas que no se sirvieron se ignoran",
         "operationId": "submit",
@@ -2277,9 +2207,7 @@
     },
     "/quiz/{id}/submit": {
       "post": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Envía un intento de cuestionario para su evaluación",
         "description": "Requiere autenticación, pero no requiere rol ADMIN",
         "operationId": "submitAttempt",
@@ -2351,9 +2279,7 @@
     },
     "/quiz/{id}/questions/import": {
       "post": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Añade preguntas desde JSON al final de un cuestionario existente",
         "description": "Usa el mismo formato de pregunta que el export/import de cuestionarios. Se añaden todas o ninguna. Se ignoran las position del JSON: las preguntas nuevas van a continuación de la última (max(position) + 1 en adelante, o 1..n si el cuestionario está vacío) en el orden de la lista, y las opciones de cada pregunta se numeran 1..m. Se aplica la misma validación que al importar un cuestionario. No cambia la visibilidad del cuestionario ni notifica a nadie. Requiere rol ADMIN",
         "operationId": "importQuestions",
@@ -2437,9 +2363,7 @@
     },
     "/quiz/import": {
       "post": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Importa un cuestionario completo desde JSON",
         "description": "El JSON no incluye asignatura ni tema; se seleccionan aparte al importar. Con publish = true (por defecto) se publica al momento (visible) y se notifica a los usuarios. Con publish = false se queda OCULTO, como al crearlo con POST /quiz/create, sin notificar a nadie; se publica después con PATCH /quiz/{id}/visibility. Se ignoran las position del JSON: las preguntas se numeran 1..n en el orden de la lista, y las opciones de cada pregunta, 1..m. Cada pregunta MULTIPLE_CHOICE debe tener al menos 2 opciones y cada TRUE_FALSE exactamente 2, en ambos casos con exactamente una correcta. Una explanation vacía se guarda como null. Requiere rol ADMIN",
         "operationId": "importQuiz",
@@ -2541,9 +2465,7 @@
     },
     "/quiz/create": {
       "post": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Crea un nuevo cuestionario",
         "description": "Se crea OCULTO (visible = false), porque se rellena pregunta a pregunta. Para publicarlo hay que usar PATCH /quiz/{id}/visibility. Requiere rol ADMIN",
         "operationId": "createQuiz",
@@ -2613,9 +2535,7 @@
     },
     "/question/create": {
       "post": {
-        "tags": [
-          "Question"
-        ],
+        "tags": ["Question"],
         "summary": "Crea una nueva pregunta",
         "description": "Requiere rol ADMIN",
         "operationId": "createQuestion",
@@ -2675,9 +2595,7 @@
     },
     "/pdf/{pdfId}/comments": {
       "post": {
-        "tags": [
-          "Comentarios de PDFs"
-        ],
+        "tags": ["Comentarios de PDFs"],
         "summary": "Comento un PDF o respondo a un comentario",
         "description": "Devuelve 202 con el comentario en PENDING: aún no es público, solo lo ve su autor (GET /pdf/{pdfId}/comments/me). Para responder se indica 'replyToId' (una raíz o una respuesta); la respuesta cuelga siempre de la raíz",
         "operationId": "create",
@@ -2779,9 +2697,7 @@
     },
     "/pdf/create": {
       "post": {
-        "tags": [
-          "PDFs"
-        ],
+        "tags": ["PDFs"],
         "summary": "Crea un nuevo PDF en el catálogo",
         "description": "multipart/form-data con la parte 'data' (JSON) y la parte 'file' (PDF). En 'data.authorEmails' se indican los emails de los autores: el primero es el autor principal (obligatorio) y el resto, coautores (opcionales). Requiere rol ADMIN",
         "operationId": "createPDF",
@@ -2800,10 +2716,7 @@
                     "description": "Fichero PDF"
                   }
                 },
-                "required": [
-                  "data",
-                  "file"
-                ]
+                "required": ["data", "file"]
               }
             }
           }
@@ -2864,9 +2777,7 @@
     },
     "/option/create": {
       "post": {
-        "tags": [
-          "Option"
-        ],
+        "tags": ["Option"],
         "summary": "Crea una nueva opción",
         "description": "Requiere rol ADMIN",
         "operationId": "createOption",
@@ -2936,9 +2847,7 @@
     },
     "/notifications/announcements": {
       "post": {
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "summary": "Envía un aviso a los usuarios",
         "description": "A todos los usuarios activos o solo a los indicados por email. El reparto es asíncrono. El enlace opcional debe ser una ruta interna que empiece por '/'. Requiere rol ADMIN",
         "operationId": "createAnnouncement",
@@ -2970,9 +2879,7 @@
     },
     "/mail/send": {
       "post": {
-        "tags": [
-          "Mail"
-        ],
+        "tags": ["Mail"],
         "summary": "Envía un correo",
         "description": "El remitente se rellena a partir del usuario autenticado si no se indica en el body",
         "operationId": "sendMain",
@@ -2998,9 +2905,7 @@
     },
     "/degree/create": {
       "post": {
-        "tags": [
-          "Degrees"
-        ],
+        "tags": ["Degrees"],
         "summary": "Crea un nuevo grado en el catálogo",
         "description": "Requiere rol ADMIN",
         "operationId": "createDegree",
@@ -3050,9 +2955,7 @@
     },
     "/comments/{commentId}/report": {
       "post": {
-        "tags": [
-          "Comentarios de PDFs"
-        ],
+        "tags": ["Comentarios de PDFs"],
         "summary": "Denuncio un comentario",
         "description": "Idempotente por usuario. Cuando lo denuncian 3 usuarios distintos el comentario se oculta a la espera de un administrador. Nunca se revela quién denuncia",
         "operationId": "report",
@@ -3102,9 +3005,7 @@
     },
     "/cheatsheet/import": {
       "post": {
-        "tags": [
-          "Chuletas"
-        ],
+        "tags": ["Chuletas"],
         "summary": "Importa una chuleta desde JSON",
         "description": "Nace OCULTA salvo con \"publish\": true. 'accessLevel' es opcional (por defecto REGISTERED). Límites: 20 secciones, 30 bloques por sección, 2.000 caracteres por bloque, títulos de hasta 120 y descripción de hasta 500. Los 'type' válidos son definition, theorem, formula, procedure, example y note. Los textos se recortan y un título de bloque vacío se guarda como null. Cualquier error de validación devuelve 400 con cuerpo { field, message } que dice qué campo falla, p. ej. {\"field\": \"sections[2].blocks[0].content\", \"message\": \"must have at most 2000 characters\"}. Requiere rol ADMIN",
         "operationId": "importCheatSheet",
@@ -3164,9 +3065,7 @@
     },
     "/chatbot/chat": {
       "post": {
-        "tags": [
-          "Chatbot"
-        ],
+        "tags": ["Chatbot"],
         "summary": "Envía un mensaje al chatbot",
         "description": "Acepta tanto peticiones anónimas como autenticadas; si se envía un JWT válido, la respuesta puede tener en cuenta el contexto del usuario",
         "operationId": "chat",
@@ -3196,9 +3095,7 @@
     },
     "/attempts/review": {
       "get": {
-        "tags": [
-          "Quiz Attempts"
-        ],
+        "tags": ["Quiz Attempts"],
         "summary": "Obtener preguntas para repasar mis fallos",
         "description": "Preguntas que el usuario autenticado ha respondido mal en cuestionarios visibles (las no respondidas no cuentan como fallo). Con subjectId, solo las de esa asignatura; sin él, de todas. mode=MOST_FAILED (por defecto) devuelve primero las más falladas; mode=ANY_FAILED, una selección aleatoria de las falladas alguna vez. Cada pregunta trae el cuestionario del que viene (quizId y quizName). Lista vacía si no hay fallos. Para corregirlo usar POST /attempts/review",
         "operationId": "getReviewQuestions",
@@ -3221,10 +3118,7 @@
             "schema": {
               "type": "string",
               "default": "MOST_FAILED",
-              "enum": [
-                "MOST_FAILED",
-                "ANY_FAILED"
-              ]
+              "enum": ["MOST_FAILED", "ANY_FAILED"]
             }
           },
           {
@@ -3269,9 +3163,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Quiz Attempts"
-        ],
+        "tags": ["Quiz Attempts"],
         "summary": "Corregir un repaso de fallos",
         "description": "Corrige las respuestas de un repaso (entre 1 y 50 preguntas de cuestionarios visibles) con la misma nota sobre 10 que un cuestionario. No se guarda como intento, así que no cuenta para el ranking ni para las estadísticas, y id, attemptNumber y adjustedScore de la respuesta no tienen significado (0 o nulos)",
         "operationId": "submitReview",
@@ -3331,9 +3223,7 @@
     },
     "/admin/comments/{commentId}/reject": {
       "post": {
-        "tags": [
-          "Moderación de comentarios"
-        ],
+        "tags": ["Moderación de comentarios"],
         "summary": "Rechazo un comentario",
         "description": "Lo rechaza con una categoría, cierra sus denuncias y avisa a su autor con un motivo genérico",
         "operationId": "reject",
@@ -3380,9 +3270,7 @@
     },
     "/admin/comments/{commentId}/approve": {
       "post": {
-        "tags": [
-          "Moderación de comentarios"
-        ],
+        "tags": ["Moderación de comentarios"],
         "summary": "Apruebo un comentario",
         "description": "Lo publica (también restaura uno oculto o un rechazo erróneo) y cierra sus denuncias. Solo avisa de 'comentario nuevo' si es la primera vez que se publica",
         "operationId": "approve",
@@ -3416,9 +3304,7 @@
     },
     "/quiz/{id}/visibility": {
       "patch": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Publica u oculta un cuestionario",
         "description": "Los cuestionarios ocultos solo los ve un administrador. Publicar uno sin preguntas es un error (400). La primera vez que se publica se notifica a los usuarios; ocultarlo y publicarlo de nuevo no vuelve a notificar. Requiere rol ADMIN",
         "operationId": "updateQuizVisibility",
@@ -3490,9 +3376,7 @@
     },
     "/notifications/{id}/unread": {
       "patch": {
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "summary": "Marca una notificación como no leída",
         "operationId": "markAsUnread",
         "parameters": [
@@ -3522,9 +3406,7 @@
     },
     "/notifications/{id}/read": {
       "patch": {
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "summary": "Marca una notificación como leída",
         "description": "Idempotente: si ya estaba leída no es un error",
         "operationId": "markAsRead",
@@ -3555,9 +3437,7 @@
     },
     "/notifications/read-all": {
       "patch": {
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "summary": "Marca todas las notificaciones como leídas",
         "operationId": "markAllAsRead",
         "responses": {
@@ -3586,9 +3466,7 @@
     },
     "/cheatsheet/{id}/visibility": {
       "patch": {
-        "tags": [
-          "Chuletas"
-        ],
+        "tags": ["Chuletas"],
         "summary": "Publica u oculta una chuleta",
         "description": "Las ocultas solo las ve un administrador. Solo la primera publicación fija 'publishedAt'. Requiere rol ADMIN",
         "operationId": "updateVisibility",
@@ -3660,9 +3538,7 @@
     },
     "/users/{userId}/badges": {
       "get": {
-        "tags": [
-          "Insignias"
-        ],
+        "tags": ["Insignias"],
         "summary": "Insignias, puntos y nivel de un usuario",
         "description": "Mismo formato que GET /me/badges, para ver el perfil de otro usuario. Al consultarlo también se conceden las que ya cumple",
         "operationId": "getBadgesOfUser",
@@ -3715,9 +3591,7 @@
     },
     "/users/{userId}/avatar": {
       "get": {
-        "tags": [
-          "Perfil"
-        ],
+        "tags": ["Perfil"],
         "summary": "Foto de perfil de un usuario",
         "description": "Imagen JPEG cuadrada de hasta 256 px. Solo para usuarios autenticados: al llevar el token en cabecera no sirve como 'src' directo de una etiqueta img, hay que pedirla con fetch y mostrarla como blob. Admite If-None-Match (ETag derivado de avatarUpdatedAt): responde 304 sin cuerpo si no ha cambiado",
         "operationId": "getAvatar",
@@ -3779,9 +3653,7 @@
     },
     "/users/search": {
       "get": {
-        "tags": [
-          "Usuarios"
-        ],
+        "tags": ["Usuarios"],
         "summary": "Busca usuarios que pueden ser autores o coautores de un PDF",
         "description": "Devuelve los usuarios activos cuyo nombre o email contiene el texto buscado (sin distinguir mayúsculas ni tildes), ordenados por nombre (o por email si no tienen nombre). Pensado para un buscador con sugerencias: el front debe aplicar debounce y cancelar la petición anterior. Si 'q' tiene menos de 2 caracteres (tras quitar espacios) devuelve una lista vacía. Requiere rol ADMIN",
         "operationId": "searchUsers",
@@ -3839,10 +3711,8 @@
     },
     "/subject/{subjectId}/study-path": {
       "get": {
-        "tags": [
-          "Rutas de estudio"
-        ],
-        "summary": "Ruta de estudio de una asignatura, con los cuestionarios ocultos",
+        "tags": ["Rutas de estudio"],
+        "summary": "Ruta de estudio de una asignatura, con los cuestionarios y chuletas ocultos",
         "description": "Requiere rol ADMIN",
         "operationId": "getStudyPath",
         "parameters": [
@@ -3893,9 +3763,7 @@
     },
     "/subject/{subjectId}/league": {
       "get": {
-        "tags": [
-          "Ligas"
-        ],
+        "tags": ["Ligas"],
         "summary": "Liga mensual de una asignatura",
         "description": "Clasificación de los usuarios que han elegido participar (PUT /me/leaderboard). Cada usuario puntúa, por cuestionario de la asignatura, su mejor puntuación ponderada (adjustedScore) del mes y se suman; repetir el mismo cuestionario no suma. La liga se reinicia el día 1 de cada mes (hora de Madrid). Sin month, el mes en curso; los meses anteriores se pueden consultar. Los tres primeros de cada mes cerrado reciben insignias",
         "operationId": "getLeague",
@@ -3976,9 +3844,7 @@
     },
     "/subject/{subjectId}/league/me": {
       "get": {
-        "tags": [
-          "Ligas"
-        ],
+        "tags": ["Ligas"],
         "summary": "Mi puesto en la liga de una asignatura",
         "description": "Puesto y puntos del usuario autenticado y cuándo se reinicia la liga. Si no ha elegido participar, participating es false y el resto va a nulo; si participa pero aún no tiene intentos ese mes, rank va a nulo y score es 0",
         "operationId": "getMyStanding",
@@ -4050,9 +3916,7 @@
     },
     "/subject/{id}/quizzes": {
       "get": {
-        "tags": [
-          "Subjects"
-        ],
+        "tags": ["Subjects"],
         "summary": "Obtiene todos los cuestionarios de una asignatura",
         "description": "Requiere autenticación, pero no requiere rol ADMIN. Los cuestionarios ocultos solo se incluyen para administradores",
         "operationId": "getSubjectQuizzes",
@@ -4113,9 +3977,7 @@
     },
     "/subject/unit/{id}/quizzes": {
       "get": {
-        "tags": [
-          "Subjects"
-        ],
+        "tags": ["Subjects"],
         "summary": "Obtiene todos los cuestionarios de un tema",
         "description": "Requiere autenticación, pero no requiere rol ADMIN. Los cuestionarios ocultos solo se incluyen para administradores",
         "operationId": "getSubjectUnitQuizzes",
@@ -4176,9 +4038,7 @@
     },
     "/simulation/me": {
       "get": {
-        "tags": [
-          "Simulacros"
-        ],
+        "tags": ["Simulacros"],
         "summary": "Mi historial de simulacros",
         "description": "Simulacros entregados del usuario, del más reciente al más antiguo (máximo 100), con fecha, nota y desglose por tema. Con subjectId, solo los de esa asignatura. Los empezados y no entregados no aparecen",
         "operationId": "getMySimulations",
@@ -4226,9 +4086,7 @@
     },
     "/quiz": {
       "get": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Lista todos los cuestionarios",
         "description": "Requiere autenticación, pero no requiere rol ADMIN. Para un administrador incluye también los cuestionarios ocultos (es lo que necesita el panel de administración para poder publicarlos); para el resto, solo los visibles. El listado público GET /public/quiz nunca incluye los ocultos",
         "operationId": "getAllQuizzes",
@@ -4264,9 +4122,7 @@
     },
     "/quiz/{id}": {
       "get": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Obtiene un cuestionario por su ID",
         "description": "Requiere autenticación, pero no requiere rol ADMIN. Si el cuestionario está oculto, solo lo ve un administrador (404 para el resto)",
         "operationId": "getQuiz",
@@ -4298,9 +4154,7 @@
     },
     "/quiz/{id}/stats": {
       "get": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Obtiene mis estadísticas de un cuestionario",
         "description": "Estadísticas agregadas de los intentos del usuario autenticado en este cuestionario (totalAttempts, bestScore sobre 10, etc.). Si totalAttempts es 0 el usuario aún no lo ha intentado y el resto de valores son 0. Requiere autenticación, pero no requiere rol ADMIN",
         "operationId": "getUserStatsForQuiz",
@@ -4352,9 +4206,7 @@
     },
     "/quiz/{id}/questions": {
       "get": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Obtiene las preguntas de un cuestionario por su ID",
         "description": "Incluye la explicación de la respuesta correcta, por lo que es solo para edición. Para resolver el cuestionario usar GET /quiz/{id}/attempt. Requiere rol ADMIN",
         "operationId": "getQuizQuestions",
@@ -4415,9 +4267,7 @@
     },
     "/quiz/{id}/questions/stats": {
       "get": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Obtiene las estadísticas de acierto de las preguntas de un cuestionario",
         "description": "Por pregunta: respuestas contadas, porcentaje de acierto y cuántas veces se eligió cada opción. Solo cuenta el primer intento de cada usuario en el cuestionario publicado, y el porcentaje (successRate y percentage de las opciones) es null mientras la pregunta tenga menos de 10 respuestas. Ordenadas de la más fallada a la más acertada; las que aún no tienen datos suficientes van al final. Requiere rol ADMIN",
         "operationId": "getQuizQuestionStats",
@@ -4478,9 +4328,7 @@
     },
     "/quiz/{id}/leaderboard": {
       "get": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Obtiene la tabla de líderes de un cuestionario por su ID",
         "description": "Solo aparecen los usuarios que han elegido participar (PUT /me/leaderboard); también el propio usuario ha de haberlo hecho para verse. Requiere autenticación, pero no requiere rol ADMIN",
         "operationId": "getLeaderboardForQuiz",
@@ -4541,9 +4389,7 @@
     },
     "/quiz/{id}/export": {
       "get": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Exporta un cuestionario completo a JSON",
         "description": "Requiere rol ADMIN",
         "operationId": "exportQuiz",
@@ -4595,9 +4441,7 @@
     },
     "/quiz/{id}/attempts": {
       "get": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Obtiene mis intentos de un cuestionario",
         "description": "Devuelve únicamente los intentos del usuario autenticado en este cuestionario, ordenados del más reciente al más antiguo; nunca los de otros usuarios. Para mostrar solo la mejor puntuación o saber si ya lo ha intentado, usar GET /quiz/{id}/stats. Requiere autenticación, pero no requiere rol ADMIN",
         "operationId": "getAttemptsForQuiz",
@@ -4658,9 +4502,7 @@
     },
     "/quiz/{id}/attempt": {
       "get": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Obtiene un cuestionario por su ID para intentar resolverlo",
         "description": "Requiere autenticación, pero no requiere rol ADMIN. Si el cuestionario está oculto, solo lo ve un administrador (404 para el resto)",
         "operationId": "getQuizForAttempt",
@@ -4712,9 +4554,7 @@
     },
     "/quiz/recent/subscribed": {
       "get": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Cuestionarios nuevos o actualizados de las asignaturas a las que estoy suscrito",
         "description": "Como GET /public/quiz/recent pero solo de las asignaturas suscritas, del más reciente al más antiguo. Lista vacía si el usuario no tiene suscripciones. Los ocultos solo se incluyen para administradores",
         "operationId": "getRecentSubscribedQuizzes",
@@ -4762,9 +4602,7 @@
     },
     "/question/{id}": {
       "get": {
-        "tags": [
-          "Question"
-        ],
+        "tags": ["Question"],
         "summary": "Obtiene una pregunta por su ID",
         "description": "Incluye la explicación de la respuesta correcta, por lo que es solo para edición. Requiere rol ADMIN",
         "operationId": "getQuestion",
@@ -4816,9 +4654,7 @@
     },
     "/question/{id}/options": {
       "get": {
-        "tags": [
-          "Question"
-        ],
+        "tags": ["Question"],
         "summary": "Obtiene las opciones de una pregunta por su ID",
         "description": "Incluye cuál es la opción correcta, por lo que es solo para edición. Para resolver un cuestionario usar GET /quiz/{id}/attempt. Requiere rol ADMIN",
         "operationId": "getQuestionOptions",
@@ -4879,9 +4715,7 @@
     },
     "/public/tools/{slug}/units": {
       "get": {
-        "tags": [
-          "Herramientas públicas"
-        ],
+        "tags": ["Herramientas públicas"],
         "summary": "Temas en los que está una herramienta",
         "description": "Para la ficha de la herramienta. Ordenados por asignatura y posición del tema. Lista vacía si no está en ningún tema o si el slug no existe",
         "operationId": "getToolUnits",
@@ -4916,9 +4750,7 @@
     },
     "/public/subject": {
       "get": {
-        "tags": [
-          "Asignaturas públicas"
-        ],
+        "tags": ["Asignaturas públicas"],
         "summary": "Lista las asignaturas con sus colocaciones en grados",
         "description": "Ordenadas por nombre. Sin filtros devuelve todas. 'year' y 'semester' exigen 'degreeId' (también 'semester' sin 'year'). 'unassigned=true' lista las asignaturas que no están colocadas en ningún grado y no se puede combinar con 'degreeId'",
         "operationId": "getSubjects",
@@ -5009,11 +4841,9 @@
     },
     "/public/subject/{subjectId}/study-path": {
       "get": {
-        "tags": [
-          "Rutas de estudio públicas"
-        ],
+        "tags": ["Rutas de estudio públicas"],
         "summary": "Ruta de estudio de una asignatura",
-        "description": "No incluye los pasos de cuestionarios ocultos. Los temas sin ruta no aparecen",
+        "description": "No incluye los pasos de cuestionarios ni de chuletas ocultos. Los temas sin ruta no aparecen",
         "operationId": "getStudyPath_1",
         "parameters": [
           {
@@ -5053,9 +4883,7 @@
     },
     "/public/subject/{id}": {
       "get": {
-        "tags": [
-          "Asignaturas públicas"
-        ],
+        "tags": ["Asignaturas públicas"],
         "summary": "Obtiene una asignatura por su ID, con sus colocaciones en grados",
         "operationId": "getSubject",
         "parameters": [
@@ -5096,9 +4924,7 @@
     },
     "/public/subject/{id}/units": {
       "get": {
-        "tags": [
-          "Asignaturas públicas"
-        ],
+        "tags": ["Asignaturas públicas"],
         "summary": "Obtiene los temas de una asignatura",
         "description": "Cada tema trae los slugs de sus herramientas (tools), así la ficha de la asignatura no necesita una petición por tema",
         "operationId": "getSubjectUnits",
@@ -5146,9 +4972,7 @@
     },
     "/public/subject/{id}/pdfs": {
       "get": {
-        "tags": [
-          "Asignaturas públicas"
-        ],
+        "tags": ["Asignaturas públicas"],
         "summary": "Obtiene los pdfs de una asignatura",
         "operationId": "getSubjectPDFs",
         "parameters": [
@@ -5169,12 +4993,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "RATING",
-                "VIEWS",
-                "RECENT",
-                "NAME"
-              ]
+              "enum": ["RATING", "VIEWS", "RECENT", "NAME"]
             }
           },
           {
@@ -5184,11 +5003,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "NOTES",
-                "EXERCISES",
-                "EXAM"
-              ]
+              "enum": ["NOTES", "EXERCISES", "EXAM"]
             }
           }
         ],
@@ -5237,9 +5052,7 @@
     },
     "/public/subject/unit/{id}": {
       "get": {
-        "tags": [
-          "Asignaturas públicas"
-        ],
+        "tags": ["Asignaturas públicas"],
         "summary": "Obtiene un tema de una asignatura por su ID",
         "operationId": "getSubjectUnit",
         "parameters": [
@@ -5270,9 +5083,7 @@
     },
     "/public/quiz": {
       "get": {
-        "tags": [
-          "Cuestionarios públicos"
-        ],
+        "tags": ["Cuestionarios públicos"],
         "summary": "Lista todos los cuestionarios",
         "description": "Incluye el número de intentos (attemptCount) de cada cuestionario",
         "operationId": "getAllQuizzes_1",
@@ -5295,9 +5106,7 @@
     },
     "/public/quiz/{id}": {
       "get": {
-        "tags": [
-          "Cuestionarios públicos"
-        ],
+        "tags": ["Cuestionarios públicos"],
         "summary": "Ficha pública de un cuestionario",
         "description": "Metadatos y número de preguntas. Sin las preguntas ni las respuestas: para hacerlo se necesita cuenta",
         "operationId": "getQuiz_1",
@@ -5339,9 +5148,7 @@
     },
     "/public/quiz/top": {
       "get": {
-        "tags": [
-          "Cuestionarios públicos"
-        ],
+        "tags": ["Cuestionarios públicos"],
         "summary": "Cuestionarios más hechos en general",
         "description": "Ordenados de más a menos intentos contando los envíos de todos los usuarios. Solo incluye cuestionarios con al menos un intento. Pensado para la hilera 'Los más hechos'",
         "operationId": "getMostAttemptedQuizzes",
@@ -5376,9 +5183,7 @@
     },
     "/public/quiz/recent": {
       "get": {
-        "tags": [
-          "Cuestionarios públicos"
-        ],
+        "tags": ["Cuestionarios públicos"],
         "summary": "Cuestionarios nuevos o actualizados recientemente",
         "description": "Del más reciente al más antiguo según la fecha de última edición. Pensado para la hilera 'Novedades'",
         "operationId": "getRecentQuizzes",
@@ -5413,9 +5218,7 @@
     },
     "/public/pdf/{pdfId}": {
       "get": {
-        "tags": [
-          "PDFs públicos"
-        ],
+        "tags": ["PDFs públicos"],
         "summary": "Ficha pública de un PDF",
         "description": "Metadatos, resumen, índice, número de páginas y nivel de acceso. Sin el contenido",
         "operationId": "getPDF",
@@ -5457,9 +5260,7 @@
     },
     "/public/pdf/{pdfId}/preview": {
       "get": {
-        "tags": [
-          "PDFs públicos"
-        ],
+        "tags": ["PDFs públicos"],
         "summary": "Vista previa de un PDF",
         "description": "PDF con las primeras 'previewPages' páginas (nunca el documento entero), sin autenticación. Cacheable un día; el ETag cambia al regenerarse",
         "operationId": "getPreview",
@@ -5514,9 +5315,7 @@
     },
     "/public/pdf/{pdfId}/content": {
       "get": {
-        "tags": [
-          "PDFs públicos"
-        ],
+        "tags": ["PDFs públicos"],
         "summary": "Obtiene el contenido del PDF para visualizarlo",
         "description": "Devuelve el binario (application/pdf) servido desde el back, pensado para renderizarlo con pdf.js. Nunca se expone la URL de S3. El JWT es opcional y se exige según el 'accessLevel' del PDF: PUBLIC no lo requiere, REGISTERED sí, y PREMIUM requiere además un plan (todavía no existen: solo pasan administradores y autores). Las aperturas sin JWT no cuentan como vistas",
         "operationId": "getContent",
@@ -5582,9 +5381,7 @@
     },
     "/public/pdf/{pdfId}/comments": {
       "get": {
-        "tags": [
-          "Comentarios públicos"
-        ],
+        "tags": ["Comentarios públicos"],
         "summary": "Comentarios raíz de un PDF",
         "description": "Con sort=recent (por defecto), del más reciente al más antiguo por fecha de publicación; con sort=top, por número de me gusta, luego de respuestas publicadas, luego más recientes (las raíces no disponibles cuentan 0 me gusta). Cada raíz incluye 'replyCount'. Una raíz borrada, oculta o rechazada que conserva respuestas publicadas se devuelve con 'available' a false y sin texto ni autor",
         "operationId": "getRoots",
@@ -5629,10 +5426,7 @@
             "schema": {
               "type": "string",
               "default": "recent",
-              "enum": [
-                "recent",
-                "top"
-              ]
+              "enum": ["recent", "top"]
             }
           }
         ],
@@ -5672,9 +5466,7 @@
     },
     "/public/pdf/top": {
       "get": {
-        "tags": [
-          "PDFs públicos"
-        ],
+        "tags": ["PDFs públicos"],
         "summary": "PDFs más vistos en general",
         "description": "Ordenados de más a menos vistas contando todas las aperturas de todos los usuarios. Solo incluye PDFs con al menos una vista. Pensado para la hilera 'Lo más visto' del feed",
         "operationId": "getTopViewedPDFs",
@@ -5696,11 +5488,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "NOTES",
-                "EXERCISES",
-                "EXAM"
-              ]
+              "enum": ["NOTES", "EXERCISES", "EXAM"]
             }
           }
         ],
@@ -5723,9 +5511,7 @@
     },
     "/public/pdf/top-rated": {
       "get": {
-        "tags": [
-          "PDFs públicos"
-        ],
+        "tags": ["PDFs públicos"],
         "summary": "PDFs mejor valorados",
         "description": "Solo PDFs con al menos 3 votos y más 👍 que 👎, ordenados por puntuación ('rating.score', límite inferior de Wilson) de mayor a menor. Pensado para la hilera 'Mejor valorados' del feed; lista vacía si ninguno cumple",
         "operationId": "getTopRatedPDFs",
@@ -5747,11 +5533,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "NOTES",
-                "EXERCISES",
-                "EXAM"
-              ]
+              "enum": ["NOTES", "EXERCISES", "EXAM"]
             }
           }
         ],
@@ -5774,9 +5556,7 @@
     },
     "/public/pdf/recent": {
       "get": {
-        "tags": [
-          "PDFs públicos"
-        ],
+        "tags": ["PDFs públicos"],
         "summary": "PDFs nuevos o actualizados recientemente",
         "description": "Del más reciente al más antiguo según la fecha de última edición. Pensado para la hilera 'Novedades' del feed",
         "operationId": "getRecentPDFs",
@@ -5798,11 +5578,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "NOTES",
-                "EXERCISES",
-                "EXAM"
-              ]
+              "enum": ["NOTES", "EXERCISES", "EXAM"]
             }
           }
         ],
@@ -5825,9 +5601,7 @@
     },
     "/public/pdf/no-link": {
       "get": {
-        "tags": [
-          "PDFs públicos"
-        ],
+        "tags": ["PDFs públicos"],
         "summary": "Lista el catálogo de PDFs",
         "description": "Solo metadatos (incluidos el nombre del autor, los de los coautores y el número de vistas); el contenido se obtiene en GET /public/pdf/{pdfId}/content. Cada PDF incluye el resumen público de valoraciones ('rating'). Sin 'sort' se devuelve en el orden por defecto",
         "operationId": "getPDFs",
@@ -5839,12 +5613,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "RATING",
-                "VIEWS",
-                "RECENT",
-                "NAME"
-              ]
+              "enum": ["RATING", "VIEWS", "RECENT", "NAME"]
             }
           },
           {
@@ -5854,11 +5623,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "NOTES",
-                "EXERCISES",
-                "EXAM"
-              ]
+              "enum": ["NOTES", "EXERCISES", "EXAM"]
             }
           }
         ],
@@ -5881,9 +5646,7 @@
     },
     "/public/pdf/comments/{commentId}/replies": {
       "get": {
-        "tags": [
-          "Comentarios públicos"
-        ],
+        "tags": ["Comentarios públicos"],
         "summary": "Respuestas de un comentario raíz",
         "description": "Solo las publicadas, de la más antigua a la más reciente. Cada una indica 'replyToId' y 'replyToUsername' para pintar 'en respuesta a @usuario'",
         "operationId": "getReplies",
@@ -5947,9 +5710,7 @@
     },
     "/public/pdf/comments/{commentId}/context": {
       "get": {
-        "tags": [
-          "Comentarios públicos"
-        ],
+        "tags": ["Comentarios públicos"],
         "summary": "Un comentario junto a la raíz de su hilo",
         "description": "Para enlazar a un comentario concreto (por ejemplo desde una notificación) sin paginar hasta encontrarlo. 'root' es la raíz del hilo con 'replyCount' (con 'available' a false si ya no está publicada pero conserva respuestas) y 'target' el comentario pedido, que es el mismo que 'root' si es una raíz",
         "operationId": "getContext",
@@ -5991,9 +5752,7 @@
     },
     "/public/degree": {
       "get": {
-        "tags": [
-          "Grados públicos"
-        ],
+        "tags": ["Grados públicos"],
         "summary": "Lista todos los grados",
         "description": "Ordenados por nombre y universidad",
         "operationId": "getDegrees",
@@ -6016,9 +5775,7 @@
     },
     "/public/degree/{id}": {
       "get": {
-        "tags": [
-          "Grados públicos"
-        ],
+        "tags": ["Grados públicos"],
         "summary": "Obtiene un grado por su ID",
         "operationId": "getDegree",
         "parameters": [
@@ -6059,9 +5816,7 @@
     },
     "/public/degree/{id}/curriculum": {
       "get": {
-        "tags": [
-          "Grados públicos"
-        ],
+        "tags": ["Grados públicos"],
         "summary": "Obtiene el plan de estudios de un grado",
         "description": "Asignaturas colocadas en el grado agrupadas por año, ordenadas por cuatrimestre (las anuales al final) y nombre. Sin 'year' devuelve todos los años del grado, también los vacíos; con 'year', solo ese",
         "operationId": "getCurriculum",
@@ -6133,9 +5888,7 @@
     },
     "/public/comments/config": {
       "get": {
-        "tags": [
-          "Comentarios públicos"
-        ],
+        "tags": ["Comentarios públicos"],
         "summary": "Límites de los comentarios",
         "description": "Longitud máxima de un comentario y comentarios pendientes de revisión permitidos por usuario. Son configurables en el servidor, así que el front debe leerlos de aquí en vez de fijarlos",
         "operationId": "getConfig",
@@ -6155,9 +5908,7 @@
     },
     "/public/cheatsheet": {
       "get": {
-        "tags": [
-          "Chuletas públicas"
-        ],
+        "tags": ["Chuletas públicas"],
         "summary": "Lista las chuletas visibles",
         "description": "Solo metadatos y número de secciones, sin el contenido, por orden alfabético de título. Los dos filtros son opcionales y se combinan; sin ninguno, devuelve todas. Las ocultas nunca aparecen",
         "operationId": "getCheatSheets",
@@ -6202,9 +5953,7 @@
     },
     "/public/cheatsheet/{id}": {
       "get": {
-        "tags": [
-          "Chuletas públicas"
-        ],
+        "tags": ["Chuletas públicas"],
         "summary": "Ficha pública de una chuleta",
         "description": "Metadatos, nivel de acceso e índice ('index': títulos de las secciones). Sin el contenido",
         "operationId": "getCheatSheet_1",
@@ -6246,11 +5995,9 @@
     },
     "/public/cheatsheet/{id}/content": {
       "get": {
-        "tags": [
-          "Chuletas públicas"
-        ],
+        "tags": ["Chuletas públicas"],
         "summary": "Chuleta completa con JWT opcional",
-        "description": "Igual que GET /cheatsheet/{id}, pero accesible sin sesión cuando la chuleta es PUBLIC. El JWT es opcional y se exige según el 'accessLevel': PUBLIC no lo requiere, REGISTERED sí, y PREMIUM requiere además un plan (todavía no existen: solo pasan administradores). No se cachea",
+        "description": "Igual que GET /cheatsheet/{id}, pero accesible sin sesión cuando la chuleta es PUBLIC. El JWT es opcional y se exige según el 'accessLevel': PUBLIC no lo requiere, REGISTERED sí, y PREMIUM requiere además un plan (todavía no existen: solo pasan administradores). No se cachea. Con sesión, registra la apertura (evento CHEATSHEET_VIEWED), como GET /cheatsheet/{id}",
         "operationId": "getContent_1",
         "parameters": [
           {
@@ -6310,9 +6057,7 @@
     },
     "/profile": {
       "get": {
-        "tags": [
-          "Perfil"
-        ],
+        "tags": ["Perfil"],
         "summary": "Obtiene el perfil del usuario autenticado",
         "description": "Extrae el email y el rol a partir del JWT enviado en la petición",
         "operationId": "getProfile",
@@ -6332,9 +6077,7 @@
     },
     "/pdf/{pdfId}/comments/me": {
       "get": {
-        "tags": [
-          "Comentarios de PDFs"
-        ],
+        "tags": ["Comentarios de PDFs"],
         "summary": "Mis comentarios en un PDF",
         "description": "Todos los del usuario salvo los borrados, con su estado: PENDING y REVIEW ('en revisión'), PUBLISHED, REJECTED (con 'moderationCategory') u HIDDEN. Pensado para pintar los propios y sondear mientras haya PENDING",
         "operationId": "getMine",
@@ -6395,9 +6138,7 @@
     },
     "/pdf/top/me": {
       "get": {
-        "tags": [
-          "PDFs"
-        ],
+        "tags": ["PDFs"],
         "summary": "PDFs más vistos por el usuario autenticado",
         "description": "Ordenados de más a menos aperturas hechas por el usuario del token. Si aún no ha visto ningún PDF devuelve una lista vacía (el front puede ocultar la hilera). 'viewCount' de cada PDF sigue siendo el total general",
         "operationId": "getMyTopViewedPDFs",
@@ -6419,11 +6160,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "NOTES",
-                "EXERCISES",
-                "EXAM"
-              ]
+              "enum": ["NOTES", "EXERCISES", "EXAM"]
             }
           }
         ],
@@ -6459,9 +6196,7 @@
     },
     "/pdf/recent/subscribed": {
       "get": {
-        "tags": [
-          "PDFs"
-        ],
+        "tags": ["PDFs"],
         "summary": "PDFs nuevos o actualizados de las asignaturas a las que estoy suscrito",
         "description": "Como GET /public/pdf/recent pero solo de las asignaturas suscritas, del más reciente al más antiguo. Lista vacía si el usuario no tiene suscripciones",
         "operationId": "getRecentSubscribedPDFs",
@@ -6483,11 +6218,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "NOTES",
-                "EXERCISES",
-                "EXAM"
-              ]
+              "enum": ["NOTES", "EXERCISES", "EXAM"]
             }
           }
         ],
@@ -6523,9 +6254,7 @@
     },
     "/pdf/recent/me": {
       "get": {
-        "tags": [
-          "PDFs"
-        ],
+        "tags": ["PDFs"],
         "summary": "PDFs abiertos más recientemente por el usuario autenticado",
         "description": "Ordenados por la última apertura del usuario del token, del más reciente al más antiguo, sin repetir PDFs. Cada PDF lleva 'lastViewedAt' (ISO-8601, UTC) con esa fecha. Si aún no ha abierto ningún PDF devuelve una lista vacía (el front puede ocultar la sección). Los PDFs borrados no aparecen",
         "operationId": "getMyRecentlyViewedPDFs",
@@ -6547,11 +6276,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "NOTES",
-                "EXERCISES",
-                "EXAM"
-              ]
+              "enum": ["NOTES", "EXERCISES", "EXAM"]
             }
           }
         ],
@@ -6587,9 +6312,7 @@
     },
     "/option/{id}": {
       "get": {
-        "tags": [
-          "Option"
-        ],
+        "tags": ["Option"],
         "summary": "Obtiene una opción por su ID",
         "description": "Incluye si la opción es correcta, por lo que es solo para edición. Requiere rol ADMIN",
         "operationId": "getOption",
@@ -6641,9 +6364,7 @@
     },
     "/notifications": {
       "get": {
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "summary": "Mis notificaciones",
         "description": "Bandeja del usuario autenticado, de la más reciente a la más antigua. No modifica la cuenta del usuario",
         "operationId": "getMyNotifications",
@@ -6665,11 +6386,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "CONTENT",
-                "PERSONAL",
-                "SYSTEM"
-              ]
+              "enum": ["CONTENT", "PERSONAL", "SYSTEM"]
             }
           },
           {
@@ -6731,9 +6448,7 @@
     },
     "/notifications/unread-count": {
       "get": {
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "summary": "Número de notificaciones sin leer",
         "description": "Pensado para el polling de la campanita (recomendado cada 60 s con la pestaña visible). Es una consulta muy ligera y no modifica la cuenta del usuario",
         "operationId": "getUnreadCount",
@@ -6763,9 +6478,7 @@
     },
     "/me/subscriptions": {
       "get": {
-        "tags": [
-          "Suscripciones"
-        ],
+        "tags": ["Suscripciones"],
         "summary": "Lista las asignaturas a las que estoy suscrito",
         "description": "Ordenadas por nombre de asignatura. Lista vacía si no hay ninguna suscripción",
         "operationId": "getMySubscriptions",
@@ -6801,9 +6514,7 @@
     },
     "/me/subscriptions/courses": {
       "get": {
-        "tags": [
-          "Suscripciones"
-        ],
+        "tags": ["Suscripciones"],
         "summary": "Lista los cursos a los que estoy suscrito",
         "description": "Cursos (grado, año y cuatrimestre) a los que me he suscrito con PUT /degree/{degreeId}/year/{year}: las asignaturas que se coloquen después en ellos se me suscriben solas. semester nulo es el año entero. Por grado y año hay o una entrada del año entero o entradas para el cuatrimestre 1 y/o 2. Ordenados por nombre del grado, año y cuatrimestre (el año entero primero). Lista vacía si no hay ninguna",
         "operationId": "getMyCourseSubscriptions",
@@ -6839,9 +6550,7 @@
     },
     "/me/subject/{subjectId}/study-path/progress": {
       "get": {
-        "tags": [
-          "Rutas de estudio"
-        ],
+        "tags": ["Rutas de estudio"],
         "summary": "Mi progreso en la ruta de una asignatura",
         "operationId": "getProgress",
         "parameters": [
@@ -6892,9 +6601,7 @@
     },
     "/me/study-paths": {
       "get": {
-        "tags": [
-          "Rutas de estudio"
-        ],
+        "tags": ["Rutas de estudio"],
         "summary": "Mi progreso resumido en varias asignaturas",
         "description": "Una entrada por cada asignatura pedida que tenga ruta",
         "operationId": "getSummaries",
@@ -6955,9 +6662,7 @@
     },
     "/me/streak": {
       "get": {
-        "tags": [
-          "Perfil"
-        ],
+        "tags": ["Perfil"],
         "summary": "Mi racha de estudio",
         "description": "Días seguidos, en hora de Madrid, con algún cuestionario entregado o algún PDF abierto. La racha sigue viva hasta que acaba el día: si studiedToday es false y currentStreak \u003E 0, hoy hay que estudiar para no perderla (a las 19:00 se avisa por notificación a quien la tenga de 2 días o más, si no la ha desactivado). Cuenta también la actividad anterior a existir esta función. El repaso de fallos no se registra, así que no cuenta",
         "operationId": "getMyStreak",
@@ -6987,9 +6692,7 @@
     },
     "/me/quiz-stats": {
       "get": {
-        "tags": [
-          "Quiz Attempts"
-        ],
+        "tags": ["Quiz Attempts"],
         "summary": "Mi estado en varios cuestionarios a la vez",
         "description": "Para cada cuestionario que el usuario del token ha intentado: 'totalAttempts', 'bestScore' (sobre 10), 'averageScore', 'completionRate', 'accuracyPercentage' (los mismos datos que GET /quiz/{id}/stats) y 'lastAttemptAt'. Del último intento al más antiguo. Los cuestionarios sin intentos no aparecen: el front los trata como pendientes. Sin parámetros devuelve todos los que ha intentado. Los cuestionarios ocultos solo salen para administradores",
         "operationId": "getMyQuizStats",
@@ -7064,9 +6767,7 @@
     },
     "/me/pdf-ratings": {
       "get": {
-        "tags": [
-          "Valoraciones de PDFs"
-        ],
+        "tags": ["Valoraciones de PDFs"],
         "summary": "Mis votos en un lote de PDFs",
         "description": "Pensado para marcar los PDFs ya votados en un listado. Devuelve solo los PDFs que el usuario ha votado, en el orden pedido; los ids repetidos se ignoran. Máximo 100 ids",
         "operationId": "getMyVotes",
@@ -7131,9 +6832,7 @@
     },
     "/me/comment-likes": {
       "get": {
-        "tags": [
-          "Likes de comentarios"
-        ],
+        "tags": ["Likes de comentarios"],
         "summary": "Mis likes en un lote de comentarios",
         "description": "Pensado para marcar los comentarios que ya me gustan en un listado (que es público y no sabe quién mira). Devuelve solo los ids que le gustan al usuario, en el orden pedido. Máximo 100 ids",
         "operationId": "getMyLikes",
@@ -7201,9 +6900,7 @@
     },
     "/me/badges": {
       "get": {
-        "tags": [
-          "Insignias"
-        ],
+        "tags": ["Insignias"],
         "summary": "Mis insignias, puntos y nivel",
         "description": "Devuelve todo el catálogo de insignias con el progreso del usuario autenticado (valor actual de la métrica y si la tiene). Al consultarlo se conceden las que ya cumple, así que es también lo que hay que llamar para que aparezcan las nuevas",
         "operationId": "getMyBadges",
@@ -7233,9 +6930,7 @@
     },
     "/cheatsheet": {
       "get": {
-        "tags": [
-          "Chuletas"
-        ],
+        "tags": ["Chuletas"],
         "summary": "Lista todas las chuletas, también las ocultas",
         "description": "Solo metadatos y número de secciones. Es lo que necesita el panel de administración. Requiere rol ADMIN",
         "operationId": "getAll",
@@ -7293,9 +6988,7 @@
     },
     "/attempts": {
       "get": {
-        "tags": [
-          "Quiz Attempts"
-        ],
+        "tags": ["Quiz Attempts"],
         "summary": "Seleccionar mis intentos de quizzes",
         "description": "Obtiene los intentos de cuestionarios del usuario autenticado",
         "operationId": "getMyAttempts",
@@ -7335,9 +7028,7 @@
     },
     "/attempts/stats": {
       "get": {
-        "tags": [
-          "Quiz Attempts"
-        ],
+        "tags": ["Quiz Attempts"],
         "summary": "Obtener mis estadísticas de cuestionarios",
         "description": "Estadísticas agregadas de todos los intentos del usuario autenticado",
         "operationId": "getMyStats",
@@ -7367,9 +7058,7 @@
     },
     "/admin/comments": {
       "get": {
-        "tags": [
-          "Moderación de comentarios"
-        ],
+        "tags": ["Moderación de comentarios"],
         "summary": "Cola de moderación",
         "description": "Comentarios en los estados pedidos, del más antiguo al más reciente, con sus denuncias abiertas. Por defecto REVIEW (dudosos para la IA) y HIDDEN (ocultos por denuncias). También se pueden pedir PENDING (esperando a la IA) y REJECTED (para restaurar falsos positivos)",
         "operationId": "getQueue",
@@ -7455,9 +7144,7 @@
     },
     "/admin/comments/moderation-status": {
       "get": {
-        "tags": [
-          "Moderación de comentarios"
-        ],
+        "tags": ["Moderación de comentarios"],
         "summary": "Estado de la moderación automática",
         "description": "Si la IA está respondiendo, desde cuándo y cuándo se volverá a comprobar, más el número de comentarios esperando a la IA (PENDING) y a un administrador (REVIEW). Con la IA caída, los comentarios nuevos esperan en PENDING y un administrador puede aprobarlos o rechazarlos a mano",
         "operationId": "getModerationStatus",
@@ -7487,9 +7174,7 @@
     },
     "/subject/unit/delete/{id}": {
       "delete": {
-        "tags": [
-          "Subjects"
-        ],
+        "tags": ["Subjects"],
         "summary": "Elimina un tema de una asignatura",
         "description": "Requiere rol ADMIN",
         "operationId": "deleteSubjectUnit",
@@ -7523,9 +7208,7 @@
     },
     "/subject/delete/{id}": {
       "delete": {
-        "tags": [
-          "Subjects"
-        ],
+        "tags": ["Subjects"],
         "summary": "Elimina una asignatura del catálogo",
         "description": "Requiere rol ADMIN",
         "operationId": "deleteSubject",
@@ -7559,9 +7242,7 @@
     },
     "/quiz/delete/{id}": {
       "delete": {
-        "tags": [
-          "Quiz"
-        ],
+        "tags": ["Quiz"],
         "summary": "Elimina un cuestionario y sus preguntas asociadas por su ID",
         "description": "Requiere rol ADMIN",
         "operationId": "deleteQuiz",
@@ -7592,9 +7273,7 @@
     },
     "/question/delete/{id}": {
       "delete": {
-        "tags": [
-          "Question"
-        ],
+        "tags": ["Question"],
         "summary": "Elimina una pregunta por su ID",
         "description": "Requiere rol ADMIN",
         "operationId": "deleteQuestion",
@@ -7625,9 +7304,7 @@
     },
     "/pdf/delete/{pdfId}": {
       "delete": {
-        "tags": [
-          "PDFs"
-        ],
+        "tags": ["PDFs"],
         "summary": "Borra un PDF (metadatos y fichero en S3)",
         "description": "Requiere rol ADMIN",
         "operationId": "deletePDF",
@@ -7658,9 +7335,7 @@
     },
     "/option/delete/{id}": {
       "delete": {
-        "tags": [
-          "Option"
-        ],
+        "tags": ["Option"],
         "summary": "Elimina una opción",
         "description": "Requiere rol ADMIN",
         "operationId": "deleteOption",
@@ -7691,9 +7366,7 @@
     },
     "/notifications/{id}": {
       "delete": {
-        "tags": [
-          "Notificaciones"
-        ],
+        "tags": ["Notificaciones"],
         "summary": "Borra una notificación",
         "description": "Solo la quita de la bandeja del usuario",
         "operationId": "delete",
@@ -7724,9 +7397,7 @@
     },
     "/degree/delete/{id}": {
       "delete": {
-        "tags": [
-          "Degrees"
-        ],
+        "tags": ["Degrees"],
         "summary": "Elimina un grado del catálogo",
         "description": "Requiere rol ADMIN. Los usuarios que lo tenían en su perfil se quedan sin grado ni curso",
         "operationId": "deleteDegree",
@@ -7760,9 +7431,7 @@
     },
     "/comments/{commentId}": {
       "delete": {
-        "tags": [
-          "Comentarios de PDFs"
-        ],
+        "tags": ["Comentarios de PDFs"],
         "summary": "Borro un comentario",
         "description": "Idempotente. Lo puede borrar su autor o un administrador. Si una raíz con respuestas se borra, en el listado público queda como no disponible",
         "operationId": "delete_1",
@@ -7808,70 +7477,59 @@
             }
           }
         },
-        "required": [
-          "steps"
-        ]
+        "required": ["steps"]
       },
       "SaveStudyPathStepDto": {
         "type": "object",
         "properties": {
           "kind": {
             "type": "string",
-            "enum": [
-              "PDF",
-              "QUIZ",
-              "TOOL"
-            ]
+            "enum": ["PDF", "QUIZ", "TOOL", "CHEATSHEET", "SIMULATION"]
           },
           "pdfId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Obligatorio en PDF y solo en PDF"
           },
           "quizId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Obligatorio en QUIZ y solo en QUIZ"
           },
           "toolSlug": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Obligatorio en TOOL y solo en TOOL. Máximo 80 caracteres: a-z, 0-9 y guiones"
           },
+          "cheatSheetId": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "description": "Obligatorio en CHEATSHEET y solo en CHEATSHEET. La chuleta debe ser de la asignatura y, si es de un tema, de ese mismo tema"
+          },
+          "questionCount": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Obligatorio en SIMULATION y solo en SIMULATION (solo en el cierre): de 10 a 50"
+          },
+          "timeLimitMinutes": {
+            "type": ["integer", "null"],
+            "format": "int32",
+            "description": "Solo en SIMULATION: de 1 a 180 minutos. Nulo = sin límite de tiempo"
+          },
           "note": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Máximo 140 caracteres"
           },
           "optional": {
-            "type": [
-              "boolean",
-              "null"
-            ],
+            "type": ["boolean", "null"],
             "description": "Por defecto false"
           },
           "minScore": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "format": "double",
-            "description": "Solo en QUIZ: de 0 a 10 en pasos de 0,5"
+            "description": "Solo en QUIZ y SIMULATION: de 0 a 10 en pasos de 0,5"
           }
         },
-        "required": [
-          "kind"
-        ]
+        "required": ["kind"]
       },
       "FieldErrorDto": {
         "type": "object",
@@ -7895,11 +7553,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "PDF",
-              "QUIZ",
-              "TOOL"
-            ]
+            "enum": ["PDF", "QUIZ", "TOOL", "CHEATSHEET", "SIMULATION"]
           },
           "pdfId": {
             "type": "integer",
@@ -7915,6 +7569,21 @@
             "type": "string",
             "description": "Solo en TOOL"
           },
+          "cheatSheetId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Solo en CHEATSHEET"
+          },
+          "questionCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Solo en SIMULATION. Preguntas del simulacro (10-50)"
+          },
+          "timeLimitMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Solo en SIMULATION. Minutos para entregarlo; si falta, sin límite"
+          },
           "note": {
             "type": "string",
             "description": "Frase del administrador para el alumno"
@@ -7926,14 +7595,10 @@
           "minScore": {
             "type": "number",
             "format": "double",
-            "description": "Solo en QUIZ. Nota mínima para dar el paso por hecho; si falta, 5"
+            "description": "Solo en QUIZ y SIMULATION. Nota mínima para dar el paso por hecho; si falta, 5"
           }
         },
-        "required": [
-          "id",
-          "kind",
-          "optional"
-        ]
+        "required": ["id", "kind", "optional"]
       },
       "StudyPathStepsDto": {
         "type": "object",
@@ -7963,10 +7628,7 @@
             "minimum": 1
           },
           "semester": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Cuatrimestre: 1 o 2. Nulo si la asignatura es anual o no se especifica",
             "example": 1,
@@ -7974,10 +7636,7 @@
             "minimum": 1
           }
         },
-        "required": [
-          "degreeId",
-          "year"
-        ]
+        "required": ["degreeId", "year"]
       },
       "UpdateSubjectDto": {
         "type": "object",
@@ -7996,33 +7655,22 @@
             "minLength": 0
           },
           "placements": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Colocaciones de la asignatura en grados (opcional). En la edición, nulo conserva las colocaciones actuales y una lista (también vacía) las reemplaza todas",
             "items": {
               "$ref": "#/components/schemas/SubjectPlacementDto"
             }
           },
           "keywords": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Palabras clave de la asignatura para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En la edición, nulo conserva las actuales y una lista (también vacía) las reemplaza todas.",
-            "example": [
-              "PyE",
-              "Estadística"
-            ],
+            "example": ["PyE", "Estadística"],
             "items": {
               "type": "string"
             }
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "SubjectDetailDto": {
         "type": "object",
@@ -8072,10 +7720,7 @@
             "example": "Grado en Matemáticas"
           },
           "university": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Universidad del grado (puede ser nula)",
             "example": "Universidad de Sevilla"
           },
@@ -8086,10 +7731,7 @@
             "example": 4
           },
           "semester": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Cuatrimestre (1 o 2). Nulo si la asignatura es anual o no se especifica",
             "example": 1
@@ -8103,10 +7745,7 @@
           "toolSlugs": {
             "type": "array",
             "description": "Slugs de las herramientas del tema, en el orden en que se mostrarán. Reemplaza la lista actual; una lista vacía quita todas. Obligatorio. Cada slug: de 1 a 80 caracteres, solo minúsculas, dígitos y guiones, sin repetidos. Máximo 30 por tema",
-            "example": [
-              "distribucion-normal",
-              "distribucion-t"
-            ],
+            "example": ["distribucion-normal", "distribucion-t"],
             "items": {
               "type": "string"
             }
@@ -8134,10 +7773,7 @@
           "tools": {
             "type": "array",
             "description": "Slugs de las herramientas del frontend vinculadas al tema, en su orden. El backend no conoce las herramientas: el frontend resuelve el slug y descarta los que no conozca. Lista vacía si no tiene",
-            "example": [
-              "distribucion-normal",
-              "distribucion-t"
-            ],
+            "example": ["distribucion-normal", "distribucion-t"],
             "items": {
               "type": "string"
             }
@@ -8161,9 +7797,7 @@
             "example": 1
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "UpdateQuizDto": {
         "type": "object",
@@ -8176,10 +7810,7 @@
             "minLength": 1
           },
           "description": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Descripción del cuestionario",
             "example": "Cuestionario sobre operaciones con matrices",
             "maxLength": 500,
@@ -8188,11 +7819,7 @@
           "difficulty": {
             "type": "string",
             "description": "Dificultad del cuestionario",
-            "enum": [
-              "EASY",
-              "MEDIUM",
-              "HARD"
-            ],
+            "enum": ["EASY", "MEDIUM", "HARD"],
             "example": "EASY|MEDIUM|HARD"
           },
           "subjectId": {
@@ -8202,34 +7829,21 @@
             "example": 1
           },
           "subjectUnitId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Identificador del tema al que pertenece el cuestionario",
             "example": 1
           },
           "keywords": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Palabras clave de la cuestionario para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En la edición, nulo conserva las actuales y una lista (también vacía) las reemplaza todas.",
-            "example": [
-              "PyE",
-              "Estadística"
-            ],
+            "example": ["PyE", "Estadística"],
             "items": {
               "type": "string"
             }
           }
         },
-        "required": [
-          "difficulty",
-          "name",
-          "subjectId"
-        ]
+        "required": ["difficulty", "name", "subjectId"]
       },
       "QuizDto": {
         "type": "object",
@@ -8251,11 +7865,7 @@
           "difficulty": {
             "type": "string",
             "description": "Dificultad del cuestionario",
-            "enum": [
-              "EASY",
-              "MEDIUM",
-              "HARD"
-            ]
+            "enum": ["EASY", "MEDIUM", "HARD"]
           },
           "lastTimeEdited": {
             "type": "string",
@@ -8277,10 +7887,7 @@
             "description": "Si el cuestionario es visible para los usuarios. Los ocultos solo los ve un administrador"
           },
           "publishedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Fecha de la primera publicación (primera vez que se hizo visible). Nula si nunca se ha publicado",
             "readOnly": true
@@ -8360,10 +7967,7 @@
           "type": {
             "type": "string",
             "description": "Tipo de la pregunta (multiple choice, true/false, etc.)",
-            "enum": [
-              "MULTIPLE_CHOICE",
-              "TRUE_FALSE"
-            ],
+            "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE"],
             "example": "MULTIPLE_CHOICE"
           },
           "position": {
@@ -8373,10 +7977,7 @@
             "example": 1
           },
           "explanation": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Explicación de la respuesta correcta de la pregunta",
             "example": "La capital de Francia es París."
           },
@@ -8387,11 +7988,7 @@
             "example": 1
           }
         },
-        "required": [
-          "quizId",
-          "text",
-          "type"
-        ]
+        "required": ["quizId", "text", "type"]
       },
       "QuestionDto": {
         "type": "object",
@@ -8409,10 +8006,7 @@
           "type": {
             "type": "string",
             "description": "Tipo de la pregunta (multiple choice, true/false, etc.)",
-            "enum": [
-              "MULTIPLE_CHOICE",
-              "TRUE_FALSE"
-            ]
+            "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE"]
           },
           "explanation": {
             "type": "string",
@@ -8436,16 +8030,11 @@
           "vote": {
             "type": "string",
             "description": "Voto: LIKE (👍) o DISLIKE (👎)",
-            "enum": [
-              "LIKE",
-              "DISLIKE"
-            ],
+            "enum": ["LIKE", "DISLIKE"],
             "example": "LIKE"
           }
         },
-        "required": [
-          "vote"
-        ]
+        "required": ["vote"]
       },
       "PdfRatingDto": {
         "type": "object",
@@ -8461,15 +8050,9 @@
             "description": "Resumen público de valoraciones del PDF"
           },
           "myVote": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Voto del usuario autenticado. Nulo si no ha votado",
-            "enum": [
-              "LIKE",
-              "DISLIKE"
-            ],
+            "enum": ["LIKE", "DISLIKE"],
             "example": "LIKE"
           },
           "canVote": {
@@ -8478,15 +8061,9 @@
             "example": true
           },
           "cannotVoteReason": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Por qué no puede votar. Nulo si puede. AUTHOR (es autor del PDF) tiene prioridad sobre NOT_VIEWED (no lo ha abierto todavía)",
-            "enum": [
-              "NOT_VIEWED",
-              "AUTHOR"
-            ],
+            "enum": ["NOT_VIEWED", "AUTHOR"],
             "example": "NOT_VIEWED"
           }
         }
@@ -8535,30 +8112,17 @@
             "description": "Identificador de la asignatura a la que pertenece el PDF"
           },
           "subjectUnitId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Identificador de la unidad temática a la que pertenece el PDF. En caso de que el PDF sea general para toda la asignatura, este campo puede ser nulo."
           },
           "accessLevel": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Quién puede ver el PDF completo. Si se omite, no cambia",
-            "enum": [
-              "PUBLIC",
-              "REGISTERED",
-              "PREMIUM"
-            ]
+            "enum": ["PUBLIC", "REGISTERED", "PREMIUM"]
           },
           "previewPages": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Páginas de la vista previa pública (0 = sin vista previa). Nunca se muestra el documento entero. Si se omite, no cambia",
             "example": 3,
@@ -8566,10 +8130,7 @@
             "minimum": 0
           },
           "summary": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Resumen público de 2 a 4 frases (Markdown + LaTeX). Si se omite, no cambia; vacío lo borra",
             "maxLength": 2000,
             "minLength": 0
@@ -8577,10 +8138,7 @@
           "authorEmails": {
             "type": "array",
             "description": "Emails de los usuarios autores. El primero es el autor principal (obligatorio); el resto, coautores (opcionales)",
-            "example": [
-              "autor@mathtexpedia.es",
-              "coautor@mathtexpedia.es"
-            ],
+            "example": ["autor@mathtexpedia.es", "coautor@mathtexpedia.es"],
             "items": {
               "type": "string",
               "minLength": 1
@@ -8588,63 +8146,37 @@
             "minItems": 1
           },
           "keywords": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Palabras clave de la apunte para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En la edición, nulo conserva las actuales y una lista (también vacía) las reemplaza todas.",
-            "example": [
-              "PyE",
-              "Estadística"
-            ],
+            "example": ["PyE", "Estadística"],
             "items": {
               "type": "string"
             }
           },
           "kind": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Tipo de documento: NOTES, EXERCISES o EXAM. Si se omite, no cambia. Al pasar a otro tipo distinto de EXAM se borran curso, convocatoria y 'hasSolutions'",
-            "enum": [
-              "NOTES",
-              "EXERCISES",
-              "EXAM"
-            ]
+            "enum": ["NOTES", "EXERCISES", "EXAM"]
           },
           "academicYear": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Curso del examen en formato AAAA-AAAA con años consecutivos. Si se omite, no cambia; vacío lo borra. Solo con kind = EXAM (si no, 400)",
             "example": "2024-2025",
             "pattern": "(\\d{4}-\\d{4})?"
           },
           "examSession": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Convocatoria del examen en texto corto. Si se omite, no cambia; vacío la borra. Solo con kind = EXAM (si no, 400)",
             "example": "Ordinaria de enero",
             "maxLength": 60,
             "minLength": 0
           },
           "hasSolutions": {
-            "type": [
-              "boolean",
-              "null"
-            ],
+            "type": ["boolean", "null"],
             "description": "Si el examen incluye su resolución. Si se omite, no cambia. Solo con kind = EXAM (true con otro tipo da 400)"
           }
         },
-        "required": [
-          "authorEmails",
-          "name",
-          "subjectId"
-        ]
+        "required": ["authorEmails", "name", "subjectId"]
       },
       "AuthorDto": {
         "type": "object",
@@ -8656,10 +8188,7 @@
             "example": 42
           },
           "username": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Nombre público. Nulo si el usuario aún no ha completado su perfil",
             "example": "ada_lovelace"
           },
@@ -8668,10 +8197,7 @@
             "description": "Si tiene foto de perfil"
           },
           "avatarUpdatedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Versión de la foto (cuándo se cambió); clave de caché. Nulo si no tiene"
           }
@@ -8713,10 +8239,7 @@
             "$ref": "#/components/schemas/SubjectUnitDto"
           },
           "author": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Nombre público (username) del autor principal. Nulo en PDFs antiguos que aún no tienen autores asignados o si el autor no ha completado su perfil",
             "example": "ada_lovelace"
           },
@@ -8724,10 +8247,7 @@
             "type": "array",
             "description": "Nombres públicos de los coautores, en el orden en que se indicaron. Vacío si no hay coautores. Un coautor sin perfil completo aparece como nulo",
             "items": {
-              "type": [
-                "string",
-                "null"
-              ]
+              "type": ["string", "null"]
             }
           },
           "authors": {
@@ -8750,11 +8270,7 @@
           "accessLevel": {
             "type": "string",
             "description": "Quién puede ver el PDF completo",
-            "enum": [
-              "PUBLIC",
-              "REGISTERED",
-              "PREMIUM"
-            ]
+            "enum": ["PUBLIC", "REGISTERED", "PREMIUM"]
           },
           "previewPages": {
             "type": "integer",
@@ -8767,10 +8283,7 @@
             "description": "Si GET /public/pdf/{id}/preview devuelve algo. Es false con previewPages = 0, en PDFs de una página o si el fichero no se ha podido procesar"
           },
           "summary": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Resumen público (Markdown + LaTeX)"
           },
           "outline": {
@@ -8781,10 +8294,7 @@
             }
           },
           "pageCount": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Número de páginas. Nulo si el fichero no se ha podido procesar",
             "example": 12
@@ -8799,41 +8309,25 @@
           "kind": {
             "type": "string",
             "description": "Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (examen)",
-            "enum": [
-              "NOTES",
-              "EXERCISES",
-              "EXAM"
-            ],
+            "enum": ["NOTES", "EXERCISES", "EXAM"],
             "example": "NOTES"
           },
           "academicYear": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Curso del examen. Solo en EXAM y si se indicó; nulo en el resto",
             "example": "2024-2025"
           },
           "examSession": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Convocatoria del examen en texto corto. Solo en EXAM y si se indicó; nulo en el resto",
             "example": "Ordinaria de enero"
           },
           "hasSolutions": {
-            "type": [
-              "boolean",
-              "null"
-            ],
+            "type": ["boolean", "null"],
             "description": "Si el examen incluye su resolución. Nulo si 'kind' no es EXAM"
           },
           "lastViewedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Última vez que el usuario autenticado abrió el PDF (ISO-8601, UTC). Solo viene en GET /pdf/recent/me; en el resto de endpoints no aparece",
             "example": "2026-12-12T16:33:15Z"
@@ -8863,10 +8357,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "questionId",
-          "text"
-        ]
+        "required": ["questionId", "text"]
       },
       "OptionDto": {
         "type": "object",
@@ -8922,9 +8413,7 @@
           "channel": {
             "type": "string",
             "description": "Canal",
-            "enum": [
-              "IN_APP"
-            ],
+            "enum": ["IN_APP"],
             "example": "IN_APP"
           },
           "enabled": {
@@ -8932,23 +8421,13 @@
             "description": "Si se quiere recibir"
           },
           "scope": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Alcance (opcional; debe estar entre los admitidos por el tipo). Si no se indica se mantiene el actual",
-            "enum": [
-              "ALL",
-              "SUBSCRIBED"
-            ],
+            "enum": ["ALL", "SUBSCRIBED"],
             "example": "ALL"
           }
         },
-        "required": [
-          "channel",
-          "enabled",
-          "type"
-        ]
+        "required": ["channel", "enabled", "type"]
       },
       "UpdateNotificationPreferencesDto": {
         "type": "object",
@@ -8962,9 +8441,7 @@
             "minItems": 1
           }
         },
-        "required": [
-          "preferences"
-        ]
+        "required": ["preferences"]
       },
       "NotificationPreferenceDto": {
         "type": "object",
@@ -8992,11 +8469,7 @@
           "category": {
             "type": "string",
             "description": "Categoría, para agrupar en la pantalla de preferencias",
-            "enum": [
-              "CONTENT",
-              "PERSONAL",
-              "SYSTEM"
-            ],
+            "enum": ["CONTENT", "PERSONAL", "SYSTEM"],
             "example": "CONTENT"
           },
           "label": {
@@ -9012,9 +8485,7 @@
           "channel": {
             "type": "string",
             "description": "Canal de entrega",
-            "enum": [
-              "IN_APP"
-            ],
+            "enum": ["IN_APP"],
             "example": "IN_APP"
           },
           "enabled": {
@@ -9026,15 +8497,9 @@
             "description": "Valor por defecto, para poder mostrar 'restablecer'"
           },
           "scope": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Alcance elegido. Nulo si el tipo no admite alcances",
-            "enum": [
-              "ALL",
-              "SUBSCRIBED"
-            ],
+            "enum": ["ALL", "SUBSCRIBED"],
             "example": "ALL"
           },
           "availableScopes": {
@@ -9042,10 +8507,7 @@
             "description": "Alcances que admite el tipo. Si solo hay uno no hace falta mostrar selector",
             "items": {
               "type": "string",
-              "enum": [
-                "ALL",
-                "SUBSCRIBED"
-              ]
+              "enum": ["ALL", "SUBSCRIBED"]
             },
             "uniqueItems": true
           }
@@ -9062,77 +8524,54 @@
             "pattern": "^[A-Za-z0-9._-]{3,30}$"
           },
           "firstName": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Nombre de pila (opcional). Nulo o vacío lo borra",
             "example": "Ada",
             "maxLength": 100,
             "minLength": 0
           },
           "lastName": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Apellidos (opcional). Nulo o vacío lo borra",
             "example": "Lovelace",
             "maxLength": 100,
             "minLength": 0
           },
           "bio": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Biografía corta (opcional, máx. 280 caracteres). Nulo o vacío la borra",
             "maxLength": 280,
             "minLength": 0
           },
           "university": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Universidad o centro de estudios (opcional). Nulo o vacío lo borra",
             "example": "Universidad de Sevilla",
             "maxLength": 150,
             "minLength": 0
           },
           "studies": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Estudios que cursa (opcional). Nulo o vacío lo borra",
             "example": "Grado en Matemáticas",
             "maxLength": 150,
             "minLength": 0
           },
           "degreeId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Identificador de un grado del catálogo (GET /public/degree). Opcional: nulo lo borra. 404 si no existe",
             "example": 1
           },
           "currentYear": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Curso del grado en el que está (de 1 al número de años del grado). Opcional: nulo lo borra. Exige degreeId (400 si falta) y no puede superar los años del grado (400)",
             "example": 3,
             "minimum": 1
           }
         },
-        "required": [
-          "username"
-        ]
+        "required": ["username"]
       },
       "DegreeDto": {
         "type": "object",
@@ -9149,10 +8588,7 @@
             "example": "Grado en Matemáticas"
           },
           "university": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Universidad en la que se cursa (texto libre, opcional)",
             "example": "Universidad de Sevilla"
           },
@@ -9179,49 +8615,31 @@
             "example": "user@example.com"
           },
           "username": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Nombre público del usuario. Nulo hasta que completa el perfil",
             "example": "ada_lovelace"
           },
           "firstName": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Nombre de pila",
             "example": "Ada"
           },
           "lastName": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Apellidos",
             "example": "Lovelace"
           },
           "bio": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Biografía corta"
           },
           "university": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Universidad o centro de estudios",
             "example": "Universidad de Sevilla"
           },
           "studies": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Estudios que cursa",
             "example": "Grado en Matemáticas"
           },
@@ -9231,10 +8649,7 @@
             "description": "Grado del catálogo que cursa. Nulo si no lo ha elegido"
           },
           "currentYear": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Curso del grado en el que está (de 1 a degree.years). Nulo si no lo ha indicado o no tiene grado",
             "example": 3
@@ -9244,10 +8659,7 @@
             "description": "Si el usuario tiene foto de perfil. Se descarga de GET /users/{id}/avatar"
           },
           "avatarUpdatedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Cuándo se cambió la foto por última vez; nulo si no tiene. Úsalo como clave de caché de la imagen"
           },
@@ -9258,11 +8670,7 @@
           "status": {
             "type": "string",
             "description": "Estado del usuario",
-            "enum": [
-              "ACTIVE",
-              "INACTIVE",
-              "SUSPENDED"
-            ],
+            "enum": ["ACTIVE", "INACTIVE", "SUSPENDED"],
             "example": "ACTIVE"
           },
           "createdAt": {
@@ -9277,10 +8685,7 @@
             "description": "Fecha del último acceso del usuario"
           },
           "profileCompletedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Fecha en que se completó el perfil (se fija al guardar por primera vez un nombre de usuario). Nulo = el perfil está por completar y el front debe pedirlo"
           }
@@ -9309,9 +8714,7 @@
             "example": true
           }
         },
-        "required": [
-          "visible"
-        ]
+        "required": ["visible"]
       },
       "UpdateDegreeDto": {
         "type": "object",
@@ -9325,10 +8728,7 @@
             "minLength": 0
           },
           "university": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Universidad en la que se cursa (opcional). Nulo o vacío lo borra",
             "example": "Universidad de Sevilla",
             "maxLength": 150,
@@ -9343,10 +8743,7 @@
             "minimum": 1
           }
         },
-        "required": [
-          "name",
-          "years"
-        ]
+        "required": ["name", "years"]
       },
       "CommentLikeDto": {
         "type": "object",
@@ -9388,10 +8785,7 @@
             "example": "formula"
           },
           "title": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Título del bloque (opcional, máximo 120 caracteres)",
             "example": "Binomial"
           },
@@ -9431,10 +8825,7 @@
             "example": 22
           },
           "subjectUnitId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Tema de la chuleta. Nulo = de toda la asignatura",
             "example": 105
@@ -9444,23 +8835,13 @@
             "description": "Título (obligatorio, máximo 120 caracteres)"
           },
           "description": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Descripción corta (opcional, máximo 500 caracteres)"
           },
           "accessLevel": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Quién puede leerla entera. Nulo conserva el actual",
-            "enum": [
-              "PUBLIC",
-              "REGISTERED",
-              "PREMIUM"
-            ]
+            "enum": ["PUBLIC", "REGISTERED", "PREMIUM"]
           },
           "sections": {
             "type": "array",
@@ -9486,10 +8867,7 @@
             "description": "Título de la chuleta"
           },
           "description": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Descripción corta"
           },
           "subject": {
@@ -9508,11 +8886,7 @@
           "accessLevel": {
             "type": "string",
             "description": "Quién puede leerla entera: PUBLIC (cualquiera), REGISTERED (con sesión) o PREMIUM (con plan; de momento solo administradores)",
-            "enum": [
-              "PUBLIC",
-              "REGISTERED",
-              "PREMIUM"
-            ]
+            "enum": ["PUBLIC", "REGISTERED", "PREMIUM"]
           },
           "lastTimeEdited": {
             "type": "string",
@@ -9521,10 +8895,7 @@
             "readOnly": true
           },
           "publishedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Fecha de la primera publicación. Nula si nunca se ha publicado",
             "readOnly": true
@@ -9536,20 +8907,14 @@
             "example": 4
           },
           "index": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Índice: títulos de las secciones, en orden. Solo en la ficha pública y en la lectura completa",
             "items": {
               "type": "string"
             }
           },
           "sections": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Secciones con todos sus bloques. Solo en la lectura completa",
             "items": {
               "$ref": "#/components/schemas/CheatSheetSection"
@@ -9574,9 +8939,7 @@
             "example": 1
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "CreateSubjectDto": {
         "type": "object",
@@ -9595,33 +8958,22 @@
             "minLength": 0
           },
           "placements": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Colocaciones de la asignatura en grados (opcional). En el alta, nulo o vacío deja la asignatura sin colocaciones",
             "items": {
               "$ref": "#/components/schemas/SubjectPlacementDto"
             }
           },
           "keywords": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Palabras clave de la asignatura para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En el alta, nulo o vacío la deja sin palabras clave.",
-            "example": [
-              "PyE",
-              "Estadística"
-            ],
+            "example": ["PyE", "Estadística"],
             "items": {
               "type": "string"
             }
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "StartSimulationDto": {
         "type": "object",
@@ -9634,15 +8986,9 @@
             "example": 22
           },
           "subjectUnitIds": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Temas de los que salen las preguntas. Nulo o vacío = todos los de la asignatura (y los cuestionarios sin tema). Cada uno debe ser de la asignatura",
-            "example": [
-              105,
-              106
-            ],
+            "example": [105, 106],
             "items": {
               "type": "integer",
               "format": "int64"
@@ -9655,10 +9001,7 @@
             "example": 20
           },
           "timeLimitMinutes": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Tiempo máximo en minutos (de 1 a 180). Nulo = sin límite: 'expiresAt' es nulo y nunca queda fuera de tiempo",
             "example": 30
@@ -9693,10 +9036,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "MULTIPLE_CHOICE",
-              "TRUE_FALSE"
-            ]
+            "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE"]
           },
           "position": {
             "type": "integer",
@@ -9732,18 +9072,12 @@
             "description": "Cuándo empezó (el reloj del servidor)"
           },
           "timeLimitMinutes": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Tiempo máximo en minutos. Nulo = sin límite"
           },
           "expiresAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Cuándo caduca. Nulo = sin límite. Una entrega posterior (con 30 s de margen) se corrige igual pero con 'outOfTime': true"
           },
@@ -9813,10 +9147,7 @@
             "example": "La respuesta correcta es la opción 3 porque..."
           },
           "successRate": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "format": "double",
             "description": "Porcentaje de acierto (0-100) de la pregunta entre el primer intento de cada usuario; null si aún hay menos de 10 respuestas",
             "example": 70
@@ -9868,10 +9199,7 @@
             "description": "true si se entregó después de 'expiresAt' (más 30 s de margen). Se corrige igual"
           },
           "expiresAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Cuándo caducaba. Nulo si no tenía límite"
           },
@@ -9900,18 +9228,12 @@
         "description": "Resultado de un simulacro en un tema",
         "properties": {
           "subjectUnitId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Tema. Nulo para las preguntas de cuestionarios sin tema"
           },
           "subjectUnitName": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Nombre del tema. Nulo si no tiene tema"
           },
           "totalQuestions": {
@@ -10015,9 +9337,7 @@
             "minItems": 1
           }
         },
-        "required": [
-          "questions"
-        ]
+        "required": ["questions"]
       },
       "OptionExportableDto": {
         "type": "object",
@@ -10034,9 +9354,7 @@
             "format": "int32"
           }
         },
-        "required": [
-          "text"
-        ]
+        "required": ["text"]
       },
       "QuestionExportableDto": {
         "type": "object",
@@ -10051,10 +9369,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "MULTIPLE_CHOICE",
-              "TRUE_FALSE"
-            ]
+            "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE"]
           },
           "explanation": {
             "type": "string"
@@ -10067,11 +9382,7 @@
             "minItems": 1
           }
         },
-        "required": [
-          "options",
-          "text",
-          "type"
-        ]
+        "required": ["options", "text", "type"]
       },
       "QuizExportableDto": {
         "type": "object",
@@ -10088,11 +9399,7 @@
           },
           "difficulty": {
             "type": "string",
-            "enum": [
-              "EASY",
-              "MEDIUM",
-              "HARD"
-            ]
+            "enum": ["EASY", "MEDIUM", "HARD"]
           },
           "questions": {
             "type": "array",
@@ -10102,11 +9409,7 @@
             "minItems": 1
           }
         },
-        "required": [
-          "difficulty",
-          "name",
-          "questions"
-        ]
+        "required": ["difficulty", "name", "questions"]
       },
       "CreateQuizDto": {
         "type": "object",
@@ -10119,10 +9422,7 @@
             "minLength": 1
           },
           "description": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Descripción del cuestionario",
             "example": "Cuestionario sobre operaciones con matrices",
             "maxLength": 500,
@@ -10131,11 +9431,7 @@
           "difficulty": {
             "type": "string",
             "description": "Dificultad del cuestionario",
-            "enum": [
-              "EASY",
-              "MEDIUM",
-              "HARD"
-            ],
+            "enum": ["EASY", "MEDIUM", "HARD"],
             "example": "EASY|MEDIUM|HARD"
           },
           "subjectId": {
@@ -10145,34 +9441,21 @@
             "example": 1
           },
           "subjectUnitId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Identificador del tema al que pertenece el cuestionario",
             "example": 1
           },
           "keywords": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Palabras clave de la cuestionario para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En el alta, nulo o vacío la deja sin palabras clave.",
-            "example": [
-              "PyE",
-              "Estadística"
-            ],
+            "example": ["PyE", "Estadística"],
             "items": {
               "type": "string"
             }
           }
         },
-        "required": [
-          "difficulty",
-          "name",
-          "subjectId"
-        ]
+        "required": ["difficulty", "name", "subjectId"]
       },
       "CreateQuestionDto": {
         "type": "object",
@@ -10187,10 +9470,7 @@
           "type": {
             "type": "string",
             "description": "Tipo de la pregunta (multiple choice, true/false, etc.)",
-            "enum": [
-              "MULTIPLE_CHOICE",
-              "TRUE_FALSE"
-            ],
+            "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE"],
             "example": "MULTIPLE_CHOICE"
           },
           "position": {
@@ -10200,10 +9480,7 @@
             "example": 1
           },
           "explanation": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Explicación de la respuesta correcta de la pregunta",
             "example": "La capital de Francia es París."
           },
@@ -10214,11 +9491,7 @@
             "example": 1
           }
         },
-        "required": [
-          "quizId",
-          "text",
-          "type"
-        ]
+        "required": ["quizId", "text", "type"]
       },
       "CreateCommentDto": {
         "type": "object",
@@ -10229,17 +9502,12 @@
             "example": "¿Alguien sabe por qué en la página 12 se puede intercambiar el límite con la integral?"
           },
           "replyToId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Id del comentario al que se responde (una raíz o una respuesta, ya publicado y del mismo PDF). Nulo para un comentario nuevo"
           }
         },
-        "required": [
-          "body"
-        ]
+        "required": ["body"]
       },
       "CommentDto": {
         "type": "object",
@@ -10253,26 +9521,17 @@
             "format": "int64"
           },
           "parentId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Raíz del hilo; nulo si este comentario es una raíz"
           },
           "replyToId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Comentario concreto al que se contesta (para pintar 'en respuesta a @usuario'). Nulo en las raíces"
           },
           "replyToUsername": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Usuario del comentario al que se contesta. Nulo si no se contesta a nadie o ese comentario ya no está publicado"
           },
           "author": {
@@ -10291,17 +9550,11 @@
             "description": "Si el autor del comentario es también autor del PDF (para una insignia)"
           },
           "body": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Texto. Nulo si 'available' es false"
           },
           "status": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Estado. En los listados públicos es siempre PUBLISHED, o nulo si 'available' es false",
             "enum": [
               "PENDING",
@@ -10313,10 +9566,7 @@
             ]
           },
           "moderationCategory": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Motivo del rechazo; solo aparece en los comentarios propios (GET /pdf/{pdfId}/comments/me)",
             "enum": [
               "HATE_SPEECH",
@@ -10334,10 +9584,7 @@
             "description": "False si es una raíz que ya no está disponible (borrada, oculta o rechazada) pero conserva respuestas publicadas: mostrar 'comentario no disponible'"
           },
           "replyCount": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Respuestas publicadas. Solo en las raíces de los listados públicos"
           },
@@ -10351,10 +9598,7 @@
             "format": "date-time"
           },
           "publishedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Cuándo se aprobó; es el que ordena los listados. Nulo si todavía no se ha publicado"
           }
@@ -10376,10 +9620,7 @@
             "description": "Identificador de la asignatura a la que pertenece el PDF"
           },
           "subjectUnitId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Identificador de la unidad temática a la que pertenece el PDF. En caso de que el PDF sea general para toda la asignatura, este campo puede ser nulo."
           },
@@ -10388,22 +9629,12 @@
             "description": "Descripción opcional del contenido del PDF"
           },
           "accessLevel": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Quién puede ver el PDF completo. Por defecto REGISTERED",
-            "enum": [
-              "PUBLIC",
-              "REGISTERED",
-              "PREMIUM"
-            ]
+            "enum": ["PUBLIC", "REGISTERED", "PREMIUM"]
           },
           "previewPages": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Páginas de la vista previa pública (0 = sin vista previa). Nunca se muestra el documento entero. Por defecto 3",
             "example": 3,
@@ -10411,10 +9642,7 @@
             "minimum": 0
           },
           "summary": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Resumen público de 2 a 4 frases (Markdown + LaTeX). Opcional",
             "maxLength": 2000,
             "minLength": 0
@@ -10422,10 +9650,7 @@
           "authorEmails": {
             "type": "array",
             "description": "Emails de los usuarios autores. El primero es el autor principal (obligatorio); el resto, coautores (opcionales)",
-            "example": [
-              "autor@mathtexpedia.es",
-              "coautor@mathtexpedia.es"
-            ],
+            "example": ["autor@mathtexpedia.es", "coautor@mathtexpedia.es"],
             "items": {
               "type": "string",
               "minLength": 1
@@ -10433,63 +9658,37 @@
             "minItems": 1
           },
           "keywords": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Palabras clave de la apunte para el buscador (opcional, solo admin). Se recortan, se descartan las vacías y se quitan los duplicados sin distinguir mayúsculas ni tildes. Máximo 20 de 60 caracteres, si no 400. Son visibles en la API. En el alta, nulo o vacío la deja sin palabras clave.",
-            "example": [
-              "PyE",
-              "Estadística"
-            ],
+            "example": ["PyE", "Estadística"],
             "items": {
               "type": "string"
             }
           },
           "kind": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Tipo de documento: NOTES (apuntes), EXERCISES (ejercicios resueltos) o EXAM (examen). Por defecto NOTES",
-            "enum": [
-              "NOTES",
-              "EXERCISES",
-              "EXAM"
-            ]
+            "enum": ["NOTES", "EXERCISES", "EXAM"]
           },
           "academicYear": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Curso del examen en formato AAAA-AAAA con años consecutivos. Solo con kind = EXAM (si no, 400). Opcional",
             "example": "2024-2025",
             "pattern": "\\d{4}-\\d{4}"
           },
           "examSession": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Convocatoria del examen en texto corto. Solo con kind = EXAM (si no, 400). Opcional",
             "example": "Ordinaria de enero",
             "maxLength": 60,
             "minLength": 0
           },
           "hasSolutions": {
-            "type": [
-              "boolean",
-              "null"
-            ],
+            "type": ["boolean", "null"],
             "description": "Si el examen incluye su resolución. Solo con kind = EXAM (true con otro tipo da 400). Por defecto false"
           }
         },
-        "required": [
-          "authorEmails",
-          "name",
-          "subjectId"
-        ]
+        "required": ["authorEmails", "name", "subjectId"]
       },
       "CreateOptionDto": {
         "type": "object",
@@ -10514,10 +9713,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "questionId",
-          "text"
-        ]
+        "required": ["questionId", "text"]
       },
       "CreateAnnouncementDto": {
         "type": "object",
@@ -10537,20 +9733,14 @@
             "minLength": 0
           },
           "link": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Ruta interna del front a la que llevará el aviso (debe empezar por '/'). Opcional",
             "example": "/asignaturas",
             "maxLength": 300,
             "minLength": 0
           },
           "recipientEmails": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Emails de los destinatarios. Si no se indica o está vacío, se envía a todos los usuarios activos",
             "items": {
               "type": "string",
@@ -10558,19 +9748,13 @@
             }
           }
         },
-        "required": [
-          "message",
-          "title"
-        ]
+        "required": ["message", "title"]
       },
       "Mail": {
         "type": "object",
         "properties": {
           "from": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Remitente. Si no se indica, se usa el email del usuario autenticado"
           },
           "subject": {
@@ -10584,10 +9768,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "body",
-          "subject"
-        ]
+        "required": ["body", "subject"]
       },
       "CreateDegreeDto": {
         "type": "object",
@@ -10601,10 +9782,7 @@
             "minLength": 0
           },
           "university": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Universidad en la que se cursa (opcional). Nulo o vacío lo borra",
             "example": "Universidad de Sevilla",
             "maxLength": 150,
@@ -10619,29 +9797,17 @@
             "minimum": 1
           }
         },
-        "required": [
-          "name",
-          "years"
-        ]
+        "required": ["name", "years"]
       },
       "ReportCommentDto": {
         "type": "object",
         "properties": {
           "reason": {
             "type": "string",
-            "enum": [
-              "HATE",
-              "HARASSMENT",
-              "ILLEGAL",
-              "SEXUAL",
-              "SPAM",
-              "OTHER"
-            ]
+            "enum": ["HATE", "HARASSMENT", "ILLEGAL", "SEXUAL", "SPAM", "OTHER"]
           }
         },
-        "required": [
-          "reason"
-        ]
+        "required": ["reason"]
       },
       "ImportCheatSheetDto": {
         "type": "object",
@@ -10654,10 +9820,7 @@
             "example": 22
           },
           "subjectUnitId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Tema de la chuleta. Sin tema, la chuleta es de toda la asignatura. Debe ser de la asignatura indicada",
             "example": 105
@@ -10668,32 +9831,19 @@
             "example": "Variables aleatorias discretas"
           },
           "description": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Descripción corta (opcional, máximo 500 caracteres)",
             "example": "Lo imprescindible del tema 3"
           },
           "publish": {
-            "type": [
-              "boolean",
-              "null"
-            ],
+            "type": ["boolean", "null"],
             "default": false,
             "description": "true para publicarla al importarla. Por defecto false: nace oculta"
           },
           "accessLevel": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Quién puede leerla entera. Por defecto REGISTERED",
-            "enum": [
-              "PUBLIC",
-              "REGISTERED",
-              "PREMIUM"
-            ]
+            "enum": ["PUBLIC", "REGISTERED", "PREMIUM"]
           },
           "sections": {
             "type": "array",
@@ -10710,10 +9860,7 @@
           "role": {
             "type": "string",
             "description": "Quién emitió el mensaje",
-            "enum": [
-              "user",
-              "assistant"
-            ],
+            "enum": ["user", "assistant"],
             "minLength": 1,
             "pattern": "user|assistant"
           },
@@ -10723,10 +9870,7 @@
             "minLength": 1
           }
         },
-        "required": [
-          "content",
-          "role"
-        ]
+        "required": ["content", "role"]
       },
       "ChatRequest": {
         "type": "object",
@@ -10738,19 +9882,14 @@
             "minLength": 1
           },
           "conversationHistory": {
-            "type": [
-              "array",
-              "null"
-            ],
+            "type": ["array", "null"],
             "description": "Historial de la conversación, en orden cronológico. Opcional",
             "items": {
               "$ref": "#/components/schemas/ChatMessage"
             }
           }
         },
-        "required": [
-          "message"
-        ]
+        "required": ["message"]
       },
       "ChatResource": {
         "type": "object",
@@ -10758,11 +9897,7 @@
           "type": {
             "type": "string",
             "description": "Tipo de contenido al que apunta el recurso",
-            "enum": [
-              "PDF",
-              "BLOG_POST",
-              "PAGE"
-            ]
+            "enum": ["PDF", "BLOG_POST", "PAGE"]
           },
           "title": {
             "type": "string",
@@ -10791,10 +9926,7 @@
           "status": {
             "type": "string",
             "description": "Resultado de la operación",
-            "enum": [
-              "SUCCESS",
-              "ERROR"
-            ]
+            "enum": ["SUCCESS", "ERROR"]
           }
         }
       },
@@ -10815,9 +9947,7 @@
             ]
           }
         },
-        "required": [
-          "category"
-        ]
+        "required": ["category"]
       },
       "UpdateQuizVisibilityDto": {
         "type": "object",
@@ -10828,9 +9958,7 @@
             "example": true
           }
         },
-        "required": [
-          "visible"
-        ]
+        "required": ["visible"]
       },
       "MarkAllReadResultDto": {
         "type": "object",
@@ -10852,9 +9980,7 @@
             "example": true
           }
         },
-        "required": [
-          "visible"
-        ]
+        "required": ["visible"]
       },
       "BadgeDto": {
         "type": "object",
@@ -10943,10 +10069,7 @@
             "description": "Si el usuario ya la tiene"
           },
           "unlockedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Cuándo se detectó que la conseguía; nulo si no la tiene. Las que cumplían los requisitos antes de existir el sistema llevan la fecha de la primera consulta"
           }
@@ -11014,26 +10137,17 @@
             "example": 42
           },
           "username": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Nombre público del usuario. Nulo si aún no ha completado su perfil: en ese caso el front debe mostrar solo el email",
             "example": "ada_lovelace"
           },
           "firstName": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Nombre de pila, si lo ha indicado",
             "example": "Ada"
           },
           "lastName": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Apellidos, si los ha indicado",
             "example": "Lovelace"
           },
@@ -11125,10 +10239,7 @@
             "description": "Si el usuario tiene foto de perfil"
           },
           "avatarUpdatedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Versión de la foto (cuándo se cambió); clave de caché. Nulo si no tiene"
           },
@@ -11261,28 +10372,19 @@
             "description": "Si el usuario ha elegido aparecer en las clasificaciones (PUT /me/leaderboard). Si es false, rank y score van a nulo y no aparece en la liga"
           },
           "rank": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Puesto del usuario en la liga del mes. Nulo si no participa o aún no tiene intentos ese mes",
             "example": 3
           },
           "score": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "format": "double",
             "description": "Puntos del usuario en el mes. Nulo si no participa",
             "example": 17.25
           },
           "quizzesCount": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Cuestionarios distintos con intento en el mes. Nulo si no participa",
             "example": 2
@@ -11343,10 +10445,7 @@
             "format": "int32"
           },
           "timeLimitMinutes": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Tiempo máximo en minutos. Nulo = sin límite"
           },
@@ -11417,10 +10516,7 @@
             "example": 7
           },
           "percentage": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "format": "double",
             "description": "Porcentaje de las respuestas de la pregunta que eligieron esta opción; null si la pregunta aún no tiene respuestas suficientes",
             "example": 35
@@ -11456,10 +10552,7 @@
             "example": 42
           },
           "successRate": {
-            "type": [
-              "number",
-              "null"
-            ],
+            "type": ["number", "null"],
             "format": "double",
             "description": "Porcentaje de acierto (0-100); null mientras haya menos respuestas que el mínimo para mostrarlo",
             "example": 30
@@ -11482,10 +10575,7 @@
             "description": "Identificador interno del usuario; sirve para pedir su foto en GET /users/{id}/avatar"
           },
           "username": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Nombre público (username) del usuario. Nulo si aún no ha completado su perfil",
             "example": "ada_lovelace"
           },
@@ -11494,10 +10584,7 @@
             "description": "Si el usuario tiene foto de perfil"
           },
           "avatarUpdatedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Versión de la foto (cuándo se cambió); clave de caché. Nulo si no tiene"
           },
@@ -11625,11 +10712,7 @@
           },
           "difficulty": {
             "type": "string",
-            "enum": [
-              "EASY",
-              "MEDIUM",
-              "HARD"
-            ]
+            "enum": ["EASY", "MEDIUM", "HARD"]
           },
           "questions": {
             "type": "array",
@@ -11683,11 +10766,7 @@
           "difficulty": {
             "type": "string",
             "description": "Dificultad del cuestionario",
-            "enum": [
-              "EASY",
-              "MEDIUM",
-              "HARD"
-            ]
+            "enum": ["EASY", "MEDIUM", "HARD"]
           },
           "lastTimeEdited": {
             "type": "string",
@@ -11709,10 +10788,7 @@
             "description": "Si el cuestionario es visible para los usuarios. Los ocultos solo los ve un administrador"
           },
           "publishedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Fecha de la primera publicación (primera vez que se hizo visible). Nula si nunca se ha publicado",
             "readOnly": true
@@ -11802,10 +10878,7 @@
             "description": "Asignatura del plan de estudios"
           },
           "semester": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Cuatrimestre (1 o 2). Nulo si la asignatura es anual o no se especifica",
             "example": 1
@@ -11857,10 +10930,7 @@
           "role": {
             "type": "string",
             "description": "Rol del usuario",
-            "enum": [
-              "USER",
-              "ADMIN"
-            ]
+            "enum": ["USER", "ADMIN"]
           },
           "id": {
             "type": "string"
@@ -11899,11 +10969,7 @@
           "category": {
             "type": "string",
             "description": "Categoría de la notificación, útil para elegir el icono",
-            "enum": [
-              "CONTENT",
-              "PERSONAL",
-              "SYSTEM"
-            ],
+            "enum": ["CONTENT", "PERSONAL", "SYSTEM"],
             "example": "CONTENT"
           },
           "title": {
@@ -11917,48 +10983,30 @@
             "example": "Se ha añadido «Matrices» al tema Matrices y determinantes."
           },
           "link": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Ruta interna del front a la que llevar al usuario. Solo la traen los avisos manuales; el resto se navega con resourceType y resourceId",
             "example": "/asignaturas"
           },
           "resourceType": {
             "type": "string",
             "description": "Tipo del recurso al que apunta (NONE si no apunta a ninguno)",
-            "enum": [
-              "PDF",
-              "QUIZ",
-              "SUBJECT",
-              "SUBJECT_UNIT",
-              "NONE"
-            ],
+            "enum": ["PDF", "QUIZ", "SUBJECT", "SUBJECT_UNIT", "NONE"],
             "example": "PDF"
           },
           "resourceId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Id del recurso al que apunta",
             "example": 12
           },
           "subjectId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Id de la asignatura relacionada",
             "example": 3
           },
           "commentId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Id del comentario al que apunta. Solo en las notificaciones de comentarios (COMMENT_REPLY, COMMENT_ON_PDF, COMMENT_REJECTED y COMMENT_REVIEW_PENDING); nulo en el resto",
             "example": 42
@@ -11968,10 +11016,7 @@
             "description": "Si el usuario ya la ha leído"
           },
           "readAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Cuándo la leyó"
           },
@@ -12066,10 +11111,7 @@
             "example": 2
           },
           "semester": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int32",
             "description": "Cuatrimestre (1 o 2); nulo si está suscrito al año entero (cualquier cuatrimestre y las anuales)"
           },
@@ -12088,10 +11130,7 @@
             "format": "int64"
           },
           "subjectUnitId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Nulo si el paso está en el cierre"
           }
@@ -12145,10 +11184,7 @@
           },
           "state": {
             "type": "string",
-            "enum": [
-              "STARTED",
-              "DONE"
-            ]
+            "enum": ["STARTED", "DONE"]
           },
           "bestScore": {
             "type": "number",
@@ -12225,10 +11261,7 @@
             "description": "Si hoy (hora de Madrid) ya ha hecho algo que cuenta como estudio. Si es false y currentStreak \u003E 0, la racha está en peligro"
           },
           "lastStudyDate": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date",
             "description": "Último día con actividad; nulo si nunca ha estudiado",
             "example": "2026-12-12"
@@ -12308,10 +11341,7 @@
           "vote": {
             "type": "string",
             "description": "Voto del usuario autenticado en ese PDF",
-            "enum": [
-              "LIKE",
-              "DISLIKE"
-            ],
+            "enum": ["LIKE", "DISLIKE"],
             "example": "DISLIKE"
           }
         }
@@ -12374,10 +11404,7 @@
           },
           "type": {
             "type": "string",
-            "enum": [
-              "MULTIPLE_CHOICE",
-              "TRUE_FALSE"
-            ]
+            "enum": ["MULTIPLE_CHOICE", "TRUE_FALSE"]
           },
           "position": {
             "type": "integer",
@@ -12417,18 +11444,12 @@
             "type": "string"
           },
           "parentId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Raíz del hilo; nulo si es una raíz"
           },
           "replyToId": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "format": "int64",
             "description": "Comentario al que contesta; nulo en las raíces"
           },
@@ -12453,10 +11474,7 @@
             ]
           },
           "moderationCategory": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "description": "Categoría que propuso la IA (REVIEW) o con la que se rechazó",
             "enum": [
               "HATE_SPEECH",
@@ -12487,18 +11505,12 @@
             "format": "date-time"
           },
           "publishedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Cuándo se publicó; nulo si todavía no se ha publicado"
           },
           "moderatedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Cuándo lo evaluó la IA o un admin; nulo si todavía no ha pasado por moderación"
           }
@@ -12543,10 +11555,7 @@
             "description": "Desde cuándo está en este estado (disponible o caída) en esta instancia del servidor"
           },
           "nextCheckAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time",
             "description": "Cuándo se volverá a comprobar. Nulo si está disponible"
           },
