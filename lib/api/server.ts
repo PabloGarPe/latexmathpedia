@@ -19,6 +19,7 @@ export type PublicSubject = Schemas["SubjectDetailDto"];
 export type PublicDegree = Schemas["DegreeDto"];
 export type PublicPdf = Schemas["PDFDto"];
 export type PublicQuiz = Schemas["QuizDto"];
+export type PublicQuizDetail = Schemas["QuizDetailDto"];
 
 // null si el recurso no existe (404), para poder llamar a notFound(). Cualquier otro fallo
 // (backend caído, 5xx) lanza: así Next no cachea una página de error como si fuera definitiva.
@@ -65,6 +66,12 @@ export async function getPdf(id: number) {
   return fetchPublic<PublicPdf>(`/public/pdf/${id}`);
 }
 
+// Ficha pública de un cuestionario (metadatos y nº de preguntas, sin preguntas ni respuestas). 404 si no
+// existe o está oculto (también para el admin: en el cliente lo ve desde el editor de `/admin`).
+export async function getQuiz(id: number) {
+  return fetchPublic<PublicQuizDetail>(`/public/quiz/${id}`);
+}
+
 export async function getDegree(id: number) {
   return fetchPublic<PublicDegree>(`/public/degree/${id}`);
 }
@@ -101,11 +108,4 @@ export async function getRecentQuizzes(limit: number) {
 
 export async function getPublicQuizzes() {
   return (await fetchPublic<PublicQuiz[]>("/public/quiz")) ?? [];
-}
-
-// Un cuestionario por id, sacado del listado público (que ya está en la caché de datos de Next: no
-// suma peticiones). Es un apaño hasta usar `GET /public/quiz/{id}` (#396): sirve para enriquecer
-// (datos estructurados, imagen de vista previa), no para decidir si la página existe.
-export async function findPublicQuiz(id: number) {
-  return (await getPublicQuizzes()).find((quiz) => quiz.id === id) ?? null;
 }
