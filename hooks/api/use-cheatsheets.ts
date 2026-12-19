@@ -45,10 +45,17 @@ export function useAdminSubjectCheatsheets(subjectId: number | null | undefined,
 
 // Contenido completo. `admin` usa el endpoint que también ve las ocultas. Sin reintentos: un 401/403/404 es una
 // respuesta, no un fallo de red.
+// Pedir el contenido con sesión registra la apertura en el back (#459, backend#198), y abrir una chuleta da por
+// hecho su paso de la ruta de estudio: se refresca el progreso, como con el binario de un PDF.
 export function useCheatsheetContent(id: number, { enabled = true, admin = false }: { enabled?: boolean; admin?: boolean } = {}) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: admin ? queryKeys.cheatsheets.adminContent(id) : queryKeys.cheatsheets.content(id),
-    queryFn: () => (admin ? getCheatsheetAsAdmin(id) : getCheatsheetContent(id)),
+    queryFn: async () => {
+      const content = await (admin ? getCheatsheetAsAdmin(id) : getCheatsheetContent(id));
+      void queryClient.invalidateQueries({ queryKey: queryKeys.studyPath.progressAll(), predicate: (query) => query.queryKey[2] === "progress" });
+      return content;
+    },
     enabled,
     retry: false,
   });

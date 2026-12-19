@@ -233,7 +233,7 @@ function UnitItem({
   const routeToolSlugs = new Set(routeSteps.flatMap((item) => (item.step.toolSlug ? [item.step.toolSlug] : [])))
   const unitTools = hasRoute ? tools.filter((tool) => !routeToolSlugs.has(tool.slug)) : tools
   const hasItems = pdfs.length > 0 || exercises.length > 0 || cheatsheets.length > 0 || quizzes.length > 0 || tools.length > 0 || hasRoute
-  const material = hasRoute ? splitMaterial(pdfs, quizzes, routeSteps.map((item) => item.step)) : { pdfs, quizzes }
+  const material = hasRoute ? splitMaterial(pdfs, quizzes, routeSteps.map((item) => item.step), cheatsheets) : { pdfs, quizzes, cheatsheets }
   const materialExercises = hasRoute ? splitMaterial(exercises, [], routeSteps.map((item) => item.step)).pdfs : exercises
   // Con sesión, «3/16 hechos» (tests con algún intento / tests del tema); sin ella, los recuentos.
   const doneCount = status ? quizzes.filter((quiz) => quiz.id != null && (status.get(quiz.id)?.count ?? 0) > 0).length : 0
@@ -407,7 +407,7 @@ function UnitItem({
             <UnitContent
               pdfs={material.pdfs}
               exercises={materialExercises}
-              cheatsheets={cheatsheets}
+              cheatsheets={material.cheatsheets}
               quizzes={material.quizzes}
               tools={unitTools}
               subjectId={subjectId}
@@ -571,13 +571,22 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
     const pdfById = new Map(allPdfs.map((pdf) => [pdf.id, pdf]))
     const quizById = new Map(quizzes.flatMap((quiz) => (quiz.id != null ? [[quiz.id, quiz] as const] : [])))
     const unitNames = new Map((units ?? []).map((unit) => [unit.id, unit.name]))
+    const cheatsheetById = new Map(
+      cheatsheets.flatMap((cheatsheet) =>
+        cheatsheet.id != null
+          ? [[cheatsheet.id, { id: cheatsheet.id, title: cheatsheet.title ?? "", subjectUnitId: cheatsheet.subjectUnit?.id ?? null, visible: cheatsheet.visible !== false, accessLevel: cheatsheet.accessLevel }] as const]
+          : [],
+      ),
+    )
     return {
+      subjectId,
+      cheatsheet: (id) => cheatsheetById.get(id),
       pdf: (id) => pdfById.get(id),
       quiz: (id) => quizById.get(id),
       tool: (slug) => tools.find((tool) => tool.slug === slug),
       unitName: (unitId) => (unitId == null ? "General" : (unitNames.get(unitId) ?? undefined)),
     }
-  }, [allPdfs, quizzes, units, tools])
+  }, [allPdfs, quizzes, units, tools, cheatsheets, subjectId])
   const resolvedByUnit = useMemo(() => {
     const map = new Map<number, ResolvedStep[]>()
     for (const unit of path?.units ?? []) {
@@ -780,11 +789,11 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
       )
     : undefined
 
-  // Los pasos de la ruta son enlaces a un PDF o test: en modo edición llevan el mismo menú que sus filas (#488).
+  // Los pasos de la ruta son enlaces a un PDF, test o chuleta: en modo edición llevan el mismo menú que sus filas (#488, #459).
   const stepActions =
-    pdfActions || quizActions
+    pdfActions || quizActions || cheatsheetActions
       ? (item: ResolvedStep) => {
-          const { pdfId, quizId } = item.step
+          const { pdfId, quizId, cheatSheetId } = item.step
           if (item.kind === "PDF" && pdfActions) {
             const pdf = allPdfs.find((candidate) => candidate.id === pdfId)
             return pdf ? pdfActions(pdf) : null
@@ -792,6 +801,10 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
           if (item.kind === "QUIZ" && quizActions) {
             const quiz = quizzes.find((candidate) => candidate.id === quizId)
             return quiz ? quizActions(quiz) : null
+          }
+          if (item.kind === "CHEATSHEET" && cheatsheetActions) {
+            const cheatsheet = cheatsheets.find((candidate) => candidate.id === cheatSheetId)
+            return cheatsheet ? cheatsheetActions(cheatsheet) : null
           }
           return null
         }
@@ -1090,6 +1103,7 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
         pdfs={allPdfs}
         quizzes={quizzes}
         tools={tools}
+        cheatsheets={cheatsheets}
       />
 
       {toolsTarget && (

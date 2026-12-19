@@ -3,8 +3,11 @@ import { describe as suite, test } from "node:test"
 import type { QuizDto } from "./api/quizzes.ts"
 import type { StudyPathDto, StudyPathProgressDto, StudyPathStepDto } from "./api/study-path.ts"
 import {
+  cheatsheetFitsTarget,
+  countsForProgress,
   findNextStep,
   hasPath,
+  newSimulationDraft,
   pathTotals,
   progressByStep,
   proposeOrder,
@@ -16,6 +19,7 @@ import {
   stepState,
   toSavePayload,
   validateDrafts,
+  type CheatsheetInfo,
   type DraftStep,
   type PathCatalog,
 } from "./study-path.ts"
@@ -29,7 +33,14 @@ const PDFS = [
   { id: 1, title: "Teoría", subjectUnitId: 1 },
   { id: 2, title: "Chuleta de patrones", subjectUnitId: null },
 ]
+const CHEATSHEETS: CheatsheetInfo[] = [
+  { id: 50, title: "Fórmulas del tema", subjectUnitId: 1, visible: true, accessLevel: "REGISTERED" },
+  { id: 51, title: "Resumen general", subjectUnitId: null, visible: true, accessLevel: "PUBLIC" },
+  { id: 52, title: "Borrador", subjectUnitId: 1, visible: false, accessLevel: "REGISTERED" },
+]
 const catalog: PathCatalog = {
+  subjectId: 3,
+  cheatsheet: (id) => CHEATSHEETS.find((c) => c.id === id),
   pdf: (id) => PDFS.find((p) => p.id === id),
   quiz: (id) => QUIZZES.find((q) => q.id === id && q.visible !== false),
   tool: (slug) => (slug === "raices" ? { slug, title: "Raíces" } : undefined),
@@ -46,6 +57,24 @@ suite("resolveSteps", () => {
     assert.equal(resolved[0].href, "/apuntes/1")
     assert.equal(resolved[2].href, "/cuestionarios/10")
     assert.equal(resolved[3].href, "/herramientas/raices")
+  })
+  test("chuletas y simulacro (#459, #460)", () => {
+    const extra = resolveSteps(
+      [step(20, "CHEATSHEET", { cheatSheetId: 50 }), step(21, "CHEATSHEET", { cheatSheetId: 51 }), step(22, "CHEATSHEET", { cheatSheetId: 52 }), step(23, "CHEATSHEET", { cheatSheetId: 99 }), step(24, "SIMULATION", { questionCount: 30, timeLimitMinutes: 90 })],
+      catalog,
+      1,
+    )
+    assert.deepEqual(extra.map((r) => r.step.id), [20, 21, 22, 24])
+    assert.equal(extra[0].href, "/chuletas/50")
+    assert.equal(extra[0].fromUnit, undefined)
+    assert.equal(extra[1].fromUnit, "General")
+    assert.equal(extra[1].accessLevel, "PUBLIC")
+    assert.equal(extra[2].hidden, true)
+    assert.equal(extra[3].href, "/asignaturas/3/simulacro?preguntas=30&minutos=90")
+    assert.equal(extra[3].detail, "30 preguntas · 1 h 30 min")
+    const noLimit = resolveSteps([step(25, "SIMULATION", { questionCount: 10 })], catalog, null)[0]
+    assert.equal(noLimit.href, "/asignaturas/3/simulacro?preguntas=10")
+    assert.equal(noLimit.detail, "10 preguntas · sin límite de tiempo")
   })
   test("contenido de otro tema lleva su procedencia", () => {
     assert.equal(resolved[0].fromUnit, undefined)
@@ -69,6 +98,16 @@ suite("progreso", () => {
     assert.equal(stepState(path.units![0].steps![3], map), "none")
     assert.equal(stepState(path.units![0].steps![0], undefined), "none")
   })
+  test("las chuletas y el simulacro cuentan para el progreso; las herramientas no", () => {
+    assert.equal(countsForProgress(step(1, "CHEATSHEET", { cheatSheetId: 50 })), true)
+    assert.equal(countsForProgress(step(2, "SIMULATION", { questionCount: 20 })), true)
+    assert.equal(countsForProgress(step(3, "CHEATSHEET", { cheatSheetId: 50, optional: true })), false)
+    assert.equal(countsForProgress(step(4, "TOOL", { toolSlug: "raices" })), false)
+    const mine = progressByStep({ steps: [{ stepId: 1, state: "DONE" }, { stepId: 2, state: "STARTED", bestScore: 3.5 }] } as StudyPathProgressDto)
+    assert.equal(stepState(step(1, "CHEATSHEET", { cheatSheetId: 50 }), mine), "done")
+    assert.equal(stepState(step(2, "SIMULATION", { questionCount: 20 }), mine), "started")
+    assert.equal(stepState(step(5, "SIMULATION", { questionCount: 20 }), mine), "todo")
+  })
   test("totales sin sesión: no cuentan opcionales ni herramientas ni temas vacíos", () => {
     assert.deepEqual(pathTotals(path), { steps: 3, units: 1 })
     assert.equal(hasPath(path), true)
@@ -88,12 +127,21 @@ suite("splitMaterial", () => {
     assert.deepEqual(rest.pdfs.map((p) => p.id), [2])
     assert.deepEqual(rest.quizzes.map((q) => q.id), [10, 11, 13, 14])
   })
+  test("tampoco repite las chuletas que ya son paso", () => {
+    const rest = splitMaterial(PDFS, QUIZZES, [step(1, "CHEATSHEET", { cheatSheetId: 50 })], CHEATSHEETS)
+    assert.deepEqual(rest.cheatsheets.map((c) => c.id), [51, 52])
+    assert.deepEqual(splitMaterial(PDFS, QUIZZES, []).cheatsheets, [])
+  })
 })
 
 suite("proposeOrder y guardado", () => {
   const proposal = proposeOrder({ pdfs: [PDFS[0]], quizzes: QUIZZES }, { pdfs: [PDFS[1]] })
   test("apuntes, chuleta y tests por dificultad", () => {
     assert.deepEqual(proposal.map((d) => (d.kind === "PDF" ? `p${d.pdfId}` : `q${d.quizId}`)), ["p1", "p2", "q10", "q13", "q14", "q12", "q11"])
+  })
+  test("las chuletas del tema y luego las de General, después de los apuntes; sin las ocultas", () => {
+    const withCheatsheets = proposeOrder({ pdfs: [PDFS[0]], quizzes: [QUIZZES[0]], cheatsheets: [CHEATSHEETS[0], CHEATSHEETS[2]] }, { pdfs: [], cheatsheets: [CHEATSHEETS[1]] })
+    assert.deepEqual(withCheatsheets.map((d) => (d.kind === "PDF" ? `p${d.pdfId}` : d.kind === "CHEATSHEET" ? `c${d.cheatSheetId}` : `q${d.quizId}`)), ["p1", "c50", "c51", "q10"])
   })
   test("respeta el límite", () => {
     assert.equal(proposeOrder({ pdfs: [PDFS[0]], quizzes: QUIZZES }, { pdfs: [] }, 3).length, 3)
@@ -105,11 +153,39 @@ suite("proposeOrder y guardado", () => {
     assert.match(validateDrafts([{ ...proposal[2], minScore: 5.3 }], 30)!, /0,5/)
     assert.match(validateDrafts([{ ...proposal[0], note: "x".repeat(141) }], 30)!, /140/)
   })
+  test("validación del simulacro: solo en el cierre, 10–50 preguntas, 1–180 minutos, nota de 0,5 en 0,5", () => {
+    const sim = newSimulationDraft()
+    assert.equal(validateDrafts([sim], 15, true), null)
+    assert.equal(validateDrafts([{ ...sim, timeLimitMinutes: null }], 15, true), null)
+    assert.match(validateDrafts([sim], 30)!, /solo puede ir en el cierre/)
+    assert.match(validateDrafts([{ ...sim, questionCount: 9 }], 15, true)!, /10 a 50/)
+    assert.match(validateDrafts([{ ...sim, questionCount: 20.5 }], 15, true)!, /10 a 50/)
+    assert.match(validateDrafts([{ ...sim, questionCount: null }], 15, true)!, /10 a 50/)
+    assert.match(validateDrafts([{ ...sim, timeLimitMinutes: 181 }], 15, true)!, /1 a 180/)
+    assert.match(validateDrafts([{ ...sim, timeLimitMinutes: 0 }], 15, true)!, /1 a 180/)
+    assert.match(validateDrafts([{ ...sim, minScore: 5.2 }], 15, true)!, /0,5/)
+    assert.match(validateDrafts([sim, sim], 15, true)!, /repetido/)
+  })
+  test("una chuleta cabe en el tema donde está o sin tema; en el cierre, solo sin tema", () => {
+    assert.equal(cheatsheetFitsTarget({ subjectUnitId: 1 }, 1), true)
+    assert.equal(cheatsheetFitsTarget({ subjectUnitId: null }, 1), true)
+    assert.equal(cheatsheetFitsTarget({ subjectUnitId: 2 }, 1), false)
+    assert.equal(cheatsheetFitsTarget({}, null), true)
+    assert.equal(cheatsheetFitsTarget({ subjectUnitId: 1 }, null), false)
+  })
   test("payload: nota vacía a null y minScore solo en tests", () => {
     const drafts: DraftStep[] = [{ ...proposal[0], note: "  " }, { ...proposal[2], note: " hola ", optional: true, minScore: 6.5 }]
     assert.deepEqual(toSavePayload(drafts), [
-      { kind: "PDF", pdfId: 1, quizId: null, toolSlug: null, note: null, optional: false, minScore: null },
-      { kind: "QUIZ", pdfId: null, quizId: 10, toolSlug: null, note: "hola", optional: true, minScore: 6.5 },
+      { kind: "PDF", pdfId: 1, quizId: null, toolSlug: null, cheatSheetId: null, questionCount: null, timeLimitMinutes: null, note: null, optional: false, minScore: null },
+      { kind: "QUIZ", pdfId: null, quizId: 10, toolSlug: null, cheatSheetId: null, questionCount: null, timeLimitMinutes: null, note: "hola", optional: true, minScore: 6.5 },
+    ])
+  })
+  test("payload de chuleta y de simulacro: cada tipo manda solo lo suyo", () => {
+    const cheatsheet: DraftStep = { kind: "CHEATSHEET", cheatSheetId: 50, pdfId: 7, note: "", optional: false, minScore: 8 }
+    const sim: DraftStep = { ...newSimulationDraft(), questionCount: 30, timeLimitMinutes: null, minScore: 6, quizId: 4 }
+    assert.deepEqual(toSavePayload([cheatsheet, sim]), [
+      { kind: "CHEATSHEET", pdfId: null, quizId: null, toolSlug: null, cheatSheetId: 50, questionCount: null, timeLimitMinutes: null, note: null, optional: false, minScore: null },
+      { kind: "SIMULATION", pdfId: null, quizId: null, toolSlug: null, cheatSheetId: null, questionCount: 30, timeLimitMinutes: null, note: null, optional: false, minScore: 6 },
     ])
   })
 })

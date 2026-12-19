@@ -39,6 +39,8 @@ export function useSubmitSimulation(simulationId: number) {
       // se refrescan por si el back las mueve: es barato y las insignias se conceden al consultarlas.
       queryClient.invalidateQueries({ queryKey: queryKeys.streak.all() });
       queryClient.invalidateQueries({ queryKey: queryKeys.badges.all() });
+      // Sí mueve el paso de simulacro de la ruta de estudio (#460): hecho con un simulacro en tiempo y con nota ≥ la mínima.
+      queryClient.invalidateQueries({ queryKey: queryKeys.studyPath.progressAll(), predicate: (query) => query.queryKey[2] === "progress" });
     },
   });
 }

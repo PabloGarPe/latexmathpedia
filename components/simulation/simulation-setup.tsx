@@ -19,6 +19,7 @@ import {
   SIMULATION_NOT_COUNTED,
   SIMULATION_QUESTION_PRESETS,
   SIMULATION_TIME_PRESETS,
+  type SimulationPreset,
   buildStartBody,
   durationLabel,
   suggestedMinutes,
@@ -68,12 +69,15 @@ export function SimulationSetup({
   starting,
   error,
   onStart,
+  preset,
 }: {
   subjectId: number
   units: { id: number; name: string }[]
   starting: boolean
   error?: string | null
   onStart: (body: StartSimulationDto) => void
+  // Preguntas y tiempo que trae el enlace de un paso de la ruta de estudio (#460); se pueden cambiar.
+  preset?: SimulationPreset
 }) {
   const {
     register,
@@ -86,9 +90,9 @@ export function SimulationSetup({
     defaultValues: {
       unitIds: units.map((unit) => unit.id),
       unitCount: units.length,
-      questionCount: SIMULATION_DEFAULT_QUESTIONS,
-      limited: true,
-      minutes: suggestedMinutes(SIMULATION_DEFAULT_QUESTIONS),
+      questionCount: preset?.questionCount ?? SIMULATION_DEFAULT_QUESTIONS,
+      limited: preset ? preset.timeLimitMinutes != null : true,
+      minutes: preset?.timeLimitMinutes ?? suggestedMinutes(preset?.questionCount ?? SIMULATION_DEFAULT_QUESTIONS),
     },
   })
   const limited = useWatch({ control, name: "limited" })
@@ -254,6 +258,13 @@ export function SimulationSetup({
           </div>
         )}
       </div>
+
+      {preset && (
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertDescription>Vienes de la ruta de estudio: el equipo de la asignatura recomienda estos ajustes, pero puedes cambiarlos.</AlertDescription>
+        </Alert>
+      )}
 
       <Alert>
         <Info className="h-4 w-4" />

@@ -1,8 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, Check, ChevronRight, Flag, Lock, Route, Wrench } from "lucide-react"
-import { ResourceSheet } from "@/components/resource-sheet"
+import { ArrowRight, Check, ChevronRight, Flag, Lock, Route } from "lucide-react"
+import { StepSheet } from "@/components/subjects/step-sheet"
 import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
 import {
   minScoreOf,
@@ -68,15 +68,31 @@ export function RouteProgressLine({ route, className, linked = true }: { route: 
   )
 }
 
+// Los pasos con nota: el test y el simulacro (se dan por hechos al llegar a la mínima).
+const scored = (item: ResolvedStep) => item.kind === "QUIZ" || item.kind === "SIMULATION"
+
 // Estado de un paso, a la derecha de la fila: texto y color.
 function statusOf(item: ResolvedStep, state: StepState, mine: StepProgress | undefined, authenticated: boolean) {
-  const quiz = item.kind === "QUIZ"
-  if (state === "done") return { text: quiz ? (mine?.bestScore != null ? `Mejor nota ${note(mine.bestScore)}` : "Hecho") : "Leído", tone: "ok" as const }
-  if (state === "started") return { text: `Tu nota ${mine?.bestScore != null ? note(mine.bestScore) : "-"} · necesitas ${note(minScoreOf(item.step)).replace(",0", "")}`, tone: "accent" as const }
-  if (state === "todo") return { text: quiz ? `Aprobar con ${note(minScoreOf(item.step)).replace(",0", "")}` : "Abrir el PDF", tone: "muted" as const }
+  const withScore = scored(item)
+  const needed = note(minScoreOf(item.step)).replace(",0", "")
+  if (state === "done") return { text: withScore ? (mine?.bestScore != null ? `Mejor nota ${note(mine.bestScore)}` : "Hecho") : item.kind === "CHEATSHEET" ? "Leída" : "Leído", tone: "ok" as const }
+  if (state === "started") return { text: `Tu nota ${mine?.bestScore != null ? note(mine.bestScore) : "-"} · necesitas ${needed}`, tone: "accent" as const }
+  if (state === "todo") return { text: withScore ? `Aprobar con ${needed}` : item.kind === "CHEATSHEET" ? "Abrir la chuleta" : "Abrir el PDF", tone: "muted" as const }
   if (item.kind === "TOOL") return { text: "Usar", tone: "muted" as const }
-  if (!authenticated && item.kind === "PDF") return { text: "Vista previa", tone: "muted" as const, lock: true }
-  return { text: quiz ? "Hacer test" : "Leer", tone: "muted" as const }
+  if (!authenticated) {
+    // El simulacro es privado; los apuntes y las chuletas que no son públicos enseñan su ficha.
+    if (item.kind === "SIMULATION") return { text: "Con tu cuenta", tone: "muted" as const, lock: true }
+    if (item.kind === "PDF" || (item.kind === "CHEATSHEET" && item.accessLevel !== "PUBLIC")) return { text: "Vista previa", tone: "muted" as const, lock: true }
+  }
+  return { text: item.kind === "QUIZ" ? "Hacer test" : item.kind === "SIMULATION" ? "Hacer un simulacro" : "Leer", tone: "muted" as const }
+}
+
+// El botón de la fila resaltada (el paso siguiente).
+function ctaOf(item: ResolvedStep, state: StepState) {
+  if (item.kind === "QUIZ") return state === "started" ? "Repetir test" : "Hacer test"
+  if (item.kind === "SIMULATION") return state === "started" ? "Repetir simulacro" : "Hacer un simulacro"
+  if (item.kind === "TOOL") return "Usar"
+  return "Leer"
 }
 
 function kindLabel(item: ResolvedStep) {
@@ -85,7 +101,11 @@ function kindLabel(item: ResolvedStep) {
       ? `Test${item.difficulty ? ` · ${DIFFICULTY_LABEL[item.difficulty] ?? item.difficulty}` : ""}`
       : item.kind === "PDF"
         ? "Apuntes"
-        : "Herramienta"
+        : item.kind === "CHEATSHEET"
+          ? "Chuleta"
+          : item.kind === "SIMULATION"
+            ? `Simulacro${item.detail ? ` · ${item.detail}` : ""}`
+            : "Herramienta"
   return item.fromUnit ? `${base} · de «${item.fromUnit}»` : base
 }
 
@@ -95,7 +115,7 @@ function Pill({ children }: { children: React.ReactNode }) {
 
 // La ruta de un tema o el cierre: una lista ordenada con un raíl vertical. El paso siguiente (`nextStepId`, el
 // que da el back) va resaltado, con su botón. Sin `progress` (sin sesión, o el back no responde) solo salen los
-// números. Los pasos de tests ocultos (solo los trae la ruta del admin) salen atenuados.
+// números. Los pasos de tests y chuletas ocultos (solo los trae la ruta del admin) salen atenuados.
 export function StudyPathSteps({
   steps,
   progress,
@@ -122,7 +142,7 @@ export function StudyPathSteps({
         const isNext = step.id === nextStepId && state !== "done"
         const done = state === "done"
         const status = statusOf(item, state, mine, authenticated)
-        const cta = isNext ? (state === "started" ? "Repetir test" : item.kind === "QUIZ" ? "Hacer test" : item.kind === "TOOL" ? "Usar" : "Leer") : null
+        const cta = isNext ? ctaOf(item, state) : null
         const last = index === steps.length - 1
         const actions = stepActions?.(item)
         return (
@@ -153,13 +173,7 @@ export function StudyPathSteps({
                 isNext && cn(theme.tint, theme.hoverBorder),
               )}
             >
-              {item.kind === "TOOL" ? (
-                <span aria-hidden="true" className="grid h-[35px] w-[26px] shrink-0 place-items-center rounded-[3px] border bg-muted text-muted-foreground">
-                  <Wrench className="size-3.5" />
-                </span>
-              ) : (
-                <ResourceSheet kind={item.kind === "QUIZ" ? "quiz" : "pdf"} subjectId={subjectId} size="sm" />
-              )}
+              <StepSheet kind={item.kind.toLowerCase() as "pdf" | "quiz" | "tool" | "cheatsheet" | "simulation"} subjectId={subjectId} />
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className={cn("flex items-center gap-1.5 text-[11.5px] font-medium", theme.text)}>
                   <span className="truncate">{kindLabel(item)}</span>
