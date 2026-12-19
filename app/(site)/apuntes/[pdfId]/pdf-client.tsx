@@ -20,7 +20,6 @@ import { useToast } from "@/hooks/use-toast"
 import type { PDFDto } from "@/lib/api/pdfs"
 import { authorLabel } from "@/lib/content/types"
 import { formatPdfDate } from "@/lib/format-date"
-import { rememberOpenedPdf } from "@/lib/pdf-feedback-storage"
 import { positiveRatio } from "@/lib/pdf-rating"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
@@ -63,13 +62,12 @@ export default function PdfViewerPage({ initialPdf, planView }: { initialPdf?: P
   const hasContent = content != null
 
   // Abrir el PDF suma una vista: al llegar el binario se marcan como obsoletos el viewCount
-  // y las hileras del feed, para que al volver se refresquen (si no, lo hace el staleTime).
-  // También se apunta en el navegador para la tarjeta "¿Te sirvieron?" de Inicio.
+  // y las hileras del feed (también «Abiertos recientemente», de donde sale «Sigue donde lo dejaste»), para que
+  // al volver se refresquen (si no, lo hace el staleTime).
   const invalidatePdfViews = useInvalidatePdfViews()
   useEffect(() => {
     if (!hasContent) return
     invalidatePdfViews()
-    rememberOpenedPdf(email, pdfId)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasContent, pdfId])
 
