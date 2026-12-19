@@ -39,6 +39,7 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { relationalAlgebraContent } from "./content/relational-algebra.ts"
 import { transactionsContent } from "./content/transactions.ts"
 import { normalizationContent } from "./content/normalization.ts"
 import { filesystemContent } from "./content/filesystem.ts"
@@ -199,6 +200,7 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "algebra-relacional",
   "serializabilidad-de-transacciones",
   "normalizacion-dependencias-funcionales",
   "sistemas-de-ficheros-inodos",
@@ -1480,6 +1482,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["serializabilidad", "grafo de precedencia", "transacciones", "planificación", "conflictos", "lectura sucia", "actualización perdida", "lectura no repetible", "recuperable", "acid", "concurrencia"],
     updated: "2026-12-19",
     sections: transactionsContent,
+  },
+  {
+    slug: "algebra-relacional",
+    title: "Álgebra relacional: evaluador con resultado de cada operador y SQL",
+    description:
+      "Evalúa expresiones de álgebra relacional (σ, π, ×, ⋈, ∪, ∩, −, ρ y ←): resultado de cada operador y la consulta SQL equivalente sobre bases de ejemplo.",
+    summary: "Evalúa σ, π, ×, ⋈, ∪, ∩, −, ρ y ←, con cada resultado intermedio y su SQL equivalente.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["álgebra relacional", "selección", "proyección", "reunión", "join", "producto cartesiano", "unión", "intersección", "diferencia", "renombrado", "sql", "consulta", "relaciones"],
+    updated: "2026-12-19",
+    sections: relationalAlgebraContent,
   },
   {
     slug: "simulador-automatas-finitos",

@@ -60,6 +60,7 @@
     "rehype-katex": "^7.0.1",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
+    "sql.js": "^1.17.0",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.5"
   },
@@ -71,6 +72,7 @@
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sql.js": "^1.16.1",
     "baseline-browser-mapping": "^2.11.34",
     "eslint": "^9",
     "eslint-config-next": "^16.4.3",
