@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createSubject,
   createSubjectUnit,
@@ -36,6 +36,9 @@ export function useSubjects(filters: SubjectFilters = {}, enabled = true) {
     queryKey: filtered ? queryKeys.subjects.filtered(active) : queryKeys.subjects.all(),
     queryFn: () => getSubjects(active),
     enabled,
+    // Al cambiar de filtro se sigue viendo la lista anterior (`isPlaceholderData`) hasta tener la nueva:
+    // nunca un esqueleto si ya hay datos (#526).
+    placeholderData: keepPreviousData,
   });
 }
 
