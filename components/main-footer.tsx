@@ -2,6 +2,7 @@
 import { Github, Instagram, Linkedin, Mail, Link as LinkIcon } from 'lucide-react';
 import Link from 'next/link';
 import { FaXTwitter } from 'react-icons/fa6';
+import { CookieSettingsButton } from '@/components/cookie-settings-button';
 
 export function MainFooter() {
     const currentYear = new Date().getFullYear();
@@ -111,6 +112,7 @@ export function MainFooter() {
                             <Link href="/legal/cookies" className="text-muted-foreground hover:text-foreground transition-colors w-fit">
                                 Política de Cookies
                             </Link>
+                            <CookieSettingsButton className="text-muted-foreground hover:text-foreground transition-colors w-fit" />
                         </nav>
                     </div>
                 </div>

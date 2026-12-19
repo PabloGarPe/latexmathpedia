@@ -4,9 +4,114 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Cookie, Info, Settings, Shield, CheckCircle, XCircle, Mail } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
+import { CookieSettingsButton } from "@/components/cookie-settings-button"
+
+type CookieRow = {
+  name: string
+  provider: string
+  purpose: string
+  duration: string
+}
+
+// Revisar al añadir o quitar cualquier cookie, `localStorage` o `sessionStorage` (#293).
+const TECHNICAL_COOKIES: CookieRow[] = [
+  {
+    name: "authjs.session-token (en HTTPS, __Secure-authjs.session-token)",
+    provider: "MathTexpedia",
+    purpose: "Mantiene tu sesión iniciada. Solo existe si inicias sesión.",
+    duration: "Hasta 30 días",
+  },
+  {
+    name: "authjs.csrf-token, authjs.callback-url, authjs.state, authjs.pkce.code_verifier",
+    provider: "MathTexpedia",
+    purpose: "Protegen el inicio y el cierre de sesión (anti-CSRF y flujo de autenticación).",
+    duration: "Sesión o hasta 15 minutos",
+  },
+  {
+    name: "sidebar_state",
+    provider: "MathTexpedia",
+    purpose: "Recuerda si el menú lateral está abierto o cerrado.",
+    duration: "7 días",
+  },
+]
+
+const ADVERTISING_COOKIES: CookieRow[] = [
+  {
+    name: "FCCDCF, FCNEC",
+    provider: "Google (mensaje de consentimiento)",
+    purpose: "Guardan tu elección sobre las cookies para no volver a preguntarte. Se instalan al responder.",
+    duration: "Hasta 13 meses",
+  },
+  {
+    name: "__gads, __gpi, __eoi",
+    provider: "Google (mathtexpedia.es)",
+    purpose: "Mostrar anuncios y limitar su frecuencia. Solo con tu consentimiento.",
+    duration: "Hasta 13 meses",
+  },
+  {
+    name: "IDE, test_cookie",
+    provider: "Google (doubleclick.net)",
+    purpose: "Publicidad personalizada y medición de anuncios. Solo con tu consentimiento.",
+    duration: "Hasta 13 meses (test_cookie, 15 minutos)",
+  },
+]
+
+const LOCAL_STORAGE_ITEMS: CookieRow[] = [
+  {
+    name: "theme",
+    provider: "MathTexpedia",
+    purpose: "Tema claro, oscuro o del sistema.",
+    duration: "Hasta que lo borres",
+  },
+  {
+    name: "mathtexpedia-pdf-panel, mathtexpedia-rating-nudged, mathtexpedia-pdf-feedback-snooze",
+    provider: "MathTexpedia",
+    purpose: "Panel del visor de apuntes y avisos de valoración que ya has visto o pospuesto.",
+    duration: "Hasta que lo borres",
+  },
+  {
+    name: "mathtexpedia:latex-draft",
+    provider: "MathTexpedia",
+    purpose: "Borrador del editor de LaTeX, para que no lo pierdas al recargar.",
+    duration: "Hasta que lo borres",
+  },
+  {
+    name: "chat-rate-limit, chat-messages",
+    provider: "MathTexpedia",
+    purpose: "Límite de uso y conversación del chatbot (esta última se borra al cerrar la pestaña).",
+    duration: "Hasta que lo borres / sesión",
+  },
+]
+
+function CookieTable({ rows }: { rows: CookieRow[] }) {
+  return (
+    <div className="overflow-x-auto rounded-md border">
+      <table className="w-full text-left text-xs md:text-sm">
+        <thead className="bg-muted/50 text-foreground">
+          <tr>
+            <th className="px-3 py-2 font-semibold">Nombre</th>
+            <th className="px-3 py-2 font-semibold">Proveedor</th>
+            <th className="px-3 py-2 font-semibold">Finalidad</th>
+            <th className="px-3 py-2 font-semibold">Duración</th>
+          </tr>
+        </thead>
+        <tbody className="text-muted-foreground">
+          {rows.map((row) => (
+            <tr key={row.name} className="border-t align-top">
+              <td className="px-3 py-2 font-mono break-all">{row.name}</td>
+              <td className="px-3 py-2">{row.provider}</td>
+              <td className="px-3 py-2">{row.purpose}</td>
+              <td className="px-3 py-2">{row.duration}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
 
 export default function CookiesPolicyPage() {
-  const lastUpdated = "12 de diciembre de 2026"
+  const lastUpdated = "19 de diciembre de 2026"
 
   return (
     <div className="min-h-screen">
@@ -64,7 +169,7 @@ export default function CookiesPolicyPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Puedes gestionar o rechazar las cookies desde tu navegador
+                  Aceptas o rechazas la publicidad cuando quieras desde «Configurar cookies»
                 </p>
               </CardContent>
             </Card>
@@ -75,7 +180,7 @@ export default function CookiesPolicyPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground">
-                  Las cookies esenciales protegen tu sesión y privacidad
+                  Sin tu consentimiento, solo las cookies imprescindibles
                 </p>
               </CardContent>
             </Card>
@@ -110,15 +215,17 @@ export default function CookiesPolicyPage() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm md:text-base">
               <p className="text-muted-foreground">
-                En MathTexpedia utilizamos cookies para:
+                En MathTexpedia utilizamos cookies y almacenamiento local del navegador para:
               </p>
               <ul className="list-disc list-inside text-muted-foreground space-y-2 ml-4">
-                <li>Mantener tu sesión activa cuando inicias sesión</li>
-                <li>Recordar tus preferencias y configuraciones (como el tema oscuro/claro)</li>
-                <li>Entender cómo utilizas nuestro sitio para mejorarlo</li>
-                <li>Proporcionar funcionalidades básicas del sitio</li>
-                <li>Garantizar la seguridad de tu cuenta</li>
+                <li>Mantener tu sesión activa cuando inicias sesión y proteger tu cuenta</li>
+                <li>Recordar tus preferencias (tema claro u oscuro, barra lateral, panel del visor de apuntes)</li>
+                <li>Mostrar publicidad, solo si lo aceptas (ver más abajo)</li>
               </ul>
+              <p className="text-muted-foreground">
+                No usamos cookies analíticas ni de perfilado propias. Las cookies que no son necesarias para
+                prestarte el servicio, es decir, las de publicidad, <strong>solo se activan si las aceptas</strong>.
+              </p>
             </CardContent>
           </Card>
 
@@ -132,44 +239,15 @@ export default function CookiesPolicyPage() {
               <div className="border-l-4 border-green-500 pl-4">
                 <div className="flex items-center gap-2 mb-2">
                   <CheckCircle className="w-5 h-5 text-green-500" />
-                  <h3 className="font-semibold">Cookies Esenciales (Necesarias)</h3>
-                  <Badge variant="secondary">Siempre Activas</Badge>
+                  <h3 className="font-semibold">Cookies Técnicas y de Preferencias</h3>
+                  <Badge variant="secondary">Sin consentimiento</Badge>
                 </div>
-                <p className="text-muted-foreground mb-2">
-                  Estas cookies son imprescindibles para el funcionamiento del sitio web y no se pueden 
-                  desactivar. Sin ellas, servicios básicos como la autenticación no funcionarían.
+                <p className="text-muted-foreground mb-3">
+                  Son imprescindibles para el funcionamiento del sitio o para recordar una elección que has
+                  hecho tú (art. 22.2 de la LSSI), así que no necesitan tu consentimiento. Sin las de sesión
+                  no podrías iniciar sesión.
                 </p>
-                <div className="bg-muted/50 p-3 rounded-md mt-2">
-                  <p className="text-sm font-medium mb-2">Ejemplos:</p>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    <li>• <strong>auth-token:</strong> Mantiene tu sesión de usuario activa</li>
-                  </ul>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    <strong>Duración:</strong> Sesión o hasta 30 días
-                  </p>
-                </div>
-              </div>
-
-              {/* Cookies de Funcionalidad */}
-              <div className="border-l-4 border-blue-500 pl-4">
-                <div className="flex items-center gap-2 mb-2">
-                  <Settings className="w-5 h-5 text-blue-500" />
-                  <h3 className="font-semibold">Cookies de Funcionalidad</h3>
-                  <Badge variant="outline">Opcional</Badge>
-                </div>
-                <p className="text-muted-foreground mb-2">
-                  Estas cookies permiten que el sitio recuerde tus elecciones para proporcionar una experiencia 
-                  personalizada.
-                </p>
-                <div className="bg-muted/50 p-3 rounded-md mt-2">
-                  <p className="text-sm font-medium mb-2">Ejemplos:</p>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    <li>• <strong>sidebar-state:</strong> Recuerda si la barra lateral está abierta o cerrada</li>
-                  </ul>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    <strong>Duración:</strong> Hasta 1 año
-                  </p>
-                </div>
+                <CookieTable rows={TECHNICAL_COOKIES} />
               </div>
 
               {/* Cookies Analíticas */}
@@ -192,61 +270,69 @@ export default function CookiesPolicyPage() {
                 <div className="flex items-center gap-2 mb-2">
                   <XCircle className="w-5 h-5 text-orange-500" />
                   <h3 className="font-semibold">Cookies de Publicidad</h3>
-                  <Badge variant="outline">Opcional</Badge>
+                  <Badge variant="outline">Solo con tu consentimiento</Badge>
                 </div>
-                <p className="text-muted-foreground mb-2">
-                  Utilizadas para mostrar anuncios relevantes. Estas cookies pueden rastrear tu comportamiento 
-                  de navegación.
+                <p className="text-muted-foreground mb-3">
+                  Mostramos anuncios con Google AdSense. En el Espacio Económico Europeo, el Reino Unido y
+                  Suiza, Google te muestra un mensaje de consentimiento (con una plataforma de gestión del
+                  consentimiento certificada, basada en el IAB TCF) en tu primera visita, con las opciones
+                  «Consentir», «No consentir» y «Gestionar opciones» al mismo nivel. Si no consientes, no
+                  se instalan cookies de publicidad personalizada y solo se muestran anuncios no
+                  personalizados, basados en el contenido de la página y no en tu perfil.
                 </p>
-                <div className="bg-muted/50 p-3 rounded-md mt-2">
-                  <p className="text-sm font-medium mb-2">Servicios utilizados:</p>
-                  <ul className="text-sm text-muted-foreground space-y-1">
-                    <li>• <strong>Google AdSense:</strong> Publicidad contextual</li>
-                  </ul>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    <strong>Duración:</strong> Hasta 2 años
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Puedes optar por no recibir publicidad personalizada visitando{" "}
-                    <a 
-                      href="https://www.google.com/settings/ads" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline"
-                    >
-                      Google Ads Settings
-                    </a>
-                  </p>
-                </div>
+                <CookieTable rows={ADVERTISING_COOKIES} />
+                <p className="text-xs text-muted-foreground mt-3">
+                  Google puede cambiar los nombres y la duración de sus cookies; la información vigente
+                  está en{" "}
+                  <a
+                    href="https://policies.google.com/technologies/cookies"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:underline"
+                  >
+                    cómo usa Google las cookies
+                  </a>
+                  . Puedes gestionar la publicidad personalizada en{" "}
+                  <a
+                    href="https://www.google.com/settings/ads"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:underline"
+                  >
+                    Google Ads Settings
+                  </a>
+                  .
+                </p>
               </div>
             </CardContent>
           </Card>
 
-          {/* Cookies de Terceros */}
+          {/* Almacenamiento local */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-xl">4. Cookies de Terceros</CardTitle>
+              <CardTitle className="text-xl">4. Almacenamiento Local y Terceros</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm md:text-base">
+            <CardContent className="space-y-4 text-sm md:text-base">
               <p className="text-muted-foreground">
-                Algunos de nuestros servicios utilizan cookies establecidas por terceros. Estas son las 
-                principales:
+                Además de cookies, guardamos algunos datos en el almacenamiento local de tu navegador
+                (<code>localStorage</code> y <code>sessionStorage</code>). Se quedan en tu dispositivo, no se
+                envían a ningún servidor y sirven solo para que el sitio funcione como esperas:
               </p>
-              <div className="space-y-4 mt-4">
-                <div className="bg-muted/50 p-4 rounded-lg">
-                  <p className="font-semibold mb-2">Google AdSense</p>
-                  <p className="text-sm text-muted-foreground mb-2">
-                    Utilizado para mostrar anuncios contextuales en nuestro sitio.
-                  </p>
-                  <a 
-                    href="https://policies.google.com/technologies/ads" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="text-sm text-primary hover:underline"
-                  >
-                    Ver política de cookies de Google →
-                  </a>
-                </div>
+              <CookieTable rows={LOCAL_STORAGE_ITEMS} />
+              <div className="bg-muted/50 p-4 rounded-lg">
+                <p className="font-semibold mb-2">Google AdSense</p>
+                <p className="text-sm text-muted-foreground mb-2">
+                  Proveedor de la publicidad y del mensaje de consentimiento. Es el único tercero que
+                  puede instalar cookies en tu navegador desde MathTexpedia.
+                </p>
+                <a
+                  href="https://policies.google.com/technologies/ads"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-primary hover:underline"
+                >
+                  Ver política de publicidad de Google →
+                </a>
               </div>
             </CardContent>
           </Card>
@@ -327,9 +413,18 @@ export default function CookiesPolicyPage() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm md:text-base">
               <p className="text-muted-foreground">
-                Al utilizar nuestro sitio web, consientes el uso de cookies de acuerdo con esta Política de 
-                Cookies. Si no estás de acuerdo con el uso de cookies, debes ajustar la configuración de tu 
-                navegador o abstenerte de usar nuestro sitio.
+                Seguir navegando no equivale a aceptar las cookies de publicidad: solo las instalamos si
+                las aceptas de forma expresa en el mensaje de consentimiento. Rechazarlas es tan fácil como
+                aceptarlas, y no pierdes ninguna función del sitio.
+              </p>
+              <p className="text-muted-foreground">
+                Puedes cambiar o retirar tu elección cuando quieras, y tan fácilmente como la diste, desde
+                el enlace «Configurar cookies» del pie de página o desde aquí:
+              </p>
+              <CookieSettingsButton className="inline-flex items-center rounded-md border bg-background px-4 py-2 text-sm font-medium hover:bg-accent transition-colors" />
+              <p className="text-xs text-muted-foreground">
+                Si no ves el mensaje, es posible que tu navegador o una extensión bloquee los scripts de
+                anuncios; en ese caso tampoco se instala ninguna cookie de publicidad.
               </p>
             </CardContent>
           </Card>
