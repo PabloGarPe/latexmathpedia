@@ -11,13 +11,29 @@ import { normalizeSections } from "@/lib/cheatsheet"
 import type { CheatsheetDto } from "@/lib/api/cheatsheets"
 
 // Quién ve qué (#379): sin sesión (y mientras se comprueba, que es lo que sale en el HTML del servidor) la ficha
-// pública; con sesión, la chuleta entera, que se pide al montar. Las PUBLIC no pasan por aquí: el servidor ya las
+// pública; con sesión, la chuleta entera, que se pide al montar. Las PUBLIC no pasan por ese camino: el servidor ya las
 // pinta enteras y `fullView` las muestra a todos.
 export function CheatsheetAccess({ cheatsheet, publicView, fullView }: { cheatsheet: CheatsheetDto; publicView: ReactNode; fullView?: ReactNode }) {
   const { isAuthenticated, loading } = useAuth()
-  if (fullView) return <>{fullView}</>
-  if (!loading && isAuthenticated) return <Loaded cheatsheet={cheatsheet} />
+  const signedIn = !loading && isAuthenticated
+  if (fullView) {
+    return (
+      <>
+        {fullView}
+        {signedIn && <OpenRegistrar id={cheatsheet.id as number} />}
+      </>
+    )
+  }
+  if (signedIn) return <Loaded cheatsheet={cheatsheet} />
   return <>{publicView}</>
+}
+
+// Una PUBLIC ya viene entera en el HTML del servidor, que no lleva el JWT, así que el back no sabría que este usuario
+// la ha abierto. Con sesión se pide el contenido igualmente (en segundo plano, sin pintarlo) para que cuente en la
+// ruta de estudio (#459); la caché de `useCheatsheetContent` lo comparte con quien lo pida después.
+function OpenRegistrar({ id }: { id: number }) {
+  useCheatsheetContent(id)
+  return null
 }
 
 function Loaded({ cheatsheet }: { cheatsheet: CheatsheetDto }) {

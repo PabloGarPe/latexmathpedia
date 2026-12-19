@@ -8,7 +8,9 @@ import {
   formatClock,
   materialOfUnit,
   parseSession,
+  parseSimulationPreset,
   remainingMs,
+  simulationHref,
   suggestedMinutes,
   topicRate,
   weakestTopics,
@@ -171,5 +173,24 @@ describe("materialOfUnit", () => {
   test("sin catálogo devuelve vacío", () => {
     const result = materialOfUnit(3, undefined, undefined)
     assert.equal(result.pdfTotal + result.quizTotal, 0)
+  })
+})
+
+describe("simulacro con parámetros de la ruta (#460)", () => {
+  test("simulationHref lleva preguntas y, si hay, minutos", () => {
+    assert.equal(simulationHref(3), "/asignaturas/3/simulacro")
+    assert.equal(simulationHref(3, { questionCount: 30, timeLimitMinutes: 60 }), "/asignaturas/3/simulacro?preguntas=30&minutos=60")
+    assert.equal(simulationHref(3, { questionCount: 30, timeLimitMinutes: null }), "/asignaturas/3/simulacro?preguntas=30")
+    assert.equal(simulationHref(3, { timeLimitMinutes: 60 }), "/asignaturas/3/simulacro")
+  })
+
+  test("parseSimulationPreset acepta solo valores dentro de los límites del back", () => {
+    assert.deepEqual(parseSimulationPreset("30", "60"), { questionCount: 30, timeLimitMinutes: 60 })
+    assert.deepEqual(parseSimulationPreset("10", null), { questionCount: 10, timeLimitMinutes: null })
+    assert.deepEqual(parseSimulationPreset("50", "181"), { questionCount: 50, timeLimitMinutes: null })
+    assert.equal(parseSimulationPreset("9", "60"), undefined)
+    assert.equal(parseSimulationPreset("51", "60"), undefined)
+    assert.equal(parseSimulationPreset("2e1", null), undefined)
+    assert.equal(parseSimulationPreset(null, "60"), undefined)
   })
 })
