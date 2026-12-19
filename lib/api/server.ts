@@ -20,6 +20,7 @@ export type PublicSubject = Schemas["SubjectDetailDto"];
 export type PublicDegree = Schemas["DegreeDto"];
 export type PublicPdf = Schemas["PDFDto"];
 export type PublicQuiz = Schemas["QuizDto"];
+export type PublicCheatsheet = Schemas["CheatSheetDto"];
 export type PublicQuizDetail = Schemas["QuizDetailDto"];
 
 // null si el recurso no existe (404), para poder llamar a notFound(). Cualquier otro fallo
@@ -74,6 +75,26 @@ export async function getPdf(id: number) {
 // existe o está oculto (también para el admin: en el cliente lo ve desde el editor de `/admin`).
 export async function getQuiz(id: number) {
   return fetchPublic<PublicQuizDetail>(`/public/quiz/${id}`);
+}
+
+// Ficha pública de una chuleta (metadatos e índice, sin contenido; #379). 404 si no existe o está oculta.
+export async function getCheatsheet(id: number) {
+  return fetchPublic<PublicCheatsheet>(`/public/cheatsheet/${id}`);
+}
+
+// Chuleta entera sin sesión: solo la sirve el back si es PUBLIC (401 si no). null si no se puede leer así.
+export async function getCheatsheetContent(id: number) {
+  const response = await fetch(`${API_URL}/public/cheatsheet/${id}/content`, {
+    headers: { Accept: "application/json" },
+    next: { revalidate: SERVER_REVALIDATE_SECONDS },
+  });
+  return response.ok ? ((await response.json()) as PublicCheatsheet) : null;
+}
+
+// Chuletas visibles, de una asignatura o (sin id) todas. Un back anterior a #160 da 404: sin chuletas.
+export async function getPublicCheatsheets(subjectId?: number) {
+  const query = subjectId != null ? `?subjectId=${subjectId}` : "";
+  return (await fetchPublic<PublicCheatsheet[]>(`/public/cheatsheet${query}`)) ?? [];
 }
 
 export async function getDegree(id: number) {

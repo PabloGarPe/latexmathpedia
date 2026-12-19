@@ -145,13 +145,15 @@ export function learningResourceJsonLd(pdf: {
   viewerSelector: string;
   // `learningResourceType`: «Apuntes» (por defecto), «Ejercicios resueltos» o «Examen».
   resourceType?: string;
+  // Ruta de la página si no es la ficha de un PDF (`/apuntes/ID`): las chuletas (#379).
+  path?: string;
 }): JsonLdData {
   return compact({
     "@context": CONTEXT,
     "@type": "LearningResource",
     name: pdf.name,
     description: pdf.description,
-    url: absolute(`/apuntes/${pdf.id}`),
+    url: absolute(pdf.path ?? `/apuntes/${pdf.id}`),
     inLanguage: "es",
     learningResourceType: pdf.resourceType ?? "Apuntes",
     educationalLevel: "Universidad",

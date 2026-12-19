@@ -11,6 +11,8 @@ import { useAuth } from "@/contexts/auth-context"
 import type { QuizStatus } from "@/hooks/api/use-quizzes"
 import type { QuizDto } from "@/lib/api/quizzes"
 import { formatPdfAuthors, type DisplayPdf } from "@/lib/content/types"
+import type { CheatsheetDto } from "@/lib/api/cheatsheets"
+import { cheatsheetHref } from "@/lib/cheatsheet"
 import type { UnitToolInfo } from "@/lib/unit-tools"
 import { PDF_KIND_LABELS } from "@/lib/pdf-kind"
 import { positiveRatio, ratingVotes } from "@/lib/pdf-rating"
@@ -106,30 +108,50 @@ function Section({ title, count, extra, level = "h4", children }: { title: strin
   )
 }
 
+// Fila de una chuleta (#379): secciones en la meta y, para el admin, «Oculto» si no está publicada.
+export function CheatsheetRow({ cheatsheet, actions }: { cheatsheet: CheatsheetDto; actions?: React.ReactNode }) {
+  const sections = cheatsheet.sectionCount ?? 0
+  return (
+    <ContentRow
+      href={cheatsheetHref(cheatsheet.id as number)}
+      kind="cheatsheet"
+      title={cheatsheet.title ?? "Chuleta"}
+      subjectId={cheatsheet.subject?.id}
+      meta={sections > 0 ? `${sections} ${sections === 1 ? "sección" : "secciones"}` : undefined}
+      hidden={cheatsheet.visible === false}
+      actions={actions}
+    />
+  )
+}
+
 function ToolRow({ tool, subjectId }: { tool: UnitToolInfo; subjectId?: number }) {
   return <ContentRow href={`/herramientas/${tool.slug}`} kind="tool" title={tool.title} subjectId={subjectId} meta={tool.summary} />
 }
 
 const LIST = "m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2"
 
-// Contenido de un tema (o de «General»): «Apuntes (N)», «Ejercicios resueltos (N)» (#378), «Cuestionarios (N)» y «Herramientas (N)» (#441), cada una con título y recuento
+// Contenido de un tema (o de «General»): «Apuntes (N)», «Ejercicios resueltos (N)» (#378), «Chuletas (N)» (#379), «Cuestionarios (N)» y «Herramientas (N)» (#441), cada una con título y recuento
 // y sin salir si está vacía, en filas compactas. `status` es el estado personal de los tests (solo con
 // sesión): trae ✓, mejor nota y el filtro Todos / Pendientes / Hechos. Con más de QUIZ_PREVIEW tests salen los
 // primeros y «Ver los N restantes»; los demás siguen en el DOM con `hidden` (también en el HTML del servidor).
 export function UnitContent({
   pdfs,
   exercises = [],
+  cheatsheets = [],
   quizzes,
   tools = [],
   subjectId,
   status,
   pdfActions,
   quizActions,
+  cheatsheetActions,
   materialHeading,
 }: {
   pdfs: DisplayPdf[]
   // Ejercicios resueltos del tema (#378): sección propia entre los apuntes y los cuestionarios.
   exercises?: DisplayPdf[]
+  // Chuletas del tema (#379): después de los ejercicios, antes de los cuestionarios.
+  cheatsheets?: CheatsheetDto[]
   quizzes: QuizDto[]
   // Herramientas vinculadas al tema por el admin, ya resueltas contra el registro. Sin estado personal (ni ✓
   // ni nota) y fuera del filtro Todos / Pendientes / Hechos. Salen al final, tras los cuestionarios.
@@ -138,6 +160,7 @@ export function UnitContent({
   status?: Map<number, QuizStatus>
   pdfActions?: (pdf: DisplayPdf) => React.ReactNode
   quizActions?: (quiz: QuizDto) => React.ReactNode
+  cheatsheetActions?: (cheatsheet: CheatsheetDto) => React.ReactNode
   // En un tema con ruta (#391) esto es «Más material del tema»: lo que no está en la ruta, con este título.
   // Sin nada que enseñar no sale.
   materialHeading?: string
@@ -149,7 +172,7 @@ export function UnitContent({
   const shown = !status || filter === "all" ? quizzes : quizzes.filter((quiz) => (filter === "done") === isDone(quiz))
   const hiddenCount = expanded ? 0 : Math.max(0, shown.length - QUIZ_PREVIEW)
 
-  if (materialHeading && pdfs.length === 0 && exercises.length === 0 && quizzes.length === 0 && tools.length === 0) return null
+  if (materialHeading && pdfs.length === 0 && exercises.length === 0 && cheatsheets.length === 0 && quizzes.length === 0 && tools.length === 0) return null
   const level = materialHeading ? "h5" : "h4"
 
   return (
@@ -178,6 +201,18 @@ export function UnitContent({
             {exercises.map((pdf) => (
               <li key={pdf.id}>
                 <PdfRow pdf={pdf} actions={pdfActions?.(pdf)} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {cheatsheets.length > 0 && (
+        <Section title="Chuletas" count={cheatsheets.length} level={level}>
+          <ul className={LIST}>
+            {cheatsheets.map((cheatsheet) => (
+              <li key={cheatsheet.id}>
+                <CheatsheetRow cheatsheet={cheatsheet} actions={cheatsheetActions?.(cheatsheet)} />
               </li>
             ))}
           </ul>
