@@ -18,6 +18,7 @@ import {
   getQuizLeaderboard,
   getQuizQuestions,
   getQuizStats,
+  getQuizQuestionStats,
   getReviewQuestions,
   importQuestions,
   importQuiz,
@@ -250,6 +251,16 @@ export function useQuizQuestions(quizId: number | null | undefined) {
   });
 }
 
+// Solo con admin. El back no las da hasta tenerlas desplegadas: si el endpoint falla, el editor sigue sin ellas.
+export function useQuizQuestionStats(quizId: number | null | undefined, enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.quizzes.questionStats(quizId ?? -1),
+    queryFn: () => getQuizQuestionStats(quizId as number),
+    enabled: quizId != null && enabled,
+    retry: false,
+  });
+}
+
 export function useCreateQuiz() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -319,6 +330,7 @@ export function useImportQuestions() {
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questions(variables.quizId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.detail(variables.quizId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questionStats(variables.quizId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.subjects.all() });
     },
   });

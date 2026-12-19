@@ -52,6 +52,10 @@ export const queryKeys = {
     attempt: (quizId: number) => ["quizzes", quizId, "attempt"] as const,
     questions: (quizId: number) => ["quizzes", quizId, "questions"] as const,
     stats: (quizId: number) => ["quizzes", quizId, "stats"] as const,
+    // Estadísticas de acierto por pregunta (admin, #490). Es distinta de `stats` (las del alumno). La raíz
+    // sin id sirve para invalidarlas todas: las mutaciones de opciones no saben a qué cuestionario pertenecen.
+    questionStatsAll: () => ["quizzes", "question-stats"] as const,
+    questionStats: (quizId: number) => ["quizzes", "question-stats", quizId] as const,
     leaderboard: (quizId: number, page: number, size: number) => ["quizzes", quizId, "leaderboard", page, size] as const,
   },
   // Ligas mensuales por asignatura (requieren sesión). `month` undefined = mes en curso.

@@ -10,6 +10,7 @@ import {
   CLAMPED_RICH_TEXT_CLASS,
   QUESTION_TYPES,
   QUESTION_TYPE_LABEL,
+  RATE_TONE_CLASS,
   questionIssue,
   sortByPosition,
 } from "@/components/admin/quiz-editor/constants"
@@ -24,6 +25,8 @@ import { useDeleteQuestion, useUpdateQuestion } from "@/hooks/api/use-questions"
 import { useToast } from "@/hooks/use-toast"
 import type { OptionDto } from "@/lib/api/options"
 import type { QuestionDto } from "@/lib/api/questions"
+import type { QuestionStatsDto } from "@/lib/api/quizzes"
+import { badgeLabel, suspectedWrongMessage, suspectedWrongOption } from "@/lib/question-stats"
 import { cn } from "@/lib/utils"
 
 const schema = z.object({
@@ -148,6 +151,7 @@ export function QuestionCard({
   question,
   index,
   options,
+  stats,
   open,
   onOpenChange,
 }: {
@@ -156,6 +160,8 @@ export function QuestionCard({
   index: number
   // undefined mientras cargan.
   options: OptionDto[] | undefined
+  // Acierto de la pregunta (#490); undefined mientras carga, si el back aún no lo da o si es un test oculto.
+  stats?: QuestionStatsDto
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -164,6 +170,8 @@ export function QuestionCard({
   const [confirming, setConfirming] = useState(false)
   const sorted = options ? sortByPosition(options) : undefined
   const issue = questionIssue(sorted)
+  const badge = stats ? badgeLabel(stats) : null
+  const suspect = stats ? suspectedWrongOption(stats) : null
 
   const handleDelete = async () => {
     if (question.id == null) return
@@ -209,6 +217,7 @@ export function QuestionCard({
                 </span>
                 <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span>{QUESTION_TYPE_LABEL[question.type as keyof typeof QUESTION_TYPE_LABEL] ?? question.type}</span>
+                  {badge && <span className={cn("rounded-full px-2 py-0.5 font-medium tabular-nums", RATE_TONE_CLASS[badge.tone])}>{badge.text}</span>}
                   {sorted && <span>{sorted.length} {sorted.length === 1 ? "opción" : "opciones"}</span>}
                   {sorted &&
                     (issue ? (
@@ -222,6 +231,12 @@ export function QuestionCard({
                         Lista
                       </span>
                     ))}
+                  {suspect && (
+                    <span className="inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      {suspectedWrongMessage(suspect)}
+                    </span>
+                  )}
                 </span>
               </span>
               <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />

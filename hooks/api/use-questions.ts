@@ -28,6 +28,7 @@ export function useCreateQuestion() {
       createQuestion(body),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questions(variables.quizId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questionStats(variables.quizId) });
     },
   });
 }
@@ -39,6 +40,7 @@ export function useUpdateQuestion() {
       updateQuestion(id, body),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questions(variables.quizId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questionStats(variables.quizId) });
     },
   });
 }
@@ -49,6 +51,7 @@ export function useDeleteQuestion() {
     mutationFn: ({ id }: { id: number; quizId: number }) => deleteQuestion(id),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questions(variables.quizId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questionStats(variables.quizId) });
     },
   });
 }
@@ -107,6 +110,7 @@ export function useReorderQuestions() {
     },
     onSettled: (_data, _error, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questions(variables.quizId) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.quizzes.questionStats(variables.quizId) });
     },
   });
 }
