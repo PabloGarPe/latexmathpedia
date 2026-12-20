@@ -53,6 +53,11 @@ import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
 import { aluContent } from "./content/alu.ts"
+import { mipsPipelineContent } from "./content/mips-pipeline.ts"
+import { acPerformanceContent } from "./content/ac-performance.ts"
+import { virtualMemoryContent } from "./content/virtual-memory.ts"
+import { mesiContent } from "./content/mesi.ts"
+import { mipsEncodingContent } from "./content/mips-encoding.ts"
 import { charactersContent } from "./content/characters.ts"
 import { ctContent } from "./content/ct.ts"
 import { datagramContent } from "./content/datagram.ts"
@@ -223,6 +228,11 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "rendimiento-del-computador",
+  "segmentacion-mips64",
+  "codificacion-de-instrucciones-mips64",
+  "memoria-virtual-paginacion-tlb",
+  "coherencia-de-cache-mesi",
   "alu-y-sumador-de-n-bits",
   "codigos-de-caracteres-unicode-utf8",
   "deteccion-y-correccion-de-errores",
@@ -313,7 +323,7 @@ export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   "ecuaciones-diferenciales": "De Picard y los retratos de fases a Euler, Runge-Kutta y la estabilidad.",
   optimizacion: "Programación lineal con el símplex y algoritmos de grafos y flujos, paso a paso.",
   algoritmia: "Árboles, montículos, tablas hash y ordenación, operación a operación.",
-  arquitectura: "Bases, coma flotante, ALU, Karnaugh, memoria, el Computador Teórico, errores, IPv4, TCP y modulación.",
+  arquitectura: "Bases, coma flotante, ALU, memoria y caché, el cauce de MIPS64, rendimiento, memoria virtual, MESI, errores, IPv4, TCP y modulación.",
   sistemas: "Planificación, memoria, disco y ficheros, SQL, álgebra relacional, normalización y transacciones.",
   informatica: "Autómatas, gramáticas, grafos, lógica y aritmética modular.",
   programacion: "Cálculo lambda, programas While, selectores CSS, XPath, contraste de color y leyes de Fitts y Hick.",
@@ -350,6 +360,8 @@ export const TOOL_GROUPS = [
   { id: "algoritmia:alg", category: "algoritmia", label: "Algoritmos y coste" },
   { id: "arquitectura:rep", category: "arquitectura", label: "Representación de datos" },
   { id: "arquitectura:cir", category: "arquitectura", label: "Circuitos, memoria y CPU" },
+  { id: "arquitectura:cpu", category: "arquitectura", label: "Rendimiento y procesador" },
+  { id: "arquitectura:mem", category: "arquitectura", label: "Jerarquía de memoria" },
   { id: "arquitectura:red", category: "arquitectura", label: "Redes y comunicaciones" },
   { id: "sistemas:cpu", category: "sistemas", label: "Procesos e interbloqueo" },
   { id: "sistemas:mem", category: "sistemas", label: "Memoria" },
@@ -425,6 +437,8 @@ const NETWORK_SUBJECTS = [20]
 // Fundamentos de Computadores y Redes (20): ALU, circuitos secuenciales, Computador Teórico, memoria y capas de red (#562).
 const FCR_SUBJECTS = [20]
 const CACHE_SUBJECTS = [4, 20]
+// Arquitectura de Computadores (4): rendimiento, segmentación de MIPS64, memoria virtual y coherencia (#565).
+const AC_SUBJECTS = [4]
 // Programación Matemática y Modelos de Optimización de Redes.
 const OPTIMIZATION_SUBJECTS = [9, 8]
 // Modelos de Optimización de Redes (8) y Programación Matemática (9); con Algoritmia (5) y Estructura de Datos (19) en
@@ -1419,14 +1433,79 @@ export const TOOLS: ToolMeta[] = [
     slug: "simulador-de-cache",
     title: "Simulador de memoria caché",
     description:
-      "Divide direcciones en etiqueta, índice y desplazamiento y simula aciertos y fallos de una caché directa o asociativa con reemplazo LRU o FIFO.",
-    summary: "Etiqueta, índice y desplazamiento, con simulación de accesos.",
+      "Divide direcciones en etiqueta, índice y desplazamiento y simula lecturas y escrituras de una caché directa o asociativa, con write-back o write-through y LRU.",
+    summary: "Etiqueta, índice y desplazamiento, con lecturas y escrituras.",
     category: "arquitectura",
-    group: "arquitectura:cir",
+    group: "arquitectura:mem",
     subjectIds: CACHE_SUBJECTS,
-    keywords: ["caché", "memoria", "etiqueta", "índice", "asociativa", "correspondencia directa", "lru", "fifo"],
-    updated: "2026-12-13",
+    keywords: ["caché", "memoria", "etiqueta", "índice", "asociativa", "correspondencia directa", "lru", "fifo", "write-back", "write-through", "escritura diferida", "bit de modificado"],
+    updated: "2026-12-20",
     sections: cacheContent,
+  },
+  {
+    slug: "rendimiento-del-computador",
+    title: "Rendimiento: ley de hierro, Amdahl, medias y jerarquía de memoria",
+    description:
+      "Calcula el tiempo de CPU, el CPI medio y los MIPS, la ley de Amdahl con varias mejoras, las medias de un benchmark, la segmentación ideal y el tiempo de acceso.",
+    summary: "Tiempo de CPU, CPI, MIPS, Amdahl, medias de benchmarks y acceso a memoria.",
+    category: "arquitectura",
+    group: "arquitectura:cpu",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["rendimiento", "cpi", "mips", "amdahl", "ley de hierro", "aceleración", "benchmark", "media geométrica", "segmentación ideal"],
+    updated: "2026-12-20",
+    sections: acPerformanceContent,
+  },
+  {
+    slug: "segmentacion-mips64",
+    title: "Segmentación de MIPS64: cronograma, detenciones y predicción",
+    description:
+      "Dibuja el cronograma del cauce de MIPS64 con reenvío, saltos, multiplicación multiciclo, excepciones precisas y renombrado, y cuenta las detenciones y el CPI.",
+    summary: "Cronograma del cauce con detenciones, reenvío, saltos y renombrado.",
+    category: "arquitectura",
+    group: "arquitectura:cpu",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["segmentación", "cauce", "pipeline", "mips64", "cronograma", "detención", "riesgo", "reenvío", "forwarding", "predicción de saltos", "bht", "renombrado", "raw", "waw", "war"],
+    updated: "2026-12-20",
+    sections: mipsPipelineContent,
+  },
+  {
+    slug: "codificacion-de-instrucciones-mips64",
+    title: "Codificación de instrucciones MIPS64 y señales de control",
+    description:
+      "Codifica instrucciones MIPS64 en 32 bits (formatos R, I y J) con sus campos, calcula destinos de saltos y desensambla palabras con las señales de control.",
+    summary: "Formatos R, I y J, campos, destinos de saltos y señales de control.",
+    category: "arquitectura",
+    group: "arquitectura:cpu",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["mips64", "codificación", "ensamblador", "formato r", "formato i", "salto", "desensamblar", "camino de datos", "señales de control"],
+    updated: "2026-12-20",
+    sections: mipsEncodingContent,
+  },
+  {
+    slug: "memoria-virtual-paginacion-tlb",
+    title: "Memoria virtual: paginación, TLB y fallos de página",
+    description:
+      "Traduce direcciones virtuales a físicas con paginación y TLB, cuenta los fallos de página y calcula el tiempo efectivo de acceso y la traducción anidada.",
+    summary: "Traducción de direcciones, TLB, fallos de página y tiempo efectivo.",
+    category: "arquitectura",
+    group: "arquitectura:mem",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["memoria virtual", "paginación", "tlb", "fallo de página", "tabla de páginas", "marco", "traducción anidada", "máquina virtual", "caché virtual"],
+    updated: "2026-12-20",
+    sections: virtualMemoryContent,
+  },
+  {
+    slug: "coherencia-de-cache-mesi",
+    title: "Coherencia de caché: protocolo MESI",
+    description:
+      "Sigue el protocolo MESI de un bloque compartido entre varios procesadores: los estados M, E, S e I, las transacciones del bus y las escrituras a memoria.",
+    summary: "Estados MESI, transacciones de bus y escrituras a memoria.",
+    category: "arquitectura",
+    group: "arquitectura:mem",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["mesi", "coherencia", "caché", "multiprocesador", "espionaje", "invalidación", "bus", "memoria compartida", "snooping"],
+    updated: "2026-12-20",
+    sections: mesiContent,
   },
   {
     slug: "alu-y-sumador-de-n-bits",

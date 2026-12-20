@@ -3,7 +3,9 @@ import type { ToolSection } from "../registry.ts"
 export const cacheContent: ToolSection[] = [
   {
     title: "Qué calcula",
-    body: `Parte una dirección en **etiqueta, índice y desplazamiento** según la caché que definas y **simula** una secuencia de accesos, indicando aciertos, fallos, expulsiones y el contenido final, con reemplazo LRU o FIFO.`,
+    body: `Parte una dirección en **etiqueta, índice y desplazamiento** según la caché que definas y **simula** una secuencia de accesos, indicando aciertos, fallos, expulsiones y el contenido final, con reemplazo LRU o FIFO.
+
+Con \`E:\` delante de una dirección (\`E:0x4D\`) es una **escritura**: elige entre escritura **directa** (write-through) y **diferida** (write-back, con el bit de modificado), con o sin asignación en el fallo de escritura, y verás el tráfico con la memoria y el **tiempo medio de acceso**.`,
   },
   {
     title: "Fórmulas",
