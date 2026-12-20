@@ -52,6 +52,15 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { aluContent } from "./content/alu.ts"
+import { charactersContent } from "./content/characters.ts"
+import { ctContent } from "./content/ct.ts"
+import { datagramContent } from "./content/datagram.ts"
+import { errorsContent } from "./content/errors.ts"
+import { memoryMapContent } from "./content/memory-map.ts"
+import { modulationContent } from "./content/modulation.ts"
+import { sequentialContent } from "./content/sequential.ts"
+import { tcpContent } from "./content/tcp.ts"
 import { sqlPlaygroundContent } from "./content/sql-playground.ts"
 import { relationalAlgebraContent } from "./content/relational-algebra.ts"
 import { transactionsContent } from "./content/transactions.ts"
@@ -214,6 +223,15 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "alu-y-sumador-de-n-bits",
+  "codigos-de-caracteres-unicode-utf8",
+  "deteccion-y-correccion-de-errores",
+  "mapa-de-memoria",
+  "biestables-y-registros-con-bus",
+  "datagrama-ipv4-y-fragmentacion",
+  "tcp-conexion-y-ventana-deslizante",
+  "modulacion-qpsk-y-pam",
+  "simulador-del-computador-teorico",
   "zona-de-pruebas-sql",
   "algebra-relacional",
   "serializabilidad-de-transacciones",
@@ -295,7 +313,7 @@ export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   "ecuaciones-diferenciales": "De Picard y los retratos de fases a Euler, Runge-Kutta y la estabilidad.",
   optimizacion: "Programación lineal con el símplex y algoritmos de grafos y flujos, paso a paso.",
   algoritmia: "Árboles, montículos, tablas hash y ordenación, operación a operación.",
-  arquitectura: "Bases, enteros con signo, coma flotante, Karnaugh, caché y subredes.",
+  arquitectura: "Bases, coma flotante, ALU, Karnaugh, memoria, el Computador Teórico, errores, IPv4, TCP y modulación.",
   sistemas: "Planificación, memoria, disco y ficheros, SQL, álgebra relacional, normalización y transacciones.",
   informatica: "Autómatas, gramáticas, grafos, lógica y aritmética modular.",
   programacion: "Cálculo lambda, programas While, selectores CSS, XPath, contraste de color y leyes de Fitts y Hick.",
@@ -331,7 +349,8 @@ export const TOOL_GROUPS = [
   { id: "algoritmia:est", category: "algoritmia", label: "Estructuras de datos" },
   { id: "algoritmia:alg", category: "algoritmia", label: "Algoritmos y coste" },
   { id: "arquitectura:rep", category: "arquitectura", label: "Representación de datos" },
-  { id: "arquitectura:cir", category: "arquitectura", label: "Circuitos, memoria y redes" },
+  { id: "arquitectura:cir", category: "arquitectura", label: "Circuitos, memoria y CPU" },
+  { id: "arquitectura:red", category: "arquitectura", label: "Redes y comunicaciones" },
   { id: "sistemas:cpu", category: "sistemas", label: "Procesos e interbloqueo" },
   { id: "sistemas:mem", category: "sistemas", label: "Memoria" },
   { id: "sistemas:dis", category: "sistemas", label: "Disco y ficheros" },
@@ -403,6 +422,8 @@ const BINARY_SUBJECTS = [20, 12]
 const INTEGER_SUBJECTS = [20, 4]
 const LOGIC_SUBJECTS = [12, 20]
 const NETWORK_SUBJECTS = [20]
+// Fundamentos de Computadores y Redes (20): ALU, circuitos secuenciales, Computador Teórico, memoria y capas de red (#562).
+const FCR_SUBJECTS = [20]
 const CACHE_SUBJECTS = [4, 20]
 // Programación Matemática y Modelos de Optimización de Redes.
 const OPTIMIZATION_SUBJECTS = [9, 8]
@@ -1388,7 +1409,7 @@ export const TOOLS: ToolMeta[] = [
       "Calcula red, broadcast, máscara y rango de equipos de una dirección IPv4, divide en subredes iguales y reparte direcciones con VLSM, paso a paso.",
     summary: "Máscara, red, broadcast, rango de equipos y VLSM.",
     category: "arquitectura",
-    group: "arquitectura:cir",
+    group: "arquitectura:red",
     subjectIds: NETWORK_SUBJECTS,
     keywords: ["subred", "subnetting", "ipv4", "máscara", "cidr", "vlsm", "broadcast"],
     updated: "2026-12-13",
@@ -1406,6 +1427,123 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["caché", "memoria", "etiqueta", "índice", "asociativa", "correspondencia directa", "lru", "fifo"],
     updated: "2026-12-13",
     sections: cacheContent,
+  },
+  {
+    slug: "alu-y-sumador-de-n-bits",
+    title: "ALU y sumador de n bits (indicadores ZCOS)",
+    description:
+      "Simula la ALU de n bits: AND, OR, XOR, suma y resta con sus señales de control, el acarreo de cada etapa del sumador y los indicadores ZF, CF, OF y SF.",
+    summary: "ALU con sumador en cascada, señales de control e indicadores.",
+    category: "arquitectura",
+    group: "arquitectura:cir",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["alu", "sumador", "acarreo", "desbordamiento", "indicadores", "zcos", "flags", "complemento a 2"],
+    updated: "2026-12-20",
+    sections: aluContent,
+  },
+  {
+    slug: "biestables-y-registros-con-bus",
+    title: "Biestables y registros sobre un bus: cronogramas",
+    description:
+      "Dibuja el cronograma de un biestable D, T, SR o JK y simula dos registros con buffers triestado sobre un bus, avisando de cortocircuitos y de z.",
+    summary: "Cronogramas de biestables y registros con buffer triestado.",
+    category: "arquitectura",
+    group: "arquitectura:cir",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["biestable", "flip-flop", "cronograma", "registro", "bus", "triestado", "jk", "secuencial"],
+    updated: "2026-12-20",
+    sections: sequentialContent,
+  },
+  {
+    slug: "mapa-de-memoria",
+    title: "Mapa de memoria y decodificación de direcciones",
+    description:
+      "Coloca ROM, RAM y periféricos en el espacio de direcciones y obtén el rango de cada uno, sus líneas y la función de activación del chip select.",
+    summary: "Rangos, líneas de dirección y selección de cada dispositivo.",
+    category: "arquitectura",
+    group: "arquitectura:cir",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["mapa de memoria", "decodificador", "chip select", "rom", "ram", "direcciones", "periféricos"],
+    updated: "2026-12-20",
+    sections: memoryMapContent,
+  },
+  {
+    slug: "simulador-del-computador-teorico",
+    title: "Simulador del Computador Teórico (ensamblador, CPU y micromáquina)",
+    description:
+      "Escribe un programa en ensamblador del Computador Teórico, ejecútalo paso a paso con registros, memoria, pantalla y las señales de control de la micromáquina.",
+    summary: "Ensamblador, CPU, pantalla y señales de control del CT.",
+    category: "arquitectura",
+    group: "arquitectura:cir",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["computador teórico", "ct", "ensamblador", "cpu", "micromáquina", "instrucciones", "pila", "interrupciones", "unidad de control"],
+    updated: "2026-12-20",
+    sections: ctContent,
+  },
+  {
+    slug: "codigos-de-caracteres-unicode-utf8",
+    title: "Códigos de caracteres: ASCII, ISO 8859-1, Unicode, UTF-8 y UTF-16",
+    description:
+      "Convierte caracteres a ASCII, ISO 8859-1, Unicode, UTF-8 y UTF-16 (LE y BE) y enseña los bytes de cada codificación y cómo se reparten los bits.",
+    summary: "Bytes de cada carácter en ASCII, ISO 8859-1, UTF-8 y UTF-16.",
+    category: "arquitectura",
+    group: "arquitectura:rep",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["ascii", "unicode", "utf-8", "utf-16", "iso 8859-1", "caracteres", "codificación", "endian"],
+    updated: "2026-12-20",
+    sections: charactersContent,
+  },
+  {
+    slug: "deteccion-y-correccion-de-errores",
+    title: "Detección y corrección de errores: paridad, CRC, suma de comprobación y Hamming",
+    description:
+      "Calcula bit de paridad, suma de comprobación de Internet, CRC por división módulo 2 y código de Hamming, con inyección de errores y su detección.",
+    summary: "Paridad, checksum de Internet, CRC y Hamming con errores inyectados.",
+    category: "arquitectura",
+    group: "arquitectura:red",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["crc", "paridad", "checksum", "suma de comprobación", "hamming", "errores", "fcs", "ethernet"],
+    updated: "2026-12-20",
+    sections: errorsContent,
+  },
+  {
+    slug: "datagrama-ipv4-y-fragmentacion",
+    title: "Datagrama IPv4: cabecera, suma de comprobación y fragmentación",
+    description:
+      "Construye la cabecera de un datagrama IPv4 con su suma de comprobación y calcula cómo se fragmenta según la MTU: longitud, MF y desplazamiento.",
+    summary: "Cabecera IPv4 con checksum y reparto en fragmentos por MTU.",
+    category: "arquitectura",
+    group: "arquitectura:red",
+    subjectIds: NETWORK_SUBJECTS,
+    keywords: ["ipv4", "datagrama", "cabecera", "fragmentación", "mtu", "ttl", "checksum", "mf", "df"],
+    updated: "2026-12-20",
+    sections: datagramContent,
+  },
+  {
+    slug: "tcp-conexion-y-ventana-deslizante",
+    title: "TCP: conexión y ventana deslizante",
+    description:
+      "Simula una conexión TCP con apertura en tres pasos, intercambio de datos y cierre, y una ventana deslizante con pérdidas y retransmisión de segmentos.",
+    summary: "Apertura y cierre de TCP, y ventana deslizante con retransmisión.",
+    category: "arquitectura",
+    group: "arquitectura:red",
+    subjectIds: NETWORK_SUBJECTS,
+    keywords: ["tcp", "three-way handshake", "syn", "ack", "ventana deslizante", "retransmisión", "secuencia", "transporte"],
+    updated: "2026-12-20",
+    sections: tcpContent,
+  },
+  {
+    slug: "modulacion-qpsk-y-pam",
+    title: "Modulación QPSK y PAM-5 y velocidad de transmisión",
+    description:
+      "Modula bits en QPSK o PAM-5, dibuja la señal resultante y calcula la velocidad de transmisión a partir de baudios, bits por símbolo y canales.",
+    summary: "QPSK y PAM-5, señal y velocidad en bit/s.",
+    category: "arquitectura",
+    group: "arquitectura:red",
+    subjectIds: NETWORK_SUBJECTS,
+    keywords: ["qpsk", "pam", "modulación", "baudios", "capa física", "gigabit ethernet", "símbolo", "fase"],
+    updated: "2026-12-20",
+    sections: modulationContent,
   },
   {
     slug: "planificacion-de-procesos",
