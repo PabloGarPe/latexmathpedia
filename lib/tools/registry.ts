@@ -57,6 +57,10 @@ import { mipsPipelineContent } from "./content/mips-pipeline.ts"
 import { acPerformanceContent } from "./content/ac-performance.ts"
 import { virtualMemoryContent } from "./content/virtual-memory.ts"
 import { mesiContent } from "./content/mesi.ts"
+import { resistiveCircuitsContent } from "./content/resistive-circuits.ts"
+import { diodeContent } from "./content/diode.ts"
+import { cmosContent } from "./content/cmos.ts"
+import { opampContent } from "./content/opamp.ts"
 import { mipsEncodingContent } from "./content/mips-encoding.ts"
 import { charactersContent } from "./content/characters.ts"
 import { ctContent } from "./content/ct.ts"
@@ -233,6 +237,10 @@ export const TOOL_SLUGS = [
   "codificacion-de-instrucciones-mips64",
   "memoria-virtual-paginacion-tlb",
   "coherencia-de-cache-mesi",
+  "circuitos-resistivos-thevenin-norton",
+  "diodo-zener-y-led",
+  "puertas-cmos-pun-pdn",
+  "amplificador-operacional",
   "alu-y-sumador-de-n-bits",
   "codigos-de-caracteres-unicode-utf8",
   "deteccion-y-correccion-de-errores",
@@ -299,7 +307,7 @@ export const TOOL_SLUGS = [
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "sistemas" | "informatica" | "programacion" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "electronica" | "sistemas" | "informatica" | "programacion" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
@@ -309,6 +317,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   optimizacion: "Optimización",
   algoritmia: "Algoritmos y estructuras de datos",
   arquitectura: "Arquitectura y redes",
+  electronica: "Electrónica",
   sistemas: "Sistemas operativos y bases de datos",
   informatica: "Autómatas y matemática discreta",
   programacion: "Lenguajes, web e interfaces",
@@ -324,6 +333,7 @@ export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   optimizacion: "Programación lineal con el símplex y algoritmos de grafos y flujos, paso a paso.",
   algoritmia: "Árboles, montículos, tablas hash y ordenación, operación a operación.",
   arquitectura: "Bases, coma flotante, ALU, memoria y caché, el cauce de MIPS64, rendimiento, memoria virtual, MESI, errores, IPv4, TCP y modulación.",
+  electronica: "Circuitos resistivos con Thévenin y Norton, diodos y Zener, puertas CMOS con sus redes PUN y PDN y amplificadores operacionales.",
   sistemas: "Planificación, memoria, disco y ficheros, SQL, álgebra relacional, normalización y transacciones.",
   informatica: "Autómatas, gramáticas, grafos, lógica y aritmética modular.",
   programacion: "Cálculo lambda, programas While, selectores CSS, XPath, contraste de color y leyes de Fitts y Hick.",
@@ -363,6 +373,8 @@ export const TOOL_GROUPS = [
   { id: "arquitectura:cpu", category: "arquitectura", label: "Rendimiento y procesador" },
   { id: "arquitectura:mem", category: "arquitectura", label: "Jerarquía de memoria" },
   { id: "arquitectura:red", category: "arquitectura", label: "Redes y comunicaciones" },
+  { id: "electronica:cir", category: "electronica", label: "Circuitos y dispositivos" },
+  { id: "electronica:dig", category: "electronica", label: "Electrónica digital" },
   { id: "sistemas:cpu", category: "sistemas", label: "Procesos e interbloqueo" },
   { id: "sistemas:mem", category: "sistemas", label: "Memoria" },
   { id: "sistemas:dis", category: "sistemas", label: "Disco y ficheros" },
@@ -439,6 +451,8 @@ const FCR_SUBJECTS = [20]
 const CACHE_SUBJECTS = [4, 20]
 // Arquitectura de Computadores (4): rendimiento, segmentación de MIPS64, memoria virtual y coherencia (#565).
 const AC_SUBJECTS = [4]
+// Tecnología Electrónica de Computadores (12): circuitos, diodos, CMOS y amplificadores operacionales.
+const TEC_SUBJECTS = [12]
 // Programación Matemática y Modelos de Optimización de Redes.
 const OPTIMIZATION_SUBJECTS = [9, 8]
 // Modelos de Optimización de Redes (8) y Programación Matemática (9); con Algoritmia (5) y Estructura de Datos (19) en
@@ -1506,6 +1520,58 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["mesi", "coherencia", "caché", "multiprocesador", "espionaje", "invalidación", "bus", "memoria compartida", "snooping"],
     updated: "2026-12-20",
     sections: mesiContent,
+  },
+  {
+    slug: "circuitos-resistivos-thevenin-norton",
+    title: "Circuitos resistivos: nudos, superposición, Thévenin y Norton",
+    description:
+      "Resuelve un circuito de resistencias y fuentes con fracciones exactas: tensiones, corrientes y potencias, superposición y equivalentes de Thévenin y Norton.",
+    summary: "Análisis nodal exacto, superposición y equivalentes de Thévenin y Norton.",
+    category: "electronica",
+    group: "electronica:cir",
+    subjectIds: TEC_SUBJECTS,
+    keywords: ["circuito", "kirchhoff", "ohm", "thévenin", "norton", "superposición", "nodos", "resistencias", "potencia", "análisis nodal", "mna", "divisor de tensión"],
+    updated: "2026-12-20",
+    sections: resistiveCircuitsContent,
+  },
+  {
+    slug: "diodo-zener-y-led",
+    title: "Diodo: punto de trabajo, regulador Zener y resistencia de un LED",
+    description:
+      "Calcula el punto de trabajo de un diodo con el modelo ideal, de 0,7 V o exponencial, dimensiona un regulador Zener y la resistencia limitadora de un LED.",
+    summary: "Recta de carga, modelos del diodo, regulador Zener y resistencia de un LED.",
+    category: "electronica",
+    group: "electronica:cir",
+    subjectIds: TEC_SUBJECTS,
+    keywords: ["diodo", "zener", "led", "shockley", "recta de carga", "punto de trabajo", "semiconductor", "regulador", "rectificador", "polarización", "newton"],
+    updated: "2026-12-20",
+    sections: diodeContent,
+  },
+  {
+    slug: "puertas-cmos-pun-pdn",
+    title: "Puertas CMOS: redes PUN y PDN, potencia y retardos",
+    description:
+      "Diseña la puerta CMOS de una función lógica con sus redes PUN y PDN dibujadas, y calcula la potencia dinámica, los retardos, el fan-out y los márgenes de ruido.",
+    summary: "Redes PUN y PDN dibujadas, potencia, retardos, fan-out y márgenes de ruido.",
+    category: "electronica",
+    group: "electronica:dig",
+    subjectIds: TEC_SUBJECTS,
+    keywords: ["cmos", "pun", "pdn", "nand", "nor", "mosfet", "nmos", "pmos", "potencia dinámica", "fan-out", "margen de ruido", "retardo de propagación", "puerta lógica", "ttl"],
+    updated: "2026-12-20",
+    sections: cmosContent,
+  },
+  {
+    slug: "amplificador-operacional",
+    title: "Amplificador operacional: configuraciones, ancho de banda y Schmitt",
+    description:
+      "Analiza el inversor, el no inversor, el sumador, el diferencial, el integrador, el comparador y el disparador de Schmitt, con saturación, GBW y Bode.",
+    summary: "Ganancias, saturación, ancho de banda, integrador y disparador de Schmitt.",
+    category: "electronica",
+    group: "electronica:cir",
+    subjectIds: TEC_SUBJECTS,
+    keywords: ["amplificador operacional", "op-amp", "inversor", "no inversor", "sumador", "diferencial", "integrador", "comparador", "schmitt", "histéresis", "gbw", "ancho de banda", "bode", "741"],
+    updated: "2026-12-20",
+    sections: opampContent,
   },
   {
     slug: "alu-y-sumador-de-n-bits",
