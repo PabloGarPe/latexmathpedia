@@ -1,3 +1,4 @@
+import { xpathContent } from "./content/xpath.ts"
 import { fittsHickContent } from "./content/fitts-hick.ts"
 import { wcagContrastContent } from "./content/wcag-contrast.ts"
 import { specificityContent } from "./content/specificity.ts"
@@ -250,6 +251,7 @@ export const TOOL_SLUGS = [
   "especificidad-de-selectores-css",
   "contraste-de-colores-wcag",
   "leyes-de-fitts-y-hick",
+  "probador-de-xpath-y-xml",
   "editor-latex",
 ] as const
 
@@ -1960,6 +1962,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["fitts", "hick", "hyman", "klm", "goms", "throughput", "persona máquina", "interacción", "usabilidad", "ley de la práctica", "índice de dificultad", "experimento"],
     updated: "2026-12-20",
     sections: fittsHickContent,
+  },
+  {
+    slug: "probador-de-xpath-y-xml",
+    title: "Probador de XPath y comprobación de XML bien formado",
+    description:
+      "Comprueba si un XML está bien formado con la línea y columna del error, evalúa expresiones XPath y marca los nodos en el árbol DOM, todo en tu navegador.",
+    summary: "Comprueba que un XML está bien formado, evalúa XPath y resalta los nodos en el árbol DOM.",
+    category: "programacion",
+    group: "programacion:web",
+    subjectIds: WEB_SUBJECTS,
+    keywords: ["xpath", "xml", "dom", "bien formado", "parser", "nodos", "xslt", "dtd", "xsd", "consultas", "documento"],
+    updated: "2026-12-20",
+    sections: xpathContent,
   },
   {
     slug: "editor-latex",
