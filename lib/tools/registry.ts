@@ -1,3 +1,4 @@
+import { wcagContrastContent } from "./content/wcag-contrast.ts"
 import { specificityContent } from "./content/specificity.ts"
 import { cantorContent } from "./content/cantor.ts"
 import { whileInterpreterContent } from "./content/while-interpreter.ts"
@@ -246,6 +247,7 @@ export const TOOL_SLUGS = [
   "interprete-de-programas-while",
   "codificacion-de-programas-pares-de-cantor",
   "especificidad-de-selectores-css",
+  "contraste-de-colores-wcag",
   "editor-latex",
 ] as const
 
@@ -1930,6 +1932,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["css", "especificidad", "selectores", "cascada", "important", "is", "where", "not", "herencia", "hojas de estilo"],
     updated: "2026-12-20",
     sections: specificityContent,
+  },
+  {
+    slug: "contraste-de-colores-wcag",
+    title: "Contraste de colores WCAG y simulación de daltonismo",
+    description:
+      "Calcula el contraste de dos colores según las WCAG con el veredicto AA y AAA, simula el daltonismo y sugiere el color más cercano que cumple.",
+    summary: "Contraste WCAG con veredicto AA y AAA, simulación de daltonismo y el color más cercano que cumple.",
+    category: "programacion",
+    group: "programacion:ui",
+    subjectIds: [18, 10],
+    keywords: ["contraste", "wcag", "accesibilidad", "color", "daltonismo", "protanopia", "deuteranopia", "tritanopia", "aa", "aaa", "texto", "fondo"],
+    updated: "2026-12-20",
+    sections: wcagContrastContent,
   },
   {
     slug: "editor-latex",

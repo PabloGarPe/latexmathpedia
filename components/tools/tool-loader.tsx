@@ -129,6 +129,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "interprete-de-programas-while": dynamic(() => import("@/components/tools/tools/while-tool").then((m) => m.WhileTool), { loading }),
   "codificacion-de-programas-pares-de-cantor": dynamic(() => import("@/components/tools/tools/cantor-tool").then((m) => m.CantorTool), { loading }),
   "especificidad-de-selectores-css": dynamic(() => import("@/components/tools/tools/specificity-tool").then((m) => m.SpecificityTool), { loading }),
+  "contraste-de-colores-wcag": dynamic(() => import("@/components/tools/tools/wcag-tool").then((m) => m.WcagTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 
