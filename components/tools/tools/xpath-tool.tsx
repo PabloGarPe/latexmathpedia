@@ -1,16 +1,18 @@
 "use client"
 
-import { useMemo, useSyncExternalStore } from "react"
+import { useMemo, useState, useSyncExternalStore } from "react"
 import { Callout } from "@/components/tools/callout"
 import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
 import { TextAreaField, TextField } from "@/components/tools/fields"
 import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
+import { Button } from "@/components/ui/button"
 import { ToolLayout } from "@/components/tools/tool-layout"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
 import { ATTRIBUTE, buildTree, evaluateXPath, nodePath, nodeValue, parseXml, type TreeNode, type XAttr, type XmlError, type XNode } from "@/lib/tools/web/xml"
+import { validateAgainstSchema, type ValidateFn, type Validation } from "@/lib/tools/web/validate"
 import { cn } from "@/lib/utils"
 
 const DEFAULTS = {
@@ -29,6 +31,25 @@ const DEFAULTS = {
     <precio>15</precio>
   </libro>
 </biblioteca>`,
+  xsd: `<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="biblioteca">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="libro" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="titulo" type="xs:string"/>
+              <xs:element name="precio" type="xs:decimal"/>
+            </xs:sequence>
+            <xs:attribute name="id" type="xs:ID" use="required"/>
+            <xs:attribute name="anyo" type="xs:gYear"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>`,
   xp: "//libro[@anyo > 2000]/titulo",
 }
 
@@ -55,15 +76,15 @@ export function XPathTool({ initial }: ToolProps) {
         </>
       }
     >
-      {client ? <Results xml={values.xml} expression={values.xp} /> : <Callout>Cargando el analizador XML del navegador…</Callout>}
+      {client ? <Results xml={values.xml} expression={values.xp} xsd={values.xsd} onXsd={(v) => setValue("xsd", v)} /> : <Callout>Cargando el analizador XML del navegador…</Callout>}
     </ToolLayout>
   )
 }
 
-function Results({ xml, expression }: { xml: string; expression: string }) {
+function Results({ xml, expression, xsd, onXsd }: { xml: string; expression: string; xsd: string; onXsd: (value: string) => void }) {
   const parsed = useMemo(() => parseXml(new DOMParser() as never, xml), [xml])
   if (!parsed.ok) return <WellFormedError xml={xml} error={parsed.error} />
-  return <Document doc={parsed.doc as unknown as XNode & Parameters<typeof evaluateXPath>[0]} expression={expression} />
+  return <Document doc={parsed.doc as unknown as XNode & Parameters<typeof evaluateXPath>[0]} xml={xml} expression={expression} xsd={xsd} onXsd={onXsd} />
 }
 
 function WellFormedError({ xml, error }: { xml: string; error: XmlError }) {
@@ -112,7 +133,7 @@ function WellFormedError({ xml, error }: { xml: string; error: XmlError }) {
   )
 }
 
-function Document({ doc, expression }: { doc: XNode & Parameters<typeof evaluateXPath>[0]; expression: string }) {
+function Document({ doc, xml, expression, xsd, onXsd }: { doc: XNode & Parameters<typeof evaluateXPath>[0]; xml: string; expression: string; xsd: string; onXsd: (value: string) => void }) {
   const tree = useMemo(() => buildTree(doc), [doc])
   const outcome = useMemo(() => evaluateXPath(doc, expression), [doc, expression])
   const matches = useMemo(() => {
@@ -185,6 +206,9 @@ function Document({ doc, expression }: { doc: XNode & Parameters<typeof evaluate
         <Stat label="Nodos coincidentes en el árbol" value={matches.ids.size + matches.attributes.size} />
         <Stat label="Elementos con atributos" value={countAttributed(tree.root)} />
       </StatGrid>
+      <Steps title="Validar contra un esquema XSD">
+        <SchemaValidation xml={xml} xsd={xsd} onXsd={onXsd} />
+      </Steps>
       <Steps title="Ver el árbol DOM">
         {tree.root ? (
           <ul className="font-mono text-xs leading-6" aria-label="Árbol DOM del documento">
@@ -234,5 +258,55 @@ function TreeItem({ node, matches }: { node: TreeNode; matches: { ids: Set<numbe
         </ul>
       )}
     </li>
+  )
+}
+
+type Outcome = { xml: string; xsd: string; result: Validation } | { xml: string; xsd: string; error: string }
+
+// El validador es libxml2 compilado a WebAssembly (~780 KB): se descarga al pulsar «Validar», no antes.
+function SchemaValidation({ xml, xsd, onXsd }: { xml: string; xsd: string; onXsd: (value: string) => void }) {
+  const [running, setRunning] = useState(false)
+  const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const current = outcome && outcome.xml === xml && outcome.xsd === xsd ? outcome : null
+
+  const run = async () => {
+    setRunning(true)
+    try {
+      const { validateXML } = await import("xmllint-wasm")
+      setOutcome({ xml, xsd, result: await validateAgainstSchema(validateXML as unknown as ValidateFn, xml, xsd) })
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error)
+      setOutcome({ xml, xsd, error: /schema|xsd|parser/i.test(detail) ? `El esquema no se puede leer: ${detail}` : detail })
+    } finally {
+      setRunning(false)
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <TextAreaField label="Esquema XSD" value={xsd} onChange={onXsd} rows={12} hint="La validación la hace libxml2 en tu navegador (se descarga al pulsar el botón). Los mensajes salen en inglés. Los DTD no están disponibles." />
+      <Button type="button" onClick={run} disabled={running} className="cursor-pointer">
+        {running ? "Validando…" : "Validar el documento"}
+      </Button>
+      {current && "error" in current && <Callout tone="warning">{current.error}</Callout>}
+      {current && "result" in current && (
+        <div className="space-y-2" aria-live="polite">
+          <p className={cn("rounded-lg border p-3 font-medium", current.result.valid ? "border-emerald-500/40 bg-emerald-500/8" : "border-destructive/40 bg-destructive/6")}>
+            {current.result.valid ? "El documento es válido según el esquema." : `El documento no es válido: ${current.result.errors.length} error${current.result.errors.length === 1 ? "" : "es"}.`}
+          </p>
+          {current.result.errors.length > 0 && (
+            <ul className="space-y-1 text-sm">
+              {current.result.errors.map((error, i) => (
+                <li key={i} className="rounded border px-2 py-1.5">
+                  {error.line != null && <span className="mr-2 font-medium">Línea {error.line}:</span>}
+                  <span className="break-words">{error.message}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {outcome && !current && <p className="text-xs text-muted-foreground">El documento o el esquema han cambiado: vuelve a validar.</p>}
+    </div>
   )
 }

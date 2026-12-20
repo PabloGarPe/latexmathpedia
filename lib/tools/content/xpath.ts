@@ -3,7 +3,7 @@ import type { ToolSection } from "../registry.ts"
 export const xpathContent: ToolSection[] = [
   {
     title: "Qué calcula",
-    body: `Comprueba si un documento **XML está bien formado** (y, si no, te dice en qué línea y columna falla y por qué), **evalúa expresiones XPath** sobre él y marca en el **árbol DOM** los nodos que coinciden. Sirve para probar consultas antes de ponerlas en una hoja XSLT o en un programa.
+    body: `Comprueba si un documento **XML está bien formado** (y, si no, te dice en qué línea y columna falla y por qué), **evalúa expresiones XPath** sobre él y marca en el **árbol DOM** los nodos que coinciden. También puede **validar el documento contra un esquema XSD** (con libxml2 compilado a WebAssembly, que solo se descarga al pulsar el botón). Sirve para probar consultas antes de ponerlas en una hoja XSLT o en un programa.
 
 Todo lo hace el propio navegador, con \`DOMParser\` y \`document.evaluate\`, sin enviar el documento a ningún servidor y sin librerías. Por eso el XPath es el **1.0**, el que implementan los navegadores.`,
   },
@@ -41,6 +41,6 @@ Hay funciones como \`count()\`, \`sum()\`, \`contains()\`, \`starts-with()\`, \`
 
 Si quitas el cierre de un \`<precio>\`, el navegador indica la línea y la columna donde ya no cuadran las etiquetas. Ten en cuenta que, si el documento declara un espacio de nombres por defecto (\`xmlns="…"\`), XPath 1.0 no deja escribir \`//libro\`: hay que usar \`//*[local-name()='libro']\`.
 
-Comprobar un documento contra un DTD o un esquema XSD necesita un validador completo (libxml2) y esta herramienta solo comprueba que esté bien formado.`,
+La validación contra un **esquema XSD** usa xmllint-wasm (libxml2) y los mensajes salen en inglés. **No valida con DTD**: la compilación de esa biblioteca no incluye esa opción. Los errores de «bien formado» sí salen traducidos y con línea y columna.`,
   },
 ]
