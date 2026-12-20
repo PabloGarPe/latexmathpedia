@@ -132,6 +132,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "contraste-de-colores-wcag": dynamic(() => import("@/components/tools/tools/wcag-tool").then((m) => m.WcagTool), { loading }),
   "leyes-de-fitts-y-hick": dynamic(() => import("@/components/tools/tools/fitts-hick-tool").then((m) => m.FittsHickTool), { loading }),
   "probador-de-xpath-y-xml": dynamic(() => import("@/components/tools/tools/xpath-tool").then((m) => m.XPathTool), { loading }),
+  "calculo-lambda-paso-a-paso": dynamic(() => import("@/components/tools/tools/lambda-tool").then((m) => m.LambdaTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 

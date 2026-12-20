@@ -1,3 +1,4 @@
+import { lambdaContent } from "./content/lambda.ts"
 import { xpathContent } from "./content/xpath.ts"
 import { fittsHickContent } from "./content/fitts-hick.ts"
 import { wcagContrastContent } from "./content/wcag-contrast.ts"
@@ -252,6 +253,7 @@ export const TOOL_SLUGS = [
   "contraste-de-colores-wcag",
   "leyes-de-fitts-y-hick",
   "probador-de-xpath-y-xml",
+  "calculo-lambda-paso-a-paso",
   "editor-latex",
 ] as const
 
@@ -1975,6 +1977,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["xpath", "xml", "dom", "bien formado", "parser", "nodos", "xslt", "dtd", "xsd", "consultas", "documento"],
     updated: "2026-12-20",
     sections: xpathContent,
+  },
+  {
+    slug: "calculo-lambda-paso-a-paso",
+    title: "Cálculo lambda paso a paso: reducción β, α y forma normal",
+    description:
+      "Reduce términos lambda en orden normal o aplicativo con α-conversión, detecta forma normal o bucle (Ω) y muestra numerales de Church, Y y el árbol.",
+    summary: "Reducción β paso a paso con α-conversión, forma normal o bucle, numerales de Church y el árbol sintáctico.",
+    category: "programacion",
+    group: "programacion:len",
+    subjectIds: PARADIGM_SUBJECTS,
+    keywords: ["lambda", "cálculo lambda", "reducción beta", "alfa conversión", "forma normal", "church", "numerales de church", "combinador y", "omega", "currificación", "orden normal", "orden aplicativo", "paradigma funcional"],
+    updated: "2026-12-20",
+    sections: lambdaContent,
   },
   {
     slug: "editor-latex",
