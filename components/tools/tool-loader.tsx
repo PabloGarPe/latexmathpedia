@@ -130,6 +130,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "codificacion-de-programas-pares-de-cantor": dynamic(() => import("@/components/tools/tools/cantor-tool").then((m) => m.CantorTool), { loading }),
   "especificidad-de-selectores-css": dynamic(() => import("@/components/tools/tools/specificity-tool").then((m) => m.SpecificityTool), { loading }),
   "contraste-de-colores-wcag": dynamic(() => import("@/components/tools/tools/wcag-tool").then((m) => m.WcagTool), { loading }),
+  "leyes-de-fitts-y-hick": dynamic(() => import("@/components/tools/tools/fitts-hick-tool").then((m) => m.FittsHickTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
 }
 

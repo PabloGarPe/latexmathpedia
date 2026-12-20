@@ -1,3 +1,4 @@
+import { fittsHickContent } from "./content/fitts-hick.ts"
 import { wcagContrastContent } from "./content/wcag-contrast.ts"
 import { specificityContent } from "./content/specificity.ts"
 import { cantorContent } from "./content/cantor.ts"
@@ -248,6 +249,7 @@ export const TOOL_SLUGS = [
   "codificacion-de-programas-pares-de-cantor",
   "especificidad-de-selectores-css",
   "contraste-de-colores-wcag",
+  "leyes-de-fitts-y-hick",
   "editor-latex",
 ] as const
 
@@ -1945,6 +1947,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["contraste", "wcag", "accesibilidad", "color", "daltonismo", "protanopia", "deuteranopia", "tritanopia", "aa", "aaa", "texto", "fondo"],
     updated: "2026-12-20",
     sections: wcagContrastContent,
+  },
+  {
+    slug: "leyes-de-fitts-y-hick",
+    title: "Leyes de Fitts, Hick y KLM con experimento propio",
+    description:
+      "Calcula el índice de dificultad de Fitts, la ley de Hick-Hyman, la práctica y el tiempo KLM-GOMS, y mide tus tiempos en un experimento en la página.",
+    summary: "Fitts, Hick, ley de la práctica y KLM-GOMS, con un experimento para ajustar tu propia recta de Fitts.",
+    category: "programacion",
+    group: "programacion:ui",
+    subjectIds: HCI_SUBJECTS,
+    keywords: ["fitts", "hick", "hyman", "klm", "goms", "throughput", "persona máquina", "interacción", "usabilidad", "ley de la práctica", "índice de dificultad", "experimento"],
+    updated: "2026-12-20",
+    sections: fittsHickContent,
   },
   {
     slug: "editor-latex",
