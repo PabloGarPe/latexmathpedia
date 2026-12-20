@@ -1,3 +1,10 @@
+import { lambdaContent } from "./content/lambda.ts"
+import { xpathContent } from "./content/xpath.ts"
+import { fittsHickContent } from "./content/fitts-hick.ts"
+import { wcagContrastContent } from "./content/wcag-contrast.ts"
+import { specificityContent } from "./content/specificity.ts"
+import { cantorContent } from "./content/cantor.ts"
+import { whileInterpreterContent } from "./content/while-interpreter.ts"
 import { orderReductionContent } from "./content/order-reduction.ts"
 import { lipschitzContent } from "./content/lipschitz.ts"
 import { isoclinesContent } from "./content/isoclines.ts"
@@ -240,12 +247,19 @@ export const TOOL_SLUGS = [
   "metodo-de-taylor",
   "tabla-de-butcher",
   "runge-kutta-paso-a-paso",
+  "interprete-de-programas-while",
+  "codificacion-de-programas-pares-de-cantor",
+  "especificidad-de-selectores-css",
+  "contraste-de-colores-wcag",
+  "leyes-de-fitts-y-hick",
+  "probador-de-xpath-y-xml",
+  "calculo-lambda-paso-a-paso",
   "editor-latex",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "sistemas" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "sistemas" | "informatica" | "programacion" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
@@ -257,6 +271,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   arquitectura: "Arquitectura y redes",
   sistemas: "Sistemas operativos y bases de datos",
   informatica: "Autómatas y matemática discreta",
+  programacion: "Lenguajes, web e interfaces",
   utilidades: "Utilidades",
 }
 
@@ -271,6 +286,7 @@ export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   arquitectura: "Bases, enteros con signo, coma flotante, Karnaugh, caché y subredes.",
   sistemas: "Planificación, memoria, disco y ficheros, SQL, álgebra relacional, normalización y transacciones.",
   informatica: "Autómatas, gramáticas, grafos, lógica y aritmética modular.",
+  programacion: "Cálculo lambda, programas While, selectores CSS, XPath, contraste de color y leyes de Fitts y Hick.",
   utilidades: "Para escribir fórmulas en LaTeX y copiarlas donde quieras.",
 }
 
@@ -310,6 +326,9 @@ export const TOOL_GROUPS = [
   { id: "informatica:gra", category: "informatica", label: "Grafos y árboles" },
   { id: "informatica:log", category: "informatica", label: "Lógica" },
   { id: "informatica:ari", category: "informatica", label: "Combinatoria y aritmética modular" },
+  { id: "programacion:len", category: "programacion", label: "Lenguajes y computabilidad" },
+  { id: "programacion:web", category: "programacion", label: "Web y XML" },
+  { id: "programacion:ui", category: "programacion", label: "Persona-máquina y accesibilidad" },
   { id: "utilidades:lat", category: "utilidades", label: "Escritura" },
 ] as const satisfies readonly { id: string; category: ToolCategory; label: string }[]
 
@@ -359,6 +378,12 @@ const DIFFERENTIAL_EQUATIONS_SUBJECTS = [2]
 const OPERATING_SYSTEMS_SUBJECTS = [11]
 const DATABASE_SUBJECTS = [16]
 const INFORMATION_REPOSITORIES_SUBJECTS = [33]
+// Tecnología y Paradigmas de la Programación (13), Computabilidad (17), Comunicación Persona Máquina (18),
+// Software y Estándares para la Web (10) y Diseño del Software (3).
+const PARADIGM_SUBJECTS = [13]
+const COMPUTABILITY_SUBJECTS = [17]
+const HCI_SUBJECTS = [18]
+const WEB_SUBJECTS = [10]
 // Fundamentos de Computadores y Redes (20), Tecnología Electrónica (12) y Arquitectura (4).
 const BINARY_SUBJECTS = [20, 12]
 const INTEGER_SUBJECTS = [20, 4]
@@ -1874,6 +1899,97 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["runge kutta", "etapas", "método implícito", "euler modificado", "heun", "rk4", "orden observado", "suma de filas"],
     updated: "2026-12-14",
     sections: rungeKuttaContent,
+  },
+  {
+    slug: "interprete-de-programas-while",
+    title: "Intérprete de programas While paso a paso",
+    description:
+      "Ejecuta un programa While paso a paso con el estado de las variables, para tras N pasos y calcula la tabla de la función que computa.",
+    summary: "Ejecuta un programa While paso a paso y mira la tabla de la función que computa.",
+    category: "programacion",
+    group: "programacion:len",
+    subjectIds: COMPUTABILITY_SUBJECTS,
+    keywords: ["while", "programas while", "computabilidad", "intérprete", "función computable", "parada", "bucle", "variables", "pasos"],
+    updated: "2026-12-20",
+    sections: whileInterpreterContent,
+  },
+  {
+    slug: "codificacion-de-programas-pares-de-cantor",
+    title: "Pares de Cantor y codificación de programas While",
+    description:
+      "Pares de Cantor y su inversa, codificación de programas While como números, decodificación y enumeración de los primeros programas, con el cálculo a la vista.",
+    summary: "Pares de Cantor, número de un programa While y enumeración de los primeros programas.",
+    category: "programacion",
+    group: "programacion:len",
+    subjectIds: COMPUTABILITY_SUBJECTS,
+    keywords: ["cantor", "par de cantor", "codificación", "gödel", "enumeración", "programas", "biyección", "computabilidad", "universal", "while"],
+    updated: "2026-12-20",
+    sections: cantorContent,
+  },
+  {
+    slug: "especificidad-de-selectores-css",
+    title: "Especificidad de selectores CSS y cascada",
+    description:
+      "Calcula la especificidad (a, b, c) de selectores CSS con :is(), :where() y :not(), desglosada por partes, y mira cuál gana en la cascada.",
+    summary: "Especificidad desglosada de uno o varios selectores CSS y cuál gana en la cascada.",
+    category: "programacion",
+    group: "programacion:web",
+    subjectIds: WEB_SUBJECTS,
+    keywords: ["css", "especificidad", "selectores", "cascada", "important", "is", "where", "not", "herencia", "hojas de estilo"],
+    updated: "2026-12-20",
+    sections: specificityContent,
+  },
+  {
+    slug: "contraste-de-colores-wcag",
+    title: "Contraste de colores WCAG y simulación de daltonismo",
+    description:
+      "Calcula el contraste de dos colores según las WCAG con el veredicto AA y AAA, simula el daltonismo y sugiere el color más cercano que cumple.",
+    summary: "Contraste WCAG con veredicto AA y AAA, simulación de daltonismo y el color más cercano que cumple.",
+    category: "programacion",
+    group: "programacion:ui",
+    subjectIds: [18, 10],
+    keywords: ["contraste", "wcag", "accesibilidad", "color", "daltonismo", "protanopia", "deuteranopia", "tritanopia", "aa", "aaa", "texto", "fondo"],
+    updated: "2026-12-20",
+    sections: wcagContrastContent,
+  },
+  {
+    slug: "leyes-de-fitts-y-hick",
+    title: "Leyes de Fitts, Hick y KLM con experimento propio",
+    description:
+      "Calcula el índice de dificultad de Fitts, la ley de Hick-Hyman, la práctica y el tiempo KLM-GOMS, y mide tus tiempos en un experimento en la página.",
+    summary: "Fitts, Hick, ley de la práctica y KLM-GOMS, con un experimento para ajustar tu propia recta de Fitts.",
+    category: "programacion",
+    group: "programacion:ui",
+    subjectIds: HCI_SUBJECTS,
+    keywords: ["fitts", "hick", "hyman", "klm", "goms", "throughput", "persona máquina", "interacción", "usabilidad", "ley de la práctica", "índice de dificultad", "experimento"],
+    updated: "2026-12-20",
+    sections: fittsHickContent,
+  },
+  {
+    slug: "probador-de-xpath-y-xml",
+    title: "Probador de XPath y comprobación de XML bien formado",
+    description:
+      "Comprueba si un XML está bien formado con la línea y columna del error, evalúa XPath, marca los nodos en el árbol DOM y valida contra un esquema XSD.",
+    summary: "Comprueba que un XML está bien formado, evalúa XPath, resalta los nodos en el árbol DOM y valida contra un XSD.",
+    category: "programacion",
+    group: "programacion:web",
+    subjectIds: WEB_SUBJECTS,
+    keywords: ["xpath", "xml", "dom", "bien formado", "parser", "nodos", "xslt", "dtd", "xsd", "esquema", "validar xml", "consultas", "documento"],
+    updated: "2026-12-20",
+    sections: xpathContent,
+  },
+  {
+    slug: "calculo-lambda-paso-a-paso",
+    title: "Cálculo lambda paso a paso: reducción β, α y forma normal",
+    description:
+      "Reduce términos lambda en orden normal o aplicativo con α-conversión, detecta forma normal o bucle (Ω) y muestra numerales de Church, Y y el árbol.",
+    summary: "Reducción β paso a paso con α-conversión, forma normal o bucle, numerales de Church y el árbol sintáctico.",
+    category: "programacion",
+    group: "programacion:len",
+    subjectIds: PARADIGM_SUBJECTS,
+    keywords: ["lambda", "cálculo lambda", "reducción beta", "alfa conversión", "forma normal", "church", "numerales de church", "combinador y", "omega", "currificación", "orden normal", "orden aplicativo", "paradigma funcional"],
+    updated: "2026-12-20",
+    sections: lambdaContent,
   },
   {
     slug: "editor-latex",

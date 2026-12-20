@@ -21,8 +21,8 @@ const groups: CatalogGroup[] = TOOL_GROUPS.map((group) => ({ id: group.id, categ
 const slugs = (query: string) => searchCatalog(tools, groups, areas, query).map((hit) => hit.tool.slug)
 
 suite("explorador de herramientas", () => {
-  test("diez áreas y todas las herramientas", () => {
-    assert.equal(areas.length, 10)
+  test("once áreas y todas las herramientas", () => {
+    assert.equal(areas.length, 11)
     const counts = countByArea(tools)
     assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), TOOLS.length)
   })
