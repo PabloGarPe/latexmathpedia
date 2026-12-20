@@ -1,3 +1,10 @@
+import { lambdaContent } from "./content/lambda.ts"
+import { xpathContent } from "./content/xpath.ts"
+import { fittsHickContent } from "./content/fitts-hick.ts"
+import { wcagContrastContent } from "./content/wcag-contrast.ts"
+import { specificityContent } from "./content/specificity.ts"
+import { cantorContent } from "./content/cantor.ts"
+import { whileInterpreterContent } from "./content/while-interpreter.ts"
 import { orderReductionContent } from "./content/order-reduction.ts"
 import { lipschitzContent } from "./content/lipschitz.ts"
 import { isoclinesContent } from "./content/isoclines.ts"
@@ -20,6 +27,12 @@ import { cykContent } from "./content/cyk.ts"
 import { grammarContent } from "./content/grammar.ts"
 import { crtContent } from "./content/crt.ts"
 import { znRingContent } from "./content/zn-ring.ts"
+import { idealsContent } from "./content/ideals.ts"
+import { ringHomomorphismsContent } from "./content/ring-homomorphisms.ts"
+import { localizationContent } from "./content/localization.ts"
+import { quaternionContent } from "./content/quaternions.ts"
+import { quadraticRingContent } from "./content/quadratic-rings.ts"
+import { groupRingContent } from "./content/group-ring.ts"
 import { polynomialRingContent } from "./content/polynomial-ring.ts"
 import { equivalenceRelationContent } from "./content/equivalence-relation.ts"
 import { modularContent } from "./content/modular.ts"
@@ -39,6 +52,15 @@ import { baseConverterContent } from "./content/base-converter.ts"
 import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
+import { aluContent } from "./content/alu.ts"
+import { charactersContent } from "./content/characters.ts"
+import { ctContent } from "./content/ct.ts"
+import { datagramContent } from "./content/datagram.ts"
+import { errorsContent } from "./content/errors.ts"
+import { memoryMapContent } from "./content/memory-map.ts"
+import { modulationContent } from "./content/modulation.ts"
+import { sequentialContent } from "./content/sequential.ts"
+import { tcpContent } from "./content/tcp.ts"
 import { sqlPlaygroundContent } from "./content/sql-playground.ts"
 import { relationalAlgebraContent } from "./content/relational-algebra.ts"
 import { transactionsContent } from "./content/transactions.ts"
@@ -201,6 +223,15 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "alu-y-sumador-de-n-bits",
+  "codigos-de-caracteres-unicode-utf8",
+  "deteccion-y-correccion-de-errores",
+  "mapa-de-memoria",
+  "biestables-y-registros-con-bus",
+  "datagrama-ipv4-y-fragmentacion",
+  "tcp-conexion-y-ventana-deslizante",
+  "modulacion-qpsk-y-pam",
+  "simulador-del-computador-teorico",
   "zona-de-pruebas-sql",
   "algebra-relacional",
   "serializabilidad-de-transacciones",
@@ -225,6 +256,12 @@ export const TOOL_SLUGS = [
   "anillo-zn-unidades-ideales",
   "polinomios-sobre-q-y-zp",
   "relaciones-de-equivalencia",
+  "ideales-de-z-y-kx",
+  "homomorfismos-entre-zn",
+  "localizacion-de-z-y-zn",
+  "cuaterniones-de-hamilton",
+  "anillos-zsqrtn-enteros-gaussianos",
+  "anillo-grupo",
   "simplificacion-gramaticas-chomsky",
   "cyk-derivaciones-gramaticas",
   "grafos-grados-accesibilidad",
@@ -240,12 +277,19 @@ export const TOOL_SLUGS = [
   "metodo-de-taylor",
   "tabla-de-butcher",
   "runge-kutta-paso-a-paso",
+  "interprete-de-programas-while",
+  "codificacion-de-programas-pares-de-cantor",
+  "especificidad-de-selectores-css",
+  "contraste-de-colores-wcag",
+  "leyes-de-fitts-y-hick",
+  "probador-de-xpath-y-xml",
+  "calculo-lambda-paso-a-paso",
   "editor-latex",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "sistemas" | "informatica" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "sistemas" | "informatica" | "programacion" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
@@ -257,6 +301,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   arquitectura: "Arquitectura y redes",
   sistemas: "Sistemas operativos y bases de datos",
   informatica: "Autómatas y matemática discreta",
+  programacion: "Lenguajes, web e interfaces",
   utilidades: "Utilidades",
 }
 
@@ -268,9 +313,10 @@ export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   "ecuaciones-diferenciales": "De Picard y los retratos de fases a Euler, Runge-Kutta y la estabilidad.",
   optimizacion: "Programación lineal con el símplex y algoritmos de grafos y flujos, paso a paso.",
   algoritmia: "Árboles, montículos, tablas hash y ordenación, operación a operación.",
-  arquitectura: "Bases, enteros con signo, coma flotante, Karnaugh, caché y subredes.",
+  arquitectura: "Bases, coma flotante, ALU, Karnaugh, memoria, el Computador Teórico, errores, IPv4, TCP y modulación.",
   sistemas: "Planificación, memoria, disco y ficheros, SQL, álgebra relacional, normalización y transacciones.",
   informatica: "Autómatas, gramáticas, grafos, lógica y aritmética modular.",
+  programacion: "Cálculo lambda, programas While, selectores CSS, XPath, contraste de color y leyes de Fitts y Hick.",
   utilidades: "Para escribir fórmulas en LaTeX y copiarlas donde quieras.",
 }
 
@@ -287,6 +333,8 @@ export const TOOL_GROUPS = [
   { id: "algebra:fac", category: "algebra", label: "Factorizaciones" },
   { id: "algebra:nor", category: "algebra", label: "Normas y mínimos cuadrados" },
   { id: "algebra:anillos", category: "algebra", label: "Anillos y relaciones" },
+  { id: "algebra:ideales", category: "algebra", label: "Ideales, homomorfismos y fracciones" },
+  { id: "algebra:ejemplos", category: "algebra", label: "Ejemplos de anillos" },
   { id: "analisis-numerico:err", category: "analisis-numerico", label: "Ecuaciones no lineales y errores" },
   { id: "analisis-numerico:int", category: "analisis-numerico", label: "Interpolación y derivación" },
   { id: "analisis-numerico:cua", category: "analisis-numerico", label: "Integración numérica" },
@@ -301,7 +349,8 @@ export const TOOL_GROUPS = [
   { id: "algoritmia:est", category: "algoritmia", label: "Estructuras de datos" },
   { id: "algoritmia:alg", category: "algoritmia", label: "Algoritmos y coste" },
   { id: "arquitectura:rep", category: "arquitectura", label: "Representación de datos" },
-  { id: "arquitectura:cir", category: "arquitectura", label: "Circuitos, memoria y redes" },
+  { id: "arquitectura:cir", category: "arquitectura", label: "Circuitos, memoria y CPU" },
+  { id: "arquitectura:red", category: "arquitectura", label: "Redes y comunicaciones" },
   { id: "sistemas:cpu", category: "sistemas", label: "Procesos e interbloqueo" },
   { id: "sistemas:mem", category: "sistemas", label: "Memoria" },
   { id: "sistemas:dis", category: "sistemas", label: "Disco y ficheros" },
@@ -310,6 +359,9 @@ export const TOOL_GROUPS = [
   { id: "informatica:gra", category: "informatica", label: "Grafos y árboles" },
   { id: "informatica:log", category: "informatica", label: "Lógica" },
   { id: "informatica:ari", category: "informatica", label: "Combinatoria y aritmética modular" },
+  { id: "programacion:len", category: "programacion", label: "Lenguajes y computabilidad" },
+  { id: "programacion:web", category: "programacion", label: "Web y XML" },
+  { id: "programacion:ui", category: "programacion", label: "Persona-máquina y accesibilidad" },
   { id: "utilidades:lat", category: "utilidades", label: "Escritura" },
 ] as const satisfies readonly { id: string; category: ToolCategory; label: string }[]
 
@@ -359,11 +411,19 @@ const DIFFERENTIAL_EQUATIONS_SUBJECTS = [2]
 const OPERATING_SYSTEMS_SUBJECTS = [11]
 const DATABASE_SUBJECTS = [16]
 const INFORMATION_REPOSITORIES_SUBJECTS = [33]
+// Tecnología y Paradigmas de la Programación (13), Computabilidad (17), Comunicación Persona Máquina (18),
+// Software y Estándares para la Web (10) y Diseño del Software (3).
+const PARADIGM_SUBJECTS = [13]
+const COMPUTABILITY_SUBJECTS = [17]
+const HCI_SUBJECTS = [18]
+const WEB_SUBJECTS = [10]
 // Fundamentos de Computadores y Redes (20), Tecnología Electrónica (12) y Arquitectura (4).
 const BINARY_SUBJECTS = [20, 12]
 const INTEGER_SUBJECTS = [20, 4]
 const LOGIC_SUBJECTS = [12, 20]
 const NETWORK_SUBJECTS = [20]
+// Fundamentos de Computadores y Redes (20): ALU, circuitos secuenciales, Computador Teórico, memoria y capas de red (#562).
+const FCR_SUBJECTS = [20]
 const CACHE_SUBJECTS = [4, 20]
 // Programación Matemática y Modelos de Optimización de Redes.
 const OPTIMIZATION_SUBJECTS = [9, 8]
@@ -1349,7 +1409,7 @@ export const TOOLS: ToolMeta[] = [
       "Calcula red, broadcast, máscara y rango de equipos de una dirección IPv4, divide en subredes iguales y reparte direcciones con VLSM, paso a paso.",
     summary: "Máscara, red, broadcast, rango de equipos y VLSM.",
     category: "arquitectura",
-    group: "arquitectura:cir",
+    group: "arquitectura:red",
     subjectIds: NETWORK_SUBJECTS,
     keywords: ["subred", "subnetting", "ipv4", "máscara", "cidr", "vlsm", "broadcast"],
     updated: "2026-12-13",
@@ -1367,6 +1427,123 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["caché", "memoria", "etiqueta", "índice", "asociativa", "correspondencia directa", "lru", "fifo"],
     updated: "2026-12-13",
     sections: cacheContent,
+  },
+  {
+    slug: "alu-y-sumador-de-n-bits",
+    title: "ALU y sumador de n bits (indicadores ZCOS)",
+    description:
+      "Simula la ALU de n bits: AND, OR, XOR, suma y resta con sus señales de control, el acarreo de cada etapa del sumador y los indicadores ZF, CF, OF y SF.",
+    summary: "ALU con sumador en cascada, señales de control e indicadores.",
+    category: "arquitectura",
+    group: "arquitectura:cir",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["alu", "sumador", "acarreo", "desbordamiento", "indicadores", "zcos", "flags", "complemento a 2"],
+    updated: "2026-12-20",
+    sections: aluContent,
+  },
+  {
+    slug: "biestables-y-registros-con-bus",
+    title: "Biestables y registros sobre un bus: cronogramas",
+    description:
+      "Dibuja el cronograma de un biestable D, T, SR o JK y simula dos registros con buffers triestado sobre un bus, avisando de cortocircuitos y de z.",
+    summary: "Cronogramas de biestables y registros con buffer triestado.",
+    category: "arquitectura",
+    group: "arquitectura:cir",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["biestable", "flip-flop", "cronograma", "registro", "bus", "triestado", "jk", "secuencial"],
+    updated: "2026-12-20",
+    sections: sequentialContent,
+  },
+  {
+    slug: "mapa-de-memoria",
+    title: "Mapa de memoria y decodificación de direcciones",
+    description:
+      "Coloca ROM, RAM y periféricos en el espacio de direcciones y obtén el rango de cada uno, sus líneas y la función de activación del chip select.",
+    summary: "Rangos, líneas de dirección y selección de cada dispositivo.",
+    category: "arquitectura",
+    group: "arquitectura:cir",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["mapa de memoria", "decodificador", "chip select", "rom", "ram", "direcciones", "periféricos"],
+    updated: "2026-12-20",
+    sections: memoryMapContent,
+  },
+  {
+    slug: "simulador-del-computador-teorico",
+    title: "Simulador del Computador Teórico (ensamblador, CPU y micromáquina)",
+    description:
+      "Escribe un programa en ensamblador del Computador Teórico, ejecútalo paso a paso con registros, memoria, pantalla y las señales de control de la micromáquina.",
+    summary: "Ensamblador, CPU, pantalla y señales de control del CT.",
+    category: "arquitectura",
+    group: "arquitectura:cir",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["computador teórico", "ct", "ensamblador", "cpu", "micromáquina", "instrucciones", "pila", "interrupciones", "unidad de control"],
+    updated: "2026-12-20",
+    sections: ctContent,
+  },
+  {
+    slug: "codigos-de-caracteres-unicode-utf8",
+    title: "Códigos de caracteres: ASCII, ISO 8859-1, Unicode, UTF-8 y UTF-16",
+    description:
+      "Convierte caracteres a ASCII, ISO 8859-1, Unicode, UTF-8 y UTF-16 (LE y BE) y enseña los bytes de cada codificación y cómo se reparten los bits.",
+    summary: "Bytes de cada carácter en ASCII, ISO 8859-1, UTF-8 y UTF-16.",
+    category: "arquitectura",
+    group: "arquitectura:rep",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["ascii", "unicode", "utf-8", "utf-16", "iso 8859-1", "caracteres", "codificación", "endian"],
+    updated: "2026-12-20",
+    sections: charactersContent,
+  },
+  {
+    slug: "deteccion-y-correccion-de-errores",
+    title: "Detección y corrección de errores: paridad, CRC, suma de comprobación y Hamming",
+    description:
+      "Calcula bit de paridad, suma de comprobación de Internet, CRC por división módulo 2 y código de Hamming, con inyección de errores y su detección.",
+    summary: "Paridad, checksum de Internet, CRC y Hamming con errores inyectados.",
+    category: "arquitectura",
+    group: "arquitectura:red",
+    subjectIds: FCR_SUBJECTS,
+    keywords: ["crc", "paridad", "checksum", "suma de comprobación", "hamming", "errores", "fcs", "ethernet"],
+    updated: "2026-12-20",
+    sections: errorsContent,
+  },
+  {
+    slug: "datagrama-ipv4-y-fragmentacion",
+    title: "Datagrama IPv4: cabecera, suma de comprobación y fragmentación",
+    description:
+      "Construye la cabecera de un datagrama IPv4 con su suma de comprobación y calcula cómo se fragmenta según la MTU: longitud, MF y desplazamiento.",
+    summary: "Cabecera IPv4 con checksum y reparto en fragmentos por MTU.",
+    category: "arquitectura",
+    group: "arquitectura:red",
+    subjectIds: NETWORK_SUBJECTS,
+    keywords: ["ipv4", "datagrama", "cabecera", "fragmentación", "mtu", "ttl", "checksum", "mf", "df"],
+    updated: "2026-12-20",
+    sections: datagramContent,
+  },
+  {
+    slug: "tcp-conexion-y-ventana-deslizante",
+    title: "TCP: conexión y ventana deslizante",
+    description:
+      "Simula una conexión TCP con apertura en tres pasos, intercambio de datos y cierre, y una ventana deslizante con pérdidas y retransmisión de segmentos.",
+    summary: "Apertura y cierre de TCP, y ventana deslizante con retransmisión.",
+    category: "arquitectura",
+    group: "arquitectura:red",
+    subjectIds: NETWORK_SUBJECTS,
+    keywords: ["tcp", "three-way handshake", "syn", "ack", "ventana deslizante", "retransmisión", "secuencia", "transporte"],
+    updated: "2026-12-20",
+    sections: tcpContent,
+  },
+  {
+    slug: "modulacion-qpsk-y-pam",
+    title: "Modulación QPSK y PAM-5 y velocidad de transmisión",
+    description:
+      "Modula bits en QPSK o PAM-5, dibuja la señal resultante y calcula la velocidad de transmisión a partir de baudios, bits por símbolo y canales.",
+    summary: "QPSK y PAM-5, señal y velocidad en bit/s.",
+    category: "arquitectura",
+    group: "arquitectura:red",
+    subjectIds: NETWORK_SUBJECTS,
+    keywords: ["qpsk", "pam", "modulación", "baudios", "capa física", "gigabit ethernet", "símbolo", "fase"],
+    updated: "2026-12-20",
+    sections: modulationContent,
   },
   {
     slug: "planificacion-de-procesos",
@@ -1681,6 +1858,84 @@ export const TOOLS: ToolMeta[] = [
     sections: equivalenceRelationContent,
   },
   {
+    slug: "ideales-de-z-y-kx",
+    title: "Ideales de ℤ y K[X]: suma, intersección, producto y radical",
+    description:
+      "Calcula la suma, intersección, producto, cociente y radical de ideales de ℤ, ℚ[X] y 𝔽ₚ[X], con el generador, los comaximales y si es primo o maximal.",
+    summary: "Generador de un ideal por el mcd, I + J, I ∩ J, IJ, (I : J), radical, comaximales con Bézout, pertenencia y tipo.",
+    category: "algebra",
+    group: "algebra:ideales",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["ideales", "ideal principal", "suma de ideales", "intersección de ideales", "producto de ideales", "radical de un ideal", "comaximales", "ideal primo", "ideal maximal", "mcd", "mcm", "álgebra"],
+    updated: "2026-12-20",
+    sections: idealsContent,
+  },
+  {
+    slug: "homomorfismos-entre-zn",
+    title: "Homomorfismos ℤ/nℤ → ℤ/mℤ: núcleo, imagen e isomorfía",
+    description:
+      "Lista todos los homomorfismos de anillos de ℤ/nℤ a ℤ/mℤ, con su núcleo, su imagen, el primer teorema de isomorfía y la correspondencia entre ideales.",
+    summary: "Todos los homomorfismos ℤ/nℤ → ℤ/mℤ (f(1) = e idempotente), con núcleo, imagen, isomorfía y correspondencia.",
+    category: "algebra",
+    group: "algebra:ideales",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["homomorfismo de anillos", "núcleo", "imagen", "primer teorema de isomorfía", "teorema de correspondencia", "idempotente", "monomorfismo", "epimorfismo", "ℤ/nℤ", "álgebra"],
+    updated: "2026-12-20",
+    sections: ringHomomorphismsContent,
+  },
+  {
+    slug: "localizacion-de-z-y-zn",
+    title: "Localización de ℤ y ℤ/nℤ: anillos de fracciones",
+    description:
+      "Calcula el anillo de fracciones de ℤ o de ℤ/nℤ respecto de un sistema multiplicativo: qué primos sobreviven, el núcleo y cuándo dos fracciones son iguales.",
+    summary: "Anillo de fracciones AS⁻¹ de ℤ y ℤ/nℤ, primos que sobreviven, núcleo de A → AS⁻¹ e igualdad de fracciones con su testigo.",
+    category: "algebra",
+    group: "algebra:ideales",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["localización", "anillo de fracciones", "sistema multiplicativo", "cuerpo de fracciones", "ideales primos", "ℤ(p)", "anillo local", "divisores de cero", "álgebra"],
+    updated: "2026-12-20",
+    sections: localizationContent,
+  },
+  {
+    slug: "cuaterniones-de-hamilton",
+    title: "Cuaterniones de Hamilton: producto, conjugado, norma e inverso",
+    description:
+      "Multiplica cuaterniones de Hamilton con fracciones exactas, comprueba que no conmutan y calcula el conjugado, la norma, el inverso y las potencias.",
+    summary: "Suma y producto de cuaterniones (ab y ba), conjugado, norma, inverso q̄/‖q‖² y potencias, con la tabla de i, j, k.",
+    category: "algebra",
+    group: "algebra:ejemplos",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["cuaterniones", "cuaterniones de hamilton", "anillo de división", "no conmutativo", "conjugado", "norma", "inverso", "i j k", "álgebra"],
+    updated: "2026-12-20",
+    sections: quaternionContent,
+  },
+  {
+    slug: "anillos-zsqrtn-enteros-gaussianos",
+    title: "Enteros gaussianos y ℤ[√n]: norma, unidades y mcd",
+    description:
+      "Opera en ℤ[√n] y en los enteros gaussianos ℤ[i]: producto, norma, unidades, divisibilidad, división con resto, mcd por Euclides y unidad fundamental.",
+    summary: "Producto, norma, unidades, divisibilidad y, en los euclídeos, división con resto y mcd por Euclides en ℤ[√n] y ℤ[i].",
+    category: "algebra",
+    group: "algebra:ejemplos",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["enteros gaussianos", "ℤ[i]", "ℤ[√n]", "norma", "unidades", "anillo euclídeo", "mcd en ℤ[i]", "ecuación de pell", "unidad fundamental", "álgebra"],
+    updated: "2026-12-20",
+    sections: quadraticRingContent,
+  },
+  {
+    slug: "anillo-grupo",
+    title: "Anillo grupo A[G]: producto, conmutatividad e inversos",
+    description:
+      "Multiplica elementos del anillo grupo A[G] con G cíclico, producto, diedral o Q₈ y A igual a ℤ, ℚ o ℤ/mℤ, con conmutador, potencias e inverso.",
+    summary: "Producto, potencias y inverso en A[G] (G cíclico, producto de cíclicos, diedral o Q₈), conmutatividad y tabla del grupo.",
+    category: "algebra",
+    group: "algebra:ejemplos",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["anillo grupo", "A[G]", "grupo diedral", "cuaterniones Q8", "grupo cíclico", "no conmutativo", "divisor de cero", "convolución", "álgebra"],
+    updated: "2026-12-20",
+    sections: groupRingContent,
+  },
+  {
     slug: "simplificacion-gramaticas-chomsky",
     title: "Gramáticas: limpieza, ε, unitarias y forma de Chomsky",
     description:
@@ -1874,6 +2129,97 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["runge kutta", "etapas", "método implícito", "euler modificado", "heun", "rk4", "orden observado", "suma de filas"],
     updated: "2026-12-14",
     sections: rungeKuttaContent,
+  },
+  {
+    slug: "interprete-de-programas-while",
+    title: "Intérprete de programas While paso a paso",
+    description:
+      "Ejecuta un programa While paso a paso con el estado de las variables, para tras N pasos y calcula la tabla de la función que computa.",
+    summary: "Ejecuta un programa While paso a paso y mira la tabla de la función que computa.",
+    category: "programacion",
+    group: "programacion:len",
+    subjectIds: COMPUTABILITY_SUBJECTS,
+    keywords: ["while", "programas while", "computabilidad", "intérprete", "función computable", "parada", "bucle", "variables", "pasos"],
+    updated: "2026-12-20",
+    sections: whileInterpreterContent,
+  },
+  {
+    slug: "codificacion-de-programas-pares-de-cantor",
+    title: "Pares de Cantor y codificación de programas While",
+    description:
+      "Pares de Cantor y su inversa, codificación de programas While como números, decodificación y enumeración de los primeros programas, con el cálculo a la vista.",
+    summary: "Pares de Cantor, número de un programa While y enumeración de los primeros programas.",
+    category: "programacion",
+    group: "programacion:len",
+    subjectIds: COMPUTABILITY_SUBJECTS,
+    keywords: ["cantor", "par de cantor", "codificación", "gödel", "enumeración", "programas", "biyección", "computabilidad", "universal", "while"],
+    updated: "2026-12-20",
+    sections: cantorContent,
+  },
+  {
+    slug: "especificidad-de-selectores-css",
+    title: "Especificidad de selectores CSS y cascada",
+    description:
+      "Calcula la especificidad (a, b, c) de selectores CSS con :is(), :where() y :not(), desglosada por partes, y mira cuál gana en la cascada.",
+    summary: "Especificidad desglosada de uno o varios selectores CSS y cuál gana en la cascada.",
+    category: "programacion",
+    group: "programacion:web",
+    subjectIds: WEB_SUBJECTS,
+    keywords: ["css", "especificidad", "selectores", "cascada", "important", "is", "where", "not", "herencia", "hojas de estilo"],
+    updated: "2026-12-20",
+    sections: specificityContent,
+  },
+  {
+    slug: "contraste-de-colores-wcag",
+    title: "Contraste de colores WCAG y simulación de daltonismo",
+    description:
+      "Calcula el contraste de dos colores según las WCAG con el veredicto AA y AAA, simula el daltonismo y sugiere el color más cercano que cumple.",
+    summary: "Contraste WCAG con veredicto AA y AAA, simulación de daltonismo y el color más cercano que cumple.",
+    category: "programacion",
+    group: "programacion:ui",
+    subjectIds: [18, 10],
+    keywords: ["contraste", "wcag", "accesibilidad", "color", "daltonismo", "protanopia", "deuteranopia", "tritanopia", "aa", "aaa", "texto", "fondo"],
+    updated: "2026-12-20",
+    sections: wcagContrastContent,
+  },
+  {
+    slug: "leyes-de-fitts-y-hick",
+    title: "Leyes de Fitts, Hick y KLM con experimento propio",
+    description:
+      "Calcula el índice de dificultad de Fitts, la ley de Hick-Hyman, la práctica y el tiempo KLM-GOMS, y mide tus tiempos en un experimento en la página.",
+    summary: "Fitts, Hick, ley de la práctica y KLM-GOMS, con un experimento para ajustar tu propia recta de Fitts.",
+    category: "programacion",
+    group: "programacion:ui",
+    subjectIds: HCI_SUBJECTS,
+    keywords: ["fitts", "hick", "hyman", "klm", "goms", "throughput", "persona máquina", "interacción", "usabilidad", "ley de la práctica", "índice de dificultad", "experimento"],
+    updated: "2026-12-20",
+    sections: fittsHickContent,
+  },
+  {
+    slug: "probador-de-xpath-y-xml",
+    title: "Probador de XPath y comprobación de XML bien formado",
+    description:
+      "Comprueba si un XML está bien formado con la línea y columna del error, evalúa XPath, marca los nodos en el árbol DOM y valida contra un esquema XSD.",
+    summary: "Comprueba que un XML está bien formado, evalúa XPath, resalta los nodos en el árbol DOM y valida contra un XSD.",
+    category: "programacion",
+    group: "programacion:web",
+    subjectIds: WEB_SUBJECTS,
+    keywords: ["xpath", "xml", "dom", "bien formado", "parser", "nodos", "xslt", "dtd", "xsd", "esquema", "validar xml", "consultas", "documento"],
+    updated: "2026-12-20",
+    sections: xpathContent,
+  },
+  {
+    slug: "calculo-lambda-paso-a-paso",
+    title: "Cálculo lambda paso a paso: reducción β, α y forma normal",
+    description:
+      "Reduce términos lambda en orden normal o aplicativo con α-conversión, detecta forma normal o bucle (Ω) y muestra numerales de Church, Y y el árbol.",
+    summary: "Reducción β paso a paso con α-conversión, forma normal o bucle, numerales de Church y el árbol sintáctico.",
+    category: "programacion",
+    group: "programacion:len",
+    subjectIds: PARADIGM_SUBJECTS,
+    keywords: ["lambda", "cálculo lambda", "reducción beta", "alfa conversión", "forma normal", "church", "numerales de church", "combinador y", "omega", "currificación", "orden normal", "orden aplicativo", "paradigma funcional"],
+    updated: "2026-12-20",
+    sections: lambdaContent,
   },
   {
     slug: "editor-latex",
