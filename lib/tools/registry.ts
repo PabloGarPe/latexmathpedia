@@ -1,3 +1,4 @@
+import { specificityContent } from "./content/specificity.ts"
 import { cantorContent } from "./content/cantor.ts"
 import { whileInterpreterContent } from "./content/while-interpreter.ts"
 import { orderReductionContent } from "./content/order-reduction.ts"
@@ -244,6 +245,7 @@ export const TOOL_SLUGS = [
   "runge-kutta-paso-a-paso",
   "interprete-de-programas-while",
   "codificacion-de-programas-pares-de-cantor",
+  "especificidad-de-selectores-css",
   "editor-latex",
 ] as const
 
@@ -1915,6 +1917,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["cantor", "par de cantor", "codificación", "gödel", "enumeración", "programas", "biyección", "computabilidad", "universal", "while"],
     updated: "2026-12-20",
     sections: cantorContent,
+  },
+  {
+    slug: "especificidad-de-selectores-css",
+    title: "Especificidad de selectores CSS y cascada",
+    description:
+      "Calcula la especificidad (a, b, c) de selectores CSS con :is(), :where() y :not(), desglosada por partes, y mira cuál gana en la cascada.",
+    summary: "Especificidad desglosada de uno o varios selectores CSS y cuál gana en la cascada.",
+    category: "programacion",
+    group: "programacion:web",
+    subjectIds: WEB_SUBJECTS,
+    keywords: ["css", "especificidad", "selectores", "cascada", "important", "is", "where", "not", "herencia", "hojas de estilo"],
+    updated: "2026-12-20",
+    sections: specificityContent,
   },
   {
     slug: "editor-latex",
