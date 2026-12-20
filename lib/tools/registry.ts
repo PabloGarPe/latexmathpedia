@@ -27,6 +27,12 @@ import { cykContent } from "./content/cyk.ts"
 import { grammarContent } from "./content/grammar.ts"
 import { crtContent } from "./content/crt.ts"
 import { znRingContent } from "./content/zn-ring.ts"
+import { idealsContent } from "./content/ideals.ts"
+import { ringHomomorphismsContent } from "./content/ring-homomorphisms.ts"
+import { localizationContent } from "./content/localization.ts"
+import { quaternionContent } from "./content/quaternions.ts"
+import { quadraticRingContent } from "./content/quadratic-rings.ts"
+import { groupRingContent } from "./content/group-ring.ts"
 import { polynomialRingContent } from "./content/polynomial-ring.ts"
 import { equivalenceRelationContent } from "./content/equivalence-relation.ts"
 import { modularContent } from "./content/modular.ts"
@@ -232,6 +238,12 @@ export const TOOL_SLUGS = [
   "anillo-zn-unidades-ideales",
   "polinomios-sobre-q-y-zp",
   "relaciones-de-equivalencia",
+  "ideales-de-z-y-kx",
+  "homomorfismos-entre-zn",
+  "localizacion-de-z-y-zn",
+  "cuaterniones-de-hamilton",
+  "anillos-zsqrtn-enteros-gaussianos",
+  "anillo-grupo",
   "simplificacion-gramaticas-chomsky",
   "cyk-derivaciones-gramaticas",
   "grafos-grados-accesibilidad",
@@ -303,6 +315,8 @@ export const TOOL_GROUPS = [
   { id: "algebra:fac", category: "algebra", label: "Factorizaciones" },
   { id: "algebra:nor", category: "algebra", label: "Normas y mínimos cuadrados" },
   { id: "algebra:anillos", category: "algebra", label: "Anillos y relaciones" },
+  { id: "algebra:ideales", category: "algebra", label: "Ideales, homomorfismos y fracciones" },
+  { id: "algebra:ejemplos", category: "algebra", label: "Ejemplos de anillos" },
   { id: "analisis-numerico:err", category: "analisis-numerico", label: "Ecuaciones no lineales y errores" },
   { id: "analisis-numerico:int", category: "analisis-numerico", label: "Interpolación y derivación" },
   { id: "analisis-numerico:cua", category: "analisis-numerico", label: "Integración numérica" },
@@ -1704,6 +1718,84 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["relación de equivalencia", "reflexiva", "simétrica", "transitiva", "clases de equivalencia", "conjunto cociente", "partición", "clausura transitiva", "warshall", "números de bell", "matemática discreta"],
     updated: "2026-12-19",
     sections: equivalenceRelationContent,
+  },
+  {
+    slug: "ideales-de-z-y-kx",
+    title: "Ideales de ℤ y K[X]: suma, intersección, producto y radical",
+    description:
+      "Calcula la suma, intersección, producto, cociente y radical de ideales de ℤ, ℚ[X] y 𝔽ₚ[X], con el generador, los comaximales y si es primo o maximal.",
+    summary: "Generador de un ideal por el mcd, I + J, I ∩ J, IJ, (I : J), radical, comaximales con Bézout, pertenencia y tipo.",
+    category: "algebra",
+    group: "algebra:ideales",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["ideales", "ideal principal", "suma de ideales", "intersección de ideales", "producto de ideales", "radical de un ideal", "comaximales", "ideal primo", "ideal maximal", "mcd", "mcm", "álgebra"],
+    updated: "2026-12-20",
+    sections: idealsContent,
+  },
+  {
+    slug: "homomorfismos-entre-zn",
+    title: "Homomorfismos ℤ/nℤ → ℤ/mℤ: núcleo, imagen e isomorfía",
+    description:
+      "Lista todos los homomorfismos de anillos de ℤ/nℤ a ℤ/mℤ, con su núcleo, su imagen, el primer teorema de isomorfía y la correspondencia entre ideales.",
+    summary: "Todos los homomorfismos ℤ/nℤ → ℤ/mℤ (f(1) = e idempotente), con núcleo, imagen, isomorfía y correspondencia.",
+    category: "algebra",
+    group: "algebra:ideales",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["homomorfismo de anillos", "núcleo", "imagen", "primer teorema de isomorfía", "teorema de correspondencia", "idempotente", "monomorfismo", "epimorfismo", "ℤ/nℤ", "álgebra"],
+    updated: "2026-12-20",
+    sections: ringHomomorphismsContent,
+  },
+  {
+    slug: "localizacion-de-z-y-zn",
+    title: "Localización de ℤ y ℤ/nℤ: anillos de fracciones",
+    description:
+      "Calcula el anillo de fracciones de ℤ o de ℤ/nℤ respecto de un sistema multiplicativo: qué primos sobreviven, el núcleo y cuándo dos fracciones son iguales.",
+    summary: "Anillo de fracciones AS⁻¹ de ℤ y ℤ/nℤ, primos que sobreviven, núcleo de A → AS⁻¹ e igualdad de fracciones con su testigo.",
+    category: "algebra",
+    group: "algebra:ideales",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["localización", "anillo de fracciones", "sistema multiplicativo", "cuerpo de fracciones", "ideales primos", "ℤ(p)", "anillo local", "divisores de cero", "álgebra"],
+    updated: "2026-12-20",
+    sections: localizationContent,
+  },
+  {
+    slug: "cuaterniones-de-hamilton",
+    title: "Cuaterniones de Hamilton: producto, conjugado, norma e inverso",
+    description:
+      "Multiplica cuaterniones de Hamilton con fracciones exactas, comprueba que no conmutan y calcula el conjugado, la norma, el inverso y las potencias.",
+    summary: "Suma y producto de cuaterniones (ab y ba), conjugado, norma, inverso q̄/‖q‖² y potencias, con la tabla de i, j, k.",
+    category: "algebra",
+    group: "algebra:ejemplos",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["cuaterniones", "cuaterniones de hamilton", "anillo de división", "no conmutativo", "conjugado", "norma", "inverso", "i j k", "álgebra"],
+    updated: "2026-12-20",
+    sections: quaternionContent,
+  },
+  {
+    slug: "anillos-zsqrtn-enteros-gaussianos",
+    title: "Enteros gaussianos y ℤ[√n]: norma, unidades y mcd",
+    description:
+      "Opera en ℤ[√n] y en los enteros gaussianos ℤ[i]: producto, norma, unidades, divisibilidad, división con resto, mcd por Euclides y unidad fundamental.",
+    summary: "Producto, norma, unidades, divisibilidad y, en los euclídeos, división con resto y mcd por Euclides en ℤ[√n] y ℤ[i].",
+    category: "algebra",
+    group: "algebra:ejemplos",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["enteros gaussianos", "ℤ[i]", "ℤ[√n]", "norma", "unidades", "anillo euclídeo", "mcd en ℤ[i]", "ecuación de pell", "unidad fundamental", "álgebra"],
+    updated: "2026-12-20",
+    sections: quadraticRingContent,
+  },
+  {
+    slug: "anillo-grupo",
+    title: "Anillo grupo A[G]: producto, conmutatividad e inversos",
+    description:
+      "Multiplica elementos del anillo grupo A[G] con G cíclico, producto, diedral o Q₈ y A igual a ℤ, ℚ o ℤ/mℤ, con conmutador, potencias e inverso.",
+    summary: "Producto, potencias y inverso en A[G] (G cíclico, producto de cíclicos, diedral o Q₈), conmutatividad y tabla del grupo.",
+    category: "algebra",
+    group: "algebra:ejemplos",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["anillo grupo", "A[G]", "grupo diedral", "cuaterniones Q8", "grupo cíclico", "no conmutativo", "divisor de cero", "convolución", "álgebra"],
+    updated: "2026-12-20",
+    sections: groupRingContent,
   },
   {
     slug: "simplificacion-gramaticas-chomsky",
