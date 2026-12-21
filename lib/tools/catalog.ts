@@ -1,5 +1,4 @@
-import { normalizeForSearch } from "../pdf-search.ts"
-import { searchItems, type SearchItem } from "../search.ts"
+import { createSearch } from "../search-engine.ts"
 
 // Lógica pura del explorador de `/herramientas` (#527, #580): las entradas del menú por área o por
 // asignatura, partidas en secciones, y la búsqueda. El componente cliente recibe solo lo mínimo de cada herramienta (no el registro),
@@ -75,58 +74,37 @@ export function viewFromHash(hash: string, entries: Record<CatalogView, CatalogE
   return entries[view].some((entry) => entry.key === key) ? { view, key } : null
 }
 
-// Búsqueda con el mismo criterio que el buscador global (sin tildes ni mayúsculas, todas las palabras):
-// el título corto cuenta y se resalta; el resumen, el grupo y el área cuentan como contexto; y las palabras
-// clave del registro, aparte. Orden por puntuación.
-export function searchCatalog(tools: CatalogTool[], groups: CatalogGroup[], areas: CatalogArea[], query: string): CatalogHit[] {
+// El mismo motor que el buscador global (`lib/search-engine.ts`): el título corto cuenta más y se resalta, las palabras
+// clave no se enseñan, y el resumen, la sección y el área cuentan como contexto. El índice se hace una vez.
+export function catalogSearch(tools: CatalogTool[], groups: CatalogGroup[], areas: CatalogArea[]): (query: string) => { hits: CatalogHit[]; approximate: boolean } {
   const groupLabel = new Map(groups.map((group) => [group.id, group.label]))
   const areaLabel = new Map(areas.map((area) => [area.category, area.label]))
-  const byKey = new Map(tools.map((tool) => [tool.slug, tool]))
-  const items: SearchItem[] = tools.map((tool) => ({
-    kind: "tool",
-    key: tool.slug,
-    title: tool.title,
-    context: [tool.summary, groupLabel.get(tool.group), areaLabel.get(tool.category)].filter(Boolean).join(" · "),
-    keywords: tool.keywords,
-    href: tool.href,
-  }))
-  return searchItems(items, query).flatMap((result) => {
-    const tool = byKey.get(result.key)
-    return tool ? [{ tool, ranges: titleRanges(tool.title, query) }] : []
+  const bySlug = new Map(tools.map((tool) => [tool.slug, tool]))
+  const search = createSearch(
+    tools.map((tool) => ({
+      kind: "tool",
+      key: tool.slug,
+      title: tool.title,
+      context: tool.summary,
+      hiddenContext: [groupLabel.get(tool.group), areaLabel.get(tool.category)].filter(Boolean).join(" · "),
+      keywords: tool.keywords,
+      href: tool.href,
+    })),
+  )
+  return (query) => {
+    const { results, approximate } = search(query)
+    return { hits: results.flatMap(({ key, ranges }) => (bySlug.has(key) ? [{ tool: bySlug.get(key)!, ranges }] : [])), approximate }
+  }
+}
+
+// Los resultados repartidos por área; primero la del mejor resultado. Las que no tienen no salen.
+export function hitsByArea(hits: CatalogHit[], areas: CatalogArea[]) {
+  const order = [...new Set(hits.map((hit) => hit.tool.category))]
+  return order.flatMap((category) => {
+    const area = areas.find((item) => item.category === category)
+    return area ? [{ area, hits: hits.filter((hit) => hit.tool.category === category) }] : []
   })
 }
 
-// Tramos del título que coinciden con las palabras de la consulta (sin tildes), al inicio de palabra si
-// puede ser. Los calcula esto y no `searchItems` porque este no los da cuando la palabra entra por una
-// palabra clave exacta («poisson» puntúa más como palabra clave que como título), y aquí siempre se resalta.
-export function titleRanges(title: string, query: string): [number, number][] {
-  const text = normalizeForSearch(title)
-  const ranges: [number, number][] = []
-  for (const token of normalizeForSearch(query.trim()).split(/\s+/).filter(Boolean)) {
-    let at = text.indexOf(token)
-    while (at > 0 && /[\p{L}\p{N}]/u.test(text[at - 1])) {
-      const next = text.indexOf(token, at + 1)
-      if (next === -1) break
-      at = next
-    }
-    if (at !== -1) ranges.push([at, at + token.length])
-  }
-  ranges.sort((a, b) => a[0] - b[0])
-  const merged: [number, number][] = []
-  for (const range of ranges) {
-    const last = merged[merged.length - 1]
-    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1])
-    else merged.push([range[0], range[1]])
-  }
-  return merged
-}
-
-// Los resultados repartidos por área, en el orden de las áreas; las que no tienen no salen.
-export function hitsByArea(hits: CatalogHit[], areas: CatalogArea[]) {
-  return areas
-    .map((area) => ({ area, hits: hits.filter((hit) => hit.tool.category === area.category) }))
-    .filter((entry) => entry.hits.length > 0)
-}
-
 // Búsquedas que funcionan, para el estado vacío.
-export const SUGGESTED_QUERIES = ["normal", "símplex", "AFD", "Runge-Kutta", "IEEE 754"]
+export const SUGGESTED_QUERIES = ["diagonalizar una matriz", "binario a decimal", "símplex", "test de hipótesis", "AFD"]
