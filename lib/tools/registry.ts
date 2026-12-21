@@ -53,6 +53,15 @@ import { binomialContent } from "./content/binomial.ts"
 import { booleanContent } from "./content/boolean.ts"
 import { cacheContent } from "./content/cache.ts"
 import { aluContent } from "./content/alu.ts"
+import { mipsPipelineContent } from "./content/mips-pipeline.ts"
+import { acPerformanceContent } from "./content/ac-performance.ts"
+import { virtualMemoryContent } from "./content/virtual-memory.ts"
+import { mesiContent } from "./content/mesi.ts"
+import { resistiveCircuitsContent } from "./content/resistive-circuits.ts"
+import { diodeContent } from "./content/diode.ts"
+import { cmosContent } from "./content/cmos.ts"
+import { opampContent } from "./content/opamp.ts"
+import { mipsEncodingContent } from "./content/mips-encoding.ts"
 import { charactersContent } from "./content/characters.ts"
 import { ctContent } from "./content/ct.ts"
 import { datagramContent } from "./content/datagram.ts"
@@ -73,6 +82,9 @@ import { addressTranslationContent } from "./content/address-translation.ts"
 import { pageReplacementContent } from "./content/page-replacement.ts"
 import { schedulingContent } from "./content/scheduling.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
+import { algorithmCostContent } from "./content/algorithm-cost.ts"
+import { basesContent } from "./content/bases.ts"
+import { conditioningContent } from "./content/conditioning.ts"
 import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
 import { dualContent } from "./content/dual.ts"
@@ -107,7 +119,10 @@ import { meanTestContent } from "./content/mean-test.ts"
 import { negativeBinomialContent } from "./content/negative-binomial.ts"
 import { nonlinearPhaseContent } from "./content/nonlinear-phase.ts"
 import { normalContent } from "./content/normal.ts"
+import { matrixSeriesContent } from "./content/matrix-series.ts"
 import { normsContent } from "./content/norms.ts"
+import { schurContent } from "./content/schur.ts"
+import { vectorNormsContent } from "./content/vector-norms.ts"
 import { odeContent } from "./content/ode.ts"
 import { picardContent } from "./content/picard.ts"
 import { planarFieldContent } from "./content/planar-field.ts"
@@ -194,6 +209,12 @@ export const TOOL_SLUGS = [
   "autovalores-autovectores",
   "descomposicion-lu-cholesky-qr",
   "normas-y-condicionamiento",
+  "coste-de-algoritmos-matriciales",
+  "normas-vectoriales-radio-espectral",
+  "error-residuo-condicionamiento",
+  "sucesiones-y-series-de-matrices",
+  "triangularizacion-schur-normales",
+  "bases-coordenadas-cambio-de-base",
   "interpolacion-polinomica",
   "integracion-numerica",
   "ecuaciones-diferenciales-numericas",
@@ -223,6 +244,15 @@ export const TOOL_SLUGS = [
   "algebra-de-boole-karnaugh",
   "calculadora-de-subredes",
   "simulador-de-cache",
+  "rendimiento-del-computador",
+  "segmentacion-mips64",
+  "codificacion-de-instrucciones-mips64",
+  "memoria-virtual-paginacion-tlb",
+  "coherencia-de-cache-mesi",
+  "circuitos-resistivos-thevenin-norton",
+  "diodo-zener-y-led",
+  "puertas-cmos-pun-pdn",
+  "amplificador-operacional",
   "alu-y-sumador-de-n-bits",
   "codigos-de-caracteres-unicode-utf8",
   "deteccion-y-correccion-de-errores",
@@ -289,7 +319,7 @@ export const TOOL_SLUGS = [
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "sistemas" | "informatica" | "programacion" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "electronica" | "sistemas" | "informatica" | "programacion" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
@@ -299,6 +329,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   optimizacion: "Optimización",
   algoritmia: "Algoritmos y estructuras de datos",
   arquitectura: "Arquitectura y redes",
+  electronica: "Electrónica",
   sistemas: "Sistemas operativos y bases de datos",
   informatica: "Autómatas y matemática discreta",
   programacion: "Lenguajes, web e interfaces",
@@ -313,7 +344,8 @@ export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   "ecuaciones-diferenciales": "De Picard y los retratos de fases a Euler, Runge-Kutta y la estabilidad.",
   optimizacion: "Programación lineal con el símplex y algoritmos de grafos y flujos, paso a paso.",
   algoritmia: "Árboles, montículos, tablas hash y ordenación, operación a operación.",
-  arquitectura: "Bases, coma flotante, ALU, Karnaugh, memoria, el Computador Teórico, errores, IPv4, TCP y modulación.",
+  arquitectura: "Bases, coma flotante, ALU, memoria y caché, el cauce de MIPS64, rendimiento, memoria virtual, MESI, errores, IPv4, TCP y modulación.",
+  electronica: "Circuitos resistivos con Thévenin y Norton, diodos y Zener, puertas CMOS con sus redes PUN y PDN y amplificadores operacionales.",
   sistemas: "Planificación, memoria, disco y ficheros, SQL, álgebra relacional, normalización y transacciones.",
   informatica: "Autómatas, gramáticas, grafos, lógica y aritmética modular.",
   programacion: "Cálculo lambda, programas While, selectores CSS, XPath, contraste de color y leyes de Fitts y Hick.",
@@ -350,7 +382,11 @@ export const TOOL_GROUPS = [
   { id: "algoritmia:alg", category: "algoritmia", label: "Algoritmos y coste" },
   { id: "arquitectura:rep", category: "arquitectura", label: "Representación de datos" },
   { id: "arquitectura:cir", category: "arquitectura", label: "Circuitos, memoria y CPU" },
+  { id: "arquitectura:cpu", category: "arquitectura", label: "Rendimiento y procesador" },
+  { id: "arquitectura:mem", category: "arquitectura", label: "Jerarquía de memoria" },
   { id: "arquitectura:red", category: "arquitectura", label: "Redes y comunicaciones" },
+  { id: "electronica:cir", category: "electronica", label: "Circuitos y dispositivos" },
+  { id: "electronica:dig", category: "electronica", label: "Electrónica digital" },
   { id: "sistemas:cpu", category: "sistemas", label: "Procesos e interbloqueo" },
   { id: "sistemas:mem", category: "sistemas", label: "Memoria" },
   { id: "sistemas:dis", category: "sistemas", label: "Disco y ficheros" },
@@ -425,6 +461,10 @@ const NETWORK_SUBJECTS = [20]
 // Fundamentos de Computadores y Redes (20): ALU, circuitos secuenciales, Computador Teórico, memoria y capas de red (#562).
 const FCR_SUBJECTS = [20]
 const CACHE_SUBJECTS = [4, 20]
+// Arquitectura de Computadores (4): rendimiento, segmentación de MIPS64, memoria virtual y coherencia (#565).
+const AC_SUBJECTS = [4]
+// Tecnología Electrónica de Computadores (12): circuitos, diodos, CMOS y amplificadores operacionales.
+const TEC_SUBJECTS = [12]
 // Programación Matemática y Modelos de Optimización de Redes.
 const OPTIMIZATION_SUBJECTS = [9, 8]
 // Modelos de Optimización de Redes (8) y Programación Matemática (9); con Algoritmia (5) y Estructura de Datos (19) en
@@ -1028,15 +1068,15 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "descomposicion-lu-cholesky-qr",
-    title: "Descomposición LU, Cholesky y QR de una matriz",
+    title: "Factorizaciones LU, LDLᵀ, Cholesky y QR de una matriz",
     description:
-      "Factoriza una matriz en LU con pivoteo parcial (PA = LU), Cholesky (A = LLᵀ) o QR por Householder, mostrando cada factor y cómo se calcula.",
-    summary: "Factorizaciones LU con pivoteo, Cholesky y QR.",
+      "Factoriza una matriz: LU con y sin pivoteo, LDLᵀ, Cholesky, QR reducida y completa; resuelve Ax = b con las sustituciones y itera Cholesky (A → GᵀG).",
+    summary: "LU (con y sin pivoteo), LDLᵀ, Cholesky, QR completa y resolver Ax = b.",
     category: "algebra",
     group: "algebra:fac",
     subjectIds: MATRIX_ANALYSIS_SUBJECTS,
-    keywords: ["lu", "cholesky", "qr", "householder", "factorización", "pivoteo"],
-    updated: "2026-12-13",
+    keywords: ["lu", "lu sin pivoteo", "ldl", "cholesky", "qr", "qr completa", "householder", "factorización", "pivoteo", "matrices elementales", "sustitución progresiva", "iteración de cholesky"],
+    updated: "2026-12-21",
     sections: decompositionContent,
   },
   {
@@ -1051,6 +1091,84 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["norma matricial", "número de condición", "condicionamiento", "norma espectral", "frobenius"],
     updated: "2026-12-13",
     sections: normsContent,
+  },
+  {
+    slug: "coste-de-algoritmos-matriciales",
+    title: "Coste de algoritmos matriciales: operaciones y GFLOPS",
+    description:
+      "Cuenta las operaciones de LU, LDLᵀ, Cholesky, QR y del determinante por menores ejecutando cada algoritmo, y estima el tiempo para un n a unos GFLOPS.",
+    summary: "Operaciones contadas de LU, Cholesky, QR y del determinante, y tiempo estimado.",
+    category: "algebra",
+    group: "algebra:fac",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["coste", "número de operaciones", "flops", "gflops", "complejidad", "eficiencia", "recurrencia", "determinante por menores"],
+    updated: "2026-12-21",
+    sections: algorithmCostContent,
+  },
+  {
+    slug: "normas-vectoriales-radio-espectral",
+    title: "Normas vectoriales, radio espectral y rango menor",
+    description:
+      "Normas vectoriales 1, 2, ∞ y p con su bola unidad, regla del paralelogramo, radio espectral frente a las normas y aproximación de rango menor (Eckart-Young).",
+    summary: "Normas de vectores y su bola unidad, radio espectral y Eckart-Young.",
+    category: "algebra",
+    group: "algebra:nor",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["norma vectorial", "bola unidad", "paralelogramo", "equivalencia de normas", "radio espectral", "eckart young", "rango menor", "norma p"],
+    updated: "2026-12-21",
+    sections: vectorNormsContent,
+  },
+  {
+    slug: "error-residuo-condicionamiento",
+    title: "Error, residuo y condicionamiento de Ax = b",
+    description:
+      "Error, residuo y cotas de Ax = b al perturbar b o A: κ1, κ2 y κ∞, peor caso, cifras perdidas y distancia a las matrices singulares, con fracciones exactas.",
+    summary: "Cotas de error de Ax = b con Δb y ΔA, κ y distancia a las singulares.",
+    category: "algebra",
+    group: "algebra:nor",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["condicionamiento", "número de condición", "error relativo", "residuo", "perturbación", "cifras perdidas", "distancia a singulares", "cota de error"],
+    updated: "2026-12-21",
+    sections: conditioningContent,
+  },
+  {
+    slug: "sucesiones-y-series-de-matrices",
+    title: "Sucesiones y series de matrices: Aᵏ, Neumann y f(A)",
+    description:
+      "Potencias Aᵏ y cuándo tienden a 0, sucesiones de matrices con entradas en k, serie de Neumann con su cota de error y f(A) para exp, sen, cos, 1/(1−z) y ln(1+z).",
+    summary: "Aᵏ → 0, serie de Neumann con su cota y f(A) = Σ aₖAᵏ.",
+    category: "algebra",
+    group: "algebra:nor",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["sucesión de matrices", "serie de matrices", "potencias de una matriz", "serie de neumann", "exponencial de una matriz", "función de una matriz", "radio espectral", "convergencia"],
+    updated: "2026-12-21",
+    sections: matrixSeriesContent,
+  },
+  {
+    slug: "triangularizacion-schur-normales",
+    title: "Triangularización, Schur y matrices normales",
+    description:
+      "Triangularización exacta y factorización de Schur con matrices complejas, clasificación (normal, hermítica, unitaria) y comprobaciones de Moore-Penrose y SVD.",
+    summary: "Schur A = UTU*, matrices normales y condiciones de Moore-Penrose.",
+    category: "algebra",
+    group: "algebra:mat",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["schur", "triangularización", "matriz normal", "unitaria", "hermítica", "teorema espectral", "moore penrose", "pseudoinversa", "nilpotente"],
+    updated: "2026-12-21",
+    sections: schurContent,
+  },
+  {
+    slug: "bases-coordenadas-cambio-de-base",
+    title: "Bases, coordenadas y cambio de base",
+    description:
+      "Coordenadas, matriz de cambio de base, matriz de una aplicación en dos bases, semejanza, Gram-Schmidt exacto y producto por bloques con fracciones exactas.",
+    summary: "Coordenadas, cambio de base, semejanza y producto por bloques.",
+    category: "algebra",
+    group: "algebra:mat",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["base", "coordenadas", "cambio de base", "matrices semejantes", "aplicación lineal", "producto por bloques", "gram schmidt"],
+    updated: "2026-12-21",
+    sections: basesContent,
   },
   {
     slug: "interpolacion-polinomica",
@@ -1121,13 +1239,13 @@ export const TOOLS: ToolMeta[] = [
     slug: "jacobi-gauss-seidel-sor",
     title: "Métodos iterativos: Jacobi, Gauss-Seidel y SOR",
     description:
-      "Resuelve Ax = b con Jacobi, Gauss-Seidel y SOR: iteraciones, matriz de iteración, radio espectral, criterios de convergencia, residuo y ω óptimo.",
-    summary: "Iteraciones, radio espectral, convergencia y ω óptimo de SOR.",
+      "Resuelve Ax = b con Jacobi, Gauss-Seidel y SOR: iteraciones, radio espectral, convergencia, ω óptimo y cotas de error a priori y a posteriori con el k mínimo.",
+    summary: "Iteraciones, radio espectral, ω óptimo de SOR y cotas de error a priori y a posteriori.",
     category: "analisis-numerico",
     group: "analisis-numerico:sis",
     subjectIds: MATRIX_ANALYSIS_SUBJECTS,
-    keywords: ["jacobi", "gauss seidel", "sor", "sobrerrelajación", "radio espectral", "diagonal dominante", "métodos iterativos"],
-    updated: "2026-12-14",
+    keywords: ["jacobi", "gauss seidel", "sor", "sobrerrelajación", "radio espectral", "diagonal dominante", "métodos iterativos", "cota a priori", "cota a posteriori", "cota de error"],
+    updated: "2026-12-21",
     sections: iterativeContent,
   },
   {
@@ -1419,14 +1537,131 @@ export const TOOLS: ToolMeta[] = [
     slug: "simulador-de-cache",
     title: "Simulador de memoria caché",
     description:
-      "Divide direcciones en etiqueta, índice y desplazamiento y simula aciertos y fallos de una caché directa o asociativa con reemplazo LRU o FIFO.",
-    summary: "Etiqueta, índice y desplazamiento, con simulación de accesos.",
+      "Divide direcciones en etiqueta, índice y desplazamiento y simula lecturas y escrituras de una caché directa o asociativa, con write-back o write-through y LRU.",
+    summary: "Etiqueta, índice y desplazamiento, con lecturas y escrituras.",
     category: "arquitectura",
-    group: "arquitectura:cir",
+    group: "arquitectura:mem",
     subjectIds: CACHE_SUBJECTS,
-    keywords: ["caché", "memoria", "etiqueta", "índice", "asociativa", "correspondencia directa", "lru", "fifo"],
-    updated: "2026-12-13",
+    keywords: ["caché", "memoria", "etiqueta", "índice", "asociativa", "correspondencia directa", "lru", "fifo", "write-back", "write-through", "escritura diferida", "bit de modificado"],
+    updated: "2026-12-20",
     sections: cacheContent,
+  },
+  {
+    slug: "rendimiento-del-computador",
+    title: "Rendimiento: ley de hierro, Amdahl, medias y jerarquía de memoria",
+    description:
+      "Calcula el tiempo de CPU, el CPI medio y los MIPS, la ley de Amdahl con varias mejoras, las medias de un benchmark, la segmentación ideal y el tiempo de acceso.",
+    summary: "Tiempo de CPU, CPI, MIPS, Amdahl, medias de benchmarks y acceso a memoria.",
+    category: "arquitectura",
+    group: "arquitectura:cpu",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["rendimiento", "cpi", "mips", "amdahl", "ley de hierro", "aceleración", "benchmark", "media geométrica", "segmentación ideal"],
+    updated: "2026-12-20",
+    sections: acPerformanceContent,
+  },
+  {
+    slug: "segmentacion-mips64",
+    title: "Segmentación de MIPS64: cronograma, detenciones y predicción",
+    description:
+      "Dibuja el cronograma del cauce de MIPS64 con reenvío, saltos, multiplicación multiciclo, excepciones precisas y renombrado, y cuenta las detenciones y el CPI.",
+    summary: "Cronograma del cauce con detenciones, reenvío, saltos y renombrado.",
+    category: "arquitectura",
+    group: "arquitectura:cpu",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["segmentación", "cauce", "pipeline", "mips64", "cronograma", "detención", "riesgo", "reenvío", "forwarding", "predicción de saltos", "bht", "renombrado", "raw", "waw", "war"],
+    updated: "2026-12-20",
+    sections: mipsPipelineContent,
+  },
+  {
+    slug: "codificacion-de-instrucciones-mips64",
+    title: "Codificación de instrucciones MIPS64 y señales de control",
+    description:
+      "Codifica instrucciones MIPS64 en 32 bits (formatos R, I y J) con sus campos, calcula destinos de saltos y desensambla palabras con las señales de control.",
+    summary: "Formatos R, I y J, campos, destinos de saltos y señales de control.",
+    category: "arquitectura",
+    group: "arquitectura:cpu",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["mips64", "codificación", "ensamblador", "formato r", "formato i", "salto", "desensamblar", "camino de datos", "señales de control"],
+    updated: "2026-12-20",
+    sections: mipsEncodingContent,
+  },
+  {
+    slug: "memoria-virtual-paginacion-tlb",
+    title: "Memoria virtual: paginación, TLB y fallos de página",
+    description:
+      "Traduce direcciones virtuales a físicas con paginación y TLB, cuenta los fallos de página y calcula el tiempo efectivo de acceso y la traducción anidada.",
+    summary: "Traducción de direcciones, TLB, fallos de página y tiempo efectivo.",
+    category: "arquitectura",
+    group: "arquitectura:mem",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["memoria virtual", "paginación", "tlb", "fallo de página", "tabla de páginas", "marco", "traducción anidada", "máquina virtual", "caché virtual"],
+    updated: "2026-12-20",
+    sections: virtualMemoryContent,
+  },
+  {
+    slug: "coherencia-de-cache-mesi",
+    title: "Coherencia de caché: protocolo MESI",
+    description:
+      "Sigue el protocolo MESI de un bloque compartido entre varios procesadores: los estados M, E, S e I, las transacciones del bus y las escrituras a memoria.",
+    summary: "Estados MESI, transacciones de bus y escrituras a memoria.",
+    category: "arquitectura",
+    group: "arquitectura:mem",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["mesi", "coherencia", "caché", "multiprocesador", "espionaje", "invalidación", "bus", "memoria compartida", "snooping"],
+    updated: "2026-12-20",
+    sections: mesiContent,
+  },
+  {
+    slug: "circuitos-resistivos-thevenin-norton",
+    title: "Circuitos resistivos: nudos, superposición, Thévenin y Norton",
+    description:
+      "Resuelve un circuito de resistencias y fuentes con fracciones exactas: tensiones, corrientes y potencias, superposición y equivalentes de Thévenin y Norton.",
+    summary: "Análisis nodal exacto, superposición y equivalentes de Thévenin y Norton.",
+    category: "electronica",
+    group: "electronica:cir",
+    subjectIds: TEC_SUBJECTS,
+    keywords: ["circuito", "kirchhoff", "ohm", "thévenin", "norton", "superposición", "nodos", "resistencias", "potencia", "análisis nodal", "mna", "divisor de tensión"],
+    updated: "2026-12-20",
+    sections: resistiveCircuitsContent,
+  },
+  {
+    slug: "diodo-zener-y-led",
+    title: "Diodo: punto de trabajo, regulador Zener y resistencia de un LED",
+    description:
+      "Calcula el punto de trabajo de un diodo con el modelo ideal, de 0,7 V o exponencial, dimensiona un regulador Zener y la resistencia limitadora de un LED.",
+    summary: "Recta de carga, modelos del diodo, regulador Zener y resistencia de un LED.",
+    category: "electronica",
+    group: "electronica:cir",
+    subjectIds: TEC_SUBJECTS,
+    keywords: ["diodo", "zener", "led", "shockley", "recta de carga", "punto de trabajo", "semiconductor", "regulador", "rectificador", "polarización", "newton"],
+    updated: "2026-12-20",
+    sections: diodeContent,
+  },
+  {
+    slug: "puertas-cmos-pun-pdn",
+    title: "Puertas CMOS: redes PUN y PDN, potencia y retardos",
+    description:
+      "Diseña la puerta CMOS de una función lógica con sus redes PUN y PDN dibujadas, y calcula la potencia dinámica, los retardos, el fan-out y los márgenes de ruido.",
+    summary: "Redes PUN y PDN dibujadas, potencia, retardos, fan-out y márgenes de ruido.",
+    category: "electronica",
+    group: "electronica:dig",
+    subjectIds: TEC_SUBJECTS,
+    keywords: ["cmos", "pun", "pdn", "nand", "nor", "mosfet", "nmos", "pmos", "potencia dinámica", "fan-out", "margen de ruido", "retardo de propagación", "puerta lógica", "ttl"],
+    updated: "2026-12-20",
+    sections: cmosContent,
+  },
+  {
+    slug: "amplificador-operacional",
+    title: "Amplificador operacional: configuraciones, ancho de banda y Schmitt",
+    description:
+      "Analiza el inversor, el no inversor, el sumador, el diferencial, el integrador, el comparador y el disparador de Schmitt, con saturación, GBW y Bode.",
+    summary: "Ganancias, saturación, ancho de banda, integrador y disparador de Schmitt.",
+    category: "electronica",
+    group: "electronica:cir",
+    subjectIds: TEC_SUBJECTS,
+    keywords: ["amplificador operacional", "op-amp", "inversor", "no inversor", "sumador", "diferencial", "integrador", "comparador", "schmitt", "histéresis", "gbw", "ancho de banda", "bode", "741"],
+    updated: "2026-12-20",
+    sections: opampContent,
   },
   {
     slug: "alu-y-sumador-de-n-bits",
