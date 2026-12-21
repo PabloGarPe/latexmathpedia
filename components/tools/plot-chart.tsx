@@ -73,8 +73,8 @@ export function PlotChart({
     const pad = (high - low) * 0.05
     return [low - pad, high + pad]
   }
-  let [left, right] = range(all.map((p) => tx(p.x)), window?.x, xLog)
-  let [bottom, top] = range(all.map((p) => ty(p.y)), window?.y, yLog)
+  const xRange = range(all.map((p) => tx(p.x)), window?.x, xLog)
+  const yRange = range(all.map((p) => ty(p.y)), window?.y, yLog)
 
   return (
     <ToolFigure
@@ -100,6 +100,9 @@ export function PlotChart({
         const H = compact ? Math.round(height * 0.82) : height
         const INNER_W = W - M.left - M.right
         const INNER_H = H - M.top - M.bottom
+        // Copias: esta función se vuelve a llamar al cambiar el ancho y no puede ensanchar lo ya ensanchado.
+        let [left, right] = xRange
+        let [bottom, top] = yRange
         if (square) {
           // Se ensancha el eje que sobra para que una unidad mida lo mismo en los dos.
           const unit = Math.max((right - left) / INNER_W, (top - bottom) / INNER_H)

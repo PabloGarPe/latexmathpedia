@@ -40,9 +40,9 @@ suite("explorador de herramientas", () => {
     }
   })
 
-  test("«autómata pila» da el autómata con pila y «fourier», nada", () => {
+  test("«autómata pila» da el autómata con pila y «galois», nada", () => {
     assert.deepEqual(slugs("autómata pila"), ["automata-de-pila"])
-    assert.deepEqual(slugs("fourier"), [])
+    assert.deepEqual(slugs("galois"), [])
   })
 
   test("sin tildes ni mayúsculas, y las palabras clave cuentan", () => {
