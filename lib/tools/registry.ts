@@ -82,6 +82,9 @@ import { addressTranslationContent } from "./content/address-translation.ts"
 import { pageReplacementContent } from "./content/page-replacement.ts"
 import { schedulingContent } from "./content/scheduling.ts"
 import { chiSquareContent } from "./content/chi-square.ts"
+import { algorithmCostContent } from "./content/algorithm-cost.ts"
+import { basesContent } from "./content/bases.ts"
+import { conditioningContent } from "./content/conditioning.ts"
 import { decompositionContent } from "./content/decomposition.ts"
 import { descriptiveContent } from "./content/descriptive.ts"
 import { dualContent } from "./content/dual.ts"
@@ -116,7 +119,10 @@ import { meanTestContent } from "./content/mean-test.ts"
 import { negativeBinomialContent } from "./content/negative-binomial.ts"
 import { nonlinearPhaseContent } from "./content/nonlinear-phase.ts"
 import { normalContent } from "./content/normal.ts"
+import { matrixSeriesContent } from "./content/matrix-series.ts"
 import { normsContent } from "./content/norms.ts"
+import { schurContent } from "./content/schur.ts"
+import { vectorNormsContent } from "./content/vector-norms.ts"
 import { odeContent } from "./content/ode.ts"
 import { picardContent } from "./content/picard.ts"
 import { planarFieldContent } from "./content/planar-field.ts"
@@ -203,6 +209,12 @@ export const TOOL_SLUGS = [
   "autovalores-autovectores",
   "descomposicion-lu-cholesky-qr",
   "normas-y-condicionamiento",
+  "coste-de-algoritmos-matriciales",
+  "normas-vectoriales-radio-espectral",
+  "error-residuo-condicionamiento",
+  "sucesiones-y-series-de-matrices",
+  "triangularizacion-schur-normales",
+  "bases-coordenadas-cambio-de-base",
   "interpolacion-polinomica",
   "integracion-numerica",
   "ecuaciones-diferenciales-numericas",
@@ -1056,15 +1068,15 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: "descomposicion-lu-cholesky-qr",
-    title: "Descomposición LU, Cholesky y QR de una matriz",
+    title: "Factorizaciones LU, LDLᵀ, Cholesky y QR de una matriz",
     description:
-      "Factoriza una matriz en LU con pivoteo parcial (PA = LU), Cholesky (A = LLᵀ) o QR por Householder, mostrando cada factor y cómo se calcula.",
-    summary: "Factorizaciones LU con pivoteo, Cholesky y QR.",
+      "Factoriza una matriz: LU con y sin pivoteo, LDLᵀ, Cholesky, QR reducida y completa; resuelve Ax = b con las sustituciones y itera Cholesky (A → GᵀG).",
+    summary: "LU (con y sin pivoteo), LDLᵀ, Cholesky, QR completa y resolver Ax = b.",
     category: "algebra",
     group: "algebra:fac",
     subjectIds: MATRIX_ANALYSIS_SUBJECTS,
-    keywords: ["lu", "cholesky", "qr", "householder", "factorización", "pivoteo"],
-    updated: "2026-12-13",
+    keywords: ["lu", "lu sin pivoteo", "ldl", "cholesky", "qr", "qr completa", "householder", "factorización", "pivoteo", "matrices elementales", "sustitución progresiva", "iteración de cholesky"],
+    updated: "2026-12-21",
     sections: decompositionContent,
   },
   {
@@ -1079,6 +1091,84 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["norma matricial", "número de condición", "condicionamiento", "norma espectral", "frobenius"],
     updated: "2026-12-13",
     sections: normsContent,
+  },
+  {
+    slug: "coste-de-algoritmos-matriciales",
+    title: "Coste de algoritmos matriciales: operaciones y GFLOPS",
+    description:
+      "Cuenta las operaciones de LU, LDLᵀ, Cholesky, QR y del determinante por menores ejecutando cada algoritmo, y estima el tiempo para un n a unos GFLOPS.",
+    summary: "Operaciones contadas de LU, Cholesky, QR y del determinante, y tiempo estimado.",
+    category: "algebra",
+    group: "algebra:fac",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["coste", "número de operaciones", "flops", "gflops", "complejidad", "eficiencia", "recurrencia", "determinante por menores"],
+    updated: "2026-12-21",
+    sections: algorithmCostContent,
+  },
+  {
+    slug: "normas-vectoriales-radio-espectral",
+    title: "Normas vectoriales, radio espectral y rango menor",
+    description:
+      "Normas vectoriales 1, 2, ∞ y p con su bola unidad, regla del paralelogramo, radio espectral frente a las normas y aproximación de rango menor (Eckart-Young).",
+    summary: "Normas de vectores y su bola unidad, radio espectral y Eckart-Young.",
+    category: "algebra",
+    group: "algebra:nor",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["norma vectorial", "bola unidad", "paralelogramo", "equivalencia de normas", "radio espectral", "eckart young", "rango menor", "norma p"],
+    updated: "2026-12-21",
+    sections: vectorNormsContent,
+  },
+  {
+    slug: "error-residuo-condicionamiento",
+    title: "Error, residuo y condicionamiento de Ax = b",
+    description:
+      "Error, residuo y cotas de Ax = b al perturbar b o A: κ1, κ2 y κ∞, peor caso, cifras perdidas y distancia a las matrices singulares, con fracciones exactas.",
+    summary: "Cotas de error de Ax = b con Δb y ΔA, κ y distancia a las singulares.",
+    category: "algebra",
+    group: "algebra:nor",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["condicionamiento", "número de condición", "error relativo", "residuo", "perturbación", "cifras perdidas", "distancia a singulares", "cota de error"],
+    updated: "2026-12-21",
+    sections: conditioningContent,
+  },
+  {
+    slug: "sucesiones-y-series-de-matrices",
+    title: "Sucesiones y series de matrices: Aᵏ, Neumann y f(A)",
+    description:
+      "Potencias Aᵏ y cuándo tienden a 0, sucesiones de matrices con entradas en k, serie de Neumann con su cota de error y f(A) para exp, sen, cos, 1/(1−z) y ln(1+z).",
+    summary: "Aᵏ → 0, serie de Neumann con su cota y f(A) = Σ aₖAᵏ.",
+    category: "algebra",
+    group: "algebra:nor",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["sucesión de matrices", "serie de matrices", "potencias de una matriz", "serie de neumann", "exponencial de una matriz", "función de una matriz", "radio espectral", "convergencia"],
+    updated: "2026-12-21",
+    sections: matrixSeriesContent,
+  },
+  {
+    slug: "triangularizacion-schur-normales",
+    title: "Triangularización, Schur y matrices normales",
+    description:
+      "Triangularización exacta y factorización de Schur con matrices complejas, clasificación (normal, hermítica, unitaria) y comprobaciones de Moore-Penrose y SVD.",
+    summary: "Schur A = UTU*, matrices normales y condiciones de Moore-Penrose.",
+    category: "algebra",
+    group: "algebra:mat",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["schur", "triangularización", "matriz normal", "unitaria", "hermítica", "teorema espectral", "moore penrose", "pseudoinversa", "nilpotente"],
+    updated: "2026-12-21",
+    sections: schurContent,
+  },
+  {
+    slug: "bases-coordenadas-cambio-de-base",
+    title: "Bases, coordenadas y cambio de base",
+    description:
+      "Coordenadas, matriz de cambio de base, matriz de una aplicación en dos bases, semejanza, Gram-Schmidt exacto y producto por bloques con fracciones exactas.",
+    summary: "Coordenadas, cambio de base, semejanza y producto por bloques.",
+    category: "algebra",
+    group: "algebra:mat",
+    subjectIds: MATRIX_ANALYSIS_SUBJECTS,
+    keywords: ["base", "coordenadas", "cambio de base", "matrices semejantes", "aplicación lineal", "producto por bloques", "gram schmidt"],
+    updated: "2026-12-21",
+    sections: basesContent,
   },
   {
     slug: "interpolacion-polinomica",
@@ -1149,13 +1239,13 @@ export const TOOLS: ToolMeta[] = [
     slug: "jacobi-gauss-seidel-sor",
     title: "Métodos iterativos: Jacobi, Gauss-Seidel y SOR",
     description:
-      "Resuelve Ax = b con Jacobi, Gauss-Seidel y SOR: iteraciones, matriz de iteración, radio espectral, criterios de convergencia, residuo y ω óptimo.",
-    summary: "Iteraciones, radio espectral, convergencia y ω óptimo de SOR.",
+      "Resuelve Ax = b con Jacobi, Gauss-Seidel y SOR: iteraciones, radio espectral, convergencia, ω óptimo y cotas de error a priori y a posteriori con el k mínimo.",
+    summary: "Iteraciones, radio espectral, ω óptimo de SOR y cotas de error a priori y a posteriori.",
     category: "analisis-numerico",
     group: "analisis-numerico:sis",
     subjectIds: MATRIX_ANALYSIS_SUBJECTS,
-    keywords: ["jacobi", "gauss seidel", "sor", "sobrerrelajación", "radio espectral", "diagonal dominante", "métodos iterativos"],
-    updated: "2026-12-14",
+    keywords: ["jacobi", "gauss seidel", "sor", "sobrerrelajación", "radio espectral", "diagonal dominante", "métodos iterativos", "cota a priori", "cota a posteriori", "cota de error"],
+    updated: "2026-12-21",
     sections: iterativeContent,
   },
   {
