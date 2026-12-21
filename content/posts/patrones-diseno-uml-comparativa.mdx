@@ -1,0 +1,137 @@
+---
+title: "Patrones de diseño en UML: creacionales, estructurales y de comportamiento"
+date: "2026-12-21"
+description: "Los patrones de diseño de Diseño del Software en UML y comparados: factorías, Singleton, Prototype, Adapter, Composite, Decorator, Strategy, State y más."
+tags: ["Diseño del Software", "Patrones de diseño", "UML", "GoF"]
+keywords: ["patrones GoF", "Gang of Four", "diagrama de clases", "Factory Method", "Abstract Factory", "Strategy vs State", "Composite vs Decorator", "DS"]
+subject: "Diseño del Software"
+---
+Los patrones de diseño se parecen mucho entre sí en el diagrama de clases: casi todos tienen un cliente, una interfaz y varias clases concretas. Lo que los distingue es **una pieza y una relación**. En estos diagramas esa pieza va en **naranja**, igual que la flecha que caracteriza al patrón, y cada patrón lleva una nota con el código de su operación clave.
+
+Los patrones están agrupados como en la asignatura: **creacionales**, **estructurales** y **de comportamiento**, y dentro de cada grupo **de clases** (se resuelven con herencia, en tiempo de compilación) o **de objetos** (se resuelven con composición, en tiempo de ejecución).
+
+Pulsa cualquier diagrama para verlo a tamaño real.
+
+## Creacionales
+
+<Diagram
+  src="/blogs/images/patrones-diseno_creacionales.svg"
+  alt="Diagramas de clases UML de Factoría simple, Factory Method, Abstract Factory, Singleton y Prototype"
+  width={2145}
+  height={1142}
+  caption="Patrones creacionales: Factoría simple, Factory Method, Abstract Factory, Singleton y Prototype."
+/>
+
+Los creacionales responden a la misma pregunta: **quién hace el `new`** y cómo se consigue que el cliente no dependa de las clases concretas.
+
+### Factoría simple, Factory Method y Abstract Factory
+
+Las tres sacan la creación del cliente, pero no de la misma forma:
+
+| | Factoría simple | Factory Method | Abstract Factory |
+|---|---|---|---|
+| ¿Es GoF? | No, es un modismo | Sí, de clases | Sí, de objetos |
+| Pieza central | `FactoriaImpl`, una clase que crea | El método `factoryMethod()` del `Creador` | La interfaz `Factoria` |
+| Cómo se elige qué crear | Dentro de la factoría (un `if`, un parámetro…) | Con **herencia**: cada subclase de `Creador` decide | Con **composición**: el cliente recibe una factoría concreta |
+| Qué crea | Un producto | Un producto | Una **familia** de productos que van juntos |
+
+- En la **factoría simple** el cliente conoce una sola factoría y le pide productos. Añadir un producto obliga a tocar la factoría.
+- En el **Factory Method**, `Creador` tiene una operación que necesita un producto, pero deja su creación a un método protegido (`# factoryMethod()`) que redefine cada `CreadorConcreto`. El `Creador` *usa* el producto; el concreto *lo crea*.
+- En el **Abstract Factory** cada factoría concreta crea una familia completa: `FactoriaConcreta1` crea `ProductoA1` y `ProductoB1` (en azul) y `FactoriaConcreta2` crea `ProductoA2` y `ProductoB2` (en morado). Cambiando la factoría se cambia toda la familia a la vez y nunca se mezclan productos de familias distintas.
+
+### Singleton
+
+Garantiza que una clase tiene **una sola instancia** y da un punto de acceso global a ella. Las tres claves están en el diagrama: el atributo `instancia` es **estático** (subrayado) y privado, el **constructor es privado** para que nadie más pueda hacer `new`, y `getInstancia()` es estático y crea la instancia la primera vez.
+
+### Prototype
+
+En lugar de crear un objeto desde cero, se **copia uno que ya existe**. El cliente guarda un `Prototipo` y llama a `clonar()`; cada clase concreta sabe copiarse a sí misma. Es útil cuando crear el objeto es caro o cuando el cliente no sabe de qué clase concreta es el objeto que tiene.
+
+## Estructurales
+
+<Diagram
+  src="/blogs/images/patrones-diseno_estructurales.svg"
+  alt="Diagramas de clases UML de Adapter de clases, Adapter de objetos, Composite y Decorator"
+  width={2046}
+  height={1183}
+  caption="Patrones estructurales: Adapter de clases y de objetos, Composite y Decorator."
+/>
+
+Los estructurales tratan de **cómo se combinan clases y objetos** para formar estructuras mayores.
+
+### Adapter de clases y Adapter de objetos
+
+Los dos resuelven lo mismo: nuestro código espera una `InterfazAdaptadora` y tenemos una `ClaseExterna` (en gris, código que no es nuestro y no se toca) con otra interfaz. El `Adaptador` implementa la interfaz que esperamos y traduce cada llamada a `operacionNativa()`. La diferencia es la flecha naranja:
+
+- **De clases**: el `Adaptador` **hereda** de `ClaseExterna`, así que llama a `operacionNativa()` como a un método propio. Necesita herencia múltiple (o implementar una interfaz y heredar de una clase) y solo adapta esa clase, no sus subclases.
+- **De objetos**: el `Adaptador` **tiene** una referencia a `ClaseExterna` y le delega la llamada. Sirve para cualquier subclase de `ClaseExterna` y se puede cambiar el objeto adaptado en ejecución. Es la versión más habitual.
+
+### Composite y Decorator
+
+Los dos se basan en lo mismo: una clase que **implementa** `Componente` y además **contiene** `Componente`. Eso permite tratar igual a un objeto simple y a uno compuesto. Cambian dos cosas:
+
+| | Composite | Decorator |
+|---|---|---|
+| Cuántos componentes contiene | `0..*` (los `hijos`) | Exactamente `1` |
+| Para qué | Formar **árboles** de parte-todo | **Añadir funcionalidad** a un objeto sin herencia |
+| Qué hace `operacion()` | La repite sobre cada hijo | Llama al componente y añade algo antes o después |
+
+En el **Composite**, `Hoja` y `Compuesto` son intercambiables para el cliente: un `Compuesto` tiene operaciones para gestionar sus hijos y su `operacion()` recorre la lista. En el **Decorator**, cada `DecoradorConcreto` envuelve a otro componente (que puede ser otro decorador), así que los decoradores se apilan como capas.
+
+## De comportamiento
+
+<Diagram
+  src="/blogs/images/patrones-diseno_comportamiento.svg"
+  alt="Diagramas de clases UML de Template Method, Command, Strategy, State, Observer y Visitor"
+  width={2111}
+  height={1896}
+  caption="Patrones de comportamiento: Template Method, Command, Strategy, State, Observer y Visitor."
+/>
+
+Los de comportamiento reparten **responsabilidades** entre objetos y deciden cómo se comunican.
+
+### Template Method
+
+`ClaseAbstracta` define el esqueleto de un algoritmo en `metodoPlantilla()`, que llama a varios pasos en un orden fijo. Las subclases redefinen **los pasos, no el orden**. Hay dos tipos de paso: los **abstractos** (`paso2`, en cursiva), que toda subclase debe implementar, y los **ganchos** (`gancho`), que tienen una implementación por defecto (a menudo vacía) y la subclase redefine solo si quiere. Es el único de clases del grupo: todo se resuelve con herencia.
+
+### Strategy y State
+
+Tienen **el mismo diagrama**: un `Contexto` con una referencia a una interfaz y varias clases concretas que la implementan, y el `Contexto` delega en ella. La diferencia está en **quién cambia el objeto al que se delega**:
+
+- En el **Strategy** lo elige **el cliente** (`contexto.setEstrategia(new EstrategiaConcreta1())`). Las estrategias son algoritmos intercambiables que no se conocen entre sí.
+- En el **State** lo cambian **los propios estados**: cada `EstadoConcreto` recibe el contexto (`hacerX(Contexto c)`) y decide a qué estado pasa (`c.setEstado(new EstadoConcreto2())`). Por eso `setEstado` tiene visibilidad de paquete (`~`) y no es pública: no la llama el cliente. El objeto parece cambiar de clase según su estado.
+
+Strategy también se compara a menudo con **Template Method**: los dos permiten variar parte de un algoritmo, pero Template Method lo hace con herencia (se decide al compilar) y Strategy con composición (se decide en ejecución).
+
+### Command
+
+Convierte una petición en un **objeto**. El `Invocador` (un botón, un menú) solo sabe llamar a `ejecutar()` sobre un `Comando`; no sabe qué hace. El `ComandoConcreto` guarda el `Receptor`, que es quien sabe hacer el trabajo, y en `ejecutar()` le llama. El cliente monta las piezas: crea el comando con su receptor y se lo da al invocador. Como la petición es un objeto, se puede guardar, encolar, registrar o deshacer.
+
+### Observer
+
+Un `Notificador` mantiene una lista de `observadores` (`0..*`) y, cuando cambia, llama a `actualizar()` en todos. Los observadores se apuntan y se borran con `suscribir()` y `desuscribir()`, así que el notificador no sabe de qué clase concreta son: solo que implementan `Observador`. Es la base de los eventos y de la arquitectura modelo-vista.
+
+### Visitor
+
+Permite **añadir operaciones nuevas** a una jerarquía de clases sin tocarlas. Cada `Elemento` solo tiene `aceptar(Visitador v)`, que llama a `v.visitar(this)`; como `this` tiene el tipo concreto, se ejecuta el `visitar` correcto del visitador concreto. Es el **doble despacho**: el método que se ejecuta depende de dos tipos, el del elemento y el del visitador.
+
+El precio es el contrario: añadir una **operación** nueva es fácil (un visitador nuevo), pero añadir un **tipo de elemento** nuevo obliga a añadir un `visitar` a todos los visitadores.
+
+## Resumen
+
+| Patrón | Grupo | Idea en una frase |
+|---|---|---|
+| Factoría simple | Creacional (no GoF) | Una clase crea los productos por el cliente |
+| Factory Method | Creacional, de clases | La subclase decide qué producto crear |
+| Abstract Factory | Creacional, de objetos | Una factoría crea una familia de productos compatibles |
+| Singleton | Creacional, de objetos | Una sola instancia con acceso global |
+| Prototype | Creacional, de objetos | Crear copiando un objeto que ya existe |
+| Adapter | Estructural, de clases o de objetos | Traducir una interfaz a la que espera el cliente |
+| Composite | Estructural, de objetos | Tratar igual un objeto y un árbol de objetos |
+| Decorator | Estructural, de objetos | Añadir funcionalidad envolviendo el objeto |
+| Template Method | Comportamiento, de clases | El esqueleto fijo, los pasos en las subclases |
+| Command | Comportamiento, de objetos | Una petición convertida en objeto |
+| Strategy | Comportamiento, de objetos | Algoritmos intercambiables que elige el cliente |
+| State | Comportamiento, de objetos | El comportamiento cambia con el estado, y el estado se cambia solo |
+| Observer | Comportamiento, de objetos | Avisar a todos los interesados cuando algo cambia |
+| Visitor | Comportamiento, de objetos | Operaciones nuevas sin tocar las clases que recorren |
