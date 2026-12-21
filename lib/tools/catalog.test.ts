@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
 import { describe as suite, test } from "node:test"
-import { areaEntries, hitsByArea, searchCatalog, subjectEntries, viewFromHash, type CatalogArea, type CatalogGroup, type CatalogTool } from "./catalog.ts"
+import { areaEntries, catalogSearch, hitsByArea, subjectEntries, SUGGESTED_QUERIES, viewFromHash, type CatalogArea, type CatalogGroup, type CatalogTool } from "./catalog.ts"
 import { LEGACY_CATEGORIES, toolHref, toolShortTitle, TOOL_CATEGORY_BLOCKS, TOOL_CATEGORY_DESCRIPTIONS, TOOL_CATEGORY_LABELS, TOOL_GROUPS, TOOLS, type ToolCategory } from "./registry.ts"
+import { toolKeywords } from "./search-index.ts"
 
 // Con el registro de verdad: lo que pasa `page.tsx` al cliente.
 const tools: CatalogTool[] = TOOLS.map((tool) => ({
@@ -12,7 +13,7 @@ const tools: CatalogTool[] = TOOLS.map((tool) => ({
   category: tool.category,
   group: tool.group,
   subjectIds: tool.subjectIds,
-  keywords: tool.keywords,
+  keywords: toolKeywords(tool),
 }))
 const areas: CatalogArea[] = (Object.keys(TOOL_CATEGORY_LABELS) as ToolCategory[])
   .filter((category) => TOOLS.some((tool) => tool.category === category))
@@ -20,7 +21,8 @@ const areas: CatalogArea[] = (Object.keys(TOOL_CATEGORY_LABELS) as ToolCategory[
 const groups: CatalogGroup[] = TOOL_GROUPS.map((group) => ({ id: group.id, category: group.category, label: group.label }))
 const byArea = areaEntries(areas, groups, tools)
 const bySubject = subjectEntries([{ id: 24, name: "Autómatas" }, { id: 6, name: "ANM" }, { id: 999, name: "Sin herramientas" }], groups, tools)
-const slugs = (query: string) => searchCatalog(tools, groups, areas, query).map((hit) => hit.tool.slug)
+const search = catalogSearch(tools, groups, areas)
+const slugs = (query: string) => search(query).hits.map((hit) => hit.tool.slug)
 
 suite("explorador de herramientas", () => {
   test("once áreas en tres bloques seguidos, con todas las herramientas una sola vez", () => {
@@ -61,20 +63,20 @@ suite("explorador de herramientas", () => {
   })
 
   test("las cinco búsquedas sugeridas dan resultados", () => {
-    for (const query of ["normal", "símplex", "AFD", "Runge-Kutta", "IEEE 754"]) assert.ok(slugs(query).length > 0, query)
+    for (const query of SUGGESTED_QUERIES) assert.ok(slugs(query).length > 0, query)
   })
 
   test("los resultados traen el tramo del título para resaltarlo", () => {
-    const hit = searchCatalog(tools, groups, areas, "poisson").find((item) => item.tool.slug === "distribucion-poisson")
+    const hit = search("poisson").hits.find((item) => item.tool.slug === "distribucion-poisson")
     assert.ok(hit && hit.ranges.length === 1)
     assert.equal(hit.tool.title.slice(hit.ranges[0][0], hit.ranges[0][1]).toLowerCase(), "poisson")
   })
 
-  test("los resultados se reparten por área en su orden", () => {
-    const entries = hitsByArea(searchCatalog(tools, groups, areas, "matriz"), areas)
-    const order = areas.map((area) => area.category)
-    const seen = entries.map((entry) => order.indexOf(entry.area.category))
-    assert.deepEqual(seen, [...seen].sort((a, b) => a - b))
+  test("los resultados se reparten por área, primero la del mejor", () => {
+    const { hits } = search("matriz")
+    const entries = hitsByArea(hits, areas)
+    assert.equal(entries[0].area.category, hits[0].tool.category)
+    assert.equal(entries.reduce((n, entry) => n + entry.hits.length, 0), hits.length)
     assert.ok(entries.length >= 2)
   })
 

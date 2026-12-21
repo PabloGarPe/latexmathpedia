@@ -8,8 +8,8 @@ import { TOOL_AREA_STYLES, ToolAreaTile } from "@/components/tools/tool-areas"
 import { getSubjectTheme, subjectAbbreviation } from "@/lib/subject-theme"
 import {
   areaEntries,
+  catalogSearch,
   hitsByArea,
-  searchCatalog,
   SUBJECT_VIEW_HASH,
   subjectEntries,
   SUGGESTED_QUERIES,
@@ -33,6 +33,8 @@ const VIEWS: { value: CatalogView; label: string }[] = [
   { value: "area", label: "Por área" },
   { value: "asignatura", label: "Por asignatura" },
 ]
+
+const NO_HITS: ReturnType<ReturnType<typeof catalogSearch>> = { hits: [], approximate: false }
 
 const asCategory = (category: string) => category as ToolCategory
 const sectionId = (entry: CatalogEntry, id: string) => `${entry.key}-${id.replace(":", "-")}`
@@ -67,7 +69,8 @@ export function ToolCatalog({
   const current = entries.find((entry) => entry.key === selected) ?? entries[0]
 
   const searching = query.trim() !== ""
-  const hits = useMemo(() => (searching ? searchCatalog(tools, groups, areas, query) : []), [searching, tools, groups, areas, query])
+  const search = useMemo(() => (searching ? catalogSearch(tools, groups, areas) : null), [searching, tools, groups, areas])
+  const { hits, approximate } = useMemo(() => search?.(query) ?? NO_HITS, [search, query])
   const results = useMemo(() => hitsByArea(hits, areas), [hits, areas])
   // Los números del menú: los de la búsqueda si hay texto; si no, los de siempre.
   const found = useMemo(() => new Set(hits.map((hit) => hit.tool.slug)), [hits])
@@ -136,7 +139,7 @@ export function ToolCatalog({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => event.key === "Escape" && setQuery("")}
-            placeholder="Busca: normal, p-valor, símplex, AFD, Runge-Kutta…"
+            placeholder="Busca o di qué quieres hacer: diagonalizar una matriz, símplex…"
             aria-label="Buscar herramienta"
             autoComplete="off"
             className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
@@ -173,7 +176,7 @@ export function ToolCatalog({
 
         <div className="@container/col min-w-0">
           {searching ? (
-            <SearchResults query={query.trim()} results={results} total={hits.length} groups={groups} onSuggest={setQuery} />
+            <SearchResults query={query.trim()} results={results} total={hits.length} approximate={approximate} groups={groups} onSuggest={setQuery} />
           ) : (
             <>
               {/* Escritorio: la entrada elegida. Todas están en el HTML; las demás, `hidden`. */}
@@ -411,12 +414,14 @@ function SearchResults({
   query,
   results,
   total,
+  approximate,
   groups,
   onSuggest,
 }: {
   query: string
   results: ReturnType<typeof hitsByArea>
   total: number
+  approximate: boolean
   groups: CatalogGroup[]
   onSuggest: (query: string) => void
 }) {
@@ -426,7 +431,7 @@ function SearchResults({
       <div role="status" className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-7">
         <p className="text-base font-semibold">No hay ninguna herramienta para «{query}»</p>
         <p className="text-sm text-muted-foreground">
-          Prueba con el nombre de un método o de una distribución, o elige un área. Algunas búsquedas que funcionan:
+          Prueba con otras palabras o con el nombre de un método, o elige un área. Algunas búsquedas que funcionan:
         </p>
         <div className="flex flex-wrap gap-1.5">
           {SUGGESTED_QUERIES.map((suggestion) => (
@@ -446,7 +451,13 @@ function SearchResults({
   return (
     <div className="space-y-6">
       <p aria-live="polite" className="text-sm text-muted-foreground">
-        {total} {total === 1 ? "herramienta" : "herramientas"} para «{query}»
+        {approximate ? (
+          <>Ninguna herramienta tiene todas las palabras de «{query}». Lo más parecido:</>
+        ) : (
+          <>
+            {total} {total === 1 ? "herramienta" : "herramientas"} para «{query}»
+          </>
+        )}
       </p>
       {results.map(({ area, hits }) => (
         <section key={area.category} className="space-y-2.5">

@@ -17,6 +17,7 @@ import {
   TOOLS,
   type ToolCategory,
 } from "@/lib/tools/registry"
+import { toolKeywords } from "@/lib/tools/search-index"
 
 export const metadata: Metadata = pageMetadata({
   title: "Herramientas y calculadoras de matemáticas",
@@ -51,7 +52,7 @@ export default async function Page() {
     category: tool.category,
     group: tool.group,
     subjectIds: tool.subjectIds,
-    keywords: tool.keywords,
+    keywords: toolKeywords(tool),
   }))
   const subjectOptions = [...new Set(TOOLS.flatMap((tool) => tool.subjectIds))]
     .flatMap((id) => {

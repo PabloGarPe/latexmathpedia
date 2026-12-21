@@ -47,7 +47,7 @@ function SearchResults() {
     return () => window.clearTimeout(id)
   }, [query, urlQuery, searchParams, router, pathname])
 
-  const { results, loading } = useGlobalSearch(query, true)
+  const { results, approximate, loading } = useGlobalSearch(query, true)
   const groups = groupByKind(results)
   const visible = tab === "all" ? results : groups[tab]
 
@@ -97,23 +97,26 @@ function SearchResults() {
       ) : visible.length === 0 ? (
         <p className="text-sm text-muted-foreground">Sin resultados para «{query.trim()}».</p>
       ) : (
-        <ul className="divide-y rounded-xl border">
-          {visible.map((result) => (
-            <li key={result.key}>
-              <Link
-                href={result.href}
-                className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none"
-              >
-                <SearchResultRow result={result} />
-                {tab === "all" && (
-                  <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
-                    {SEARCH_KIND_LABELS[result.kind]}
-                  </span>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          {approximate && <p className="text-sm text-muted-foreground">Nada tiene todas esas palabras. Esto es lo más parecido:</p>}
+          <ul className="divide-y rounded-xl border">
+            {visible.map((result) => (
+              <li key={result.key}>
+                <Link
+                  href={result.href}
+                  className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none"
+                >
+                  <SearchResultRow result={result} />
+                  {tab === "all" && (
+                    <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
+                      {SEARCH_KIND_LABELS[result.kind]}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </PageContainer>
   )

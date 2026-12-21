@@ -7,11 +7,12 @@ import { useAllPdfs } from "@/hooks/api/use-pdfs"
 import { usePublicQuizzes } from "@/hooks/api/use-quizzes"
 import { useSubjects } from "@/hooks/api/use-subjects"
 import { getBlogIndex } from "@/lib/content/blog-index"
+import { getToolIndex } from "@/lib/content/tool-index"
 import { queryKeys } from "@/lib/query/keys"
-import { toolHref, TOOLS } from "@/lib/tools/registry"
 import { cheatsheetHref } from "@/lib/cheatsheet"
 import { examMeta, kindOf, type PdfKind } from "@/lib/pdf-kind"
-import { searchItems, type SearchItem, type SearchKind, type SearchResult } from "@/lib/search"
+import type { SearchItem, SearchKind } from "@/lib/search"
+import { createSearch } from "@/lib/search-engine"
 
 const SEARCH_KIND_OF_PDF: Record<PdfKind, SearchKind> = { NOTES: "pdf", EXERCISES: "exercises", EXAM: "exam" }
 
@@ -28,6 +29,13 @@ export function useGlobalSearch(query: string, enabled: boolean) {
   const blog = useQuery({
     queryKey: queryKeys.blog.index(),
     queryFn: getBlogIndex,
+    enabled,
+    staleTime: Infinity,
+  })
+
+  const tools = useQuery({
+    queryKey: queryKeys.tools.index(),
+    queryFn: getToolIndex,
     enabled,
     staleTime: Infinity,
   })
@@ -90,15 +98,17 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         subjectId: quiz.subject?.id,
       })
     }
-    // Las herramientas son código (no hay petición): título, asignaturas y palabras clave cuentan al buscar.
+    // De una herramienta se enseña el resumen; el área y las asignaturas también cuentan al buscar.
     const subjectNames = new Map((subjects.data ?? []).map((subject) => [subject.id, subject.name]))
-    for (const tool of TOOLS) {
+    for (const tool of tools.data ?? []) {
       list.push({
         kind: "tool",
-        key: `tool-${tool.slug}`,
+        key: `tool-${tool.href}`,
         title: tool.title,
-        context: joinContext(...tool.subjectIds.map((id) => subjectNames.get(id)), tool.keywords.join(" ")),
-        href: toolHref(tool.slug),
+        context: tool.summary,
+        hiddenContext: joinContext(tool.area, ...tool.subjectIds.map((id) => subjectNames.get(id))),
+        keywords: tool.keywords,
+        href: tool.href,
         subjectId: tool.subjectIds[0],
       })
     }
@@ -113,10 +123,11 @@ export function useGlobalSearch(query: string, enabled: boolean) {
       })
     }
     return list
-  }, [subjects.data, pdfs.data, cheatsheets.data, quizzes.data, blog.data])
+  }, [subjects.data, pdfs.data, cheatsheets.data, quizzes.data, blog.data, tools.data])
 
-  const results = useMemo<SearchResult[]>(() => searchItems(items, query), [items, query])
-  const loading = enabled && (subjects.isPending || pdfs.isPending || quizzes.isPending || blog.isPending)
+  const search = useMemo(() => createSearch(items), [items])
+  const { results, approximate } = useMemo(() => search(query), [search, query])
+  const loading = enabled && (subjects.isPending || pdfs.isPending || quizzes.isPending || blog.isPending || tools.isPending)
 
-  return { results, loading }
+  return { results, approximate, loading }
 }

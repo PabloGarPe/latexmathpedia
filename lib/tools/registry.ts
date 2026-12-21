@@ -491,7 +491,8 @@ export type ToolMeta = {
   // Ids de asignatura del backend de producción (vacío = utilidad general). La colocación en un tema
   // concreto no está aquí: la vincula el admin a mano y la guarda el backend por slug (#441).
   subjectIds: number[]
-  // Palabras que cuentan en el buscador (Ctrl K).
+  // Palabras que cuentan en los buscadores y no se enseñan: los nombres propios del tema. Cómo lo buscaría
+  // quien no los conoce va en `search-terms.ts`.
   keywords: string[]
   // Última revisión (ISO): la usan el sitemap y los datos estructurados.
   updated: string
