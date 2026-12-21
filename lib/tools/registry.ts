@@ -128,6 +128,16 @@ import { continuousMapContent } from "./content/continuous-map.ts"
 import { topologyConstructionsContent } from "./content/topology-constructions.ts"
 import { lineTopologyContent } from "./content/line-topology.ts"
 import { metricSpaceContent } from "./content/metric-space.ts"
+import { sigmaAlgebraContent } from "./content/sigma-algebra.ts"
+import { lebesgueMeasureContent } from "./content/lebesgue-measure.ts"
+import { simpleFunctionsContent } from "./content/simple-functions.ts"
+import { convergenceTheoremsContent } from "./content/convergence-theorems.ts"
+import { doubleIntegralContent } from "./content/double-integral.ts"
+import { parametricIntegralContent } from "./content/parametric-integral.ts"
+import { fourierSeriesContent } from "./content/fourier-series.ts"
+import { lpSpacesContent } from "./content/lp-spaces.ts"
+import { doubleSeriesContent } from "./content/double-series.ts"
+import { normBallsContent } from "./content/norm-balls.ts"
 import { vectorNormsContent } from "./content/vector-norms.ts"
 import { odeContent } from "./content/ode.ts"
 import { picardContent } from "./content/picard.ts"
@@ -327,6 +337,16 @@ export const TOOL_SLUGS = [
   "subespacio-producto-suma-cociente",
   "topologias-de-la-recta-real",
   "espacios-metricos-bolas-distancias",
+  "sigma-algebras-y-medidas",
+  "medida-de-lebesgue",
+  "funciones-simples-integral-de-lebesgue",
+  "convergencia-monotona-dominada-fatou",
+  "integrales-dobles-fubini",
+  "derivacion-bajo-el-signo-integral",
+  "series-de-fourier",
+  "espacios-lp-holder-minkowski",
+  "series-dobles-y-numerabilidad",
+  "bolas-en-normas-p",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
@@ -353,7 +373,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
 export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   estadistica: "Distribuciones, intervalos y contrastes sin tablas: el resultado, la gráfica y los pasos.",
   algebra: "Matrices en fracciones exactas, anillos y polinomios: sistemas, autovalores y factorizaciones paso a paso.",
-  analisis: "Espacios topológicos finitos, topologías de la recta, continuidad, cocientes y espacios métricos.",
+  analisis: "Medida e integral de Lebesgue, series de Fourier y espacios Lp, topologías, continuidad y espacios métricos.",
   "analisis-numerico": "Raíces, interpolación, integración y métodos iterativos, con la tabla de iteraciones.",
   "ecuaciones-diferenciales": "De Picard y los retratos de fases a Euler, Runge-Kutta y la estabilidad.",
   optimizacion: "Programación lineal con el símplex y algoritmos de grafos y flujos, paso a paso.",
@@ -381,6 +401,8 @@ export const TOOL_GROUPS = [
   { id: "algebra:anillos", category: "algebra", label: "Anillos y relaciones" },
   { id: "algebra:ideales", category: "algebra", label: "Ideales, homomorfismos y fracciones" },
   { id: "algebra:ejemplos", category: "algebra", label: "Ejemplos de anillos" },
+  { id: "analisis:med", category: "analisis", label: "Medida e integral de Lebesgue" },
+  { id: "analisis:fun", category: "analisis", label: "Series y espacios de funciones" },
   { id: "analisis:top", category: "analisis", label: "Espacios topológicos" },
   { id: "analisis:met", category: "analisis", label: "La recta real y espacios métricos" },
   { id: "analisis-numerico:err", category: "analisis-numerico", label: "Ecuaciones no lineales y errores" },
@@ -454,6 +476,8 @@ const RNEDO_SUBJECTS = [26]
 const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
 const TOPOLOGY_SUBJECTS = [23]
+const ANALYSIS_1_SUBJECTS = [14]
+const ANALYSIS_3_SUBJECTS = [1]
 // Álgebra 1: teoría de anillos (en sus apuntes no hay álgebra lineal; ver ALGEBRA_SUBJECTS).
 const RING_THEORY_SUBJECTS = [27]
 // Resolución Numérica de EDOs y Ecuaciones Diferenciales I.
@@ -2563,6 +2587,136 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["espacio métrico", "métrica", "distancia", "bola abierta", "disco", "esfera", "desigualdad triangular", "métrica discreta", "métrica del máximo", "diámetro", "métricas equivalentes", "topología"],
     updated: "2026-12-21",
     sections: metricSpaceContent,
+  },
+  {
+    slug: "sigma-algebras-y-medidas",
+    title: "Sigma-álgebras, medidas y funciones medibles en conjuntos finitos",
+    description:
+      "Comprueba si una familia es σ-álgebra, construye la que genera, mide conjuntos con pesos por punto y calcula la integral de una función simple medible.",
+    summary: "σ-álgebra generada, átomos, medida, compleción, función medible e integral.",
+    category: "analisis",
+    group: "analisis:med",
+    subjectIds: ANALYSIS_3_SUBJECTS,
+    keywords: ["sigma álgebra", "σ-álgebra", "espacio de medida", "conjunto medible", "función medible", "medida", "átomos", "compleción", "función simple", "expresión canónica", "probabilidad"],
+    updated: "2026-12-21",
+    sections: sigmaAlgebraContent,
+  },
+  {
+    slug: "medida-de-lebesgue",
+    title: "Medida de Lebesgue, cubos diádicos y conjunto de Cantor",
+    description:
+      "Medida exacta de uniones de intervalos, recubrimientos con margen ε, descomposición de abiertos en cubos diádicos y conjuntos de Cantor con su medida.",
+    summary: "Medida de intervalos, abiertos en cubos diádicos y conjuntos de Cantor.",
+    category: "analisis",
+    group: "analisis:med",
+    subjectIds: ANALYSIS_3_SUBJECTS,
+    keywords: ["medida de lebesgue", "medida exterior", "conjunto de cantor", "ternario", "cubos diádicos", "intervalos diádicos", "recubrimiento", "conjunto nulo", "medida cero", "regularidad"],
+    updated: "2026-12-21",
+    sections: lebesgueMeasureContent,
+  },
+  {
+    slug: "funciones-simples-integral-de-lebesgue",
+    title: "Funciones simples e integral de Lebesgue",
+    description:
+      "Aproxima una función por funciones simples crecientes, dibuja s_n, mide sus conjuntos de nivel y compara la integral de Lebesgue con las sumas de Darboux.",
+    summary: "Las sₙ que crecen hacia f, sus conjuntos de nivel y la integral.",
+    category: "analisis",
+    group: "analisis:med",
+    subjectIds: ANALYSIS_3_SUBJECTS,
+    keywords: ["integral de lebesgue", "función simple", "funciones simples", "conjuntos de nivel", "sumas de darboux", "riemann", "parte positiva", "parte negativa", "aproximación"],
+    updated: "2026-12-21",
+    sections: simpleFunctionsContent,
+  },
+  {
+    slug: "convergencia-monotona-dominada-fatou",
+    title: "Convergencia monótona, dominada y lema de Fatou",
+    description:
+      "Comprueba si el límite entra en la integral: convergencia uniforme, monótona y dominada de una sucesión de funciones, con contraejemplos y el lema de Fatou.",
+    summary: "¿lím ∫ fₙ = ∫ lím fₙ? Hipótesis de cada teorema y contraejemplos.",
+    category: "analisis",
+    group: "analisis:med",
+    subjectIds: ANALYSIS_3_SUBJECTS,
+    keywords: ["convergencia monótona", "convergencia dominada", "fatou", "beppo levi", "sucesión de funciones", "límite bajo la integral", "convergencia uniforme", "convergencia puntual", "lebesgue"],
+    updated: "2026-12-21",
+    sections: convergenceTheoremsContent,
+  },
+  {
+    slug: "integrales-dobles-fubini",
+    title: "Integrales dobles: Fubini, cambio de orden y polares",
+    description:
+      "Calcula integrales dobles en los dos órdenes sobre recintos entre curvas o en polares, comprueba si se puede aplicar Fubini o Tonelli y dibuja el recinto.",
+    summary: "Los dos órdenes de integración, el recinto y si vale Fubini.",
+    category: "analisis",
+    group: "analisis:med",
+    subjectIds: ANALYSIS_3_SUBJECTS,
+    keywords: ["fubini", "tonelli", "integral doble", "integrales dobles", "integrales reiteradas", "cambio de orden", "coordenadas polares", "jacobiano", "cambio de variable", "integral múltiple", "volumen"],
+    updated: "2026-12-21",
+    sections: doubleIntegralContent,
+  },
+  {
+    slug: "derivacion-bajo-el-signo-integral",
+    title: "Derivación bajo el signo integral (regla de Leibniz)",
+    description:
+      "Deriva una integral que depende de un parámetro, también con límites variables, con cada término de la regla de Leibniz y la comprobación de la hipótesis.",
+    summary: "F′(t) con la regla de Leibniz, término a término, y su hipótesis.",
+    category: "analisis",
+    group: "analisis:med",
+    subjectIds: ANALYSIS_3_SUBJECTS,
+    keywords: ["integral paramétrica", "integrales dependientes de un parámetro", "regla de leibniz", "derivar bajo el signo integral", "feynman", "límites variables", "función dominante"],
+    updated: "2026-12-21",
+    sections: parametricIntegralContent,
+  },
+  {
+    slug: "series-de-fourier",
+    title: "Series de Fourier: coeficientes, sumas parciales y Gibbs",
+    description:
+      "Coeficientes de Fourier exactos de una función a trozos, gráfica de las sumas parciales y de Fejér, convergencia en un punto, Gibbs e identidad de Parseval.",
+    summary: "Coeficientes exactos, sumas parciales, Fejér, Gibbs y Parseval.",
+    category: "analisis",
+    group: "analisis:fun",
+    subjectIds: ANALYSIS_3_SUBJECTS,
+    keywords: ["fourier", "serie de fourier", "coeficientes de fourier", "sumas parciales", "fejér", "dirichlet", "gibbs", "parseval", "dini", "serie trigonométrica", "periodo", "edp"],
+    updated: "2026-12-21",
+    sections: fourierSeriesContent,
+  },
+  {
+    slug: "espacios-lp-holder-minkowski",
+    title: "Espacios Lp: normas, Hölder y Minkowski",
+    description:
+      "Calcula la norma de una función en Lp para varios p, incluido infinito, dice a qué espacios pertenece y comprueba las desigualdades de Hölder y Minkowski.",
+    summary: "‖f‖ₚ para varios p, pertenencia y desigualdades de Hölder y Minkowski.",
+    category: "analisis",
+    group: "analisis:fun",
+    subjectIds: ANALYSIS_3_SUBJECTS,
+    keywords: ["espacios lp", "norma p", "hölder", "holder", "minkowski", "young", "exponente conjugado", "supremo esencial", "cauchy-schwarz", "l2", "banach"],
+    updated: "2026-12-21",
+    sections: lpSpacesContent,
+  },
+  {
+    slug: "series-dobles-y-numerabilidad",
+    title: "Series dobles y numerabilidad de ℕ × ℕ",
+    description:
+      "Suma una serie doble por filas, columnas, diagonales y cuadrados, mira si converge absolutamente y enumera ℕ × ℕ por diagonales con su biyección explícita.",
+    summary: "Sumar por filas, columnas o diagonales, y la enumeración de ℕ × ℕ.",
+    category: "analisis",
+    group: "analisis:fun",
+    subjectIds: ANALYSIS_3_SUBJECTS,
+    keywords: ["serie doble", "series dobles", "convergencia absoluta", "reordenación", "numerable", "numerabilidad", "enumeración diagonal", "cantor", "biyección", "medida de contar"],
+    updated: "2026-12-21",
+    sections: doubleSeriesContent,
+  },
+  {
+    slug: "bolas-en-normas-p",
+    title: "Bolas en normas p y normas equivalentes",
+    description:
+      "Dibuja las bolas unidad de dos normas p en el plano, da las mejores constantes de equivalencia en dimensión n y enseña por qué con p < 1 no hay una norma.",
+    summary: "Bolas de ‖·‖ₚ encajadas y constantes de equivalencia entre normas.",
+    category: "analisis",
+    group: "analisis:met",
+    subjectIds: [...ANALYSIS_3_SUBJECTS, ...ANALYSIS_1_SUBJECTS, ...TOPOLOGY_SUBJECTS],
+    keywords: ["bola unidad", "norma p", "normas equivalentes", "constantes de equivalencia", "norma euclídea", "norma del máximo", "norma de la suma", "convexa", "espacio normado"],
+    updated: "2026-12-21",
+    sections: normBallsContent,
   },
 ]
 
