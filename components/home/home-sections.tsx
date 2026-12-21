@@ -24,12 +24,9 @@ export function SectionHeader({
   href,
   linkLabel = "Ver todo →",
   as: Heading = "h2",
-  note,
   className,
 }: {
   title: ReactNode;
-  // Texto gris junto al título (no en el móvil).
-  note?: ReactNode;
   href?: string;
   linkLabel?: ReactNode;
   as?: "h2" | "h3";
@@ -37,10 +34,7 @@ export function SectionHeader({
 }) {
   return (
     <div className={cn("flex items-baseline justify-between gap-3", className)}>
-      <div className="flex min-w-0 items-baseline gap-3">
-        <Heading className="text-[19px] font-semibold md:text-xl">{title}</Heading>
-        {note && <span className="text-sm text-muted-foreground max-md:hidden">{note}</span>}
-      </div>
+      <Heading className="text-[19px] font-semibold md:text-xl">{title}</Heading>
       {href && (
         <Link href={href} className="text-[13px] text-muted-foreground hover:text-foreground md:text-sm">
           {linkLabel}
@@ -105,17 +99,15 @@ export function TopList({ items }: { items: HomeTopItem[] }) {
 }
 
 // Herramientas interactivas (#380, #463): seis filas (la selección fija o, con sesión, las de tus
-// asignaturas, en `HomeToolRows`) y un chip por área que lleva a su sección de `/herramientas` (#474).
+// asignaturas, en `HomeToolRows`) y el enlace a todas. Sin filtros ni chips de área (#575).
 export function ToolsSection({
   tools,
   featured,
-  areas,
   total,
   subjectNameById,
 }: {
   tools: HomeTool[];
   featured: string[];
-  areas: { category: string; label: string; count: number }[];
   total: number;
   subjectNameById: Record<number, string>;
 }) {
@@ -123,24 +115,10 @@ export function ToolsSection({
     <section aria-labelledby="home-tools-title" className="flex flex-col gap-3.5">
       <SectionHeader
         title={<span id="home-tools-title">Herramientas</span>}
-        note="Funcionan en tu navegador, sin cuenta"
         href="/herramientas"
         linkLabel={`Ver las ${total} →`}
       />
       <HomeToolRows tools={tools} featured={featured} subjectNameById={subjectNameById} />
-      <nav aria-label="Herramientas por área" className="flex flex-wrap items-center gap-2">
-        <span className="text-[13px] text-muted-foreground">Por área:</span>
-        {areas.map((area) => (
-          <Link
-            key={area.category}
-            href={`/herramientas#area-${area.category}`}
-            className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm hover:bg-muted/60"
-          >
-            {area.label}
-            <span className="text-xs tabular-nums text-muted-foreground">{area.count}</span>
-          </Link>
-        ))}
-      </nav>
     </section>
   );
 }
