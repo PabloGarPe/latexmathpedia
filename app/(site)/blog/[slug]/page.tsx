@@ -13,6 +13,7 @@ import MDXContent from "@/components/mdx-content"
 import { DemBox } from '@/components/mdx/DemBox';
 import { EjBox } from '@/components/mdx/EjBox';
 import { EjemBox } from '@/components/mdx/EjemBox';
+import { Diagram } from '@/components/mdx/Diagram';
 import { BlogSeriesNav } from "@/components/blog/blog-series-nav"
 import { getSeriesParts } from "@/lib/content/blog"
 import { getAllBlogPosts, type BlogPostMeta } from "@/lib/content/posts"
@@ -176,7 +177,7 @@ export default async function BlogPost({ params }: Props) {
 
             <Separator className="my-4" />
 
-            <MDXContent source={content} components={{ DemBox, EjBox, EjemBox }} />
+            <MDXContent source={content} components={{ DemBox, EjBox, EjemBox, Diagram }} />
 
             {seriesNav}
           </article>
