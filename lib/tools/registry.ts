@@ -122,6 +122,12 @@ import { normalContent } from "./content/normal.ts"
 import { matrixSeriesContent } from "./content/matrix-series.ts"
 import { normsContent } from "./content/norms.ts"
 import { schurContent } from "./content/schur.ts"
+import { finiteTopologyContent } from "./content/finite-topology.ts"
+import { topologicalSetsContent } from "./content/topological-sets.ts"
+import { continuousMapContent } from "./content/continuous-map.ts"
+import { topologyConstructionsContent } from "./content/topology-constructions.ts"
+import { lineTopologyContent } from "./content/line-topology.ts"
+import { metricSpaceContent } from "./content/metric-space.ts"
 import { vectorNormsContent } from "./content/vector-norms.ts"
 import { odeContent } from "./content/ode.ts"
 import { picardContent } from "./content/picard.ts"
@@ -315,15 +321,22 @@ export const TOOL_SLUGS = [
   "probador-de-xpath-y-xml",
   "calculo-lambda-paso-a-paso",
   "editor-latex",
+  "topologias-en-conjuntos-finitos",
+  "interior-clausura-frontera",
+  "aplicaciones-continuas-homeomorfismos",
+  "subespacio-producto-suma-cociente",
+  "topologias-de-la-recta-real",
+  "espacios-metricos-bolas-distancias",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
 
-export type ToolCategory = "estadistica" | "algebra" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "electronica" | "sistemas" | "informatica" | "programacion" | "utilidades"
+export type ToolCategory = "estadistica" | "algebra" | "analisis" | "analisis-numerico" | "ecuaciones-diferenciales" | "optimizacion" | "algoritmia" | "arquitectura" | "electronica" | "sistemas" | "informatica" | "programacion" | "utilidades"
 
 export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Estadística y probabilidad",
   algebra: "Álgebra",
+  analisis: "Análisis y topología",
   "analisis-numerico": "Métodos numéricos",
   "ecuaciones-diferenciales": "Ecuaciones diferenciales",
   optimizacion: "Optimización",
@@ -340,6 +353,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
 export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   estadistica: "Distribuciones, intervalos y contrastes sin tablas: el resultado, la gráfica y los pasos.",
   algebra: "Matrices en fracciones exactas, anillos y polinomios: sistemas, autovalores y factorizaciones paso a paso.",
+  analisis: "Espacios topológicos finitos, topologías de la recta, continuidad, cocientes y espacios métricos.",
   "analisis-numerico": "Raíces, interpolación, integración y métodos iterativos, con la tabla de iteraciones.",
   "ecuaciones-diferenciales": "De Picard y los retratos de fases a Euler, Runge-Kutta y la estabilidad.",
   optimizacion: "Programación lineal con el símplex y algoritmos de grafos y flujos, paso a paso.",
@@ -367,6 +381,8 @@ export const TOOL_GROUPS = [
   { id: "algebra:anillos", category: "algebra", label: "Anillos y relaciones" },
   { id: "algebra:ideales", category: "algebra", label: "Ideales, homomorfismos y fracciones" },
   { id: "algebra:ejemplos", category: "algebra", label: "Ejemplos de anillos" },
+  { id: "analisis:top", category: "analisis", label: "Espacios topológicos" },
+  { id: "analisis:met", category: "analisis", label: "La recta real y espacios métricos" },
   { id: "analisis-numerico:err", category: "analisis-numerico", label: "Ecuaciones no lineales y errores" },
   { id: "analisis-numerico:int", category: "analisis-numerico", label: "Interpolación y derivación" },
   { id: "analisis-numerico:cua", category: "analisis-numerico", label: "Integración numérica" },
@@ -437,6 +453,7 @@ const RNEDO_SUBJECTS = [26]
 // Álgebra 1 y Análisis Numérico Matricial.
 const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
+const TOPOLOGY_SUBJECTS = [23]
 // Álgebra 1: teoría de anillos (en sus apuntes no hay álgebra lineal; ver ALGEBRA_SUBJECTS).
 const RING_THEORY_SUBJECTS = [27]
 // Resolución Numérica de EDOs y Ecuaciones Diferenciales I.
@@ -2468,6 +2485,84 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
     updated: "2026-12-14",
     sections: latexContent,
+  },
+  {
+    slug: "topologias-en-conjuntos-finitos",
+    title: "Topologías en conjuntos finitos: axiomas, bases y separación",
+    description:
+      "Comprueba si una familia es topología, base o subbase en un conjunto finito, con el contraejemplo, y da abiertos, cerrados, axiomas de separación y conexión.",
+    summary: "¿Es una topología? Abiertos, cerrados, base mínima, T₀–T₄ y conexión.",
+    category: "analisis",
+    group: "analisis:top",
+    subjectIds: TOPOLOGY_SUBJECTS,
+    keywords: ["topología", "espacio topológico", "base", "subbase", "abiertos", "cerrados", "sierpinski", "axiomas de separación", "hausdorff", "conexo", "componentes conexas"],
+    updated: "2026-12-21",
+    sections: finiteTopologyContent,
+  },
+  {
+    slug: "interior-clausura-frontera",
+    title: "Interior, clausura, frontera y entornos",
+    description:
+      "Interior, clausura, frontera, derivado y puntos aislados de un conjunto en un espacio topológico finito, punto a punto, con entornos y topología inducida.",
+    summary: "Conjuntos destacados de A punto a punto, entornos y topología inducida.",
+    category: "analisis",
+    group: "analisis:top",
+    subjectIds: TOPOLOGY_SUBJECTS,
+    keywords: ["interior", "clausura", "adherencia", "frontera", "derivado", "puntos de acumulación", "puntos aislados", "exterior", "entornos", "denso", "topología"],
+    updated: "2026-12-21",
+    sections: topologicalSetsContent,
+  },
+  {
+    slug: "aplicaciones-continuas-homeomorfismos",
+    title: "Aplicaciones continuas y homeomorfismos",
+    description:
+      "Decide si una aplicación entre espacios topológicos finitos es continua, abierta, cerrada, homeomorfismo o identificación, y enseña el abierto que lo impide.",
+    summary: "Continua, abierta, cerrada, homeomorfismo o identificación, con contraejemplo.",
+    category: "analisis",
+    group: "analisis:top",
+    subjectIds: TOPOLOGY_SUBJECTS,
+    keywords: ["continuidad", "aplicación continua", "homeomorfismo", "homeomorfos", "embebimiento", "identificación", "aplicación abierta", "aplicación cerrada", "preimagen", "topología"],
+    updated: "2026-12-21",
+    sections: continuousMapContent,
+  },
+  {
+    slug: "subespacio-producto-suma-cociente",
+    title: "Topologías inducidas: subespacio, producto, suma y cociente",
+    description:
+      "Calcula la topología de un subespacio, un producto, una suma o un cociente de espacios finitos, los abiertos saturados y las topologías inicial y final.",
+    summary: "Subespacio, producto, suma, cociente, inicial y final, con los abiertos saturados.",
+    category: "analisis",
+    group: "analisis:top",
+    subjectIds: TOPOLOGY_SUBJECTS,
+    keywords: ["topología producto", "topología cociente", "espacio cociente", "subespacio", "topología inducida", "suma topológica", "unión disjunta", "saturación", "topología inicial", "topología final", "débil", "fuerte"],
+    updated: "2026-12-21",
+    sections: topologyConstructionsContent,
+  },
+  {
+    slug: "topologias-de-la-recta-real",
+    title: "Topologías de la recta real: usual, Sorgenfrey y más",
+    description:
+      "Interior, clausura, frontera, compacidad y conexión de intervalos de la recta con la topología usual, la de Sorgenfrey, la cofinita, la de semirrectas y otras.",
+    summary: "Interior, clausura, compacidad y conexión de intervalos en nueve topologías.",
+    category: "analisis",
+    group: "analisis:met",
+    subjectIds: TOPOLOGY_SUBJECTS,
+    keywords: ["recta real", "sorgenfrey", "límite inferior", "topología usual", "cofinita", "discreta", "indiscreta", "semirrectas", "compacto", "heine borel", "conexo", "intervalos", "más fina", "topología"],
+    updated: "2026-12-21",
+    sections: lineTopologyContent,
+  },
+  {
+    slug: "espacios-metricos-bolas-distancias",
+    title: "Espacios métricos: bolas, distancias y axiomas",
+    description:
+      "Dibuja bolas, discos y esferas con la métrica usual, la de la suma, la del máximo y la discreta, y comprueba en una tabla de distancias si cumple los axiomas.",
+    summary: "Bolas con cuatro métricas, distancia a un conjunto, diámetro y axiomas.",
+    category: "analisis",
+    group: "analisis:met",
+    subjectIds: TOPOLOGY_SUBJECTS,
+    keywords: ["espacio métrico", "métrica", "distancia", "bola abierta", "disco", "esfera", "desigualdad triangular", "métrica discreta", "métrica del máximo", "diámetro", "métricas equivalentes", "topología"],
+    updated: "2026-12-21",
+    sections: metricSpaceContent,
   },
 ]
 
