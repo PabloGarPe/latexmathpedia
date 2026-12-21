@@ -10,7 +10,7 @@ import { BreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
 import { getPublicQuizzes, getPublicSubjects, getSubjectPdfs, getToolUnits } from "@/lib/api/server"
 import { pageMetadata } from "@/lib/seo"
 import { breadcrumbJsonLd, webApplicationJsonLd } from "@/lib/seo/json-ld"
-import { getTool, toolHref, toolShortTitle, TOOL_CATEGORY_LABELS, TOOLS } from "@/lib/tools/registry"
+import { getTool, toolGroupLabel, toolHref, toolShortTitle, TOOL_CATEGORY_LABELS, TOOLS } from "@/lib/tools/registry"
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -78,11 +78,12 @@ export default async function Page({ params, searchParams }: Props) {
     subjectId: quiz.subject?.id ?? undefined,
   }))
   const names = linkedSubjects.map((id) => String(subjectNames.get(id)))
-  // Las demás de la misma área (en el orden del registro), hasta 6 y con enlace a su sección del catálogo.
+  // Las demás de la misma área, primero las de su sección, hasta 6 y con enlace al área en el catálogo.
   const sameArea = TOOLS.filter((other) => other.category === tool.category)
   const moreTools = {
     tools: sameArea
       .filter((other) => other.slug !== tool.slug)
+      .sort((a, b) => Number(b.group === tool.group) - Number(a.group === tool.group))
       .slice(0, MAX)
       .map((other) => ({ slug: other.slug, title: toolShortTitle(other.title), summary: other.summary, href: toolHref(other.slug), subjectId: other.subjectIds[0] })),
     label: TOOL_CATEGORY_LABELS[tool.category],
@@ -104,7 +105,7 @@ export default async function Page({ params, searchParams }: Props) {
       />
 
       <header className="space-y-2">
-        <ToolContextLine category={tool.category} subjects={linkedSubjects.map((id) => ({ id, name: String(subjectNames.get(id)) }))} />
+        <ToolContextLine category={tool.category} group={toolGroupLabel(tool.group)} subjects={linkedSubjects.map((id) => ({ id, name: String(subjectNames.get(id)) }))} />
         <h1 className="text-2xl font-bold">{tool.title}</h1>
         <p className="max-w-prose text-sm text-muted-foreground">{tool.summary}</p>
       </header>

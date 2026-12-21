@@ -1,8 +1,8 @@
 import { normalizeForSearch } from "../pdf-search.ts"
 import { searchItems, type SearchItem } from "../search.ts"
 
-// Lógica pura del explorador de `/herramientas` (#527): filtrar por asignatura, contar por área, partir un
-// área en grupos y buscar. El componente cliente recibe solo lo mínimo de cada herramienta (no el registro),
+// Lógica pura del explorador de `/herramientas` (#527, #580): las entradas del menú por área o por
+// asignatura, partidas en secciones, y la búsqueda. El componente cliente recibe solo lo mínimo de cada herramienta (no el registro),
 // así que aquí no se importa el registro: los tipos son los de lo que pasa el servidor.
 
 export type CatalogTool = {
@@ -15,43 +15,64 @@ export type CatalogTool = {
   subjectIds: number[]
   keywords: string[]
 }
-export type CatalogArea = { category: string; label: string; description: string }
+// `block`: el título del bloque del menú bajo el que va (Matemáticas, Informática, General).
+export type CatalogArea = { category: string; label: string; description: string; block: string }
+export type CatalogSubject = { id: number; name: string }
 export type CatalogGroup = { id: string; category: string; label: string }
 
 export type CatalogHit = { tool: CatalogTool; ranges: [number, number][] }
 
-export function filterBySubject(tools: CatalogTool[], subjectId: number | null): CatalogTool[] {
-  return subjectId == null ? tools : tools.filter((tool) => tool.subjectIds.includes(subjectId))
+export type CatalogView = "area" | "asignatura"
+
+// Una entrada del menú (un área o una asignatura) con sus herramientas partidas en secciones. `key` es
+// también lo que va en el hash de la página: `area-algebra`, `asignatura-1`.
+export type CatalogEntry = {
+  key: string
+  label: string
+  block: string | null
+  description: string | null
+  category: string | null
+  subjectId: number | null
+  tools: CatalogTool[]
+  sections: { id: string; label: string; tools: CatalogTool[] }[]
 }
 
-export function countByArea(tools: CatalogTool[]): Record<string, number> {
-  const counts: Record<string, number> = {}
-  for (const tool of tools) counts[tool.category] = (counts[tool.category] ?? 0) + 1
-  return counts
-}
-
-// El área a enseñar: la elegida si tiene herramientas con el filtro actual; si no, la que más tiene (con
-// «Autómatas y Matemáticas Discretas» es la de autómatas aunque haya una relación de equivalencia en Álgebra;
-// a igualdad, la primera) y, con un filtro que no deja nada, la primera de todas.
-export function resolveArea(selected: string | null, areas: CatalogArea[], counts: Record<string, number>): string {
-  if (selected && (counts[selected] ?? 0) > 0) return selected
-  let best = areas[0]
-  for (const area of areas) if ((counts[area.category] ?? 0) > (counts[best.category] ?? 0)) best = area
-  return best.category
-}
-
-// «#area-estadistica» → «estadistica», solo si es un área que existe.
-export function areaFromHash(hash: string, areas: CatalogArea[]): string | null {
-  const match = /^#area-(.+)$/.exec(hash)
-  return match && areas.some((area) => area.category === match[1]) ? match[1] : null
-}
-
-// Los grupos de un área con sus herramientas, en el orden de `groups`; los vacíos no salen.
-export function groupsOfArea(groups: CatalogGroup[], tools: CatalogTool[], category: string) {
+// Las secciones con alguna de estas herramientas, en el orden de `groups`.
+function sectionsOf(groups: CatalogGroup[], tools: CatalogTool[]) {
   return groups
-    .filter((group) => group.category === category)
-    .map((group) => ({ group, tools: tools.filter((tool) => tool.group === group.id) }))
-    .filter((entry) => entry.tools.length > 0)
+    .map((group) => ({ id: group.id, label: group.label, tools: tools.filter((tool) => tool.group === group.id) }))
+    .filter((section) => section.tools.length > 0)
+}
+
+export function areaEntries(areas: CatalogArea[], groups: CatalogGroup[], tools: CatalogTool[]): CatalogEntry[] {
+  return areas.flatMap((area) => {
+    const own = tools.filter((tool) => tool.category === area.category)
+    if (own.length === 0) return []
+    return [{ key: `area-${area.category}`, label: area.label, block: area.block, description: area.description, category: area.category, subjectId: null, tools: own, sections: sectionsOf(groups, own) }]
+  })
+}
+
+// Una asignatura reúne herramientas de varias áreas: sus secciones salen en el orden de las áreas.
+export function subjectEntries(subjects: CatalogSubject[], groups: CatalogGroup[], tools: CatalogTool[]): CatalogEntry[] {
+  return subjects.flatMap((subject) => {
+    const own = tools.filter((tool) => tool.subjectIds.includes(subject.id))
+    if (own.length === 0) return []
+    return [{ key: `asignatura-${subject.id}`, label: subject.name, block: null, description: null, category: null, subjectId: subject.id, tools: own, sections: sectionsOf(groups, own) }]
+  })
+}
+
+export const SUBJECT_VIEW_HASH = "#por-asignatura"
+
+// Qué enseñar según el hash: «#area-algebra», «#asignatura-1» o «#por-asignatura» (la vista, sin elegir
+// ninguna). Un área que ya no existe lleva a la que la recoge (`legacy`); lo desconocido, null.
+export function viewFromHash(hash: string, entries: Record<CatalogView, CatalogEntry[]>, legacy: Record<string, string> = {}): { view: CatalogView; key: string | null } | null {
+  if (hash === SUBJECT_VIEW_HASH) return entries.asignatura.length > 0 ? { view: "asignatura", key: null } : null
+  const match = /^#(area|asignatura)-(.+)$/.exec(hash)
+  if (!match) return null
+  const view = match[1] as CatalogView
+  const id = view === "area" && Object.hasOwn(legacy, match[2]) ? legacy[match[2]] : match[2]
+  const key = `${view}-${id}`
+  return entries[view].some((entry) => entry.key === key) ? { view, key } : null
 }
 
 // Búsqueda con el mismo criterio que el buscador global (sin tildes ni mayúsculas, todas las palabras):
