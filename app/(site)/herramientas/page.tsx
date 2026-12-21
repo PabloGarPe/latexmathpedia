@@ -5,7 +5,19 @@ import { ToolCatalog } from "@/components/tools/tool-catalog"
 import { getPublicSubjects } from "@/lib/api/server"
 import { pageMetadata } from "@/lib/seo"
 import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
-import { TOOL_CATEGORY_DESCRIPTIONS, TOOL_CATEGORY_LABELS, TOOL_GROUPS, toolHref, toolShortTitle, TOOLS, type ToolCategory } from "@/lib/tools/registry"
+import {
+  LEGACY_CATEGORIES,
+  TOOL_BLOCK_LABELS,
+  TOOL_CATEGORY_BLOCKS,
+  TOOL_CATEGORY_DESCRIPTIONS,
+  TOOL_CATEGORY_LABELS,
+  TOOL_GROUPS,
+  toolHref,
+  toolShortTitle,
+  TOOLS,
+  type ToolCategory,
+} from "@/lib/tools/registry"
+import { toolKeywords } from "@/lib/tools/search-index"
 
 export const metadata: Metadata = pageMetadata({
   title: "Herramientas y calculadoras de matemáticas",
@@ -18,14 +30,19 @@ export const metadata: Metadata = pageMetadata({
 export const dynamic = "force-dynamic"
 
 export default async function Page() {
-  // Si el backend no responde, no hay nombres de asignatura: el filtro no sale y el resto se ve igual.
+  // Si el backend no responde, no hay nombres de asignatura: la vista por asignatura no sale y el resto se ve igual.
   const subjects = await getPublicSubjects().catch(() => [])
   const nameById = new Map(subjects.map((subject) => [subject.id, subject.name]))
 
-  // Cada herramienta una sola vez, en el área que le toca (#474), partida en grupos (#527); el orden de las áreas es el de las etiquetas.
+  // Cada herramienta una sola vez, en el área que le toca (#474), partida en secciones (#527); el orden de las áreas es el de las etiquetas.
   const areas = (Object.keys(TOOL_CATEGORY_LABELS) as ToolCategory[])
     .filter((category) => TOOLS.some((tool) => tool.category === category))
-    .map((category) => ({ category, label: TOOL_CATEGORY_LABELS[category], description: TOOL_CATEGORY_DESCRIPTIONS[category] }))
+    .map((category) => ({
+      category,
+      label: TOOL_CATEGORY_LABELS[category],
+      description: TOOL_CATEGORY_DESCRIPTIONS[category],
+      block: TOOL_BLOCK_LABELS[TOOL_CATEGORY_BLOCKS[category]],
+    }))
   const groups = TOOL_GROUPS.map((group) => ({ id: group.id, category: group.category, label: group.label }))
   const tools = TOOLS.map((tool) => ({
     slug: tool.slug,
@@ -35,7 +52,7 @@ export default async function Page() {
     category: tool.category,
     group: tool.group,
     subjectIds: tool.subjectIds,
-    keywords: tool.keywords,
+    keywords: toolKeywords(tool),
   }))
   const subjectOptions = [...new Set(TOOLS.flatMap((tool) => tool.subjectIds))]
     .flatMap((id) => {
@@ -55,7 +72,7 @@ export default async function Page() {
           { value: areas.length, one: "área", many: "áreas" },
         ]}
       />
-      <ToolCatalog tools={tools} areas={areas} groups={groups} subjects={subjectOptions} />
+      <ToolCatalog tools={tools} areas={areas} groups={groups} subjects={subjectOptions} legacy={LEGACY_CATEGORIES} />
     </PageContainer>
   )
 }

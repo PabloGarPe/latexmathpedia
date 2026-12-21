@@ -193,6 +193,9 @@ export const queryKeys = {
   users: {
     search: (term: string) => ["users", "search", term] as const,
   },
+  tools: {
+    index: () => ["tools", "index"] as const,
+  },
   blog: {
     index: () => ["blog", "index"] as const,
   },

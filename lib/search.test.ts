@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { groupByKind, SEARCH_KINDS, searchItems, type SearchItem } from "./search.ts"
+import { createSearch } from "./search-engine.ts"
+import { groupByKind, SEARCH_KINDS, type SearchItem } from "./search.ts"
 
 const subject: SearchItem = {
   kind: "subject",
@@ -21,6 +22,7 @@ const pdf = (key: string, title: string, inherited = ["PyE", "Fulanito"]): Searc
 })
 const other: SearchItem = { kind: "subject", key: "subject-2", title: "Álgebra Lineal", href: "/asignaturas/2", subjectId: 2 }
 
+const searchItems = (items: SearchItem[], query: string) => createSearch(items)(query).results
 const keys = (items: SearchItem[], query: string) => searchItems(items, query).map((result) => result.key)
 
 describe("búsqueda con palabras clave", () => {
@@ -38,17 +40,17 @@ describe("búsqueda con palabras clave", () => {
     assert.deepEqual(keys(items, "pye parcial"), ["pdf-1"])
   })
 
-  it("una palabra clave exacta puntúa como el inicio del título y una parcial como el contexto", () => {
-    const exact = searchItems([{ ...other, keywords: ["ALN"] }], "aln")[0]
-    const partial = searchItems([{ ...other, keywords: ["ALN avanzado"] }], "avan")[0]
-    assert.equal(exact.score, 8)
-    assert.equal(partial.score, 1)
+  it("una palabra clave exacta gana a una que solo la contiene", () => {
+    const items = [{ ...other, key: "partial", title: "Apuntes sueltos", keywords: ["ALN avanzado"] }, { ...other, key: "exact", title: "Otros apuntes", keywords: ["ALN"] }]
+    assert.deepEqual(keys(items, "aln"), ["exact", "partial"])
+    assert.deepEqual(keys(items, "avan"), ["partial"])
   })
 
   it("una variante de varias palabras entra entera: «cálculo 1» encuentra «Cálculo I»", () => {
     const calculo: SearchItem = { kind: "subject", key: "subject-3", title: "Cálculo I", keywords: ["Cálculo 1"], href: "/", subjectId: 3 }
     assert.deepEqual(keys([calculo], "calculo 1"), ["subject-3"])
-    assert.deepEqual(keys([{ ...calculo, keywords: [] }], "calculo 1"), [])
+    const without = createSearch([{ ...calculo, keywords: [] }])("calculo 1")
+    assert.equal(without.approximate, true)
   })
 
   it("dice por qué palabra clave ha entrado, y solo si ha hecho falta", () => {
@@ -63,6 +65,63 @@ describe("búsqueda con palabras clave", () => {
   it("sin palabras clave se comporta como antes", () => {
     assert.deepEqual(keys([other], "lineal"), ["subject-2"])
     assert.deepEqual(keys([other], "pye"), [])
+  })
+})
+
+describe("lo que escribe la gente (#582)", () => {
+  const item = (key: string, title: string, rest: Partial<SearchItem> = {}): SearchItem => ({ kind: "tool", key, title, href: "/", ...rest })
+  const items = [
+    item("inversa", "Determinante, inversa y rango de matrices"),
+    item("auto", "Autovalores y diagonalización", { keywords: ["matriz", "RSA"] }),
+    item("binomial", "Distribución binomial", { hiddenContext: "Probabilidad" }),
+    item("karnaugh", "Mapas de Karnaugh"),
+    item("rk", "Runge-Kutta de orden 4"),
+    item("student", "Distribución t de Student"),
+  ]
+
+  it("las palabras vacías no se exigen, pero solas se buscan", () => {
+    assert.deepEqual(keys(items, "cómo calcular la inversa de una matriz"), ["inversa"])
+    assert.deepEqual(keys([item("calc", "Calculadora de subredes")], "calculadora"), ["calc"])
+  })
+
+  it("casa por la raíz: diagonalizar, diagonalizable y diagonalización; matriz y matrices", () => {
+    for (const query of ["diagonalizar", "diagonalizable", "diagonalizacion", "DIAGONALIZACIÓN"]) assert.deepEqual(keys(items, query), ["auto"], query)
+    assert.deepEqual(keys(items, "matriz").sort(), ["auto", "inversa"])
+  })
+
+  it("perdona erratas solo si no hay nada escrito así", () => {
+    assert.deepEqual(keys(items, "binomal"), ["binomial"])
+    assert.deepEqual(keys([...items, item("binomal", "Binomal")], "binomal"), ["binomal"])
+    assert.deepEqual(keys(items, "bino"), ["binomial"])
+    assert.deepEqual(keys(items, "xyz"), [])
+  })
+
+  it("las palabras casan desde el principio: «rsa» no está en «inversa»", () => {
+    assert.deepEqual(keys(items, "rsa"), ["auto"])
+  })
+
+  it("si no casan todas, da lo más parecido y lo dice", () => {
+    const search = createSearch(items)
+    const near = search("karnaugh de 4 variables")
+    assert.deepEqual([near.approximate, near.results.map((result) => result.key)], [true, ["karnaugh"]])
+    assert.equal(search("karnaugh").approximate, false)
+    assert.deepEqual(search("receta casera"), { results: [], approximate: false })
+  })
+
+  it("una letra suelta ordena, pero no descarta", () => {
+    assert.deepEqual(keys(items, "distribución t"), ["student", "binomial"])
+  })
+
+  it("se resalta lo escrito o, si casa por la raíz o con una errata, la palabra entera", () => {
+    const marked = (query: string) => searchItems(items, query)[0].ranges.map(([start, end]) => searchItems(items, query)[0].title.slice(start, end))
+    assert.deepEqual(marked("diagonaliz"), ["diagonaliz"])
+    assert.deepEqual(marked("inversa matriz"), ["inversa", "matrices"])
+    assert.deepEqual(marked("binomal"), ["binomial"])
+  })
+
+  it("el contexto que no se enseña cuenta, y sin palabras no hay resultados", () => {
+    assert.deepEqual(keys(items, "probabilidad"), ["binomial"])
+    for (const query of ["", "   ", "¿?"]) assert.deepEqual(keys(items, query), [])
   })
 })
 

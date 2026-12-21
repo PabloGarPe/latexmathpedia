@@ -33,10 +33,8 @@ import {
 import { siteJsonLd } from "@/lib/seo/json-ld";
 import {
   HOME_FEATURED_TOOLS,
-  TOOL_CATEGORY_LABELS,
   TOOLS,
   toolShortTitle,
-  type ToolCategory,
 } from "@/lib/tools/registry";
 
 // Título y descripción de la portada vienen del layout raíz; aquí solo el canonical propio.
@@ -86,10 +84,6 @@ export default async function HomePage() {
     category: tool.category,
     subjectIds: tool.subjectIds,
   }));
-  const toolAreas = (Object.keys(TOOL_CATEGORY_LABELS) as ToolCategory[]).flatMap((category) => {
-    const count = TOOLS.filter((tool) => tool.category === category).length;
-    return count > 0 ? [{ category, label: TOOL_CATEGORY_LABELS[category], count }] : [];
-  });
 
   return (
     <>
@@ -118,7 +112,6 @@ export default async function HomePage() {
         <ToolsSection
           tools={homeTools}
           featured={[...HOME_FEATURED_TOOLS]}
-          areas={toolAreas}
           total={TOOLS.length}
           subjectNameById={subjectNameById}
         />

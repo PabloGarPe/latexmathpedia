@@ -36,7 +36,7 @@ export function Highlight({ text, ranges }: { text: string; ranges: [number, num
 // Contenido de una fila de resultado (icono con el color de la asignatura, título y contexto).
 // El contenedor (item de la paleta o enlace) lo pone quien la usa.
 // Si el resultado ha entrado por una palabra clave, al admin (y solo a él) se le dice cuál, para revisar
-// qué tiene puesto.
+// qué tiene puesto. En una herramienta no: las suyas están en el código.
 export function SearchResultRow({ result }: { result: SearchResult }) {
   const { isAdmin } = useAuth()
   const Icon = SEARCH_KIND_ICONS[result.kind]
@@ -58,7 +58,7 @@ export function SearchResultRow({ result }: { result: SearchResult }) {
         {result.context && (
           <span className="block truncate text-xs text-muted-foreground">{result.context}</span>
         )}
-        {isAdmin && result.viaKeywords.length > 0 && (
+        {isAdmin && result.kind !== "tool" && result.viaKeywords.length > 0 && (
           <span className="block truncate text-xs text-muted-foreground/80">
             por palabra clave: {result.viaKeywords.join(", ")}
           </span>

@@ -1,4 +1,4 @@
-import { Brackets, ChartSpline, Code2, Cpu, Database, ListTree, Orbit, Route, SquareFunction, Type, Workflow, Zap, type LucideIcon } from "lucide-react"
+import { Brackets, Calculator, ChartSpline, Code2, Cpu, Database, Route, Shapes, SquareFunction, Type, Workflow, type LucideIcon } from "lucide-react"
 import type { ToolCategory } from "@/lib/tools/registry"
 import { cn } from "@/lib/utils"
 
@@ -18,13 +18,6 @@ type AreaStyle = {
 }
 
 export const TOOL_AREA_STYLES: Record<ToolCategory, AreaStyle> = {
-  estadistica: {
-    icon: ChartSpline,
-    tile: "bg-violet-500/14 text-violet-700 dark:bg-violet-500/22 dark:text-violet-300",
-    text: "text-violet-700 dark:text-violet-300",
-    mark: "bg-violet-500/22 dark:bg-violet-500/35",
-    current: "border-violet-500/45 bg-violet-500/7 dark:bg-violet-500/12",
-  },
   algebra: {
     icon: Brackets,
     tile: "bg-sky-500/14 text-sky-700 dark:bg-sky-500/22 dark:text-sky-300",
@@ -32,56 +25,42 @@ export const TOOL_AREA_STYLES: Record<ToolCategory, AreaStyle> = {
     mark: "bg-sky-500/22 dark:bg-sky-500/35",
     current: "border-sky-500/45 bg-sky-500/7 dark:bg-sky-500/12",
   },
-  "analisis-numerico": {
+  analisis: {
     icon: SquareFunction,
-    tile: "bg-emerald-500/14 text-emerald-700 dark:bg-emerald-500/22 dark:text-emerald-300",
-    text: "text-emerald-700 dark:text-emerald-300",
-    mark: "bg-emerald-500/22 dark:bg-emerald-500/35",
-    current: "border-emerald-500/45 bg-emerald-500/7 dark:bg-emerald-500/12",
+    tile: "bg-pink-500/14 text-pink-700 dark:bg-pink-500/22 dark:text-pink-300",
+    text: "text-pink-700 dark:text-pink-300",
+    mark: "bg-pink-500/22 dark:bg-pink-500/35",
+    current: "border-pink-500/45 bg-pink-500/7 dark:bg-pink-500/12",
   },
-  "ecuaciones-diferenciales": {
-    icon: Orbit,
+  topologia: {
+    icon: Shapes,
     tile: "bg-cyan-500/14 text-cyan-700 dark:bg-cyan-500/22 dark:text-cyan-300",
     text: "text-cyan-700 dark:text-cyan-300",
     mark: "bg-cyan-500/22 dark:bg-cyan-500/35",
     current: "border-cyan-500/45 bg-cyan-500/7 dark:bg-cyan-500/12",
   },
-  optimizacion: {
+  "analisis-numerico": {
+    icon: Calculator,
+    tile: "bg-emerald-500/14 text-emerald-700 dark:bg-emerald-500/22 dark:text-emerald-300",
+    text: "text-emerald-700 dark:text-emerald-300",
+    mark: "bg-emerald-500/22 dark:bg-emerald-500/35",
+    current: "border-emerald-500/45 bg-emerald-500/7 dark:bg-emerald-500/12",
+  },
+  estadistica: {
+    icon: ChartSpline,
+    tile: "bg-violet-500/14 text-violet-700 dark:bg-violet-500/22 dark:text-violet-300",
+    text: "text-violet-700 dark:text-violet-300",
+    mark: "bg-violet-500/22 dark:bg-violet-500/35",
+    current: "border-violet-500/45 bg-violet-500/7 dark:bg-violet-500/12",
+  },
+  discreta: {
     icon: Route,
     tile: "bg-amber-500/14 text-amber-700 dark:bg-amber-500/22 dark:text-amber-300",
     text: "text-amber-700 dark:text-amber-300",
     mark: "bg-amber-500/22 dark:bg-amber-500/35",
     current: "border-amber-500/45 bg-amber-500/7 dark:bg-amber-500/12",
   },
-  algoritmia: {
-    icon: ListTree,
-    tile: "bg-rose-500/14 text-rose-700 dark:bg-rose-500/22 dark:text-rose-300",
-    text: "text-rose-700 dark:text-rose-300",
-    mark: "bg-rose-500/22 dark:bg-rose-500/35",
-    current: "border-rose-500/45 bg-rose-500/7 dark:bg-rose-500/12",
-  },
-  arquitectura: {
-    icon: Cpu,
-    tile: "bg-orange-500/14 text-orange-700 dark:bg-orange-500/22 dark:text-orange-300",
-    text: "text-orange-700 dark:text-orange-300",
-    mark: "bg-orange-500/22 dark:bg-orange-500/35",
-    current: "border-orange-500/45 bg-orange-500/7 dark:bg-orange-500/12",
-  },
-  electronica: {
-    icon: Zap,
-    tile: "bg-yellow-500/14 text-yellow-700 dark:bg-yellow-500/22 dark:text-yellow-300",
-    text: "text-yellow-700 dark:text-yellow-300",
-    mark: "bg-yellow-500/22 dark:bg-yellow-500/35",
-    current: "border-yellow-500/45 bg-yellow-500/7 dark:bg-yellow-500/12",
-  },
-  sistemas: {
-    icon: Database,
-    tile: "bg-teal-500/14 text-teal-700 dark:bg-teal-500/22 dark:text-teal-300",
-    text: "text-teal-700 dark:text-teal-300",
-    mark: "bg-teal-500/22 dark:bg-teal-500/35",
-    current: "border-teal-500/45 bg-teal-500/7 dark:bg-teal-500/12",
-  },
-  informatica: {
+  computacion: {
     icon: Workflow,
     tile: "bg-indigo-500/14 text-indigo-700 dark:bg-indigo-500/22 dark:text-indigo-300",
     text: "text-indigo-700 dark:text-indigo-300",
@@ -90,10 +69,24 @@ export const TOOL_AREA_STYLES: Record<ToolCategory, AreaStyle> = {
   },
   programacion: {
     icon: Code2,
-    tile: "bg-fuchsia-500/14 text-fuchsia-700 dark:bg-fuchsia-500/22 dark:text-fuchsia-300",
-    text: "text-fuchsia-700 dark:text-fuchsia-300",
-    mark: "bg-fuchsia-500/22 dark:bg-fuchsia-500/35",
-    current: "border-fuchsia-500/45 bg-fuchsia-500/7 dark:bg-fuchsia-500/12",
+    tile: "bg-rose-500/14 text-rose-700 dark:bg-rose-500/22 dark:text-rose-300",
+    text: "text-rose-700 dark:text-rose-300",
+    mark: "bg-rose-500/22 dark:bg-rose-500/35",
+    current: "border-rose-500/45 bg-rose-500/7 dark:bg-rose-500/12",
+  },
+  computadores: {
+    icon: Cpu,
+    tile: "bg-orange-500/14 text-orange-700 dark:bg-orange-500/22 dark:text-orange-300",
+    text: "text-orange-700 dark:text-orange-300",
+    mark: "bg-orange-500/22 dark:bg-orange-500/35",
+    current: "border-orange-500/45 bg-orange-500/7 dark:bg-orange-500/12",
+  },
+  sistemas: {
+    icon: Database,
+    tile: "bg-teal-500/14 text-teal-700 dark:bg-teal-500/22 dark:text-teal-300",
+    text: "text-teal-700 dark:text-teal-300",
+    mark: "bg-teal-500/22 dark:bg-teal-500/35",
+    current: "border-teal-500/45 bg-teal-500/7 dark:bg-teal-500/12",
   },
   utilidades: {
     icon: Type,
