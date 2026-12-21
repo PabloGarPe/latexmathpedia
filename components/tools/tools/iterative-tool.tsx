@@ -10,6 +10,7 @@ import { PlotChart, SERIES_STYLES } from "@/components/tools/plot-chart"
 import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
 import { ToolLayout } from "@/components/tools/tool-layout"
+import { IterativeBounds } from "@/components/tools/tools/iterative-bounds-panel"
 import { numbers, parseAugmented, parseVector } from "@/components/tools/tools/matrix-input"
 import type { ToolProps } from "@/components/tools/types"
 import { useToolState } from "@/components/tools/use-tool-state"
@@ -17,6 +18,7 @@ import { fraction, isZero, parseFraction, toNumber, type Fraction } from "@/lib/
 import { matrixTex, type Matrix } from "@/lib/tools/algebra/matrix"
 import { realMatrixTex } from "@/lib/tools/algebra/real-tex"
 import { formatNumber } from "@/lib/tools/format"
+import { NORM_KINDS, type NormKind } from "@/lib/tools/numeric/conditioning"
 import {
   exactSolution,
   iterate,
@@ -36,7 +38,8 @@ const METHODS = [
   { value: "sor", label: "SOR (sobrerrelajación)" },
 ] as const
 
-const DEFAULTS = { s: "4 -1 0 3\n-1 4 -1 2\n0 -1 4 3", x0: "", metodo: "gauss-seidel", omega: "1,1", tol: "0,000001", max: "50" }
+const NORM_OPTIONS = NORM_KINDS.map((item) => ({ value: item.value, label: `Norma ${item.label}` }))
+const DEFAULTS = { s: "4 -1 0 3\n-1 4 -1 2\n0 -1 4 3", x0: "", metodo: "gauss-seidel", omega: "1,1", tol: "0,000001", max: "50", norma: "inf" }
 const MAX_ITERATIONS = 200
 
 export function IterativeTool({ initial }: ToolProps) {
@@ -51,6 +54,7 @@ export function IterativeTool({ initial }: ToolProps) {
   const omegaError = !omega || toNumber(omega) <= 0 || toNumber(omega) >= 2 ? "ω tiene que estar entre 0 y 2, sin incluirlos." : null
   const tolerance = parsePositive(values.tol, "La tolerancia")
   const max = parseIntegerIn(values.max, "El máximo de iteraciones", 1, MAX_ITERATIONS)
+  const kind: NormKind = NORM_KINDS.find((item) => item.value === values.norma)?.value ?? "inf"
 
   return (
     <ToolLayout
@@ -64,12 +68,13 @@ export function IterativeTool({ initial }: ToolProps) {
             <NumberField label="Tolerancia" value={values.tol} onChange={(v) => setValue("tol", v)} error={tolerance.ok ? null : tolerance.error} />
             <NumberField label="Máx. iteraciones" value={values.max} onChange={(v) => setValue("max", v)} error={max.ok ? null : max.error} />
           </div>
+          <SelectField label="Norma para las cotas de error" value={kind} onChange={(v) => setValue("norma", v)} options={NORM_OPTIONS} />
           <ToolActions onReset={reset} />
         </>
       }
     >
       {system.ok && !systemError && x0?.ok && omega && !omegaError && tolerance.ok && max.ok ? (
-        <Results a={system.a} b={system.b} x0={x0.value} method={method} omega={omega} tolerance={tolerance.value} max={max.value} />
+        <Results a={system.a} b={system.b} x0={x0.value} method={method} omega={omega} tolerance={tolerance.value} max={max.value} kind={kind} />
       ) : (
         <InvalidNotice />
       )}
@@ -77,7 +82,7 @@ export function IterativeTool({ initial }: ToolProps) {
   )
 }
 
-function Results({ a, b, x0, method, omega, tolerance, max }: { a: Matrix; b: Fraction[]; x0: number[]; method: IterativeMethod; omega: Fraction; tolerance: number; max: number }) {
+function Results({ a, b, x0, method, omega, tolerance, max, kind }: { a: Matrix; b: Fraction[]; x0: number[]; method: IterativeMethod; omega: Fraction; tolerance: number; max: number; kind: NormKind }) {
   const theory = useMemo(() => {
     const methods = METHODS.map(({ value, label }) => {
       const iteration = iterationMatrix(a, b, value, omega)
@@ -125,6 +130,7 @@ function Results({ a, b, x0, method, omega, tolerance, max }: { a: Matrix; b: Fr
         xLabel="iteración k"
         series={runs.map((item, i) => ({ label: item.label, markers: true, ...SERIES_STYLES[i], points: item.rows.map((row) => ({ x: row.k, y: row.residual })) }))}
       />
+      <IterativeBounds b={numbers(chosen.matrix)} xs={chosen.rows.map((row) => row.x)} exact={theory.solution} kind={kind} epsilon={tolerance} method={chosen.label} radius={chosen.radius} />
       <DataTable
         caption={`Iteraciones con ${chosen.label}`}
         columns={["k", ...unknowns, "‖b − Ax‖∞"]}
