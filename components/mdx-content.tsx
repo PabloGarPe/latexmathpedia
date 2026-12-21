@@ -33,6 +33,8 @@ export default function MDXContent({ source, className, components = {} }: MDXCo
       "[&_p]:my-4 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:ml-6",
       "[&_ol]:my-4 [&_ol]:list-decimal [&_ol]:ml-6",
       "[&_li]:my-2 [&_li]:ml-2",
+      // Código en línea sin las comillas invertidas que añade `prose`
+      "prose-code:before:content-none prose-code:after:content-none",
       // Clase adicional personalizada
       className
     )}>
