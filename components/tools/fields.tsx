@@ -158,7 +158,7 @@ export function TextAreaField({
         onChange={(event) => onChange(event.target.value)}
         rows={rows}
         spellCheck={false}
-        className="font-mono"
+        className="font-mono wrap-anywhere"
         aria-invalid={error ? true : undefined}
         aria-describedby={error || hint ? `${id}-msg` : undefined}
       />

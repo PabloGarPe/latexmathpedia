@@ -245,6 +245,20 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "probador-de-xpath-y-xml": dynamic(() => import("@/components/tools/tools/xpath-tool").then((m) => m.XPathTool), { loading }),
   "calculo-lambda-paso-a-paso": dynamic(() => import("@/components/tools/tools/lambda-tool").then((m) => m.LambdaTool), { loading }),
   "editor-latex": dynamic(() => import("@/components/tools/tools/latex-tool").then((m) => m.LatexTool), { loading }),
+  "cuerpos-finitos-polinomios-primitivos": dynamic(() => import("@/components/tools/tools/finite-field-tool").then((m) => m.FiniteFieldTool), { loading }),
+  "cifrados-clasicos": dynamic(() => import("@/components/tools/tools/classical-cipher-tool").then((m) => m.ClassicalCipherTool), { loading }),
+  "criptoanalisis-frecuencias-kasiski": dynamic(() => import("@/components/tools/tools/cryptanalysis-tool").then((m) => m.CryptanalysisTool), { loading }),
+  "maquina-enigma": dynamic(() => import("@/components/tools/tools/enigma-tool").then((m) => m.EnigmaTool), { loading }),
+  "one-time-pad-secreto-perfecto": dynamic(() => import("@/components/tools/tools/one-time-pad-tool").then((m) => m.OneTimePadTool), { loading }),
+  "registros-lfsr-postulados-golomb": dynamic(() => import("@/components/tools/tools/lfsr-tool").then((m) => m.LfsrTool), { loading }),
+  "berlekamp-massey-complejidad-lineal": dynamic(() => import("@/components/tools/tools/berlekamp-massey-tool").then((m) => m.BerlekampMasseyTool), { loading }),
+  "generadores-pseudoaleatorios-rc4-chacha20": dynamic(() => import("@/components/tools/tools/prng-tool").then((m) => m.PrngTool), { loading }),
+  "des-y-3des-paso-a-paso": dynamic(() => import("@/components/tools/tools/des-tool").then((m) => m.DesTool), { loading }),
+  "aes-paso-a-paso": dynamic(() => import("@/components/tools/tools/aes-tool").then((m) => m.AesTool), { loading }),
+  "modos-de-operacion-ecb-cbc-ctr": dynamic(() => import("@/components/tools/tools/block-modes-tool").then((m) => m.BlockModesTool), { loading }),
+  "funciones-resumen-hash-hmac": dynamic(() => import("@/components/tools/tools/crypto-hash-tool").then((m) => m.CryptoHashTool), { loading }),
+  "mac-y-cifrado-autenticado": dynamic(() => import("@/components/tools/tools/message-authentication-tool").then((m) => m.MessageAuthenticationTool), { loading }),
+  "paradoja-del-cumpleanos-colisiones": dynamic(() => import("@/components/tools/tools/birthday-tool").then((m) => m.BirthdayTool), { loading }),
 }
 
 export function ToolLoader({ slug, initial }: { slug: ToolSlug; initial: ToolProps["initial"] }) {

@@ -232,6 +232,20 @@ import { implicitEulerContent } from "./content/implicit-euler.ts"
 import { taylorMethodContent } from "./content/taylor-method.ts"
 import { butcherContent } from "./content/butcher.ts"
 import { rungeKuttaContent } from "./content/runge-kutta.ts"
+import { finiteFieldContent } from "./content/finite-field.ts"
+import { classicalCipherContent } from "./content/classical-cipher.ts"
+import { cryptanalysisContent } from "./content/cryptanalysis.ts"
+import { enigmaContent } from "./content/enigma.ts"
+import { oneTimePadContent } from "./content/one-time-pad.ts"
+import { lfsrContent } from "./content/lfsr.ts"
+import { berlekampMasseyContent } from "./content/berlekamp-massey.ts"
+import { prngContent } from "./content/prng.ts"
+import { desContent } from "./content/des.ts"
+import { aesContent } from "./content/aes.ts"
+import { blockModesContent } from "./content/block-modes.ts"
+import { cryptoHashContent } from "./content/crypto-hash.ts"
+import { messageAuthenticationContent } from "./content/message-authentication.ts"
+import { birthdayContent } from "./content/birthday.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -477,6 +491,20 @@ export const TOOL_SLUGS = [
   "espacios-lp-holder-minkowski",
   "series-dobles-y-numerabilidad",
   "bolas-en-normas-p",
+  "cuerpos-finitos-polinomios-primitivos",
+  "cifrados-clasicos",
+  "criptoanalisis-frecuencias-kasiski",
+  "maquina-enigma",
+  "one-time-pad-secreto-perfecto",
+  "registros-lfsr-postulados-golomb",
+  "berlekamp-massey-complejidad-lineal",
+  "generadores-pseudoaleatorios-rc4-chacha20",
+  "des-y-3des-paso-a-paso",
+  "aes-paso-a-paso",
+  "modos-de-operacion-ecb-cbc-ctr",
+  "funciones-resumen-hash-hmac",
+  "mac-y-cifrado-autenticado",
+  "paradoja-del-cumpleanos-colisiones",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
@@ -491,6 +519,7 @@ export type ToolCategory =
   | "estadistica"
   | "discreta"
   | "computacion"
+  | "criptografia"
   | "programacion"
   | "computadores"
   | "sistemas"
@@ -513,6 +542,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Probabilidad y estadística",
   discreta: "Matemática discreta y optimización",
   computacion: "Teoría de la computación",
+  criptografia: "Criptografía y códigos correctores",
   programacion: "Programación y algoritmos",
   computadores: "Computadores y electrónica",
   sistemas: "Sistemas, redes y bases de datos",
@@ -527,6 +557,7 @@ export const TOOL_CATEGORY_BLOCKS: Record<ToolCategory, ToolBlock> = {
   estadistica: "matematicas",
   discreta: "matematicas",
   computacion: "informatica",
+  criptografia: "informatica",
   programacion: "informatica",
   computadores: "informatica",
   sistemas: "informatica",
@@ -542,6 +573,7 @@ export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   estadistica: "Distribuciones, intervalos y contrastes sin tablas: el resultado, la gráfica y los pasos.",
   discreta: "Lógica, combinatoria, grafos, caminos, flujos y programación lineal, paso a paso.",
   computacion: "Autómatas, gramáticas, máquinas de Turing, programas While y cálculo lambda.",
+  criptografia: "Cifrados clásicos, en flujo y en bloque, funciones resumen, clave pública y códigos correctores.",
   programacion: "Árboles, tablas hash, ordenación y coste, y herramientas para web e interfaces.",
   computadores: "De los bits y la coma flotante a la caché, el cauce de MIPS64 y los circuitos.",
   sistemas: "Planificación, memoria y disco, IPv4 y TCP, SQL, normalización y transacciones.",
@@ -566,7 +598,7 @@ export const TOOL_GROUPS = [
   { id: "algebra:lin", category: "algebra", label: "Álgebra lineal" },
   { id: "algebra:sub", category: "algebra", label: "Subespacios, formas y variedades afines" },
   { id: "algebra:ani", category: "algebra", label: "Anillos y polinomios" },
-  { id: "algebra:mod", category: "algebra", label: "Aritmética modular y criptografía" },
+  { id: "algebra:mod", category: "algebra", label: "Aritmética modular y cuerpos finitos" },
   { id: "analisis:rea", category: "analisis", label: "Sucesiones y derivabilidad" },
   { id: "analisis:dif", category: "analisis", label: "Cálculo diferencial en varias variables" },
   { id: "analisis:ser", category: "analisis", label: "Series y sucesiones de funciones" },
@@ -598,6 +630,9 @@ export const TOOL_GROUPS = [
   { id: "computacion:aut", category: "computacion", label: "Autómatas y gramáticas" },
   { id: "computacion:reg", category: "computacion", label: "Expresiones regulares y lenguajes" },
   { id: "computacion:com", category: "computacion", label: "Computabilidad y cálculo lambda" },
+  { id: "criptografia:cla", category: "criptografia", label: "Criptografía clásica" },
+  { id: "criptografia:flu", category: "criptografia", label: "Cifrado en flujo" },
+  { id: "criptografia:blo", category: "criptografia", label: "Cifrado en bloque, MAC y resúmenes" },
   { id: "programacion:est", category: "programacion", label: "Estructuras de datos" },
   { id: "programacion:alg", category: "programacion", label: "Algoritmos y coste" },
   { id: "programacion:dis", category: "programacion", label: "Diseño de algoritmos" },
@@ -712,6 +747,8 @@ const ALGORITHM_SUBJECTS = [5, 25]
 const AUTOMATA_SUBJECTS = [24, 17]
 // Y Álgebra 1 (27), para la aritmética modular.
 const MODULAR_SUBJECTS = [24, 17, 27]
+// Códigos Correctores y Criptografía. La asignatura aún no existe en el backend: cuando se cree, su id va aquí.
+const CRYPTOGRAPHY_SUBJECTS: number[] = []
 
 export const TOOLS: ToolMeta[] = [
   {
@@ -3754,6 +3791,188 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["bola unidad", "norma p", "normas equivalentes", "constantes de equivalencia", "norma euclídea", "norma del máximo", "norma de la suma", "convexa", "espacio normado"],
     updated: "2026-12-21",
     sections: normBallsContent,
+  },
+  {
+    slug: "cuerpos-finitos-polinomios-primitivos",
+    title: "Cuerpos finitos y polinomios primitivos",
+    description:
+      "Construye el cuerpo finito de pⁿ elementos: comprueba si un polinomio es irreducible o primitivo, opera con sus elementos y lista las potencias de x.",
+    summary: "Irreducible, primitivo, orden de x, sumas, productos e inversos en 𝔽(pⁿ), y la lista de polinomios de cada grado.",
+    category: "algebra",
+    group: "algebra:mod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["cuerpo finito", "cuerpo de galois", "polinomio primitivo", "polinomio irreducible", "orden de x", "elemento primitivo", "GF(2^n)", "F256"],
+    updated: "2026-12-22",
+    sections: finiteFieldContent,
+  },
+  {
+    slug: "cifrados-clasicos",
+    title: "Cifrados clásicos: César, afín, Vigenère, Hill, escítala y Polibio",
+    description:
+      "Cifra y descifra con César, afín, Vigenère, Hill, la escítala y el tablero de Polibio, con el alfabeto de 27 o 26 letras y el cálculo letra a letra.",
+    summary: "Cifrar y descifrar con seis cifrados históricos, con la cuenta letra a letra y la inversa de la clave.",
+    category: "criptografia",
+    group: "criptografia:cla",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["cifrado césar", "cifrado afín", "cifrado de vigenère", "cifrado de hill", "escítala", "tablero de polibio", "criptografía clásica", "sustitución"],
+    updated: "2026-12-22",
+    sections: classicalCipherContent,
+  },
+  {
+    slug: "criptoanalisis-frecuencias-kasiski",
+    title: "Criptoanálisis clásico: frecuencias, Kasiski y ataque a Hill",
+    description:
+      "Rompe cifrados de César, afines y de Vigenère por frecuencias y con el método de Kasiski, y halla la matriz de Hill con un texto en claro conocido.",
+    summary: "Ataque por frecuencias a César y afín, Kasiski e índice de coincidencia para Vigenère, y ataque lineal a Hill.",
+    category: "criptografia",
+    group: "criptografia:cla",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["criptoanálisis", "análisis de frecuencias", "método de kasiski", "índice de coincidencia", "ataque con texto en claro conocido", "romper vigenère"],
+    updated: "2026-12-22",
+    sections: cryptanalysisContent,
+  },
+  {
+    slug: "maquina-enigma",
+    title: "Simulador de la máquina Enigma",
+    description:
+      "Simula la Enigma I con rotores, reflector, anillos y panel de conexiones: cifra y descifra mensajes y enseña el camino que sigue cada letra por la máquina.",
+    summary: "Enigma I con cinco rotores, dos reflectores, anillos y panel, y el recorrido de cada letra.",
+    category: "criptografia",
+    group: "criptografia:cla",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["enigma", "rotores", "reflector", "panel de conexiones", "segunda guerra mundial", "máquina de cifrar"],
+    updated: "2026-12-22",
+    sections: enigmaContent,
+  },
+  {
+    slug: "one-time-pad-secreto-perfecto",
+    title: "One time pad y secreto perfecto",
+    description:
+      "Cifra con el one time pad, calcula P(M, C) y P(M | C) para ver si hay secreto perfecto, y muestra qué pasa al repetir la clave o alterar el cifrado.",
+    summary: "XOR con una clave de un solo uso, la tabla del secreto perfecto de Shannon, la clave repetida y la maleabilidad.",
+    category: "criptografia",
+    group: "criptografia:flu",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["one time pad", "cifrado de vernam", "secreto perfecto", "shannon", "xor", "clave de un solo uso", "maleabilidad"],
+    updated: "2026-12-22",
+    sections: oneTimePadContent,
+  },
+  {
+    slug: "registros-lfsr-postulados-golomb",
+    title: "Registros LFSR, período y postulados de Golomb",
+    description:
+      "Simula un registro de desplazamiento LFSR o NLFSR desde su polinomio conector y su semilla: estados, período, ciclos y los tres postulados de Golomb.",
+    summary: "Estados y salida de un LFSR o NLFSR, período según la semilla, m-secuencias, rachas y autocorrelación.",
+    category: "criptografia",
+    group: "criptografia:flu",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["LFSR", "NLFSR", "registro de desplazamiento", "polinomio conector", "m-secuencia", "postulados de golomb", "rachas", "autocorrelación", "secuencia pseudoaleatoria"],
+    updated: "2026-12-22",
+    sections: lfsrContent,
+  },
+  {
+    slug: "berlekamp-massey-complejidad-lineal",
+    title: "Berlekamp-Massey y complejidad lineal",
+    description:
+      "Halla el LFSR más corto que genera una secuencia con el algoritmo de Berlekamp-Massey, paso a paso, y mide la complejidad lineal al combinar registros.",
+    summary: "El LFSR más corto de una secuencia, su perfil de complejidad y los generadores de Geffe, shrinking y alternating step.",
+    category: "criptografia",
+    group: "criptografia:flu",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["berlekamp-massey", "complejidad lineal", "generador de geffe", "shrinking generator", "alternating step", "ataque a un LFSR"],
+    updated: "2026-12-22",
+    sections: berlekampMasseyContent,
+  },
+  {
+    slug: "generadores-pseudoaleatorios-rc4-chacha20",
+    title: "Generadores pseudoaleatorios: RC4, ChaCha20, BBS y congruencias",
+    description:
+      "Genera bits con una congruencia lineal, Blum-Blum-Shub, RC4 o ChaCha20, con los estados internos, el período y pruebas estadísticas sobre la salida.",
+    summary: "Estados, período y pruebas de una congruencia lineal, Blum-Blum-Shub, RC4 y ChaCha20.",
+    category: "criptografia",
+    group: "criptografia:flu",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["generador pseudoaleatorio", "congruencia lineal", "blum blum shub", "RC4", "ChaCha20", "salsa20", "cifrado en flujo", "PRNG"],
+    updated: "2026-12-22",
+    sections: prngContent,
+  },
+  {
+    slug: "des-y-3des-paso-a-paso",
+    title: "DES y 3DES paso a paso",
+    description:
+      "Cifra y descifra un bloque con DES o 3DES y sigue cada ronda de Feistel: expansión, clave de ronda, S-cajas, permutación y efecto avalancha, bit a bit.",
+    summary: "Las 16 rondas de Feistel del DES, con S-cajas, claves de ronda y avalancha, y las tres pasadas de 3DES.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["DES", "3DES", "triple DES", "red de feistel", "s-cajas", "clave de ronda", "cifrado en bloque", "efecto avalancha"],
+    updated: "2026-12-22",
+    sections: desContent,
+  },
+  {
+    slug: "aes-paso-a-paso",
+    title: "AES paso a paso (128, 192 y 256 bits)",
+    description:
+      "Cifra y descifra un bloque con AES y mira el estado tras SubBytes, ShiftRows, MixColumns y AddRoundKey, con la expansión de la clave y la S-caja calculada.",
+    summary: "El estado de 4×4 tras cada paso, la expansión de la clave, la S-caja en 𝔽₂₅₆ y la avalancha.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["AES", "rijndael", "SubBytes", "ShiftRows", "MixColumns", "AddRoundKey", "expansión de la clave", "s-caja"],
+    updated: "2026-12-22",
+    sections: aesContent,
+  },
+  {
+    slug: "modos-de-operacion-ecb-cbc-ctr",
+    title: "Modos de operación: ECB, CBC, CTR y OFB",
+    description:
+      "Cifra un mensaje con AES en modo ECB, CBC, CTR u OFB: relleno, qué entra en cada bloque, por qué ECB deja ver el dibujo y cómo se propaga un error.",
+    summary: "ECB, CBC, CTR y OFB bloque a bloque, con el relleno, la propagación de errores y el dibujo que delata a ECB.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["modo de operación", "ECB", "CBC", "CTR", "OFB", "vector inicial", "IV", "relleno PKCS7", "propagación de errores"],
+    updated: "2026-12-22",
+    sections: blockModesContent,
+  },
+  {
+    slug: "funciones-resumen-hash-hmac",
+    title: "Funciones resumen (hash), HMAC y sal",
+    description:
+      "Calcula MD5, SHA-1, SHA-256, SHA-512 y SHA-3, sigue la cadena de Merkle-Damgård, construye un HMAC paso a paso y compara contraseñas con y sin sal.",
+    summary: "MD5, SHA-1, SHA-2 y SHA-3 de un texto, Merkle-Damgård con SHA-256, HMAC y contraseñas con sal.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["función resumen", "función hash criptográfica", "SHA-256", "SHA-1", "MD5", "SHA-3", "HMAC", "merkle-damgård", "sal"],
+    updated: "2026-12-22",
+    sections: cryptoHashContent,
+  },
+  {
+    slug: "mac-y-cifrado-autenticado",
+    title: "Códigos de autenticación (MAC) y cifrado autenticado",
+    description:
+      "Calcula CBC-MAC, ECBC-MAC, cascada y NMAC con AES, falsifica los que no son seguros y compara cifrar y luego MAC con las otras formas de combinarlos.",
+    summary: "CBC-MAC, ECBC, cascada y NMAC, la falsificación por extensión y el orden correcto entre cifrar y autenticar.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["MAC", "código de autenticación de mensajes", "CBC-MAC", "ECBC", "NMAC", "cifrado autenticado", "encrypt-then-mac", "integridad", "AEAD"],
+    updated: "2026-12-22",
+    sections: messageAuthenticationContent,
+  },
+  {
+    slug: "paradoja-del-cumpleanos-colisiones",
+    title: "Paradoja del cumpleaños y colisiones",
+    description:
+      "Calcula la probabilidad de que dos personas cumplan años el mismo día o de que dos resúmenes de n bits coincidan, y busca una colisión de verdad en SHA-256.",
+    summary: "Probabilidad de coincidencia, cuántos elementos hacen falta y un ataque real a los primeros bits de SHA-256.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["paradoja del cumpleaños", "colisión", "ataque del cumpleaños", "resistencia a colisiones", "probabilidad de coincidencia"],
+    updated: "2026-12-22",
+    sections: birthdayContent,
   },
 ]
 
