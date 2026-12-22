@@ -55,6 +55,9 @@ import { regexEquivalenceContent } from "./content/regex-equivalence.ts"
 import { sequenceContent } from "./content/sequence.ts"
 import { meanValueContent } from "./content/mean-value.ts"
 import { differentiabilityContent } from "./content/differentiability.ts"
+import { javaTypesContent } from "./content/java-types.ts"
+import { dynamicDispatchContent } from "./content/dynamic-dispatch.ts"
+import { threadsContent } from "./content/threads.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -378,6 +381,9 @@ export const TOOL_SLUGS = [
   "sucesiones-limite-y-epsilon-n",
   "teorema-del-valor-medio-rolle-y-cauchy",
   "derivabilidad-en-un-punto-funciones-a-trozos",
+  "subtipos-casts-y-excepciones-en-java",
+  "enlace-dinamico-y-sobrecarga-en-java",
+  "hilos-intercalado-y-condiciones-de-carrera",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -528,6 +534,7 @@ export const TOOL_GROUPS = [
   { id: "computacion:com", category: "computacion", label: "Computabilidad y cálculo lambda" },
   { id: "programacion:est", category: "programacion", label: "Estructuras de datos" },
   { id: "programacion:alg", category: "programacion", label: "Algoritmos y coste" },
+  { id: "programacion:poo", category: "programacion", label: "Programación orientada a objetos" },
   { id: "programacion:web", category: "programacion", label: "Web y XML" },
   { id: "programacion:ui", category: "programacion", label: "Interfaces y accesibilidad" },
   { id: "computadores:rep", category: "computadores", label: "Representación de datos" },
@@ -588,6 +595,7 @@ const INTRO_STATISTICS_SUBJECTS: number[] = []
 const ANALYSIS_1_SUBJECTS = [14]
 // Introducción al Análisis (Primero) aún no existe en el backend: cuando se cree, su id va aquí.
 const INTRO_ANALYSIS_SUBJECTS: number[] = []
+const PROGRAMMING_METHODOLOGY_SUBJECTS = [25]
 const ANALYSIS_3_SUBJECTS = [1]
 // Álgebra 1: teoría de anillos (en sus apuntes no hay álgebra lineal; ver ALGEBRA_SUBJECTS).
 const RING_THEORY_SUBJECTS = [27]
@@ -2776,6 +2784,45 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["derivable en un punto", "derivadas laterales", "función a trozos", "punto anguloso", "continuidad", "límites laterales", "tangente vertical", "cociente incremental"],
     updated: "2026-12-22",
     sections: differentiabilityContent,
+  },
+  {
+    slug: "subtipos-casts-y-excepciones-en-java",
+    title: "Subtipos, casts y excepciones en Java: qué compila y qué falla",
+    description:
+      "Con una jerarquía de clases e interfaces decide si un cast o una asignación compilan, si lanzan ClassCastException y qué catch captura cada excepción.",
+    summary: "Casts, asignaciones y bloques catch en una jerarquía de tipos de Java.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PROGRAMMING_METHODOLOGY_SUBJECTS,
+    keywords: ["java", "cast", "classcastexception", "upcast", "downcast", "subtipo", "liskov", "excepciones", "catch", "herencia"],
+    updated: "2026-12-22",
+    sections: javaTypesContent,
+  },
+  {
+    slug: "enlace-dinamico-y-sobrecarga-en-java",
+    title: "Enlace dinámico y sobrecarga en Java: qué método se ejecuta",
+    description:
+      "Dada una jerarquía y sus métodos, calcula qué método se ejecuta en una llamada, separando la sobrecarga en compilación y la redefinición en ejecución.",
+    summary: "Qué método ejecuta Java según el tipo estático, el dinámico y los argumentos.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PROGRAMMING_METHODOLOGY_SUBJECTS,
+    keywords: ["enlace dinámico", "sobrecarga", "redefinición", "polimorfismo", "override", "overload", "tipo estático", "tipo dinámico", "dynamic dispatch"],
+    updated: "2026-12-22",
+    sections: dynamicDispatchContent,
+  },
+  {
+    slug: "hilos-intercalado-y-condiciones-de-carrera",
+    title: "Hilos: intercalados posibles y condiciones de carrera en x++",
+    description:
+      "Enumera todos los intercalados de varios hilos que incrementan una variable compartida y muestra los resultados posibles con y sin exclusión mutua.",
+    summary: "Todos los resultados posibles de x++ concurrente y un intercalado que pierde incrementos.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PROGRAMMING_METHODOLOGY_SUBJECTS,
+    keywords: ["hilos", "threads", "concurrencia", "condición de carrera", "race condition", "synchronized", "exclusión mutua", "intercalado", "monitor", "actualización perdida"],
+    updated: "2026-12-22",
+    sections: threadsContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
