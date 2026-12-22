@@ -3,6 +3,8 @@ import { AnimationVideo } from "@/components/animations/animation-video"
 import { CodeStep, CodeSteps } from "@/components/animations/code-steps"
 import {
   AnovaGroups, BlowUpTime, ConfidenceIntervals, ConjugatePortraits, DirectionField, EmpiricalCdf, EnergyLevels,
+  RiemannLebesgue, SimpleStairs, DirichletSums, CoverRationals, DyadicBoxes, EscapingArea,
+  DominatedRoof, GrowingArea, FourierCircles, GibbsPeak, FejerAverage,
   EntityLifecycle, ExponentialGrid, ExtendSolution, FSimulation, FixedEnds, FlowBlob, ForcedSpring,
   FundamentalFunnel, GrowingParallelogram, InheritanceTables, IntegralSteps, InverseTransform, LagrangeConstant,
   LazyLoading, LeavingCompacts, LikelihoodDrag, LikelihoodPeak, LipschitzCone, NetworkCut, NeymanPearson,
@@ -70,5 +72,16 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   InverseTransform,
   AnovaGroups,
   FSimulation,
+  RiemannLebesgue,
+  SimpleStairs,
+  DirichletSums,
+  CoverRationals,
+  DyadicBoxes,
+  EscapingArea,
+  DominatedRoof,
+  GrowingArea,
+  FourierCircles,
+  GibbsPeak,
+  FejerAverage,
   AnimationVideo,
 })

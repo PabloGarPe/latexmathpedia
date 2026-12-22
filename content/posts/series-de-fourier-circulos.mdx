@@ -1,0 +1,63 @@
+---
+title: "Series de Fourier: círculos que dibujan un escalón, con animaciones"
+kind: idea
+question: "¿Cómo puede una suma de ondas dibujar un escalón?"
+units: [9]
+date: "2026-12-22"
+description: "Círculos que giran unos encima de otros y dibujan un escalón, el pico de Gibbs que nunca baja y cómo hacer la media de las sumas lo quita."
+tags: ["Análisis III", "Series de Fourier", "Animaciones"]
+keywords: ["A3", "tema 7", "series de Fourier", "epiciclos", "fenómeno de Gibbs", "Fejér", "Cesàro", "función escalón", "sumas parciales", "convergencia en el salto"]
+subject: "Análisis III"
+---
+
+Un seno es suave y redondo. Un escalón tiene un salto a lo bruto. ¿Cómo va a salir lo segundo sumando de lo primero?
+
+El escalón es el de [los apuntes del tema 7](/apuntes/9): vale 0 en $[0,\pi)$ y 1 en $[\pi,2\pi)$. Su serie de Fourier es
+
+$$
+\frac12-\frac2\pi\left(\operatorname{sen}x+\frac{\operatorname{sen}3x}{3}+\frac{\operatorname{sen}5x}{5}+\cdots\right)
+$$
+
+## Cada seno es un círculo que gira
+
+La altura de un punto que da vueltas en un círculo es un seno. Así que sumar senos es **poner un círculo en la punta de otro**. El grande da una vuelta, el siguiente da tres en el mismo tiempo, el siguiente cinco:
+
+<FourierCircles />
+
+Pon un solo círculo y dale a reproducir: sale una onda. Ve añadiendo. Los nuevos son pequeños y rápidos, y corrigen lo que los grandes hacen mal: aplanan los llanos y hacen el salto más vertical.
+
+Los **coeficientes de Fourier** son los radios. Dicen cuánto hay de cada velocidad en tu función.
+
+## Junto al salto pasa algo raro
+
+Justo en el salto todas las sumas pasan por $\tfrac12$, el **valor medio** entre los dos lados. Eso es lo que hace la serie de Fourier en un salto así.
+
+Al lado, en cambio, la suma se pasa de largo. Añade términos a ver si se corrige:
+
+<GibbsPeak />
+
+El pico se arrima al salto, pero **no baja**: se queda en un 9 % del salto. Con la lupa se ve muy bien, porque al ampliar cada vez más el dibujo es siempre el mismo. Es el **fenómeno de Gibbs**.
+
+¿Y entonces converge o no? Sí, en cada punto. Elige un $x$ que no sea el del salto: el pico pasará por delante de él camino del salto y lo dejará en paz. Lo que no hay es convergencia **uniforme**: en cada paso siempre queda algún punto con un error del 9 %.
+
+## Hacer la media lo arregla
+
+En vez de quedarte con la última suma, haz la media de todas las que llevas:
+
+<FejerAverage />
+
+Los picos caen en sitios distintos y al promediar se compensan. La media no se sale nunca de entre 0 y 1.
+
+Es la idea de la **convergencia Cesàro**: no mires el último valor, mira el promedio. El **teorema de Fejér** dice que así la serie llega siempre al valor medio de los dos lados, allí donde exista, y que si la función es continua la convergencia es uniforme.
+
+## Lo que hay que llevarse
+
+- Sumar senos es encadenar círculos. Los coeficientes son sus radios.
+- Los términos altos son giros pequeños y rápidos: hacen el detalle.
+- En un salto como este, la serie da el valor medio.
+- El pico de Gibbs se estrecha y no baja: hay convergencia en cada punto, pero no uniforme.
+- Promediando las sumas (Fejér), el pico desaparece.
+
+## Pruébalo con tus datos
+
+- [Series de Fourier](/herramientas/series-de-fourier): los coeficientes de tu función, sus sumas, Gibbs y Fejér.
