@@ -174,6 +174,8 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "especificidad-de-selectores-css": ["qué regla css gana", "por qué no se aplica mi css", "prioridad de estilos", "css specificity"],
   "contraste-de-colores-wcag": ["se lee bien este texto", "color de texto y de fondo", "daltónicos", "contrast checker", "color blindness"],
   "leyes-de-fitts-y-hick": ["tamaño de un botón", "tiempo en hacer clic", "tiempo de reacción", "interfaz de usuario", "hci", "ux"],
+  "procesador-humano-y-memoria": ["cuánto tarda una persona en reaccionar", "memoria de trabajo", "7 más menos 2", "model human processor", "reaction time"],
+  "card-sorting-agrupamiento": ["organizar el menú de un sitio", "agrupar contenidos", "estructura de navegación", "ux research", "clustering", "information architecture"],
   "probador-de-xpath-y-xml": ["validar un xml", "comprobar si un xml está bien formado", "buscar en un xml", "xml validator"],
 
   // Utilidades

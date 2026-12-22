@@ -44,6 +44,8 @@ import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
 import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
 import { minimizationContent } from "./content/minimization.ts"
 import { consequenceContent } from "./content/consequence.ts"
+import { humanProcessorContent } from "./content/human-processor.ts"
+import { cardSortingContent } from "./content/card-sorting.ts"
 import { unificationContent } from "./content/unification.ts"
 import { predicateResolutionContent } from "./content/predicate-resolution.ts"
 import { truthTableContent } from "./content/truth-table.ts"
@@ -332,6 +334,8 @@ export const TOOL_SLUGS = [
   "especificidad-de-selectores-css",
   "contraste-de-colores-wcag",
   "leyes-de-fitts-y-hick",
+  "procesador-humano-y-memoria",
+  "card-sorting-agrupamiento",
   "probador-de-xpath-y-xml",
   "calculo-lambda-paso-a-paso",
   "editor-latex",
@@ -2496,6 +2500,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["cantor", "par de cantor", "codificación", "gödel", "enumeración", "programas", "biyección", "computabilidad", "universal", "while"],
     updated: "2026-12-20",
     sections: cantorContent,
+  },
+  {
+    slug: "procesador-humano-y-memoria",
+    title: "Modelo del Procesador Humano y memoria",
+    description:
+      "Estima el tiempo de reacción sumando ciclos perceptuales, cognitivos y de movimiento, con rango rápido y lento, y revisa la memoria sensorial y a corto plazo.",
+    summary: "Tiempo de reacción por ciclos del procesador humano y comprobación de la memoria sensorial y a corto plazo.",
+    category: "programacion",
+    group: "programacion:ui",
+    subjectIds: HCI_SUBJECTS,
+    keywords: ["procesador humano", "human processor model", "tiempo de reacción", "ciclo perceptual", "ciclo cognitivo", "ciclo del sistema de movimiento", "memoria a corto plazo", "memoria sensorial", "persona máquina", "factor humano"],
+    updated: "2026-12-22",
+    sections: humanProcessorContent,
+  },
+  {
+    slug: "card-sorting-agrupamiento",
+    title: "Card sorting: similitud y agrupamiento de tarjetas",
+    description:
+      "Analiza un card sorting abierto: matriz de similitud entre tarjetas, agrupamiento jerárquico con su dendrograma y grupos propuestos según un umbral de acuerdo.",
+    summary: "Matriz de similitud y agrupamiento jerárquico de las tarjetas que ordenan tus participantes.",
+    category: "programacion",
+    group: "programacion:ui",
+    subjectIds: HCI_SUBJECTS,
+    keywords: ["card sorting", "ordenación de tarjetas", "arquitectura de la información", "agrupamiento jerárquico", "dendrograma", "matriz de similitud", "categorías", "navegación", "persona máquina"],
+    updated: "2026-12-22",
+    sections: cardSortingContent,
   },
   {
     slug: "especificidad-de-selectores-css",
