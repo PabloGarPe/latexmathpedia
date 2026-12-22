@@ -186,6 +186,13 @@ Las que hay se escriben sin parámetros:
 | `<FindBlock />` | Lo que hay que recorrer hasta el bloque k: seguido, FAT e i-nodo |
 | `<HardLinks />` | Nombres, enlaces simbólicos y el contador del i-nodo |
 | `<RaidFailure />` | RAID 0, 1 y 5 al romper discos |
+| `<AssemblyLine />` | La cadena de tres etapas de los apuntes: de uno en uno y en cadena |
+| `<PipelineHazard />` | Cinco instrucciones por el cauce, una dependencia RAW y el reenvío |
+| `<BranchGuess />` | Un salto condicional: esperar o suponer que no salta |
+| `<MatrixWalk />` | Una matriz por filas y por columnas, con lo que hay en la caché |
+| `<ConflictWays />` | Bloques que compiten por la misma línea, en directa y con dos vías |
+| `<AmdahlBar />` | El programa de 100 segundos y lo que baja al acelerar una parte |
+| `<CoresLimit />` | La parte secuencial, que no baja por muchos núcleos que haya |
 
 ## Vídeo con Manim
 

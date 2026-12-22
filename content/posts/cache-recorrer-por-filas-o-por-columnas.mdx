@@ -1,0 +1,66 @@
+---
+title: "Memoria caché: por qué recorrer por filas es más rápido que por columnas"
+kind: idea
+question: "¿Por qué por filas es más rápido que por columnas?"
+units: [12]
+date: "2026-12-22"
+description: "Recorre la misma matriz por filas y por columnas y mira qué hay en la caché: 75 % de aciertos contra 0 %. Y dos bloques que se pelean por la misma línea."
+tags: ["Arquitectura de Computadores", "Caché", "Animaciones"]
+keywords: ["AC", "tema 3", "memoria caché", "localidad espacial", "localidad temporal", "tasa de aciertos", "correspondencia directa", "asociativa por conjuntos", "vías", "fallo de conflicto", "recorrer matriz"]
+subject: "Arquitectura de Computadores"
+---
+
+Estos dos bucles suman los mismos números y hacen las mismas operaciones:
+
+```c
+for (i = 0; i < n; i++)      // por filas
+  for (j = 0; j < n; j++)
+    suma += m[i][j];
+
+for (j = 0; j < n; j++)      // por columnas
+  for (i = 0; i < n; i++)
+    suma += m[i][j];
+```
+
+Con una matriz grande, el primero acaba mucho antes. Solo cambia el orden.
+
+La jerarquía de memoria, las escrituras y la coherencia están en [los apuntes del tema 3](/apuntes/12).
+
+## La caché trae vecinos
+
+La memoria principal es lenta, así que la CPU guarda copias de lo último que ha usado en una memoria pequeña y rápida: la **caché**. Y cuando va a por un número no trae uno solo, trae la **línea** entera, con los que están al lado.
+
+En C las matrices se guardan fila tras fila. Aquí cada línea lleva 4 números seguidos:
+
+<MatrixWalk />
+
+Por filas, después de cada fallo vienen tres aciertos, porque los tres siguientes ya han llegado. Por columnas saltas de una línea a otra. Cuando vuelves a por el segundo número de la primera, ya no está: la han echado las demás. Los vecinos viajan igual, pero **los tiras sin usarlos**.
+
+Prueba con 8 líneas. Los dos recorridos empatan, porque cabe una columna entera y sus vecinos siguen ahí. El orden importa cuando los datos no caben, y con una matriz de verdad no caben.
+
+De esto viven las cachés: los programas suelen pedir lo que está **cerca** de lo que acaban de pedir (localidad **espacial**) y **volver** a pedir lo que ya pidieron (localidad **temporal**).
+
+## Fallar con la caché medio vacía
+
+¿Dónde se guarda un bloque al llegar? Mirar toda la caché en cada acceso sería caro. En la **correspondencia directa** cada bloque tiene un único sitio posible: con 8 líneas, el bloque $b$ va a la $b \bmod 8$.
+
+Es rapidísimo, y tiene una trampa. Pide el 3 y el 11, uno detrás de otro:
+
+<ConflictWays />
+
+A los dos les toca la línea 3, así que se echan el uno al otro una y otra vez, con siete líneas libres. No es que no quepan, es que **no les dejan** ponerse en otro sitio.
+
+Con **dos vías**, cada bloque puede elegir entre dos huecos y los dos se quedan. Hay la misma cantidad de memoria, solo que mejor repartida. Eso sí, si metes también el 19, vuelven a ser demasiados para el mismo conjunto.
+
+Darles libertad total (**asociativa**) quitaría estas peleas, pero habría que comparar con todas las líneas en cada acceso. Unas pocas vías son un buen término medio.
+
+## Lo que hay que llevarse
+
+- La caché no trae datos, trae **líneas**. Úsalas enteras.
+- Recorre los datos en el orden en que están guardados. En C, por filas; en Fortran o MATLAB, que guardan por columnas, al revés.
+- Se puede fallar porque no cabe todo o porque varios bloques compiten por el mismo sitio. Lo segundo se arregla con vías.
+- Si todo cabe en la caché, el orden da igual.
+
+## Pruébalo con tus datos
+
+- [Simulador de caché](/herramientas/simulador-de-cache): elige tamaño, bloque y vías, escribe tus direcciones y mira los aciertos.

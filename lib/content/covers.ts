@@ -420,6 +420,35 @@ function scatteredBlocks(): Cover {
   }
 }
 
+// Cinco instrucciones por cinco etapas: cada una empieza un ciclo después.
+function pipelineStairs(): Cover {
+  const cell = (row: number, stage: number) => rect(26 + 30 * (row + stage), 14 + 25 * row, 27, 21, 3)
+  const rows = range(5)
+  const all = (stages: number[]) => rows.flatMap((row) => stages.map((stage) => cell(row, stage))).join("")
+  return { soft: all([0, 4]), blue: all([1, 3]), bluefill: all([1, 3]), orange: all([2]), orangefill: all([2]) }
+}
+
+// Una matriz recorrida en zigzag por filas, con las líneas de caché que se traen.
+function rowsWalk(): Cover {
+  const y = (row: number) => 27 + 24 * row
+  return {
+    soft: range(5).flatMap((row) => range(8).map((i) => rect(66 + 24 * i, y(row) - 10, 21, 21, 2))).join(""),
+    bluefill: [0, 1].flatMap((half) => rect(64 + 96 * half, y(0) - 12, 94, 25, 4)).join("") + rect(64, y(1) - 12, 94, 25, 4),
+    blue: [0, 1].flatMap((half) => rect(64 + 96 * half, y(0) - 12, 94, 25, 4)).join("") + rect(64, y(1) - 12, 94, 25, 4),
+    orange: line(76, y(0), 244, y(0)) + line(244, y(0), 76, y(1)) + line(76, y(1), 124, y(1)),
+    dots: circle(124, y(1), 6),
+  }
+}
+
+// La parte que se reparte entre 1, 2, 4… núcleos y la que no baja nunca.
+function amdahlBars(): Cover {
+  const rows = range(5)
+  const wide = (row: number) => 188 / 2 ** row
+  const bars = rows.map((row) => rect(100, 16 + 25 * row, Math.max(wide(row), 9), 18, 2)).join("")
+  const fixed = rows.map((row) => rect(32, 16 + 25 * row, 66, 18, 2)).join("")
+  return { orange: fixed, orangefill: fixed, blue: bars, bluefill: bars, line: line(99, 6, 99, 144) }
+}
+
 export const COVERS: Record<string, Cover> = {
   "rnedo-tema-1-integracion-numerica": gauss(),
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
@@ -530,4 +559,7 @@ export const COVERS: Record<string, Cover> = {
   "exclusion-mutua-interbloqueo-dos-personas-y-un-bano": waitingCycle(),
   "memoria-virtual-paginacion-tlb": pagesToFrames(),
   "donde-esta-un-fichero-fat-inodos-raid": scatteredBlocks(),
+  "segmentacion-cpu-cadena-de-montaje": pipelineStairs(),
+  "cache-recorrer-por-filas-o-por-columnas": rowsWalk(),
+  "ley-de-amdahl-acelerar-lo-que-no-importa": amdahlBars(),
 }
