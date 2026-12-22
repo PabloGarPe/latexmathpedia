@@ -167,6 +167,53 @@ const sprintBars = rect(127, 96, 66, 28) + rect(127, 62, 66, 30) + rect(218, 86,
 const readSet = rect(134, 30, 168, 90, 42)
 const writeSet = rect(18, 38, 168, 74, 37)
 
+const bell = (center: number, width: number) => (x: number) => Math.exp(-0.5 * ((x - center) / width) ** 2)
+
+// Intervalos alrededor de μ, y uno que no la contiene.
+function confidence(): Cover {
+  const centers = [170, 146, 163, 214, 152, 175, 158]
+  const bars = (pick: (i: number) => boolean) => centers.map((x, i) => (pick(i) ? line(x - 38, 24 + i * 17, x + 38, 24 + i * 17) : "")).join("")
+  return { blue: line(160, 10, 160, 140), line: bars((i) => i !== 3), orange: bars((i) => i === 3), dots: circle(214, 75, 5) }
+}
+
+// La campana sobre los datos y la altura que da a cada uno.
+function likelihoodSticks(): Cover {
+  const f = bell(160, 48)
+  const y = (value: number) => 122 - value * 96
+  const data = [92, 128, 146, 182, 218]
+  const curve = graph(f, 20, 300, (x) => x, y)
+  return { line: line(16, 122, 304, 122), orange: curve, orangefill: curve, blue: data.map((x) => line(x, 122, x, y(f(x)))).join(""), dots: data.map((x) => circle(x, 122, 4.5)).join("") }
+}
+
+// Las dos hipótesis, la raya y los dos errores.
+function twoBells(): Cover {
+  const y = (value: number) => 122 - value * 96
+  const cut = 168
+  const area = (f: (x: number) => number, from: number, to: number) => `${path([[from, 122]])}${graph(f, from, to, (x) => x, y).replace("M", "L")}L${n(to)} 122Z`
+  const [first, second] = [bell(118, 34), bell(206, 34)]
+  return { line: line(16, 122, 304, 122) + line(cut, 14, cut, 136), blue: graph(first, 16, 304, (x) => x, y), bluefill: area(first, cut, 240), orange: graph(second, 16, 304, (x) => x, y), orangefill: area(second, 90, cut) }
+}
+
+// La ojiva empírica pegada a F.
+function staircase(): Cover {
+  const y = (value: number) => 128 - value * 106
+  const F = (x: number) => 1 / (1 + Math.exp(-(x - 160) / 24))
+  const data = [84, 126, 138, 151, 176, 184, 203, 236]
+  return { line: line(16, 128, 304, 128), blue: graph(F, 16, 304, (x) => x, y), orange: path([[16, 128], ...data.flatMap((x, i): Point[] => [[x, y(i / data.length)], [x, y((i + 1) / data.length)]]), [304, y(1)]]) }
+}
+
+// Tres grupos con su media, y la media de todos.
+function threeGroups(): Cover {
+  const groups = [[96, 34], [178, 75], [204, 116]]
+  const spread = [-30, -12, 4, 15, 23]
+  return {
+    line: range(15).map((i) => line(160, 6 + i * 10, 160, 11 + i * 10)).join(""),
+    orange: groups.map(([x, y]) => spread.map((d, i) => line(x, y - 12 + i * 6, x + d, y - 12 + i * 6)).join("")).join(""),
+    blue: groups.map(([x, y]) => line(x, y - 17, x, y + 17)).join(""),
+    dots: groups.map(([x, y]) => spread.map((d, i) => circle(x + d, y - 12 + i * 6, 2.6)).join("")).join(""),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "rnedo-tema-1-integracion-numerica": gauss(),
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
@@ -177,6 +224,11 @@ export const COVERS: Record<string, Cover> = {
   "mapa-sistemas-lineales-plano": planarMap(),
   "enderezar-el-flujo-conjugacion": straightened(),
   "muelle-resonancia-sturm": resonance(),
+  "que-significa-95-confianza": confidence(),
+  "maxima-verosimilitud-idea": likelihoodSticks(),
+  "contrastes-errores-potencia-p-valor": twoBells(),
+  "ojiva-empirica-simulacion-idea": staircase(),
+  "anova-idea": threeGroups(),
   "normal-binomial": binomial(),
   "que-es-metrica": balls(),
   "teorema-darboux": darboux(),
