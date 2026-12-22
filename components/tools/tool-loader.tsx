@@ -176,6 +176,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "skolem-y-resolucion-general": dynamic(() => import("@/components/tools/tools/predicate-resolution-tool").then((m) => m.PredicateResolutionTool), { loading }),
   "arbol-binario-de-busqueda": dynamic(() => import("@/components/tools/tools/bst-tool").then((m) => m.BstTool), { loading }),
   "funciones-hash-claves": dynamic(() => import("@/components/tools/tools/hash-functions-tool").then((m) => m.HashFunctionsTool), { loading }),
+  "datos-agrupados-en-intervalos": dynamic(() => import("@/components/tools/tools/grouped-tool").then((m) => m.GroupedTool), { loading }),
+  "probabilidad-de-sucesos-e-independencia": dynamic(() => import("@/components/tools/tools/events-tool").then((m) => m.EventsTool), { loading }),
   "analisis-de-la-varianza-anova": dynamic(() => import("@/components/tools/tools/anova-tool").then((m) => m.AnovaTool), { loading }),
   "estimadores-momentos-y-maxima-verosimilitud": dynamic(() => import("@/components/tools/tools/estimation-tool").then((m) => m.EstimationTool), { loading }),
   "potencia-de-un-contraste-y-neyman-pearson": dynamic(() => import("@/components/tools/tools/test-power-tool").then((m) => m.TestPowerTool), { loading }),

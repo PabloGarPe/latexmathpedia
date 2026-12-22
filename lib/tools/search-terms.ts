@@ -144,6 +144,8 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "cyk-derivaciones-gramaticas": ["comprobar si una gramática genera una palabra", "árbol sintáctico", "gramática ambigua", "parser", "parse tree"],
   "arbol-binario-de-busqueda": ["insertar y borrar en un árbol", "recorrer un árbol binario", "altura de un árbol", "es un árbol equilibrado", "binary search tree", "tree traversal order"],
   "funciones-hash-claves": ["en qué posición se guarda una clave", "convertir una cadena en un número", "hash de una palabra", "hash function", "string hashing"],
+  "datos-agrupados-en-intervalos": ["calcular la media con intervalos", "tabla con frecuencias absolutas y relativas", "mediana de una tabla", "grouped data"],
+  "probabilidad-de-sucesos-e-independencia": ["probabilidad de a o b", "son independientes a y b", "p de a unión b", "inclusion exclusion principle"],
   "analisis-de-la-varianza-anova": ["comparar las medias de tres grupos", "hay diferencias entre tratamientos", "one way anova", "tabla f de varios grupos"],
   "estimadores-momentos-y-maxima-verosimilitud": ["estimar el parámetro de una muestra", "estimador insesgado", "maximum likelihood", "igualar momentos", "estimar lambda"],
   "potencia-de-un-contraste-y-neyman-pearson": ["probabilidad de no detectar la diferencia", "cuántos datos para potencia", "power of a test", "calcular beta"],
