@@ -207,6 +207,18 @@ factorizar un numero grande | factorizacion-de-enteros-fermat-pollard
 rho de pollard | factorizacion-de-enteros-fermat-pollard logaritmo-discreto
 firma digital | firma-digital-rsa
 verificar una firma | firma-digital-rsa
+distancia de hamming | distancia-de-hamming-codigos-bloque-isbn
+comprobar isbn | distancia-de-hamming-codigos-bloque-isbn
+matriz generatriz | codigos-lineales-matriz-generatriz-y-control
+matriz de control de un codigo | codigos-lineales-matriz-generatriz-y-control descodificacion-por-sindrome-y-lider
+identidad de macwilliams | codigos-lineales-matriz-generatriz-y-control
+tabla de sindromes | descodificacion-por-sindrome-y-lider
+codigo de hamming | codigos-de-hamming-sobre-cuerpos-finitos deteccion-y-correccion-de-errores
+codigo de golay | codigos-de-golay
+codigos ciclicos | codigos-ciclicos-polinomio-generador
+polinomio generador | codigos-ciclicos-polinomio-generador
+reed solomon | codigos-bch-y-reed-solomon
+codigo bch | codigos-bch-y-reed-solomon
 maquina enigma | maquina-enigma
 one time pad | one-time-pad-secreto-perfecto
 lfsr | registros-lfsr-postulados-golomb berlekamp-massey-complejidad-lineal
