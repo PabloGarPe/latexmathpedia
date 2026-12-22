@@ -22,7 +22,7 @@ diagonalizar | autovalores-autovectores
 resolver sistema de ecuaciones | sistemas-de-ecuaciones
 calcular inversa de una matriz | determinante-inversa-rango
 matriz inversa | determinante-inversa-rango
-derivada | derivacion-numerica derivacion-bajo-el-signo-integral
+derivada | derivacion-numerica derivacion-bajo-el-signo-integral calculadora-de-derivadas-con-pasos
 integral | integracion-numerica funciones-simples-integral-de-lebesgue integrales-dobles-fubini
 integral doble | integrales-dobles-fubini
 calcular integral | integracion-numerica funciones-simples-integral-de-lebesgue integrales-dobles-fubini
@@ -128,7 +128,7 @@ descomposicion lu | descomposicion-lu-cholesky-qr
 ortogonalizar una base | gram-schmidt bases-coordenadas-cambio-de-base
 cache | simulador-de-cache coherencia-de-cache-mesi
 cuanto vale el determinante de una matriz 3x3 | determinante-inversa-rango
-matriz traspuesta | determinante-inversa-rango triangularizacion-schur-normales
+matriz traspuesta | determinante-inversa-rango triangularizacion-schur-normales operaciones-con-matrices-suma-producto-potencia
 sistema compatible indeterminado | sistemas-de-ecuaciones
 autovectroes | autovalores-autovectores
 probabilidad de que salga cara | distribucion-binomial

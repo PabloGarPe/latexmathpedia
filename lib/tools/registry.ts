@@ -89,6 +89,11 @@ import { userStoryContent } from "./content/user-story.ts"
 import { lockingContent } from "./content/locking.ts"
 import { mapreduceContent } from "./content/mapreduce.ts"
 import { quorumContent } from "./content/quorum.ts"
+import { graphCalculatorContent } from "./content/graph-calculator.ts"
+import { derivativeStepsContent } from "./content/derivative-steps.ts"
+import { matrixOperationsContent } from "./content/matrix-operations.ts"
+import { latexTableContent } from "./content/latex-table.ts"
+import { matrixLatexContent } from "./content/matrix-latex.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -460,6 +465,11 @@ export const TOOL_SLUGS = [
   "bloqueos-2pl-e-interbloqueos-en-transacciones",
   "quorums-y-consistencia-en-bases-de-datos-replicadas",
   "map-reduce-wordcount-paso-a-paso",
+  "calculadora-grafica-de-funciones",
+  "calculadora-de-derivadas-con-pasos",
+  "operaciones-con-matrices-suma-producto-potencia",
+  "generador-de-tablas-latex",
+  "matrices-y-sistemas-a-latex",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -650,6 +660,7 @@ export const TOOL_GROUPS = [
   { id: "sistemas:red", category: "sistemas", label: "Redes y comunicaciones" },
   { id: "sistemas:ri", category: "sistemas", label: "Repositorios de la información" },
   { id: "sistemas:bd", category: "sistemas", label: "Bases de datos y transacciones" },
+  { id: "utilidades:cal", category: "utilidades", label: "Calculadoras" },
   { id: "utilidades:lat", category: "utilidades", label: "Escritura" },
 ] as const satisfies readonly { id: string; category: ToolCategory; label: string }[]
 
@@ -3336,6 +3347,71 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["mapreduce", "map reduce", "wordcount", "shuffle", "combinador", "hadoop", "índice invertido", "procesamiento distribuido", "big data"],
     updated: "2026-12-22",
     sections: mapreduceContent,
+  },
+  {
+    slug: "calculadora-grafica-de-funciones",
+    title: "Calculadora gráfica de funciones con raíces, extremos e intersecciones",
+    description:
+      "Dibuja varias funciones de x con la ventana que elijas y marca raíces, máximos, mínimos e intersecciones, con la derivada superpuesta si quieres.",
+    summary: "Gráficas de varias funciones con raíces, extremos, cortes y derivada.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["graficar funciones", "gráfica", "raíces", "máximos y mínimos", "intersección de funciones", "derivada", "plotter", "función", "desmos"],
+    updated: "2026-12-22",
+    sections: graphCalculatorContent,
+  },
+  {
+    slug: "calculadora-de-derivadas-con-pasos",
+    title: "Calculadora de derivadas con pasos: producto, cociente, cadena y parciales",
+    description:
+      "Deriva funciones de una o varias variables hasta orden 6 y muestra la regla aplicada en cada paso, con el resultado simplificado.",
+    summary: "Derivadas con pasos, de orden n y parciales, con el resultado simplificado.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["derivada", "derivar", "regla de la cadena", "regla del producto", "regla del cociente", "derivada parcial", "derivada n-ésima", "derivación logarítmica", "pasos"],
+    updated: "2026-12-22",
+    sections: derivativeStepsContent,
+  },
+  {
+    slug: "operaciones-con-matrices-suma-producto-potencia",
+    title: "Operaciones con matrices: suma, producto, potencia, traspuesta e inversa",
+    description:
+      "Evalúa expresiones como 2A − BᵀC, (A+B)² o A⁻¹B con fracciones exactas, comprobando las dimensiones y mostrando cada operación intermedia.",
+    summary: "Expresiones con matrices con fracciones exactas y operaciones intermedias.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["matrices", "producto de matrices", "suma de matrices", "traspuesta", "potencia de una matriz", "inversa", "combinación lineal", "fracciones", "álgebra lineal"],
+    updated: "2026-12-22",
+    sections: matrixOperationsContent,
+  },
+  {
+    slug: "generador-de-tablas-latex",
+    title: "Generador de tablas LaTeX desde Excel o CSV: tabular y booktabs",
+    description:
+      "Convierte datos pegados de una hoja de cálculo o un CSV en una tabla de LaTeX con tabular o booktabs, alineación, celdas combinadas y vista previa.",
+    summary: "Tabla LaTeX a partir de datos pegados de Excel o CSV, con vista previa.",
+    category: "utilidades",
+    group: "utilidades:lat",
+    subjectIds: [],
+    keywords: ["tabla latex", "tabular", "booktabs", "csv a latex", "excel a latex", "multicolumn", "tfg", "apuntes", "tabla"],
+    updated: "2026-12-22",
+    sections: latexTableContent,
+  },
+  {
+    slug: "matrices-y-sistemas-a-latex",
+    title: "Matrices y sistemas de ecuaciones a LaTeX: pmatrix, bmatrix y cases",
+    description:
+      "Convierte una matriz o un sistema escrito a mano en LaTeX: pmatrix, bmatrix, matriz ampliada o cases, con la forma matricial Ax = b y vista previa.",
+    summary: "Matriz o sistema a código LaTeX con vista previa y forma matricial.",
+    category: "utilidades",
+    group: "utilidades:lat",
+    subjectIds: [],
+    keywords: ["matriz latex", "pmatrix", "bmatrix", "sistema de ecuaciones latex", "cases", "matriz ampliada", "array", "ax = b", "escribir matrices"],
+    updated: "2026-12-22",
+    sections: matrixLatexContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",

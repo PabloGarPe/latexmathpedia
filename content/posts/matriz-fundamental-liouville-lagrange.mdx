@@ -1,0 +1,68 @@
+---
+title: "Matriz fundamental, fórmula de Liouville y variación de constantes de Lagrange"
+date: "2026-12-22"
+description: "Cómo resolver un sistema lineal x' = A(t)x + b(t): matriz fundamental, fórmula de Liouville del wronskiano y fórmula de Lagrange, con un ejemplo completo."
+tags: ["Ecuaciones Diferenciales", "Sistemas lineales", "Matriz fundamental"]
+keywords: ["matriz fundamental", "Liouville", "wronskiano", "variación de constantes", "fórmula de Lagrange", "sistema lineal no homogéneo", "EDI"]
+subject: "Ecuaciones Diferenciales I"
+---
+
+Un sistema lineal $x' = A(t)\,x + b(t)$ con $A$ continua tiene siempre soluciones definidas en todo el intervalo. Lo que se estudia es **cómo se organizan**, y la pieza clave es la matriz fundamental.
+
+## Matriz fundamental
+
+Una **matriz fundamental** $\Phi(t)$ del sistema homogéneo $x' = A(t)x$ es una matriz cuyas columnas son $n$ soluciones linealmente independientes. Satisface $\Phi' = A\Phi$ y, si se normaliza con $\Phi(t_0) = I$, la solución del problema de valores iniciales homogéneo es simplemente
+
+$$
+x(t) = \Phi(t)\,x_0 .
+$$
+
+Si $A$ es constante, $\Phi(t) = e^{(t-t_0)A}$.
+
+## La fórmula de Liouville
+
+El determinante $W(t) = \det\Phi(t)$ (el **wronskiano**) cumple $W' = \operatorname{tr}A(t)\,W$, y por tanto
+
+$$
+\det\Phi(t) = \det\Phi(t_0)\,\exp\!\left(\int_{t_0}^{t}\operatorname{tr}A(s)\,ds\right).
+$$
+
+Consecuencias inmediatas:
+
+- Si $\det\Phi(t_0)\ne0$, el wronskiano **no se anula nunca**: columnas independientes en un instante lo son siempre.
+- Si $\operatorname{tr}A = 0$, el determinante es constante: el flujo conserva el volumen.
+- Para $n=2$ conocida una solución se obtiene la otra por esta fórmula, que es la base de la **reducción de orden**.
+
+## Variación de constantes: la fórmula de Lagrange
+
+Para el sistema completo se busca la solución de la forma $x = \Phi(t)\,u(t)$. Al sustituir, $\Phi u' = b$, luego $u' = \Phi^{-1}b$ y
+
+$$
+x(t) = \Phi(t)\left[x_0 + \int_{t_0}^{t}\Phi(s)^{-1}\,b(s)\,ds\right],\qquad \Phi(t_0)=I .
+$$
+
+Es la solución general del homogéneo más una particular.
+
+## Ejemplo completo
+
+Sea $A=\begin{pmatrix}0&1\\-1&0\end{pmatrix}$, $b=\begin{pmatrix}0\\1\end{pmatrix}$, $x(0)=0$.
+
+La matriz $A$ genera giros: $\Phi(t)=\begin{pmatrix}\cos t&\sin t\\-\sin t&\cos t\end{pmatrix}$, con $\operatorname{tr}A=0$ y $\det\Phi\equiv1$, como dice Liouville. Su inversa es $\Phi(s)^{-1}=\Phi(-s)$, así que
+
+$$
+\Phi(s)^{-1}b=\begin{pmatrix}-\sin s\\ \cos s\end{pmatrix},\qquad \int_0^t\Phi(s)^{-1}b\,ds=\begin{pmatrix}\cos t-1\\ \sin t\end{pmatrix}.
+$$
+
+Multiplicando por $\Phi(t)$:
+
+$$
+x(t)=\begin{pmatrix}1-\cos t\\ \sin t\end{pmatrix}.
+$$
+
+**Comprobación:** $x_1' = \sin t = x_2$ y $x_2' = \cos t = -x_1 + 1$, que es justo $x' = Ax + b$.
+
+## Pruébalo
+
+[Sistemas lineales: matriz fundamental, Liouville y Lagrange](/herramientas/sistemas-lineales-liouville-y-lagrange) integra $\Phi$ numéricamente para una $A(t)$ de dimensión 1 a 3 (también dependiente de $t$), compara $\det\Phi$ con $\exp\int\operatorname{tr}A$ y resuelve con la fórmula de Lagrange frente a la integración directa. Para sistemas con coeficientes constantes también tienes [la exponencial de una matriz](/herramientas/exponencial-de-una-matriz).
+
+Si te interesan las cantidades conservadas en sistemas no lineales, lee [Integrales primeras de un sistema plano](/blog/integrales-primeras-sistemas-planos).

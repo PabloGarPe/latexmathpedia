@@ -1,0 +1,68 @@
+---
+title: "Integrales primeras de un sistema plano: cómo encontrarlas y comprobarlas"
+date: "2026-12-22"
+description: "Qué es una integral primera de un sistema x' = F, y' = G, cómo se comprueba con la derivada a lo largo del flujo y cómo se busca, con péndulo y Lotka-Volterra."
+tags: ["Ecuaciones Diferenciales", "Sistemas dinámicos", "Integral primera"]
+keywords: ["integral primera", "constante de movimiento", "curvas de nivel", "péndulo", "Lotka-Volterra", "sistema hamiltoniano", "EDI"]
+subject: "Ecuaciones Diferenciales I"
+---
+
+Un sistema plano $x' = F(x,y)$, $y' = G(x,y)$ tiene, en general, soluciones que no se pueden escribir con fórmulas. Aun así, a veces hay una **cantidad que no cambia** al recorrer una solución, y eso basta para saber cómo son todas las órbitas sin resolver nada. Esa cantidad es una **integral primera**.
+
+## Definición y criterio
+
+Una función $H(x,y)$ de clase $C^1$ es una integral primera del sistema si es constante a lo largo de cada solución. Derivando por la regla de la cadena, esto equivale a
+
+$$
+\dot H = \frac{\partial H}{\partial x}\,F + \frac{\partial H}{\partial y}\,G \equiv 0 .
+$$
+
+Comprobar que $H$ es integral primera es, por tanto, **un cálculo de derivadas, no de ecuaciones diferenciales**. Si se cumple, cada órbita queda dentro de una curva de nivel $H(x,y)=c$.
+
+## Ejemplo 1: el péndulo
+
+Para $x' = y$, $y' = -\sin x$ la energía es $H = \tfrac12 y^2 - \cos x$:
+
+$$
+\dot H = (\sin x)\,y + y\,(-\sin x) = 0 .
+$$
+
+Las órbitas son las curvas $y^2/2 - \cos x = c$: ovaladas alrededor de $(0,0)$ para $c$ pequeño y onduladas, que rodean el péndulo, para $c$ grande.
+
+## Ejemplo 2: Lotka-Volterra
+
+Para $x' = x(a - by)$, $y' = y(-c + dx)$ con constantes positivas, la función
+
+$$
+H(x,y) = dx - c\ln x + by - a\ln y
+$$
+
+es una integral primera en el cuadrante $x,y>0$. En efecto,
+
+$$
+\dot H = \left(d - \tfrac{c}{x}\right)x(a-by) + \left(b - \tfrac{a}{y}\right)y(-c+dx) = (dx-c)(a-by) + (by-a)(dx-c) = 0 .
+$$
+
+Las órbitas son curvas cerradas alrededor del equilibrio $(c/d,\ a/b)$: las poblaciones de presas y depredadores oscilan sin amortiguarse.
+
+## Cómo se busca una
+
+La forma más directa es convertir el sistema en una ecuación de primer orden, $\dfrac{dy}{dx} = \dfrac{G}{F}$, es decir, $G\,dx - F\,dy = 0$.
+
+1. Si la ecuación es de **variables separables** (como en el péndulo: $y\,dy = -\sin x\,dx$), se integra y se despeja la constante: esa expresión es $H$.
+2. Si es **exacta**, $\partial_y(G) = \partial_x(-F)$, existe $H$ con $H_x = G$ y $H_y = -F$.
+3. Si no es exacta, a veces un **factor integrante** $\mu(x,y)$ la hace exacta.
+
+Si $F = H_y$ y $G = -H_x$ el sistema es **hamiltoniano** y $H$ es automáticamente integral primera.
+
+## Qué no puede pasar
+
+- En el plano **no hay dos integrales primeras funcionalmente independientes**: si $\nabla H$ y $\nabla K$ fueran independientes en todo punto, las órbitas serían puntos.
+- **Cerca de un atractor o un repulsor no existe ninguna integral primera continua**: todas las órbitas convergen al mismo punto, así que $H$ tendría que valer lo mismo en todas ellas y sería constante en un entorno.
+- Un nodo, un foco o un sumidero lineal estable (por ejemplo $x'=-x$, $y'=-y$) nunca tienen integral primera continua; un centro lineal ($x' = y$, $y' = -x$, con $H = x^2+y^2$) sí.
+
+## Compruébalo con la herramienta
+
+La herramienta [Integral primera de un sistema plano](/herramientas/integral-primera-de-un-sistema-plano) calcula $\dot H$ de forma simbólica, la contrasta en una malla de puntos, mide cuánto varía $H$ a lo largo de órbitas reales y dibuja las curvas de nivel junto a las órbitas. Prueba con una $H$ equivocada (por ejemplo $H = x + y$ en el péndulo) y verás que las órbitas **no** siguen las curvas de nivel.
+
+Para el siguiente paso, mira cómo se resuelven los sistemas lineales con matriz fundamental en [Matriz fundamental, Liouville y Lagrange](/blog/matriz-fundamental-liouville-lagrange).
