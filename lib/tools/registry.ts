@@ -52,6 +52,9 @@ import { hashFunctionsContent } from "./content/hash-functions.ts"
 import { planarityContent } from "./content/planarity.ts"
 import { tournamentContent } from "./content/tournament.ts"
 import { regexEquivalenceContent } from "./content/regex-equivalence.ts"
+import { sequenceContent } from "./content/sequence.ts"
+import { meanValueContent } from "./content/mean-value.ts"
+import { differentiabilityContent } from "./content/differentiability.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -372,6 +375,9 @@ export const TOOL_SLUGS = [
   "distribucion-gamma",
   "analisis-de-la-varianza-anova",
   "datos-agrupados-en-intervalos",
+  "sucesiones-limite-y-epsilon-n",
+  "teorema-del-valor-medio-rolle-y-cauchy",
+  "derivabilidad-en-un-punto-funciones-a-trozos",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -493,6 +499,7 @@ export const TOOL_GROUPS = [
   { id: "algebra:sub", category: "algebra", label: "Subespacios, formas y variedades afines" },
   { id: "algebra:ani", category: "algebra", label: "Anillos y polinomios" },
   { id: "algebra:mod", category: "algebra", label: "Aritmética modular y criptografía" },
+  { id: "analisis:rea", category: "analisis", label: "Sucesiones y derivabilidad" },
   { id: "analisis:med", category: "analisis", label: "Medida e integral de Lebesgue" },
   { id: "analisis:fun", category: "analisis", label: "Series y espacios de funciones" },
   { id: "analisis:edo", category: "analisis", label: "Ecuaciones diferenciales" },
@@ -579,6 +586,8 @@ const LINEAR_ALGEBRA_SUBJECTS: number[] = []
 // Estadística de primero: todavía no existe como asignatura en el backend; cuando se cree, su id va aquí.
 const INTRO_STATISTICS_SUBJECTS: number[] = []
 const ANALYSIS_1_SUBJECTS = [14]
+// Introducción al Análisis (Primero) aún no existe en el backend: cuando se cree, su id va aquí.
+const INTRO_ANALYSIS_SUBJECTS: number[] = []
 const ANALYSIS_3_SUBJECTS = [1]
 // Álgebra 1: teoría de anillos (en sus apuntes no hay álgebra lineal; ver ALGEBRA_SUBJECTS).
 const RING_THEORY_SUBJECTS = [27]
@@ -2728,6 +2737,45 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["equivalencia de expresiones regulares", "mismo lenguaje", "contraejemplo", "palabras de una expresión regular", "lenguaje regular", "identidades de expresiones regulares", "contar palabras"],
     updated: "2026-12-22",
     sections: regexEquivalenceContent,
+  },
+  {
+    slug: "sucesiones-limite-y-epsilon-n",
+    title: "Sucesiones: límite, ε–N, monotonía y condición de Cauchy",
+    description:
+      "Estudia una sucesión: carácter, límite, N de la definición ε–N, monotonía, cotas, límites superior e inferior y condición de Cauchy con sus términos.",
+    summary: "Carácter de una sucesión, N de la definición ε–N, cotas, monotonía y límites superior e inferior.",
+    category: "analisis",
+    group: "analisis:rea",
+    subjectIds: INTRO_ANALYSIS_SUBJECTS,
+    keywords: ["sucesión", "límite de una sucesión", "épsilon n", "convergente", "divergente", "acotada", "monótona", "cauchy", "límite superior", "límite inferior"],
+    updated: "2026-12-22",
+    sections: sequenceContent,
+  },
+  {
+    slug: "teorema-del-valor-medio-rolle-y-cauchy",
+    title: "Teorema del valor medio: Rolle, Lagrange, Cauchy y función inversa",
+    description:
+      "Comprueba las hipótesis de Rolle, Lagrange y Cauchy, encuentra los puntos c que cumplen la tesis y calcula la derivada de la función inversa.",
+    summary: "Rolle, valor medio de Lagrange y Cauchy con los puntos c, y derivada de la función inversa.",
+    category: "analisis",
+    group: "analisis:rea",
+    subjectIds: INTRO_ANALYSIS_SUBJECTS,
+    keywords: ["teorema de rolle", "valor medio", "lagrange", "cauchy", "punto c", "función inversa", "derivada de la inversa", "tangente paralela a la cuerda"],
+    updated: "2026-12-22",
+    sections: meanValueContent,
+  },
+  {
+    slug: "derivabilidad-en-un-punto-funciones-a-trozos",
+    title: "Derivabilidad y continuidad en un punto de una función a trozos",
+    description:
+      "Estudia si una función definida a trozos es continua y derivable en un punto: límites laterales, derivadas laterales, punto anguloso y tangente vertical.",
+    summary: "Continuidad y derivabilidad de una función a trozos con límites y derivadas laterales.",
+    category: "analisis",
+    group: "analisis:rea",
+    subjectIds: INTRO_ANALYSIS_SUBJECTS,
+    keywords: ["derivable en un punto", "derivadas laterales", "función a trozos", "punto anguloso", "continuidad", "límites laterales", "tangente vertical", "cociente incremental"],
+    updated: "2026-12-22",
+    sections: differentiabilityContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
