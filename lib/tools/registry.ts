@@ -46,6 +46,8 @@ import { minimizationContent } from "./content/minimization.ts"
 import { consequenceContent } from "./content/consequence.ts"
 import { humanProcessorContent } from "./content/human-processor.ts"
 import { cardSortingContent } from "./content/card-sorting.ts"
+import { bstContent } from "./content/bst.ts"
+import { hashFunctionsContent } from "./content/hash-functions.ts"
 import { unificationContent } from "./content/unification.ts"
 import { predicateResolutionContent } from "./content/predicate-resolution.ts"
 import { truthTableContent } from "./content/truth-table.ts"
@@ -220,6 +222,8 @@ export const TOOL_SLUGS = [
   "arbol-rojinegro",
   "monticulo-binario",
   "tablas-hash",
+  "arbol-binario-de-busqueda",
+  "funciones-hash-claves",
   "algoritmos-de-ordenacion",
   "busqueda-lineal-y-binaria",
   "recurrencias-teorema-maestro",
@@ -1058,6 +1062,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["hash", "tabla hash", "dispersión", "hashing", "colisiones", "encadenamiento", "exploración lineal", "exploración cuadrática", "doble hashing", "factor de carga", "redispersión", "rehashing"],
     updated: "2026-12-14",
     sections: hashContent,
+  },
+  {
+    slug: "arbol-binario-de-busqueda",
+    title: "Árbol binario de búsqueda: operaciones, recorridos y longitud de camino",
+    description:
+      "Inserta y borra claves en un árbol binario de búsqueda paso a paso y obtén recorridos, altura, LCI y LCE, y si es lleno, completo, APE o AVL.",
+    summary: "Árbol binario de búsqueda paso a paso con recorridos, LCI, LCE y clasificación del árbol.",
+    category: "programacion",
+    group: "programacion:est",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["árbol binario de búsqueda", "abb", "bst", "inserción", "borrado", "recorridos", "preorden", "inorden", "postorden", "longitud de camino interno", "longitud de camino externo", "árbol lleno", "árbol completo", "perfectamente equilibrado", "árbol de fibonacci"],
+    updated: "2026-12-22",
+    sections: bstContent,
+  },
+  {
+    slug: "funciones-hash-claves",
+    title: "Funciones hash para enteros y cadenas",
+    description:
+      "Calcula la posición de una clave con las funciones hash de los apuntes: módulo, plegamiento, mitad del cuadrado y cadenas por ASCII, pesos de 27 o 32 y Horner.",
+    summary: "Posición de una clave entera o de una cadena en la tabla con cada función hash, paso a paso.",
+    category: "programacion",
+    group: "programacion:est",
+    subjectIds: [19],
+    keywords: ["función hash", "plegamiento", "mitad del cuadrado", "regla de horner", "código ascii", "dispersión", "tabla hash", "clave", "colisión", "módulo"],
+    updated: "2026-12-22",
+    sections: hashFunctionsContent,
   },
   {
     slug: "algoritmos-de-ordenacion",
