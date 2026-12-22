@@ -43,8 +43,8 @@ function CommentArrival({ onArrive }: { onArrive: () => void }) {
 }
 
 // Visor completo, para quien tiene sesión (ver PdfAccess). `initialPdf` son los metadatos del
-// servidor y `planView` lo que se enseña si el PDF es de pago y no hay plan.
-export default function PdfViewerPage({ initialPdf, planView }: { initialPdf?: PDFDto; planView?: React.ReactNode }) {
+// servidor, `planView` lo que se enseña si el PDF es de pago y no hay plan e `ideas` la franja con las del tema.
+export default function PdfViewerPage({ initialPdf, planView, ideas }: { initialPdf?: PDFDto; planView?: React.ReactNode; ideas?: React.ReactNode }) {
   const params = useParams<{ pdfId: string }>()
   const pdfId = Number(params.pdfId)
   const toast = useToast()
@@ -208,6 +208,7 @@ export default function PdfViewerPage({ initialPdf, planView }: { initialPdf?: P
             )}
           </div>
         </header>
+        {ideas}
 
         {isError ? (
           <p className="border-t py-8 text-center text-destructive">No se pudo cargar el PDF. Puede que ya no exista.</p>

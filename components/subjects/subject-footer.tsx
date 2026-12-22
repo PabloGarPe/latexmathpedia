@@ -51,6 +51,7 @@ export function SubjectToolsSection({ tools, subjectId }: { tools: LooseTool[]; 
   )
 }
 
+// Solo las entradas que ningún tema enseña (#698).
 export function SubjectPostsSection({ posts, subjectId }: { posts: BlogPostMeta[]; subjectId: number }) {
   if (posts.length === 0) return null
   const shown = posts.slice(0, MAX_POSTS)
@@ -63,7 +64,7 @@ export function SubjectPostsSection({ posts, subjectId }: { posts: BlogPostMeta[
             <ContentRow
               href={`/blog/${post.slug}`}
               kind="blog"
-              title={post.title}
+              title={post.question ?? post.title}
               subjectId={subjectId}
               meta={[post.series && `Serie · parte ${post.series.part}`, formatDate(post.date), post.estimatedReadTime].filter(Boolean).join(" · ")}
             />

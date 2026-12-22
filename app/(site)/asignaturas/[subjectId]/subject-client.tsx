@@ -10,10 +10,12 @@ import {
   FileText,
   GripVertical,
   Layers,
+  Lightbulb,
   Wrench,
   PencilRuler,
   ScrollText,
   ListChecks,
+  Newspaper,
   Pencil,
   Plus,
   Route,
@@ -55,7 +57,8 @@ import { AdminKeywordChips } from "@/components/admin/keyword-chips"
 import { StudyPathClosing, StudyPathHero, UnitPathSection, UnitRouteBadge } from "@/components/subjects/study-path"
 import { CheatsheetEditSheet } from "@/components/admin/cheatsheet/cheatsheet-edit-sheet"
 import { ExamSection } from "@/components/subjects/exam-section"
-import { UnitContent } from "@/components/subjects/unit-content"
+import { UnitContent, UnitIdeas } from "@/components/subjects/unit-content"
+import { postsOfUnit, type UnitPost, type UnitPosts } from "@/lib/content/unit-posts"
 import type { UnitToolsTarget } from "@/components/admin/unit-tools-dialog"
 import { PlacementBadges } from "@/components/subjects/placement-badges"
 import { SubjectFolder } from "@/components/subjects/subject-folder"
@@ -180,6 +183,9 @@ type UnitItemProps = {
   quizzes: QuizDto[]
   // Herramientas vinculadas al tema por el admin (#441), ya resueltas contra el registro.
   tools: UnitToolInfo[]
+  // Entradas del blog del tema (#698) y las portadas de sus ideas, pintadas en el servidor.
+  posts: UnitPosts
+  covers: Record<string, React.ReactNode>
   // Estado personal de los tests (solo con sesión y con el historial ya cargado).
   status?: Map<number, QuizStatus>
   loading: boolean
@@ -210,6 +216,8 @@ function UnitItem({
   cheatsheets,
   quizzes,
   tools,
+  posts,
+  covers,
   status,
   loading,
   theme,
@@ -232,7 +240,7 @@ function UnitItem({
   // Con ruta, lo que ya es un paso no se repite en «Más material del tema» (tampoco las herramientas).
   const routeToolSlugs = new Set(routeSteps.flatMap((item) => (item.step.toolSlug ? [item.step.toolSlug] : [])))
   const unitTools = hasRoute ? tools.filter((tool) => !routeToolSlugs.has(tool.slug)) : tools
-  const hasItems = pdfs.length > 0 || exercises.length > 0 || cheatsheets.length > 0 || quizzes.length > 0 || tools.length > 0 || hasRoute
+  const hasItems = pdfs.length > 0 || exercises.length > 0 || cheatsheets.length > 0 || quizzes.length > 0 || tools.length > 0 || hasRoute || Object.values(posts).some((list) => list.length > 0)
   const material = hasRoute ? splitMaterial(pdfs, quizzes, routeSteps.map((item) => item.step), cheatsheets) : { pdfs, quizzes, cheatsheets }
   const materialExercises = hasRoute ? splitMaterial(exercises, [], routeSteps.map((item) => item.step)).pdfs : exercises
   // Con sesión, «3/16 hechos» (tests con algún intento / tests del tema); sin ella, los recuentos.
@@ -265,6 +273,7 @@ function UnitItem({
         </span>
         {!editing && !loading && hasItems && (
           <span className="mr-1 hidden shrink-0 items-center gap-4 font-normal text-muted-foreground sm:flex">
+            {posts.ideas.length > 0 && <Counter icon={Lightbulb} count={posts.ideas.length} singular="idea" plural="ideas" />}
             {hasRoute && route ? (
               <UnitRouteBadge subjectId={subjectId} done={route.done} total={route.total} authenticated={authenticated} stepCount={routeSteps.length} />
             ) : status && quizzes.length > 0 ? (
@@ -277,8 +286,9 @@ function UnitItem({
                 {pdfs.length > 0 && (
                   <Counter icon={FileText} count={pdfs.length} singular="PDF" plural="PDFs" />
                 )}
-                {exercises.length > 0 && (
-                  <Counter icon={PencilRuler} count={exercises.length} singular="ejercicio" plural="ejercicios" />
+                {posts.notes.length > 0 && <Counter icon={Newspaper} count={posts.notes.length} singular="apunte web" plural="apuntes web" />}
+                {exercises.length + posts.exercises.length > 0 && (
+                  <Counter icon={PencilRuler} count={exercises.length + posts.exercises.length} singular="ejercicio" plural="ejercicios" />
                 )}
                 {cheatsheets.length > 0 && (
                   <Counter icon={ScrollText} count={cheatsheets.length} singular="chuleta" plural="chuletas" />
@@ -391,6 +401,7 @@ function UnitItem({
           <p className="text-sm text-muted-foreground">Cargando contenido...</p>
         ) : hasItems ? (
           <div className="space-y-6">
+            <UnitIdeas ideas={posts.ideas} covers={covers} />
             {hasRoute && route && (
               <UnitPathSection
                 id={`ruta-${value}`}
@@ -410,6 +421,8 @@ function UnitItem({
               cheatsheets={material.cheatsheets}
               quizzes={material.quizzes}
               tools={unitTools}
+              webNotes={posts.notes}
+              webExercises={posts.exercises}
               subjectId={subjectId}
               status={status}
               pdfActions={pdfActions}
@@ -466,7 +479,7 @@ function conflict(error: unknown) {
   return error instanceof ApiError && error.status === 409
 }
 
-export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
+export default function SubjectDetailPage({ tools, posts, covers }: { tools: ToolInfo[]; posts: UnitPost[]; covers: Record<string, React.ReactNode> }) {
   const params = useParams<{ subjectId: string }>()
   const subjectId = Number(params.subjectId)
   const searchParams = useSearchParams()
@@ -489,18 +502,16 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
   const { data: publicCheatsheets } = useSubjectCheatsheets(subjectId)
   const { data: adminCheatsheets } = useAdminSubjectCheatsheets(subjectId, editMode)
   const cheatsheets = useMemo(() => (editMode && adminCheatsheets ? adminCheatsheets : (publicCheatsheets ?? [])), [editMode, adminCheatsheets, publicCheatsheets])
-  // Requiere sesión: si no hay usuario autenticado, ni se pide (enabled=false) ni se
-  // muestra la subsección de cuestionarios -- anónimo solo ve PDFs, igual que en el resto
-  // de la app. En modo mock sin JWT real puede devolver 401 aunque isAuthenticated sea
-  // true; es un límite ya conocido, no se "arregla" aquí.
+  // Requiere sesión (incluye los ocultos al admin); en modo mock, sin JWT real, da 401.
   const { data: authQuizzes, isLoading: authQuizzesLoading } = useSubjectQuizzes(
     subjectId,
     isAuthenticated,
   )
   // Sin sesión, los cuestionarios públicos de la asignatura (el catálogo es público, como /cuestionarios).
   const { data: publicQuizzes, isLoading: publicQuizzesLoading } = usePublicSubjectQuizzes(subjectId, !isAuthenticated)
-  const rawQuizzes = isAuthenticated ? authQuizzes : publicQuizzes
-  const quizzesLoading = isAuthenticated ? authQuizzesLoading : publicQuizzesLoading
+  // Con sesión, los públicos que pintó el servidor se quedan hasta que llegan los suyos (#526).
+  const rawQuizzes = (isAuthenticated ? authQuizzes : undefined) ?? publicQuizzes
+  const quizzesLoading = rawQuizzes === undefined && (isAuthenticated ? authQuizzesLoading : publicQuizzesLoading)
   // Estado personal (✓, mejor nota, «N/M hechos»): solo con sesión y cuando ya se conoce.
   const { status: quizStatus, isLoading: statusLoading, isError: statusError } = useQuizStatus(isAuthenticated)
   const status = isAuthenticated && !statusLoading && !statusError ? quizStatus : undefined
@@ -994,6 +1005,8 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                   cheatsheets={generalCheatsheets}
                   quizzes={generalQuizzes}
                   tools={[]}
+                  posts={postsOfUnit(posts, null)}
+                  covers={covers}
                   status={status}
                   loading={contentLoading}
                   theme={theme}
@@ -1034,6 +1047,8 @@ export default function SubjectDetailPage({ tools }: { tools: ToolInfo[] }) {
                       cheatsheets: unit.id != null ? cheatsheetsOfUnit(cheatsheets, unit.id) : [],
                       quizzes: quizzesByUnit.get(key) ?? [],
                       tools: resolveUnitTools(unit.tools, knownTools),
+                      posts: postsOfUnit(posts, unit.id),
+                      covers,
                       status,
                       loading: contentLoading,
                       theme,
