@@ -1,7 +1,9 @@
 import type { ComponentProps } from "react"
 import { AnimationVideo } from "@/components/animations/animation-video"
 import { CodeStep, CodeSteps } from "@/components/animations/code-steps"
-import { SecantTangent } from "@/components/animations/lazy"
+import {
+  DirectionField, FixedEnds, IntegralSteps, LipschitzCone, NoisyWeights, PendulumPhase, QuadratureNodes, SecantTangent, SolutionBranches,
+} from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
 import { Diagram } from "./Diagram"
@@ -19,5 +21,13 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   CodeStep,
   MessageFlow,
   SecantTangent,
+  QuadratureNodes,
+  FixedEnds,
+  NoisyWeights,
+  DirectionField,
+  PendulumPhase,
+  IntegralSteps,
+  LipschitzCone,
+  SolutionBranches,
   AnimationVideo,
 })
