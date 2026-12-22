@@ -1,0 +1,152 @@
+---
+title: "Transient, Persistent y Detached: el ciclo de vida de una entidad JPA"
+kind: idea
+question: "¿Por qué se guarda un objeto sin que lo pidas?"
+units: [150]
+date: "2026-12-22"
+description: "Pulsa persist, merge o close y sigue a un objeto por los estados de JPA: qué vigila el EntityManager, cuándo sale el SQL y por qué merge devuelve otro."
+tags: ["Bases de datos", "JPA", "Java", "Animaciones"]
+keywords: ["RI", "tema 7", "JPA", "Hibernate", "EntityManager", "ciclo de vida", "transient", "persistent", "managed", "detached", "persist", "merge", "flush", "commit", "contexto de persistencia", "LazyInitializationException"]
+subject: "Repositorios de la Información"
+---
+
+En JPA cambias un atributo, no llamas a nada, y el cambio acaba en la base de datos. Otras veces haces exactamente lo mismo y no se guarda. La diferencia es una sola pregunta: **¿hay alguien vigilando ese objeto?**
+
+Quien vigila es el `EntityManager`. La lista completa de sus métodos está en [los apuntes del tema 7](/apuntes/161).
+
+## Tres sitios donde puede estar
+
+Un objeto con el que trabajas puede ser:
+
+- **Transient**: lo acabas de crear con `new`. Nadie lo conoce.
+- **Persistent**: el gestor lo vigila y mantiene su fila al día.
+- **Detached**: tuvo quien lo vigilara, pero ya no. Sigue en memoria y su fila sigue en la tabla, cada uno por su lado.
+
+Muévelo tú. A la izquierda, lo que solo está en memoria. A la derecha, lo que vigila el gestor:
+
+<EntityLifecycle />
+
+Prueba en este orden:
+
+1. `persist()` y después `setName()`. La tabla sigue vacía, y lo pendiente va cambiando.
+2. `tx.commit()`. Sale un solo `INSERT`, ya con el último nombre.
+3. `setName()` otra vez y `tx.commit()`. Sale un `UPDATE` que nadie ha escrito.
+4. `em.close()` y `setName()`. No hay nada pendiente: ese cambio no llegará nunca.
+
+## Cuándo sale el SQL
+
+El gestor no manda cada cambio al momento. Los apunta y espera todo lo que puede. Cuando toca, compara cada objeto vigilado con lo que leyó y **manda solo la diferencia**. Eso es el *flush*:
+
+<CodeSteps title="El UPDATE que nadie ha escrito" file="Rebautizar.java">
+
+<CodeStep title="Se carga la categoría">
+
+`find()` manda un `SELECT` y devuelve un objeto **ya vigilado**. El gestor se guarda además cómo estaba al cargarlo.
+
+```java
+em.getTransaction().begin();
+
+Category c = em.find(Category.class, 1L);
+```
+
+</CodeStep>
+
+<CodeStep title="Se cambia un atributo">
+
+Es Java normal: no se ha hablado con la base de datos. Todavía no hay ningún SQL nuevo.
+
+```java
+em.getTransaction().begin();
+
+Category c = em.find(Category.class, 1L);
+c.setName("Plata");
+```
+
+</CodeStep>
+
+<CodeStep title="Y se vuelve a cambiar">
+
+Tampoco ahora. Si cambias el objeto diez veces, solo cuenta cómo está al final.
+
+```java
+em.getTransaction().begin();
+
+Category c = em.find(Category.class, 1L);
+c.setName("Plata");
+c.setName("Oro");
+```
+
+</CodeStep>
+
+<CodeStep title="Una consulta que podría verse afectada">
+
+Antes de preguntar por categorías, el gestor hace *flush*: manda `UPDATE Category SET name = 'Oro'`. Si no, la consulta no encontraría la tuya. Sigue sin confirmar.
+
+```java
+em.getTransaction().begin();
+
+Category c = em.find(Category.class, 1L);
+c.setName("Plata");
+c.setName("Oro");
+
+List<Category> gold = em.createQuery(
+    "select c from Category c where c.name = 'Oro'",
+    Category.class).getResultList();
+```
+
+</CodeStep>
+
+<CodeStep title="Se confirma">
+
+`commit()` hace *flush* de lo que quede (aquí, nada) y confirma. No hay ningún `update()` ni `save()` en todo el código: no hacen falta.
+
+```java
+em.getTransaction().begin();
+
+Category c = em.find(Category.class, 1L);
+c.setName("Plata");
+c.setName("Oro");
+
+List<Category> gold = em.createQuery(
+    "select c from Category c where c.name = 'Oro'",
+    Category.class).getResultList();
+
+em.getTransaction().commit();
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+No confundas las dos palabras: **flush manda y commit confirma**. Después de un *flush* todavía se puede deshacer todo con un `rollback()`.
+
+Y una excepción: si el identificador lo genera la propia tabla al insertar (`IDENTITY`), el mapeador suele necesitar hacer el `INSERT` en el mismo `persist()`, porque sin él no sabría qué identificador poner.
+
+## `merge()` no hace lo que parece
+
+Vuelve a la primera animación y deja un objeto en *Detached*. Pulsa `merge()`. No es `c` el que pasa a la derecha: **aparece otro**, `m`, con sus mismos datos.
+
+El gestor no adopta tu objeto. Carga la fila, copia encima lo que traías y te devuelve **el suyo**. Este es el error clásico:
+
+```java
+em.merge(c);
+c.setName("Bronce");      // se pierde: c sigue desvinculado
+```
+
+Y esta, la forma buena:
+
+```java
+c = em.merge(c);
+c.setName("Bronce");      // ahora c es el vigilado
+```
+
+La razón es la **identidad**: dentro de un gestor solo puede haber un objeto por fila. Si adoptara el tuyo y ya tuviera cargado otro con el mismo identificador, habría dos versiones de la verdad.
+
+## Lo que hay que llevarse
+
+- Un objeto vigilado se guarda solo. Uno que no lo está no se guarda nunca.
+- El SQL sale en el *flush*, lo más tarde posible y solo con lo que ha cambiado.
+- Al cerrar el gestor, sus objetos se quedan sin vigilancia.
+- `merge()` devuelve otro objeto. Quédate con ese.
+
+Lo siguiente es ver cómo se reparten esos objetos en tablas, y qué pasa al navegar de uno a otro: [¿Cómo cabe un grafo de objetos en unas tablas?](/blog/herencia-y-carga-perezosa-jpa)

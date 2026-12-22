@@ -125,6 +125,14 @@ Las que hay se escriben sin parámetros:
 | `<EnergyLevels />` | Una integral primera como curva de la que no se sale |
 | `<GrowingParallelogram />` | Fórmula de Liouville: el área depende de la traza |
 | `<LagrangeConstant />` | Fórmula de Lagrange: la constante que depende de t |
+| `<TransactionAnomalies />` | Cuatro anomalías con cuatro niveles de aislamiento |
+| `<SnapshotIsolation />` | MVCC: cada transacción con su foto de los datos |
+| `<EntityLifecycle />` | Un objeto por los estados de JPA, con su SQL pendiente |
+| `<InheritanceTables />` | Una jerarquía de clases en las tres estrategias de tablas |
+| `<LazyLoading />` | Carga perezosa, n + 1 consultas y `join fetch` |
+| `<ShardedDocuments />` | Fragmentación por hash, copias y servidores que se caen |
+| `<ReplicaLag />` | Maestro y esclavos: copias que llegan tarde |
+| `<NetworkCut />` | CAP: cortar la red y reservar la última habitación |
 
 ## Vídeo con Manim
 

@@ -205,6 +205,41 @@ export const COVERS: Record<string, Cover> = {
     orangefill: rect(92, 96, 74, 24),
     soft: rect(214, 34, 60, 24),
   },
+  // Lo que una escribe y aún no ha confirmado, la otra ya lo ha leído.
+  "anomalias-y-niveles-de-aislamiento": {
+    line: line(24, 34, 296, 34) + line(24, 118, 296, 118),
+    blue: rect(40, 20, 84, 28) + rect(226, 20, 56, 28) + line(238, 28, 270, 40) + line(270, 28, 238, 40),
+    bluefill: rect(40, 20, 84, 28),
+    soft: rect(112, 60, 96, 32),
+    orange: rect(146, 104, 84, 28) + line(166, 76, 182, 104) + line(182, 104, 172, 99) + line(182, 104, 183, 93),
+    orangefill: rect(146, 104, 84, 28),
+    dots: circle(160, 76, 6),
+  },
+  // Fuera y dentro de lo que vigila el gestor.
+  "ciclo-de-vida-entidades-jpa": {
+    soft: rect(152, 18, 144, 114, 14),
+    line: rect(28, 52, 72, 46, 8),
+    orange: line(104, 75, 180, 75) + line(180, 75, 169, 68) + line(180, 75, 169, 82),
+    blue: rect(190, 52, 72, 46, 8) + line(204, 68, 248, 68) + line(204, 82, 234, 82),
+    bluefill: rect(190, 52, 72, 46, 8),
+    dots: circle(262, 52, 6),
+  },
+  // De un grafo a filas.
+  "herencia-y-carga-perezosa-jpa": {
+    blue: line(72, 34, 38, 86) + line(72, 34, 106, 86) + circle(72, 34, 12) + circle(38, 92, 12) + circle(106, 92, 12),
+    line: line(134, 75, 160, 75) + line(160, 75, 152, 69) + line(160, 75, 152, 81) + rect(180, 24, 116, 102, 4) + line(180, 50, 296, 50) + line(180, 75, 296, 75) + line(180, 100, 296, 100) + line(219, 24, 219, 126) + line(258, 24, 258, 126),
+    bluefill: rect(180, 24, 116, 26, 2),
+    orangefill: rect(219, 75, 39, 25, 1) + rect(258, 50, 38, 25, 1) + rect(258, 100, 38, 26, 1),
+    orange: rect(219, 75, 39, 25, 1) + rect(258, 50, 38, 25, 1) + rect(258, 100, 38, 26, 1),
+  },
+  // Dos nodos y la red cortada.
+  "sharding-replicacion-teorema-cap": {
+    blue: rect(28, 40, 82, 70, 10) + line(44, 62, 94, 62) + line(44, 80, 76, 80),
+    bluefill: rect(28, 40, 82, 70, 10),
+    line: rect(210, 40, 82, 70, 10) + line(226, 62, 276, 62) + line(226, 80, 258, 80) + line(110, 75, 142, 75) + line(178, 75, 210, 75),
+    orange: line(150, 62, 170, 88) + line(170, 62, 150, 88),
+    dots: circle(94, 94, 6),
+  },
   // Lecturas y escrituras comparten al menos una réplica.
   "quorums-consistencia-replicas": {
     line: replicas.map((x) => circle(x, 75, 17)).join(""),
