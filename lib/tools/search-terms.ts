@@ -143,6 +143,8 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "simplificacion-gramaticas-chomsky": ["gramática independiente del contexto", "pasar una gramática a forma normal", "limpiar una gramática", "context free grammar", "cfg"],
   "cyk-derivaciones-gramaticas": ["comprobar si una gramática genera una palabra", "árbol sintáctico", "gramática ambigua", "parser", "parse tree"],
   "interprete-de-programas-while": ["lenguaje while", "ejecutar un programa while", "función parcial"],
+  "unificacion-y-sustituciones": ["igualar dos expresiones", "sustituir variables", "unificar literales", "prolog", "unifier", "most general unifier"],
+  "skolem-y-resolucion-general": ["demostrar con cuantificadores", "para todo y existe", "lógica de primer orden", "refutación", "prolog", "first order logic", "skolemization"],
   "codificacion-de-programas-pares-de-cantor": ["número de un programa", "codificar un par de números en uno", "números de gödel", "pairing function"],
   "calculo-lambda-paso-a-paso": ["programación funcional", "beta reducción", "función anónima", "lambda calculus", "y combinator"],
 
