@@ -94,7 +94,7 @@ Cliente -> Servidor: ACK // Conexión abierta.
 
 ## Componente propio
 
-Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Para una nueva, `components/animations/plot.tsx` trae los ejes, el punto que se arrastra (también con el teclado), los deslizadores, los botones y la animación con su «reducir movimiento». Colores: azul, lo exacto; naranja, lo que se calcula o se mueve; verde, se cumple; rojo, falla. Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.tsx`.
+Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Para una nueva, `components/animations/plot.tsx` trae los ejes, el punto que se arrastra (en horizontal, `Handle`; por el plano, `DragPoint`; los dos con teclado), las flechas, el reloj con «Reproducir» (`useClock` y `TimeControl`), los deslizadores, los botones y la animación con su «reducir movimiento». Colores: azul, lo exacto; naranja, lo que se calcula o se mueve; verde, se cumple; rojo, falla. Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.tsx`.
 
 Las que hay se escriben sin parámetros:
 
@@ -109,6 +109,22 @@ Las que hay se escriben sin parámetros:
 | `<IntegralSteps />` | Cada área es lo que avanza el método |
 | `<LipschitzCone />` | La condición de Lipschitz como un cono |
 | `<SolutionBranches />` | Una solución, infinitas o una que explota |
+| `<BlowUpTime />` | x′ = x²: la asíntota se mueve con la condición inicial |
+| `<ExtendSolution />` | Prolongar una solución, con y sin unicidad |
+| `<LeavingCompacts />` | Una solución maximal sale de cualquier compacto |
+| `<FundamentalFunnel />` | La desigualdad fundamental como un embudo |
+| `<FlowBlob />` | El flujo mueve una mancha de condiciones iniciales |
+| `<TraceDeterminantMap />` | El plano traza-determinante y el retrato de cada punto |
+| `<TwoRails />` | Las direcciones propias como dos carriles |
+| `<ExponentialGrid />` | La exponencial de una matriz deforma la cuadrícula |
+| `<StraightenFlow />` | Rectificación del flujo cerca de un punto regular |
+| `<ConjugatePortraits />` | Conjugación: dos puntos a la par en dos retratos |
+| `<SpringRoots />` | Muelle con rozamiento y las raíces en el plano complejo |
+| `<ForcedSpring />` | Resonancia: frecuencia contra fuerza |
+| `<SturmZeros />` | Separación y comparación de Sturm |
+| `<EnergyLevels />` | Una integral primera como curva de la que no se sale |
+| `<GrowingParallelogram />` | Fórmula de Liouville: el área depende de la traza |
+| `<LagrangeConstant />` | Fórmula de Lagrange: la constante que depende de t |
 
 ## Vídeo con Manim
 

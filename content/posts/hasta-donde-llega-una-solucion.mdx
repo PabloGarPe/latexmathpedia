@@ -1,0 +1,77 @@
+---
+title: "Soluciones maximales: hasta dónde llega una solución, con animaciones"
+kind: idea
+question: "¿Hasta dónde llega una solución?"
+units: [117, 119]
+date: "2026-12-22"
+description: "Prolongación y soluciones maximales de una EDO sin demostraciones: mueve la condición inicial, agranda un compacto y mira por dónde se escapa la solución."
+tags: ["Ecuaciones Diferenciales", "Soluciones maximales", "Animaciones"]
+keywords: ["EDI", "tema 5", "tema 7", "prolongación de soluciones", "solución maximal", "terminal derecho", "intervalo maximal", "Picard-Lipschitz", "explosión en tiempo finito", "existencia global"]
+subject: "Ecuaciones Diferenciales I"
+---
+
+Una solución solo tiene dos maneras de acabar: **se termina el tiempo o se escapa**. No puede pararse sin más en mitad del camino. Casi todo lo que dicen los temas 5 y 7 sale de ahí.
+
+Los enunciados exactos están en los apuntes del [tema 5](/apuntes/131) y del [tema 7](/apuntes/133).
+
+## Una ecuación inocente que no llega
+
+La ecuación $x'=x^2$ está definida en todo el plano y no tiene nada raro. Pero cuanto mayor es $x$, más deprisa crece, y eso se realimenta. Mueve el punto de salida:
+
+<BlowUpTime />
+
+La pared roja no está en la ecuación. **La pone cada solución**: si sales de $x(t_0)=x_0>0$, está en $t_0+1/x_0$. Sal más arriba y llegará antes. Sal por debajo de cero y la pared se pasa al otro lado: hacia delante la solución vive para siempre. En $x_0=0$ no hay pared.
+
+La banda naranja de abajo es el **intervalo en el que vive** la solución. Siempre es abierto: a la pared se acerca, pero nunca llega.
+
+## Alargar hasta que no se pueda más
+
+¿Cómo sabemos que ese intervalo es el más grande posible? Imagina que tienes un trozo de solución y quieres seguirlo. Donde acaba, planteas otra vez el problema de Cauchy, obtienes otro trozo y los pegas. Los apuntes llaman a eso una **prolongación**, y a la que ya no se puede alargar, **solución maximal**.
+
+<ExtendSolution />
+
+Con $x'=x(3-x)/2$ no hay elección: el siguiente trozo siempre es el mismo. Con $x'=x^{2/3}$, saliendo de 0, en cada instante puedes elegir entre quedarte o despegar.
+
+La diferencia es la **unicidad local**. Si $f$ es localmente lipschitziana, dos trozos que coinciden en un punto coinciden en todo lo que comparten, y solo hay una solución maximal por cada punto. Es lo que dice la versión global del teorema de Picard-Lipschitz.
+
+## Se sale de cualquier recuadro
+
+Falta entender por qué una solución deja de poder alargarse. Dibuja un recuadro cerrado dentro del dominio $D$ de la ecuación. Dentro, $f$ está acotada, así que la solución tiene una velocidad máxima y no puede volverse loca. Si acabara ahí dentro, acabaría en un punto concreto de $D$, y desde ese punto se podría seguir. Conclusión: **una solución maximal sale de todos los recuadros**, por grandes que sean.
+
+<LeavingCompacts />
+
+Hay tres salidas posibles:
+
+- **Por el borde del dominio.** En $x'=-t/x$ no se puede tocar $x=0$, y la solución $x=\sqrt{4-t^2}$ va derecha hacia allí.
+- **Por infinito.** Es la pared de $x'=x^2$.
+- **Por el final del tiempo.** Es la buena: la solución está definida siempre que lo está la ecuación.
+
+Con el lenguaje de los apuntes: el terminal $T^+(\varphi)$ son los puntos a los que se acerca la solución al final, y es maximal por la derecha cuando ninguno está en $D$.
+
+## Cómo asegurar que llega al final
+
+De las tres salidas se saca una receta. Si el dominio es una banda $(a,b)\times\mathbb{R}^n$, no hay bordes arriba ni abajo. Así que basta con **impedir que se vaya a infinito**:
+
+| Si sabes que… | entonces… |
+|---|---|
+| la solución está acotada | se puede alargar hasta el final |
+| $f$ está acotada en cada banda $[c,d]\times\mathbb{R}^n$ | la velocidad tiene un tope, y llega |
+| $f$ es lipschitziana respecto de $x$ en cada banda | crece como mucho como una exponencial, y llega |
+
+La tercera es la más usada: todas las ecuaciones lineales con coeficientes continuos la cumplen. Y $x'=x^2$ no: su pendiente respecto de $x$ es $2x$, que no tiene tope.
+
+Son condiciones **suficientes**. Que fallen no quiere decir que la solución explote. Con $x'=x^2$ y $x_0=0$, vive para siempre.
+
+## Lo que hay que llevarse
+
+- Una solución maximal vive en un intervalo abierto y no se puede alargar.
+- Si acaba antes de tiempo es porque toca el borde del dominio o se va a infinito.
+- Sin unicidad puede haber muchas soluciones maximales desde el mismo punto.
+- Para que llegue al final basta con que no pueda crecer demasiado deprisa.
+
+## Pruébalo con tus datos
+
+- [Ecuaciones de primer orden](/herramientas/ecuaciones-primer-orden): resuelve la tuya y dibuja sus soluciones.
+- [Condición de Lipschitz](/herramientas/condicion-de-lipschitz): comprueba si se cumple la tercera condición de la tabla.
+
+En [¿Qué significa resolver una ecuación diferencial?](/blog/rnedo-tema-2-problema-de-valor-inicial) puedes ver la condición de Lipschitz como un cono. Y para repasar están los cuestionarios del [tema 5](/cuestionarios/78) y del [tema 7](/cuestionarios/140).

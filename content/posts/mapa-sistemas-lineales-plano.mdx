@@ -1,0 +1,79 @@
+---
+title: "Nodos, sillas, focos y centros: el mapa de los sistemas lineales del plano"
+kind: idea
+question: "¿Se pueden ver todos los sistemas lineales a la vez?"
+units: [129, 128]
+date: "2026-12-22"
+description: "Todos los sistemas lineales del plano en un mapa que se toca: traza y determinante, direcciones propias como carriles y la exponencial como movimiento."
+tags: ["Ecuaciones Diferenciales", "Sistemas lineales", "Animaciones"]
+keywords: ["EDI", "tema 13", "tema 14", "clasificación", "campos lineales", "nodo", "silla", "foco", "centro", "nodo de transición", "traza y determinante", "valores propios", "exponencial de una matriz", "Jordan"]
+subject: "Ecuaciones Diferenciales I"
+---
+
+Hay infinitas matrices $2\times2$, y cada una da un sistema $x'=Ax$ con su retrato. Pero solo hay unos pocos dibujos distintos, y **caben todos en un mapa**.
+
+La clasificación completa, caso a caso, está en los apuntes del [tema 14](/apuntes/140). Aquí la idea es verla de golpe.
+
+## El mapa
+
+Los valores propios de $A$ salen de $\lambda^2-T\lambda+D=0$, donde $T$ es la traza y $D$ el determinante. Así que esos dos números bastan para saber qué valores propios hay. Los usamos como coordenadas. Arrastra el punto:
+
+<TraceDeterminantMap />
+
+Date una vuelta y busca las fronteras:
+
+- **Bajo el eje horizontal** ($D<0$), un valor propio positivo y otro negativo: siempre silla.
+- **Arriba a la izquierda**, todo va al origen. **Arriba a la derecha**, todo sale. Justo en medio ($T=0$), ni lo uno ni lo otro: centros.
+- **La curva** $D=T^2/4$ separa los nodos de los focos. Encima, los valores propios son complejos y las órbitas giran.
+
+Los focos, los nodos y las sillas ocupan zonas enteras: si mueves un poco la matriz, sigue siendo lo mismo. Los centros viven en una línea. **Un cambio mínimo los convierte en focos.**
+
+Los apuntes clasifican por valores propios, y es lo mismo: es otra forma de ordenar la lista. Lo único que el mapa no distingue es si un valor propio doble tiene una o dos direcciones propias. Aquí se dibuja el caso de una; con dos, todas las órbitas son rectas.
+
+## Dos carriles
+
+¿Por qué en un nodo las órbitas entran casi todas por el mismo lado? Porque una solución son **dos movimientos a la vez**, uno en cada dirección propia, y ninguno sabe nada del otro:
+
+$$
+x(t)=c_1e^{\lambda_1t}v_1+c_2e^{\lambda_2t}v_2
+$$
+
+<TwoRails />
+
+En el nodo, los dos números van a 0, pero el verde lo hace mucho antes. Lo que queda al final es solo azul, y por eso la órbita se tumba sobre el carril **lento**, el del valor propio más cercano a 0. Es un error típico pensar que gana el rápido.
+
+En la silla, el verde se apaga y el azul crece. Pon el punto de salida justo sobre el carril verde: es la única forma de llegar al origen.
+
+Y si los valores propios son complejos, no hay carriles por los que ir. Por eso se gira.
+
+## La exponencial mueve el plano
+
+Hay una fórmula para todos los casos a la vez: la solución que sale de $x_0$ es $x(t)=e^{tA}x_0$. Asusta por la definición, una suma infinita de matrices. Pero lo que hace se ve: **coge el plano entero y lo lleva a donde está en el instante $t$**.
+
+<ExponentialGrid />
+
+Las dos flechas son las columnas de $e^{tA}$: dónde han acabado $(1,0)$ y $(0,1)$. Como es una aplicación lineal, saber eso es saberlo todo.
+
+Compara cada caso con su fórmula:
+
+| Si $A$ es… | $e^{tA}$ … | y se ve… |
+|---|---|---|
+| diagonal | tiene $e^{\lambda_1t}$ y $e^{\lambda_2t}$ en la diagonal | estirar o encoger cada eje |
+| $\begin{pmatrix}a&-b\\b&a\end{pmatrix}$ | es $e^{at}$ por un giro de ángulo $bt$ | girar y cambiar de tamaño |
+| un bloque de Jordan | tiene un $t$ fuera de la diagonal | deslizar unas filas sobre otras |
+
+Cualquier otra matriz es una de estas tres vista en otra base. Por eso el tema 13 empieza buscando la forma de Jordan.
+
+## Lo que hay que llevarse
+
+- Con la traza y el determinante sabes el tipo.
+- Las direcciones propias son carriles independientes, y al final manda el lento.
+- Valores propios complejos quiere decir que no hay carriles: se gira.
+- $e^{tA}$ es el movimiento del plano en un tiempo $t$.
+
+## Pruébalo con tus datos
+
+- [Clasificación de campos lineales](/herramientas/clasificacion-campos-lineales-plano): escribe tu matriz y mira su retrato, con las cuentas.
+- [Exponencial de una matriz](/herramientas/exponencial-de-una-matriz): calcúlala paso a paso.
+
+Para comprobar que lo tienes, [clasifica campos en el cuestionario del tema 14](/cuestionarios/161). El de la exponencial es el del [tema 13](/cuestionarios/158).
