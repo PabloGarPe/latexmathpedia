@@ -1,0 +1,61 @@
+---
+title: "La cadena de montaje de la CPU: segmentación, reenvío y saltos"
+kind: idea
+question: "Si cada instrucción tarda más, ¿por qué va más rápido?"
+units: [11]
+date: "2026-12-22"
+description: "Segmentar no acelera cada instrucción: hace que salgan más seguidas. Míralo en una cadena de montaje, para una resta que espera y falla un salto."
+tags: ["Arquitectura de Computadores", "Segmentación", "Animaciones"]
+keywords: ["AC", "tema 2", "segmentación", "pipeline", "cauce", "MIPS64", "riesgos", "RAW", "reenvío", "forwarding", "detención", "predicción de saltos", "riesgo de control"]
+subject: "Arquitectura de Computadores"
+---
+
+En una fábrica nadie espera a que un coche esté terminado para empezar el siguiente. Mientras a uno le ponen las ruedas, a otro lo están pintando. Una CPU **segmentada** hace lo mismo con las instrucciones.
+
+El camino de datos, las unidades multiciclo y el renombrado están en [los apuntes del tema 2](/apuntes/11).
+
+## Más seguidas, no más rápidas
+
+Es la cadena de los apuntes: tres etapas que duran 20, 10 y 5. Compara hacer los productos de uno en uno con hacerlos en cadena:
+
+<AssemblyLine />
+
+En cadena todos avanzan **a la vez**, así que hay que ir al paso de la etapa más lenta. Lo gris es tiempo perdido esperándola. Por eso cada producto tarda 60, cuando él solo tardaría 35.
+
+Y aun así compensa. Lo que importa no es cuánto tarda uno, sino **cada cuánto sale el siguiente**: cada 20 en vez de cada 35. Con muchos productos eso es ir $35/20=1{,}75$ veces más rápido. No 3, aunque haya tres etapas: solo serían 3 si todas durasen lo mismo.
+
+## Cuando una necesita lo que hace la otra
+
+MIPS64 parte cada instrucción en cinco etapas: leerla (IF), decodificarla y leer los registros (ID), calcular (EX), ir a la memoria (MEM) y guardar el resultado (WB).
+
+Los coches de una fábrica no se necesitan entre sí. Las instrucciones, sí:
+
+<PipelineHazard />
+
+`dsub` lee `r2`, y `dadd` todavía no lo ha guardado. Es una dependencia **RAW**: leer después de escribir. Lo prudente es parar, y con ella se paran todas las que vienen detrás.
+
+Pero el resultado ya existe: está a la salida de la ALU. Solo falta guardarlo. El **reenvío** añade un cable que lo lleva directo a quien lo necesita, y la espera desaparece. En naranja tienes las dos etapas que conecta.
+
+Con «Una carga antes» no basta. El dato viene de la memoria y no existe hasta el final de MEM. El reenvío acorta la espera de dos ciclos a uno, pero no adelanta el tiempo.
+
+## Cuando no sabes cuál es la siguiente
+
+Para tener la cadena llena hay que meter una instrucción en cada ciclo. ¿Cuál metes detrás de un salto condicional, si aún no se sabe si salta?
+
+<BranchGuess />
+
+Esperar cuesta 3 ciclos **siempre**. Suponer que no salta cuesta 0 si aciertas, y 3 si fallas. No se puede perder: en el peor caso te quedas como estabas.
+
+Lo que se tira no deja rastro, porque ninguna de esas instrucciones había llegado a escribir nada. Y hay dos formas de mejorar: enterarse antes de si salta, o acertar más. Para eso está la **BHT**, una tabla que recuerda lo que hizo cada salto las últimas veces.
+
+## Lo que hay que llevarse
+
+- Segmentar empeora un poco lo que tarda **una** instrucción y mejora mucho lo que tardan **muchas**.
+- El reloj lo marca la etapa más lenta. Dividir las demás no sirve.
+- El reenvío pasa el dato en cuanto existe. Con una carga existe más tarde, y por eso se pierde un ciclo.
+- En un salto es mejor apostar que esperar. Lo que decide es cuántas veces aciertas.
+
+## Pruébalo con tus datos
+
+- [Segmentación en MIPS64](/herramientas/segmentacion-mips64): pega tu programa y activa el reenvío, la predicción o el renombrado.
+- [Camino de datos y señales de control](/herramientas/camino-de-datos-monociclo-y-senales-de-control): compara la monociclo, la multiciclo y la segmentada.

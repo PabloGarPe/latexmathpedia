@@ -1,8 +1,11 @@
 ---
 title: "Integrales primeras de un sistema plano: cómo encontrarlas y comprobarlas"
+kind: idea
+question: "¿Qué se conserva mientras el sistema se mueve?"
+units: [126]
 date: "2026-12-22"
 description: "Qué es una integral primera de un sistema x' = F, y' = G, cómo se comprueba con la derivada a lo largo del flujo y cómo se busca, con péndulo y Lotka-Volterra."
-tags: ["Ecuaciones Diferenciales", "Sistemas dinámicos", "Integral primera"]
+tags: ["Ecuaciones Diferenciales", "Sistemas dinámicos", "Integral primera", "Animaciones"]
 keywords: ["integral primera", "constante de movimiento", "curvas de nivel", "péndulo", "Lotka-Volterra", "sistema hamiltoniano", "EDI"]
 subject: "Ecuaciones Diferenciales I"
 ---
@@ -27,7 +30,11 @@ $$
 \dot H = (\sin x)\,y + y\,(-\sin x) = 0 .
 $$
 
-Las órbitas son las curvas $y^2/2 - \cos x = c$: ovaladas alrededor de $(0,0)$ para $c$ pequeño y onduladas, que rodean el péndulo, para $c$ grande.
+Las órbitas son las curvas $y^2/2 - \cos x = c$: ovaladas alrededor de $(0,0)$ para $c$ pequeño y onduladas, que son las del péndulo dando vueltas completas, para $c$ grande.
+
+Arrastra el punto de salida y suelta la bola. Después cambia $H$ por una que no se conserva y compara:
+
+<EnergyLevels />
 
 ## Ejemplo 2: Lotka-Volterra
 

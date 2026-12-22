@@ -1,0 +1,71 @@
+---
+title: "Convergencia monótona y dominada: el límite dentro de la integral, con animaciones"
+kind: idea
+question: "¿Cuándo se puede meter el límite en la integral?"
+units: [7]
+date: "2026-12-22"
+description: "Tres bloques de área 1 que en el límite son 0. Mira por dónde se escapa el área y por qué un techo integrable o crecer siempre lo impide."
+tags: ["Análisis III", "Integral de Lebesgue", "Animaciones"]
+keywords: ["A3", "tema 5", "convergencia dominada", "convergencia monótona", "lema de Fatou", "intercambiar límite e integral", "límite bajo la integral", "función integrable que domina", "Beppo Levi"]
+subject: "Análisis III"
+---
+
+Tienes funciones $f_n$ que se acercan a $f$ en todos los puntos. ¿Se acercan también sus áreas a la de $f$? Parece que tendría que ser así:
+
+$$
+\lim_n\int f_n\,d\mu\overset{?}{=}\int\lim_n f_n\,d\mu
+$$
+
+Pues **no siempre**. El área puede perderse por el camino. Los teoremas que dicen cuándo no se pierde están en [los apuntes del tema 5](/apuntes/7).
+
+## Tres maneras de perder el área
+
+Cada uno de estos bloques mide 1, siempre. Pon tu punto donde quieras y dale a reproducir:
+
+<EscapingArea />
+
+En los tres casos, lo que vale la función en tu punto acaba siendo 0 o acercándose a 0. Y tu punto era cualquiera. Así que el límite es la función 0, que tiene área 0. Pero el área de los bloques era 1 todo el rato:
+
+$$
+\lim_n\int f_n\,d\mu=1\qquad\text{y}\qquad\int\lim_n f_n\,d\mu=0
+$$
+
+El área no ha desaparecido: se ha ido **a lo lejos**, **hacia arriba** o se ha **desparramado**. Mirando punto a punto no te enteras.
+
+Lo que no puede pasar es lo contrario, que en el límite aparezca área de la nada. Con funciones que no son negativas, eso es el **lema de Fatou**: el área del límite nunca es mayor que el límite de las áreas (el límite inferior, si no lo hay).
+
+## Ponle un techo
+
+Si el área se escapa por algún sitio, basta con cerrar las salidas. Un techo $g$ con **área finita** las cierra todas de golpe:
+
+<DominatedRoof />
+
+- A lo lejos no cabe, porque el techo baja.
+- Hacia arriba tampoco, porque junto al 0 el techo tiene su altura y ya está.
+- Y aplanarse no ayuda, porque lo que se aleja también choca con él.
+
+Esa es la **convergencia dominada**: si $|f_n|\le g$ para todo $n$ y $g$ es integrable, el límite entra en la integral sin problema.
+
+Con «el techo más bajo que los tapa todos» se ve lo mismo del revés. El techo tiene que ser **el mismo para todos los $n$**, y el que hace falta aquí no tiene área finita. Por eso el teorema no se puede aplicar a ninguno de los tres.
+
+## O que solo crezca
+
+Hay otra forma de estar tranquilo. Si las funciones no son negativas y **cada una está por encima de la anterior**, el área ganada no se pierde nunca:
+
+<GrowingArea />
+
+Es la **convergencia monótona**. No pide ningún techo, y vale hasta cuando el área de $f$ es infinita: entonces las áreas también se van a infinito.
+
+Ninguno de los tres bloques de antes crecía: al llegar a un sitio, abandonaban otro o bajaban.
+
+## Lo que hay que llevarse
+
+- Que $f_n$ se acerque a $f$ en cada punto no dice nada del área.
+- El área se escapa por tres sitios: a lo lejos, hacia arriba o aplanándose.
+- **Dominada**: un mismo techo integrable para todas. No hay por dónde salir.
+- **Monótona**: no negativas y siempre creciendo. Nada se pierde.
+- **Fatou**: sin hipótesis (solo no negativas), el área se puede perder, pero no inventar.
+
+## Pruébalo con tus datos
+
+- [Convergencia monótona, dominada y Fatou](/herramientas/convergencia-monotona-dominada-fatou): escribe tu sucesión y mira qué teorema se puede usar.

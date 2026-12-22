@@ -1,0 +1,58 @@
+---
+title: "Máxima verosimilitud: la idea, con animaciones"
+kind: idea
+question: "¿Qué parámetro explica mejor lo que has visto?"
+units: [21]
+date: "2026-12-22"
+description: "Arrastra la curva sobre los datos y mira cómo sube y baja la verosimilitud: por qué sale la media, 1 entre la media o el máximo, y qué cambia con más datos."
+tags: ["Inferencia estadística", "Estimación", "Animaciones"]
+keywords: ["IE", "tema 2", "máxima verosimilitud", "función de verosimilitud", "EMV", "estimador", "log-verosimilitud", "estimación puntual", "moneda", "likelihood"]
+subject: "Inferencia Estadística"
+---
+
+Los apuntes empiezan con dos monedas: la A saca cara una de cada cuatro veces, y la B, tres de cada cuatro. Alguien lanza una de las dos cinco veces y no sale ninguna cara. ¿Cuál era?
+
+La A, claro. Con ella, algo así pasa el 23,7 % de las veces, y con la B, el 0,1 %. Acabas de usar la **máxima verosimilitud**: quedarte con la explicación que hace menos raro lo que has visto.
+
+Las cuentas, con derivadas y logaritmos, están en [los apuntes del tema 2](/apuntes/24).
+
+## Al revés que en probabilidad
+
+En probabilidad sabes el parámetro y preguntas por los datos. Aquí es al contrario: **los datos ya están y lo que se mueve es el parámetro**.
+
+Los puntos azules son los datos. Arrastra la curva. La altura de cada barra es lo que esa curva espera ver ahí, y la verosimilitud es el **producto de las cinco alturas**:
+
+<LikelihoodDrag />
+
+Al ser un producto, basta una barra muy baja para hundirlo todo. La mejor curva no es la que acierta de lleno con un dato, sino **la que no deja a ninguno mal**.
+
+Prueba los tres modelos:
+
+- **Normal.** El máximo está en la media de los datos, $\hat\mu=\bar x$.
+- **Exponencial.** Está en $\hat\theta=1/\bar x$.
+- **Uniforme.** Está en el dato más grande, $\hat\theta=x_{(n)}$. Aquí derivar no sirve de nada: el máximo está en un corte, no en una cima. Con el dibujo se ve enseguida.
+
+Un aviso: la curva de abajo **no es una distribución de probabilidad** de $\theta$. No dice lo probable que es cada valor, sino lo bien que explica los datos.
+
+## Con más datos, menos candidatos
+
+Volvamos a la moneda, que es la A, aunque se supone que no lo sabes. En naranja, los valores de $p$ que explican lo visto al menos la mitad de bien que el mejor:
+
+<LikelihoodPeak />
+
+Con cinco cruces, el mejor $p$ es **0**: la moneda que nunca saca cara. Es la respuesta correcta a la pregunta que se ha hecho, y una mala estimación. Con cinco tiradas no se le puede pedir más.
+
+Añade tiradas y el pico se estrecha. Muchos valores que antes valían dejan de valer. **Lo afilado que está el pico es lo que sabes**: esa es la idea que hay detrás de la información de Fisher.
+
+## Lo que hay que llevarse
+
+- Los datos están quietos. Se busca el parámetro que los hace menos raros.
+- La verosimilitud es un producto: un solo dato imposible la deja en 0.
+- El máximo no siempre está donde la derivada es 0.
+- Un pico estrecho quiere decir que hay pocos valores que expliquen los datos.
+
+## Pruébalo con tus datos
+
+- [Estimadores por momentos y máxima verosimilitud](/herramientas/estimadores-momentos-y-maxima-verosimilitud): escribe tu muestra y elige el modelo.
+
+Un número suelto no dice cuánto te puedes equivocar. Para eso están los intervalos: [¿Qué significa de verdad un 95 % de confianza?](/blog/que-significa-95-confianza)

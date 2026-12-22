@@ -1,5 +1,8 @@
 ---
 title: "Análisis 3 - Tema 5: Integral de Lebesgue"
+kind: apuntes
+topic: "Integral de Lebesgue"
+units: [7]
 description: "Integral de Lebesgue para funciones simples y no negativas, propiedades fundamentales. Espacio de funciones integrables y sumables."
 date: "2026-01-12"
 tags: ["Análisis III", "Integral de Lebesgue", "Funciones simples", "Funciones no negativas", "Espacio L1"]
@@ -2087,7 +2090,7 @@ $$
 \int_{a(t_0)}^{a(t_n)} f(t_n, x) \, dx & = f(t_n, \eta_n) \cdot (a(t_n) - a(t_0))
 \end{align*}
 $$
-Por tanto, sustituyendo en $(\ref{align:derivacion_bajo_signo_integral_definida})$ tenemos:
+Por tanto, sustituyendo en la expresión del cociente incremental tenemos:
 $$
 \begin{align*}
 & \frac{F(t_n) - F(t_0)}{t_n - t_0} = \frac{1}{t_n - t_0} \left[f(t_n, \xi_n) \cdot (b(t_n) - b(t_0)) - f(t_n, \eta_n) \cdot (a(t_n) - a(t_0)) + \phantom{\int}\right. \\[1ex]
@@ -2104,7 +2107,7 @@ $$
 $$
 Análogamente, se ve que $\eta_n \to \alpha(t_0)$.
 
-Entonces, aplicando continuidad de $f$ en ambas variables (ya que $f \in \mathcal{C}^1$) tenemos que los dos primeros sumandos de $(\ref{align:derivacion_bajo_signo_integral_definida_final})$ cumplen:
+Entonces, aplicando continuidad de $f$ en ambas variables (ya que $f \in \mathcal{C}^1$) tenemos que los dos primeros sumandos de la última expresión cumplen:
 $$
 \begin{align*}
 f(t_n, \xi_n)\dfrac{b(t_n) - b(t_0)}{t_n - t_0} & \xrightarrow[n \to \infty]{} f(t_0, b(t_0)) \cdot b'(t_0) \\[2ex]
@@ -2153,7 +2156,7 @@ $$
 \underbrace{\int_{a(t_0)}^{b(t_0)} \frac{\partial f}{\partial t} (\theta_n, x) \, dx}_{\displaystyle \int_{\alpha(t_0)}^{b(t_0)} g_n(x) \, dx } \xrightarrow[n \to \infty]{} \int_{a(t_0)}^{b(t_0)} \lim_{n \to \infty} \frac{\partial f}{\partial t} (\theta_n, x) \, dx = \int_{a(t_0)}^{b(t_0)} \frac{\partial f}{\partial t} (t_0, x) \, dx
 \end{align*}
 $$
-Así, juntando todo en $(\ref{align:derivacion_bajo_signo_integral_definida_final})$ y tomando el límite cuando $n \to \infty$ se tiene:
+Así, juntando todo en la expresión de tres sumandos y tomando el límite cuando $n \to \infty$ se tiene:
 $$
 \begin{align*}
 F'(t_0) & = f(t_0, b(t_0)) \cdot b'(t_0) - f(t_0, a(t_0)) \cdot a'(t_0) + \int_{a(t_0)}^{b(t_0)} \frac{\partial f}{\partial t}(t_0, x) \, dx

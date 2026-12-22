@@ -1,0 +1,75 @@
+---
+title: "Convergencia de variables aleatorias: cuatro formas de acercarse"
+kind: idea
+question: "¿Qué quiere decir que una variable aleatoria se acerca a otra?"
+units: [101]
+date: "2026-12-22"
+description: "En distribución, en probabilidad, en media cuadrática y casi segura: qué pide cada convergencia y en qué ejemplo falla, viendo todos los resultados a la vez."
+tags: ["Probabilidad y Estadística", "Convergencia", "Animaciones"]
+keywords: ["PyE", "tema 3", "convergencia en distribución", "convergencia en probabilidad", "convergencia casi segura", "media cuadrática", "convergencia débil", "sucesión de variables aleatorias", "ley fuerte de los grandes números"]
+subject: "Probabilidad y Estadística"
+---
+
+Que $1/n$ se acerque a 0 está claro. Pero una variable aleatoria no es un número: es una función que a cada resultado $\omega$ le da un valor. ¿Qué tiene que acercarse, los valores, las probabilidades, la media?
+
+Según lo que pidas sale una convergencia distinta. Las cuatro definiciones, con sus pruebas, están en [los apuntes del tema 3](/apuntes/110).
+
+## En distribución: que se parezcan las campanas
+
+Es la más floja, y el ejemplo de los apuntes lo enseña muy bien. $X$ es una $\mathcal N(0,1)$ y $X_n=-X$ para todo $n$.
+
+<MirrorNormal />
+
+Las dos tienen la misma distribución, así que $X_n\overset{\mathcal D}{\longrightarrow}X$. Pero si $X$ sale 2, $X_n$ sale $-2$. **Que se parezcan las distribuciones no es que se parezcan los valores.**
+
+La convergencia en distribución solo mira cada cuánto sale cada cosa. Ni siquiera hace falta que las dos variables vengan del mismo experimento.
+
+## Las otras tres miran los valores
+
+Ahora sí se compara $X_n(\omega)$ con el límite, resultado a resultado. Para verlos todos, pon los $\omega$ de $[0,1]$ en vertical y los $n$ en horizontal.
+
+<OmegaSweep />
+
+En los tres ejemplos el límite es 0, y en los tres la zona pintada se hace pequeña. Eso es la convergencia **en probabilidad**: en cada $n$, casi nadie está lejos.
+
+$$
+P(|X_n-X|>\varepsilon)\longrightarrow 0
+$$
+
+Lo que cambia es lo demás:
+
+- **Casi segura.** Se mira por filas en vez de por columnas. Eliges un $\omega$ y sigues su historia: ¿llega un momento en el que ya no se sale más? En «Da vueltas» la respuesta es no, para ningún $\omega$. En cada $n$ falla poca gente, pero **se van turnando**, y a todos les toca siempre otra vez.
+- **En media cuadrática.** Además de cuántos fallan, cuenta por cuánto: $E[(X_n-X)^2]\to 0$. En «Se encoge y crece» fallan muy pocos, pero cada vez por más, y la media no baja.
+
+Ninguna de estas dos implica la otra: cada una falla en un ejemplo en el que la otra se cumple.
+
+## Con la media de un dado
+
+La ley de los grandes números viene en dos versiones, y la diferencia es justo esta.
+
+<BandPaths />
+
+- **Ley débil** (en probabilidad): corta por un $n$ grande y casi todas las medias están en la banda.
+- **Ley fuerte** (casi segura): sigue una media cualquiera y llegará un momento en el que entre y no vuelva a salir.
+
+La fuerte es la que tranquiliza. Tú solo tienes una partida, y te interesa que **la tuya** se estabilice.
+
+## Quién implica a quién
+
+$$
+\left.\begin{array}{r}\text{casi segura}\\[4pt]\text{en media cuadrática}\end{array}\right\}\Rightarrow\ \text{en probabilidad}\ \Rightarrow\ \text{en distribución}
+$$
+
+Las flechas no se pueden dar la vuelta, y ya has visto un ejemplo de cada fallo. Hay una excepción útil: si el límite es una **constante**, en distribución y en probabilidad son lo mismo.
+
+## Lo que hay que llevarse
+
+- En distribución: se parecen los histogramas.
+- En probabilidad: en cada $n$, pocos fallan.
+- En media cuadrática: pocos fallan y por poco.
+- Casi segura: cada uno deja de fallar algún día.
+- Para recordar los contraejemplos: el espejo $-X$, el pico que crece y la zona que da vueltas.
+
+## Pruébalo con tus datos
+
+- [Desigualdades y teorema central del límite](/herramientas/desigualdades-y-teorema-central-del-limite): cuánto tarda la media en meterse en la banda.

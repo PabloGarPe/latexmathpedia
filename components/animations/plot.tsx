@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
+import { Pause, Play } from "lucide-react"
 import { MathBlock } from "@/components/tools/math-block"
 import { Button } from "@/components/ui/button"
 import { useElementWidth } from "@/hooks/use-element-width"
@@ -45,6 +46,7 @@ export function Plot({
   max = 380,
   xName,
   yName,
+  axes = true,
   onTap,
   children,
 }: {
@@ -56,6 +58,7 @@ export function Plot({
   max?: number
   xName?: string
   yName?: string
+  axes?: boolean
   onTap?: (x: number, y: number) => void
   children: (scale: Scale) => ReactNode
 }) {
@@ -81,8 +84,8 @@ export function Plot({
           })
         }
       >
-        <line x1={0} x2={width} y1={axisY} y2={axisY} className="stroke-border" />
-        <line x1={axisX} x2={axisX} y1={0} y2={height} className="stroke-border" />
+        {axes && <line x1={0} x2={width} y1={axisY} y2={axisY} className="stroke-border" />}
+        {axes && <line x1={axisX} x2={axisX} y1={0} y2={height} className="stroke-border" />}
         {children({ width, height, px, py })}
         {xName && (
           <text x={width - 6} y={Math.min(axisY + 15, height - 5)} textAnchor="end" fontSize={13} className="fill-muted-foreground italic">
@@ -163,7 +166,91 @@ export function Handle({
   )
 }
 
-export function Choices<T extends string | number>({ label, options, value, onChange }: { label: string; options: { value: T; text?: string; tex?: string }[]; value: T; onChange: (value: T) => void }) {
+// Punto que se arrastra por el plano, o solo en vertical con `axis="y"`. Con el teclado, las flechas.
+export function DragPoint({
+  scale,
+  at: [x, y],
+  within,
+  axis,
+  step = 0.1,
+  label,
+  className = "fill-orange-500",
+  onMove,
+}: {
+  scale: Scale
+  at: [number, number]
+  within: { x: Range; y: Range }
+  axis?: "y"
+  step?: number
+  label: string
+  className?: string
+  onMove: (point: [number, number]) => void
+}) {
+  const dragging = useRef(false)
+  const clamp = (value: number, [low, high]: Range) => Math.min(Math.max(value, low), high)
+  const go = (nx: number, ny: number) => onMove([axis === "y" ? x : clamp(nx, within.x), clamp(ny, within.y)])
+  const release = () => {
+    dragging.current = false
+  }
+  const spanX = scale.px(1) - scale.px(0)
+  const spanY = scale.py(1) - scale.py(0)
+  return (
+    <g
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuenow={Math.round((axis === "y" ? y : x) * 100) / 100}
+      aria-valuetext={axis === "y" ? format(y) : `(${format(x)}; ${format(y)})`}
+      className="group cursor-grab touch-none outline-none active:cursor-grabbing"
+      onClick={(event) => event.stopPropagation()}
+      onPointerDown={(event) => {
+        dragging.current = true
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }}
+      onPointerMove={(event) => {
+        const svg = event.currentTarget.ownerSVGElement
+        if (!dragging.current || !svg) return
+        const box = svg.getBoundingClientRect()
+        go((event.clientX - box.left - scale.px(0)) / spanX, (event.clientY - box.top - scale.py(0)) / spanY)
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onKeyDown={(event) => {
+        const move = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[event.key]
+        if (!move) return
+        event.preventDefault()
+        go(x + move[0] * step, y + move[1] * step)
+      }}
+    >
+      <circle cx={scale.px(x)} cy={scale.py(y)} r={20} fill="transparent" />
+      <circle cx={scale.px(x)} cy={scale.py(y)} r={12} fill="none" strokeWidth={2} className="stroke-transparent group-focus-visible:stroke-ring" />
+      <circle cx={scale.px(x)} cy={scale.py(y)} r={7.5} strokeWidth={2} className={`${className} stroke-background`} />
+    </g>
+  )
+}
+
+// Flecha entre dos puntos, en las unidades del dibujo. El color, con `stroke-…`.
+export function Arrow({ scale, from, to, className, width = 2.5 }: { scale: Scale; from: [number, number]; to: [number, number]; className: string; width?: number }) {
+  const [x1, y1, x2, y2] = [scale.px(from[0]), scale.py(from[1]), scale.px(to[0]), scale.py(to[1])]
+  const length = Math.hypot(x2 - x1, y2 - y1)
+  if (!(length > 3)) return null
+  const head = Math.min(9, length / 2)
+  const [ux, uy] = [((x2 - x1) / length) * head, ((y2 - y1) / length) * head]
+  const f = (value: number) => value.toFixed(1)
+  return (
+    <path
+      d={`M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}M${f(x2 - ux - uy * 0.6)} ${f(y2 - uy + ux * 0.6)}L${f(x2)} ${f(y2)}L${f(x2 - ux + uy * 0.6)} ${f(y2 - uy - ux * 0.6)}`}
+      fill="none"
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    />
+  )
+}
+
+export function Choices<T extends string | number>({ label, options: given, value, onChange }: { label: string; options: ({ value: T; text?: string; tex?: string } | { id: T; text: string })[]; value: T; onChange: (value: T) => void }) {
+  const options = given.map((option) => ("id" in option ? { value: option.id, text: option.text, tex: undefined } : option))
   return (
     <div role="group" aria-label={label} className="flex flex-wrap items-center gap-2">
       {options.map((option) => (
@@ -226,6 +313,43 @@ export function useAnimation() {
     frame.current = requestAnimationFrame(step)
   }
   return { run, stop, running }
+}
+
+// Un instante `t` entre 0 y `end`, que se mueve con el deslizador o se reproduce en `seconds` segundos.
+export function useClock(end: number, seconds: number, start = 0) {
+  const [t, setT] = useState(start)
+  const { run, stop, running } = useAnimation()
+  return {
+    t,
+    end,
+    running,
+    set: (value: number) => {
+      stop()
+      setT(value)
+    },
+    toggle: () => {
+      if (running) return stop()
+      const from = t >= end * 0.999 ? 0 : t
+      run(seconds * 1000 * (1 - from / end), (progress) => setT(from + (end - from) * progress))
+    },
+  }
+}
+
+export function TimeControl({ clock, label, play = "Reproducir" }: { clock: ReturnType<typeof useClock>; label: (t: string) => ReactNode; play?: string }) {
+  return (
+    <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+      <Button type="button" size="sm" className="cursor-pointer" onClick={clock.toggle}>
+        {clock.running ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+        {/* Los dos textos ocupan el mismo hueco: si el botón cambiara de ancho, el deslizador saltaría de línea. */}
+        <span className="grid justify-items-start">
+          {[play, "Pausar"].map((text, i) => <span key={i} aria-hidden={clock.running !== (i === 1)} className={`col-start-1 row-start-1 ${clock.running === (i === 1) ? "" : "invisible"}`}>{text}</span>)}
+        </span>
+      </Button>
+      <div className="min-w-48 flex-1">
+        <Slider label={label(format(clock.t))} value={clock.t} range={[0, clock.end]} step={clock.end / 200} onChange={clock.set} />
+      </div>
+    </div>
+  )
 }
 
 export const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)

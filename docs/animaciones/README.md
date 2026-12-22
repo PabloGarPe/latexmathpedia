@@ -94,7 +94,7 @@ Cliente -> Servidor: ACK // Conexión abierta.
 
 ## Componente propio
 
-Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Para una nueva, `components/animations/plot.tsx` trae los ejes, el punto que se arrastra (también con el teclado), los deslizadores, los botones y la animación con su «reducir movimiento». Colores: azul, lo exacto; naranja, lo que se calcula o se mueve; verde, se cumple; rojo, falla. Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.tsx`.
+Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Para una nueva, `components/animations/plot.tsx` trae los ejes, el punto que se arrastra (en horizontal, `Handle`; por el plano, `DragPoint`; los dos con teclado), las flechas, el reloj con «Reproducir» (`useClock` y `TimeControl`), los deslizadores, los botones y la animación con su «reducir movimiento». Colores: azul, lo exacto; naranja, lo que se calcula o se mueve; verde, se cumple; rojo, falla. Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.tsx`.
 
 Las que hay se escriben sin parámetros:
 
@@ -109,6 +109,115 @@ Las que hay se escriben sin parámetros:
 | `<IntegralSteps />` | Cada área es lo que avanza el método |
 | `<LipschitzCone />` | La condición de Lipschitz como un cono |
 | `<SolutionBranches />` | Una solución, infinitas o una que explota |
+| `<BlowUpTime />` | x′ = x²: la asíntota se mueve con la condición inicial |
+| `<ExtendSolution />` | Prolongar una solución, con y sin unicidad |
+| `<LeavingCompacts />` | Una solución maximal sale de cualquier compacto |
+| `<FundamentalFunnel />` | La desigualdad fundamental como un embudo |
+| `<FlowBlob />` | El flujo mueve una mancha de condiciones iniciales |
+| `<TraceDeterminantMap />` | El plano traza-determinante y el retrato de cada punto |
+| `<TwoRails />` | Las direcciones propias como dos carriles |
+| `<ExponentialGrid />` | La exponencial de una matriz deforma la cuadrícula |
+| `<StraightenFlow />` | Rectificación del flujo cerca de un punto regular |
+| `<ConjugatePortraits />` | Conjugación: dos puntos a la par en dos retratos |
+| `<SpringRoots />` | Muelle con rozamiento y las raíces en el plano complejo |
+| `<ForcedSpring />` | Resonancia: frecuencia contra fuerza |
+| `<SturmZeros />` | Separación y comparación de Sturm |
+| `<EnergyLevels />` | Una integral primera como curva de la que no se sale |
+| `<GrowingParallelogram />` | Fórmula de Liouville: el área depende de la traza |
+| `<LagrangeConstant />` | Fórmula de Lagrange: la constante que depende de t |
+| `<TransactionAnomalies />` | Cuatro anomalías con cuatro niveles de aislamiento |
+| `<SnapshotIsolation />` | MVCC: cada transacción con su foto de los datos |
+| `<EntityLifecycle />` | Un objeto por los estados de JPA, con su SQL pendiente |
+| `<InheritanceTables />` | Una jerarquía de clases en las tres estrategias de tablas |
+| `<LazyLoading />` | Carga perezosa, n + 1 consultas y `join fetch` |
+| `<ShardedDocuments />` | Fragmentación por hash, copias y servidores que se caen |
+| `<ReplicaLag />` | Maestro y esclavos: copias que llegan tarde |
+| `<NetworkCut />` | CAP: cortar la red y reservar la última habitación |
+| `<ConfidenceIntervals />` | Cien intervalos de confianza y los que fallan |
+| `<YourInterval />` | Un solo intervalo, sin saber si acierta |
+| `<LikelihoodDrag />` | Arrastrar la densidad sobre los datos y dibujar la verosimilitud |
+| `<LikelihoodPeak />` | El pico de la verosimilitud, más estrecho con más datos |
+| `<TwoBells />` | Errores de tipo I y II y potencia con una raya que se mueve |
+| `<PValueArea />` | El p-valor como área desde lo observado |
+| `<NeymanPearson />` | La región crítica como una compra con presupuesto α |
+| `<EmpiricalCdf />` | Ojiva empírica y distancia máxima hasta F |
+| `<InverseTransform />` | Simular con F⁻¹: del número uniforme al dato |
+| `<AnovaGroups />` | Tres grupos, CMF, CME y F |
+| `<FSimulation />` | Reparto de F en muchos experimentos |
+| `<RiemannLebesgue />` | La misma función cortada por el eje x o por alturas |
+| `<SimpleStairs />` | Las funciones simples sₙ que suben hasta f |
+| `<DirichletSums />` | Función de Dirichlet: sumas de Riemann según la etiqueta y la de Lebesgue |
+| `<CoverRationals />` | Tapar los racionales con cajas de longitud ε/2ⁿ |
+| `<DyadicBoxes />` | Cuadrados diádicos por dentro y recubrimiento por fuera |
+| `<EscapingArea />` | Tres bloques de área 1 cuyo límite es 0 |
+| `<DominatedRoof />` | Convergencia dominada: el techo integrable |
+| `<GrowingArea />` | Convergencia monótona |
+| `<FourierCircles />` | Círculos encadenados que dibujan el escalón |
+| `<GibbsPeak />` | El pico de Gibbs, con lupa |
+| `<FejerAverage />` | Media de las sumas parciales (Fejér) |
+| `<TurnStretchTurn />` | SVD: el círculo unidad que gira, se estira y vuelve a girar |
+| `<StretchFinder />` | Buscar el mayor estiramiento de una matriz (norma 2) |
+| `<RankPicture />` | Una imagen reconstruida con sus k primeros valores singulares |
+| `<NudgedLines />` | Un sistema mal condicionado: mover b una centésima |
+| `<CrossingAngle />` | El número de condición como lo alargado de un rombo |
+| `<SmallResidual />` | Residuo pequeño con error grande |
+| `<ErrorSquares />` | Mínimos cuadrados con los cuadrados dibujados |
+| `<ShadowOnPlane />` | La proyección de b sobre el plano de las columnas |
+| `<IterationStairs />` | Jacobi y Gauss-Seidel sobre dos rectas |
+| `<SpectralSpeed />` | El radio espectral como velocidad |
+| `<PowerTurns />` | Método de la potencia: un vector que gira |
+| `<PreimageStrip />` | Continuidad: un abierto que se arrastra y su preimagen |
+| `<ChangeTopology />` | La misma función con salto, con otras topologías en la salida |
+| `<CoverGame />` | Compacidad: tapar [0, 1] con los menos intervalos posibles |
+| `<EscapingCover />` | Los abiertos (1/n, 2), que nunca tapan (0, 1] con una cantidad finita |
+| `<CloseSegment />` | Un segmento que se cierra en circunferencia y sus abiertos |
+| `<GlueSurface />` | Un cuadrado que se pega en cilindro, banda de Möbius o toro |
+| `<GluedPatch />` | Una mancha sobre la costura y sus trozos en el cuadrado |
+| `<UnitBalls />` | La bola abierta con cuatro métricas del plano |
+| `<SchedulerRace />` | Los mismos procesos con FCFS, SJF y Round Robin, con la cola y la espera media |
+| `<QuantumSlider />` | El quantum de Round Robin, con lo que se pierde en cambios de contexto |
+| `<Starvation />` | Un proceso largo al que se le cuelan los cortos, y el envejecimiento |
+| `<LostUpdate />` | Dos hilos que suman 1; quien lee decide el orden y pierde una suma |
+| `<OfficeBathroom />` | El baño de la oficina, con semáforo a 1, a 2 y con mutex |
+| `<DeadlockCycle />` | Dos procesos, dos recursos y el ciclo de esperas |
+| `<AddressTranslation />` | Una dirección que pasa por la TLB, la tabla de páginas y su marco |
+| `<PageReplacement />` | FIFO, LRU y el óptimo con la misma secuencia |
+| `<DiskGrow />` | Un fichero que crece, seguido o en bloques sueltos |
+| `<FindBlock />` | Lo que hay que recorrer hasta el bloque k: seguido, FAT e i-nodo |
+| `<HardLinks />` | Nombres, enlaces simbólicos y el contador del i-nodo |
+| `<RaidFailure />` | RAID 0, 1 y 5 al romper discos |
+| `<AssemblyLine />` | La cadena de tres etapas de los apuntes: de uno en uno y en cadena |
+| `<PipelineHazard />` | Cinco instrucciones por el cauce, una dependencia RAW y el reenvío |
+| `<BranchGuess />` | Un salto condicional: esperar o suponer que no salta |
+| `<MatrixWalk />` | Una matriz por filas y por columnas, con lo que hay en la caché |
+| `<ConflictWays />` | Bloques que compiten por la misma línea, en directa y con dos vías |
+| `<AmdahlBar />` | El programa de 100 segundos y lo que baja al acelerar una parte |
+| `<CoresLimit />` | La parte secuencial, que no baja por muchos núcleos que haya |
+| `<ToyFloats />` | Los números que tiene una coma flotante de pocos bits y el que se guarda |
+| `<TenthSum />` | 0,1 + 0,2 con lupa: los dos llegan pasados y la suma cae entre dos números |
+| `<Cancellation />` | Restar dos números casi iguales con 8 cifras |
+| `<RootRace />` | Bisección, secante y Newton sobre x³ − 2x − 5, con zoom en cada paso |
+| `<NewtonDrag />` | Newton sobre x³ − x con el punto de salida en la mano y a qué cero llega cada uno |
+| `<Cobweb />` | La telaraña del punto fijo: entra o sale según la pendiente |
+| `<CorrectDigits />` | Cifras correctas en cada paso con cuatro métodos |
+| `<RungeNodes />` | Runge: más nodos iguales, más oscilaciones; con Chebyshev se calman |
+| `<SemicircleNodes />` | Los nodos de Chebyshev como sombra de una media circunferencia |
+| `<NodalPolynomial />` | El polinomio nodal de cinco nodos que se arrastran |
+| `<OneSidedCentered />` | La derivada con la secante de un lado y con la centrada |
+| `<RoundingStairs />` | La gráfica de eˣ ampliada hasta ver los escalones del redondeo |
+| `<StepError />` | El error de derivar frente al paso, con forma de V |
+| `<PositiveTest />` | Una enfermedad rara y su prueba: quedarse con los positivos y volver a medir |
+| `<UrnColumns />` | La urna de los apuntes en columnas: probabilidad total y Bayes |
+| `<AlignedCuts />` | Dos cortes que se arrastran: independientes si quedan a la misma altura |
+| `<RunningMean />` | La media de un dado, tirada a tirada, y los puntos que lleva de más |
+| `<ThreeScales />` | Cuarenta sumas divididas entre 1, entre n y entre √n |
+| `<SumOfCopies />` | Una distribución dibujada a mano y la suma de sus copias, que acaba en campana |
+| `<MountainCut />` | Una densidad conjunta en 3D que se corta: condicionada y marginal |
+| `<PushToWall />` | Los granos de la montaña empujados contra un eje: la marginal |
+| `<CorrelationTilt />` | La normal de dos variables con ρ y un corte que se arrastran |
+| `<MirrorNormal />` | X y −X: la misma campana con los valores cambiados de lado |
+| `<OmegaSweep />` | Tres sucesiones sobre [0, 1] y cuál de las cuatro convergencias cumplen |
+| `<BandPaths />` | Sesenta medias y una banda ε: ley débil y ley fuerte |
 
 ## Vídeo con Manim
 

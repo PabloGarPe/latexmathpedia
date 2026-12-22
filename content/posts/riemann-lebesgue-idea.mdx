@@ -1,0 +1,72 @@
+---
+title: "Riemann y Lebesgue: la misma área cortada de dos maneras, con animaciones"
+kind: idea
+question: "¿Qué hace Lebesgue que no hiciera Riemann?"
+units: [6, 7]
+date: "2026-12-22"
+description: "Riemann corta el eje x y Lebesgue corta las alturas. Trocea una función de las dos formas y mira por qué la de Dirichlet solo se deja con una."
+tags: ["Análisis III", "Integral de Lebesgue", "Animaciones"]
+keywords: ["A3", "tema 4", "tema 5", "integral de Lebesgue", "integral de Riemann", "funciones simples", "función de Dirichlet", "función característica", "conjuntos de nivel", "diferencia Riemann Lebesgue"]
+subject: "Análisis III"
+---
+
+Tienes un puñado de monedas y quieres saber cuánto suman. Puedes cogerlas una a una, según vienen, e ir sumando. O puedes hacer montones: tantas de un euro, tantas de cincuenta céntimos, tantas de veinte. Riemann hace lo primero. Lebesgue, lo segundo.
+
+La definición y los teoremas están en [los apuntes del tema 5](/apuntes/7), y las funciones simples, en [los del tema 4](/apuntes/6).
+
+## La misma área, dos preguntas
+
+Mira la misma función troceada de las dos maneras, y toca el dibujo para marcar un trozo:
+
+<RiemannLebesgue />
+
+Riemann parte el **eje $x$** y en cada trozo pregunta: *¿cuánto vale la función aquí?*
+
+Lebesgue parte el **eje $y$** y pregunta al revés: *¿dónde vale esto la función?* La respuesta es un conjunto, que puede estar repartido en varios pedazos. Se mide entero, se multiplica por su altura y se suma:
+
+$$
+\text{altura}_1\cdot\mu(A_1)+\text{altura}_2\cdot\mu(A_2)+\cdots
+$$
+
+Aumenta los trozos y verás que las dos sumas llegan a la misma área. Con una función normalita da igual cómo se corte.
+
+## La escalera que solo sube
+
+Lo que dibuja Lebesgue es una **función simple**: una que solo toma un número finito de valores. El teorema del tema 4 dice que cualquier función medible que no sea negativa es el límite de funciones simples que crecen. Aquí está la receta de los apuntes, paso a paso:
+
+<SimpleStairs />
+
+En el paso $n$ pasan dos cosas: los escalones se parten por la mitad, y el tope sube de $n-1$ a $n$. El tope está para que valga también con funciones que se van a infinito.
+
+Como cada escalera se queda por debajo de $f$ y por encima de la anterior, sus integrales crecen. **La integral de $f$ es hasta donde llegan.**
+
+## Donde Riemann se atasca
+
+La función de Dirichlet vale 1 en los racionales y 0 en los irracionales. En cualquier trozo, por pequeño que sea, hay de los dos. Así que la suma de Riemann depende de qué punto elijas en cada trozo:
+
+<DirichletSums />
+
+Toca los trozos: te sale la suma que quieras entre 0 y 1. Hacer trozos más pequeños no arregla nada, porque dentro sigue habiendo de los dos. La suma inferior es siempre 0 y la superior siempre 1.
+
+Para Lebesgue solo hay **dos alturas**, y por tanto dos preguntas:
+
+- ¿Dónde vale 1? En los racionales, que miden 0.
+- ¿Dónde vale 0? En los irracionales de $[0,1]$, que miden 1.
+
+$$
+1\cdot 0+0\cdot 1=0
+$$
+
+Y ya está. Que los racionales estén esparcidos por todas partes no molesta: solo se pregunta **cuánto miden**. Por qué miden 0 es [otra historia, y también se ve](/blog/medir-es-cubrir-con-cajas).
+
+## Lo que hay que llevarse
+
+- Riemann trocea el eje $x$; Lebesgue, los valores.
+- Lebesgue cambia «¿cuánto vale aquí?» por «¿cuánto mide el sitio donde vale esto?». Por eso hace falta primero saber medir conjuntos.
+- La integral de Lebesgue se construye desde abajo, con escaleras que crecen.
+- Si una función acotada en $[a,b]$ es integrable Riemann, las dos integrales dan lo mismo. Lebesgue no cambia lo que ya sabías calcular: añade funciones que antes no se podían.
+
+## Pruébalo con tus datos
+
+- [Funciones simples e integral de Lebesgue](/herramientas/funciones-simples-integral-de-lebesgue): las escaleras de la función que escribas.
+- [Sumas de Darboux y Riemann](/herramientas/sumas-de-darboux-y-riemann): suma inferior, superior y con etiquetas.

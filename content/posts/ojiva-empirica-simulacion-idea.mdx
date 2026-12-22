@@ -1,0 +1,61 @@
+---
+title: "Ojiva empírica, Kolmogorov-Smirnov y simulación, con animaciones"
+kind: idea
+question: "¿Cuánto se parecen unos datos a su distribución?"
+units: [20, 25]
+date: "2026-12-22"
+description: "La escalera de los datos se pega a la curva real, y esa misma curva sirve para fabricar datos: Glivenko-Cantelli, Kolmogorov-Smirnov y simulación."
+tags: ["Inferencia estadística", "Simulación", "Animaciones"]
+keywords: ["IE", "tema 1", "tema 5", "ojiva empírica", "función de distribución empírica", "Glivenko-Cantelli", "Kolmogorov-Smirnov", "bondad de ajuste", "método de la transformación", "inversa", "Montecarlo", "números aleatorios"]
+subject: "Inferencia Estadística"
+---
+
+Una función de distribución $F$ es algo teórico, que nunca ves. Lo que ves son datos. Hay un puente entre las dos cosas, y se puede cruzar en los dos sentidos: **de los datos a $F$, y de $F$ a los datos**.
+
+La teoría está en los apuntes del [tema 1](/apuntes/23) y del [tema 5](/apuntes/27).
+
+## De los datos a la curva
+
+$F(x)$ es la probabilidad de no pasar de $x$. Si no la conoces, haz lo más simple: cuenta **qué parte de tus datos** no pasa de $x$. Sale una escalera que sube un peldaño en cada dato. Es la ojiva empírica, $F_n$:
+
+<EmpiricalCdf />
+
+En rojo está el sitio donde más se separan. Dale a «Añadir datos» y mira cómo encoge.
+
+El teorema de **Glivenko-Cantelli** dice que esa distancia máxima se va a 0. Que se acerque en cada punto no sorprende a nadie. Lo bueno es que se acerca **en todos a la vez**: no queda ningún rincón donde la escalera vaya mal.
+
+Va despacio, eso sí. Para reducir la distancia a la mitad hacen falta unas cuatro veces más datos.
+
+## Y si no son de ahí
+
+Cambia a «Salen de otra» y vuelve a añadir datos. La distancia baja un poco y **se planta**. La escalera se está pegando a otra curva.
+
+Esa es toda la idea del contraste de **Kolmogorov-Smirnov**. ¿Vienen estos datos de $F_0$? Mide la distancia máxima $D_n$ y, si es demasiado grande para el número de datos que tienes, di que no.
+
+¿Y cuánto es demasiado? Si los datos sí vienen de $F_0$ y es continua, el reparto de $D_n$ es **el mismo sea cual sea $F_0$**. Con una sola tabla basta para todas.
+
+## De la curva a los datos
+
+Un ordenador sabe sacar números al azar entre 0 y 1, todos con las mismas posibilidades. ¿Cómo se convierten en datos con la distribución que tú quieras?
+
+Con la misma curva, **leída al revés**. El número entra por el eje vertical, choca con $F$ y cae:
+
+<InverseTransform />
+
+Lanza unos cuantos, y luego 300. A la izquierda, las marcas llegan repartidas por igual. Abajo se amontonan justo como dice la densidad, que es la línea azul.
+
+El truco está en la **pendiente**. Donde $F$ sube deprisa, un trozo grande del eje vertical cae en un trocito del horizontal, y ahí se juntan muchos datos. Donde $F$ casi no sube, no cae casi nadie. Y la pendiente de $F$ es la densidad.
+
+En la fórmula es $x=F^{-1}(u)$. Para la exponencial sale $x=-\dfrac{\ln(1-u)}{\lambda}$, que se programa en una línea.
+
+## Lo que hay que llevarse
+
+- La ojiva empírica es una escalera con un peldaño de $1/n$ en cada dato.
+- La distancia máxima hasta la curva de verdad se va a 0. Hasta otra curva, no.
+- Kolmogorov-Smirnov mide esa distancia y decide.
+- Con números uniformes y la inversa de $F$ se fabrican datos de cualquier distribución.
+
+## Pruébalo con tus datos
+
+- [Estadígrafos de orden](/herramientas/estadigrafos-de-orden): cómo se reparte el dato que ocupa cada puesto.
+- [Bondad de ajuste con la χ²](/herramientas/contraste-bondad-de-ajuste): la otra forma de comprobar si unos datos vienen de una distribución.

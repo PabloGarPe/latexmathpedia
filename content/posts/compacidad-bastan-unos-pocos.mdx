@@ -1,0 +1,65 @@
+---
+title: "Qué es un compacto: siempre bastan unos pocos abiertos"
+kind: idea
+question: "¿Por qué [0, 1] es compacto y (0, 1] no?"
+units: [106]
+date: "2026-12-22"
+description: "Un juego para entender la compacidad: tapa [0, 1] con los menos intervalos posibles y prueba lo mismo en (0, 1], donde siempre queda un hueco junto al 0."
+tags: ["Topología", "Compacidad", "Animaciones"]
+keywords: ["Topología I", "tema 5", "compacto", "espacio compacto", "recubrimiento abierto", "subrecubrimiento finito", "Heine-Borel", "cerrado y acotado"]
+subject: "Topología I"
+---
+
+«Todo recubrimiento abierto posee un subrecubrimiento finito». Es una de esas definiciones que se memorizan antes de entenderlas. Vamos a jugarla.
+
+Las definiciones y los teoremas están en [los apuntes del tema 5](/apuntes/116).
+
+## El juego
+
+Alguien te da intervalos abiertos que, todos juntos, tapan $[0,1]$. Eso es un **recubrimiento abierto**. Tú puedes tirar los que quieras, siempre que no se abra ningún hueco. Los que te quedas son un **subrecubrimiento**:
+
+<CoverGame />
+
+Aquí había diez, así que quedarse con unos pocos no tiene mérito. Lo que dice la compacidad es mucho más fuerte: aunque te den **infinitos** abiertos, elegidos con toda la mala intención, **siempre** podrás quedarte con una cantidad finita.
+
+$$
+X=\bigcup_{i\in I}U_i \;\Longrightarrow\; X=U_{i_1}\cup\dots\cup U_{i_n}
+$$
+
+## Quitar un solo punto
+
+Prueba ahora con $(0,1]$, que es lo mismo sin el 0. El recubrimiento son los intervalos $(1/n,\,2)$, con $n=2,3,4\dots$ Mueve $x$ y verás que cada punto lo tapa alguno. Después intenta quedarte con una cantidad finita:
+
+<EscapingCover />
+
+Cada punto está tapado, pero cuanto más cerca del 0, más lejos en la lista hay que ir a buscar quién lo tapa. Si te quedas con los $N$ primeros, el trozo $(0,1/N]$ se queda sin tapar. Da igual lo grande que sea $N$. Por eso $(0,1]$ **no es compacto**.
+
+Pulsa $[0,1]$. Ahora el 0 es un punto más y alguien tiene que taparlo. Pero un abierto no puede tapar solo al 0: se lleva también un trozo a su derecha. Y a partir de ahí ya basta con una cantidad finita.
+
+## Un recubrimiento no demuestra nada
+
+Fíjate en que las dos partes no se prueban igual:
+
+- Para ver que algo **no es compacto**, basta con enseñar **un** recubrimiento que no se pueda recortar.
+- Para ver que **sí lo es**, hay que poder con **todos**. Que un recubrimiento concreto se recorte no dice nada: $(0,1]$ también se tapa con $(-1,2)$, él solo.
+
+En $\mathbb{R}$ con la topología usual hay un atajo: los compactos son los conjuntos **cerrados y acotados**. A $(0,1]$ le falta ser cerrado. A $[0,\infty)$ le falta ser acotado, y falla de la misma forma con los intervalos $(-1,n)$: siempre queda algo a la derecha.
+
+Con otra topología el atajo no vale. En la discreta los puntos sueltos son abiertos, así que $[0,1]$ se puede tapar punto a punto y no sobra ninguno.
+
+## Para qué sirve
+
+Lo finito es cómodo: de unos cuantos números se puede coger el menor, y de infinitos quizá no. La compacidad deja trabajar con un conjunto infinito como si fuera finito.
+
+Además se conserva: la imagen de un compacto por una función continua es compacta. De ahí sale que una función continua en $[a,b]$ tenga siempre máximo y mínimo, mientras que $1/x$ en $(0,1]$ se escapa hacia arriba.
+
+## Lo que hay que llevarse
+
+- Compacto: te cubran **como te cubran**, con unos cuantos abiertos basta.
+- Que exista algún recubrimiento finito no es la definición. Eso lo cumple cualquier espacio.
+- Lo que falla en un no compacto es que hay un sitio por el que escaparse, como el 0 en $(0,1]$.
+- «Cerrado y acotado» vale en $\mathbb{R}$ con la topología usual, no en cualquier espacio.
+
+## Pruébalo con tus datos
+
+- [Topologías de la recta real](/herramientas/topologias-de-la-recta-real): escribe un conjunto y mira si es compacto en cada topología y por qué.

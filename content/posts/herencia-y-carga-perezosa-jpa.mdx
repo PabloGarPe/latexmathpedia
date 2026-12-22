@@ -1,0 +1,73 @@
+---
+title: "Herencia en tablas y consultas n + 1: lo que cuesta un ORM, con animaciones"
+kind: idea
+question: "¿Cómo cabe un grafo de objetos en unas tablas?"
+units: [147, 149, 151]
+date: "2026-12-22"
+description: "La misma jerarquía en SINGLE_TABLE, TABLE_PER_CLASS y JOINED, con sus huecos y sus joins, y por qué recorrer cien objetos puede costar 101 consultas."
+tags: ["Bases de datos", "JPA", "ORM", "Animaciones"]
+keywords: ["RI", "tema 4", "tema 6", "tema 8", "ORM", "desadaptación objeto-relacional", "SINGLE_TABLE", "TABLE_PER_CLASS", "JOINED", "herencia", "lazy loading", "eager", "n+1", "join fetch", "JPQL", "producto cartesiano"]
+subject: "Repositorios de la Información"
+---
+
+Los objetos se conectan con flechas y se recorren siguiéndolas. Las tablas tienen filas y claves, y se recorren con consultas. Un mapeador (ORM) traduce entre los dos mundos, y **la traducción nunca sale gratis**. Aquí verás dos facturas: la de guardar una herencia y la de navegar.
+
+El resto de diferencias está en los apuntes del [tema 4](/apuntes/164). El mapeo, en el [tema 6](/apuntes/162), y las consultas, en el [tema 8](/apuntes/160).
+
+## Una herencia en un mundo sin herencia
+
+Tenemos una clase abstracta, `BillingDetails`, con un propietario. De ella heredan `CreditCard` (número y caducidad) y `BankAccount` (cuenta y código SWIFT). SQL no sabe qué es heredar, así que hay que elegir cómo se finge. Son siempre los mismos tres objetos:
+
+<InheritanceTables />
+
+Cambia de estrategia y mira qué se paga en cada una:
+
+| Estrategia | Se paga con… | Buena cuando… |
+|---|---|---|
+| `SINGLE_TABLE` | huecos `NULL` | las subclases añaden poco y se pregunta por todas a la vez |
+| `TABLE_PER_CLASS` | columnas repetidas y uniones | casi nunca se pregunta por la clase base |
+| `JOINED` | *joins* | las subclases son muy distintas y no quieres nulos |
+
+La primera es la que usa JPA si no dices nada. Los apuntes recomiendan `JOINED` en la mayoría de los casos, sobre todo si las subclases se diferencian mucho.
+
+El código Java es **idéntico** en las tres, salvo una anotación. Esa es la gracia del mapeador, y también su peligro: el coste no se ve desde el código.
+
+## Navegar también es consultar
+
+En Java escribes `client.getVehicles()` y tienes los vehículos. Pero esos vehículos están en otra tabla. ¿Cuándo se traen? Si se trajera todo al principio, con un cliente vendrían sus vehículos, sus reparaciones, sus facturas… y media base de datos.
+
+Por eso las colecciones se cargan de forma **perezosa**: hay un doble en su sitio y, cuando lo tocas, va a buscar los datos. Pulsa clientes y vigila el contador:
+
+<LazyLoading />
+
+Recórrelos todos. Una consulta para la lista y una más por cada cliente: es el problema de las **$n+1$ consultas**. Con cuatro no se nota. Con cien son 101 viajes a la base de datos, y en el código solo hay un bucle inocente.
+
+Con `join fetch` avisas de lo que vas a necesitar, y viene todo junto:
+
+```sql
+select distinct c
+from Client c left join fetch c.vehicles
+```
+
+La regla práctica: **perezoso por defecto, y `join fetch` en las consultas concretas que lo necesiten**.
+
+Pero no pidas dos colecciones a la vez. Con 10 vehículos y 5 medios de pago, el *join* combina cada uno con cada uno, y vienen 50 filas para montar 15 objetos.
+
+## Cuando ya no hay nadie al otro lado
+
+Empieza otra vez, carga un cliente, cierra el `EntityManager` y pulsa otro. Sale la `LazyInitializationException`, seguramente el error más famoso de Hibernate.
+
+Ya sabes por qué. El doble quería ir a buscar los datos, pero **el gestor que sabía hacerlo ya no está**. Lo que estaba cargado se sigue viendo. Se arregla trayendo lo necesario antes de cerrar, no dejando el gestor abierto por si acaso.
+
+## Lo que hay que llevarse
+
+- Una herencia se paga con nulos, con repetición o con *joins*. Se elige según lo que se vaya a preguntar.
+- Una flecha que se sigue en Java puede ser una consulta.
+- Si recorres una lista navegando, cuenta las consultas.
+- Pide junto lo que vas a usar junto, y antes de cerrar.
+
+## Pruébalo con tus datos
+
+- [Del modelo entidad-relación a tablas](/herramientas/entidad-relacion-a-tablas): las claves ajenas que salen de cada relación.
+
+Si no tienes claro qué es ese gestor que se cierra, empieza por [¿Por qué se guarda un objeto sin que lo pidas?](/blog/ciclo-de-vida-entidades-jpa)

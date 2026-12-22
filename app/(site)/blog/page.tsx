@@ -1,34 +1,17 @@
 import type { Metadata } from "next"
+import { BlogListing } from "@/components/blog/blog-listing"
 import { pageMetadata } from "@/lib/seo"
-import { BlogExplorer } from "@/components/blog/blog-explorer"
-import { PageContainer, PageHeader } from "@/components/page-shell"
-import { getAllBlogPosts } from "@/lib/content/posts"
-import { JsonLd } from "@/components/seo/json-ld"
-import { breadcrumbJsonLd } from "@/lib/seo/json-ld"
 
 export const metadata: Metadata = pageMetadata({
-  title: "Blog",
+  title: "Blog: las ideas detrás de cada tema",
   description:
-    "Artículos y ejercicios resueltos de matemáticas e informática: análisis, álgebra, estadística y más, por asignatura y en series.",
+    "Conceptos de matemáticas e informática explicados con animaciones que se tocan: qué idea hay detrás de cada tema, por asignatura y sin cuenta.",
   path: "/blog",
 })
 
-export default function BlogIndex() {
-  const posts = getAllBlogPosts()
+// Los nombres de los temas salen del backend (con la caché de `fetch`): por petición, como el resto de catálogos.
+export const dynamic = "force-dynamic"
 
-  return (
-    <PageContainer>
-      <JsonLd data={breadcrumbJsonLd([{ name: "Blog", path: "/blog" }])} />
-      <PageHeader
-        title="Blog"
-        intro="Artículos y ejercicios resueltos de matemáticas e informática, con las fórmulas en LaTeX. Se agrupan por asignatura y en series; busca por título o filtra por asignatura."
-        stats={[
-          { value: posts.length, one: "artículo", many: "artículos" },
-          { value: new Set(posts.flatMap((post) => (post.subject ? [post.subject] : []))).size, one: "asignatura", many: "asignaturas" },
-        ]}
-      />
-
-      <BlogExplorer posts={posts} />
-    </PageContainer>
-  )
+export default function Page() {
+  return <BlogListing kind="idea" />
 }

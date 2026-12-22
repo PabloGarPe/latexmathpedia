@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { Lock, ThumbsUp } from "lucide-react"
 import { ContentRow } from "@/components/content-row"
 import { Button } from "@/components/ui/button"
@@ -14,9 +15,11 @@ import { formatPdfAuthors, type DisplayPdf } from "@/lib/content/types"
 import type { CheatsheetDto } from "@/lib/api/cheatsheets"
 import { cheatsheetHref } from "@/lib/cheatsheet"
 import type { UnitToolInfo } from "@/lib/unit-tools"
+import type { UnitPost } from "@/lib/content/unit-posts"
 import { PDF_KIND_LABELS } from "@/lib/pdf-kind"
 import { positiveRatio, ratingVotes } from "@/lib/pdf-rating"
 import type { ProgressFilter } from "@/lib/quiz-catalog"
+import { formatMinutes } from "@/lib/reading-time"
 
 // Cuántos tests salen antes de «Ver los N restantes».
 export const QUIZ_PREVIEW = 10
@@ -128,6 +131,48 @@ function ToolRow({ tool, subjectId }: { tool: UnitToolInfo; subjectId?: number }
   return <ContentRow href={`/herramientas/${tool.slug}`} kind="tool" title={tool.title} subjectId={subjectId} meta={tool.summary} />
 }
 
+// Apuntes o ejercicios en web del blog (#698), detrás de los PDF: no piden cuenta.
+function PostRow({ post, subjectId }: { post: UnitPost; subjectId?: number }) {
+  return (
+    <ContentRow
+      href={`/blog/${post.slug}`}
+      kind="blog"
+      title={post.heading}
+      subjectId={subjectId}
+      meta={`Abierto · ${formatMinutes(post.minutes)} de lectura`}
+      trailing={<span className="rounded bg-muted px-1.5 py-0.5 text-[11.5px] font-medium text-muted-foreground">Web</span>}
+    />
+  )
+}
+
+// «Para entenderlo (N)» (#698), lo primero del tema (antes de la ruta, si la hay): las ideas del blog que lo acompañan.
+export function UnitIdeas({ ideas, covers }: { ideas: UnitPost[]; covers: Record<string, React.ReactNode> }) {
+  if (ideas.length === 0) return null
+  return (
+    <Section title="Para entenderlo" count={ideas.length}>
+      <ul className={LIST}>
+        {ideas.map((idea) => (
+          <li key={idea.slug}>
+            <Link
+              href={`/blog/${idea.slug}`}
+              className="flex h-full min-h-24 overflow-hidden rounded-[10px] border bg-card text-card-foreground outline-none transition-colors hover:border-foreground/30 focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="w-28 shrink-0 lg:w-40">{covers[idea.slug]}</span>
+              <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 px-3.5 py-2.5">
+                <span className="text-[14.5px] leading-snug font-semibold text-balance">{idea.heading}</span>
+                <span className="text-xs text-muted-foreground">
+                  {formatMinutes(idea.minutes)}
+                  {idea.animations > 0 && ` · ${idea.animations} ${idea.animations === 1 ? "animación" : "animaciones"}`}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
 const LIST = "m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2"
 
 // Contenido de un tema (o de «General»): «Apuntes (N)», «Ejercicios resueltos (N)» (#378), «Chuletas (N)» (#379), «Cuestionarios (N)» y «Herramientas (N)» (#441), cada una con título y recuento
@@ -140,6 +185,8 @@ export function UnitContent({
   cheatsheets = [],
   quizzes,
   tools = [],
+  webNotes = [],
+  webExercises = [],
   subjectId,
   status,
   pdfActions,
@@ -156,6 +203,9 @@ export function UnitContent({
   // Herramientas vinculadas al tema por el admin, ya resueltas contra el registro. Sin estado personal (ni ✓
   // ni nota) y fuera del filtro Todos / Pendientes / Hechos. Salen al final, tras los cuestionarios.
   tools?: UnitToolInfo[]
+  // Apuntes y ejercicios en web del blog, detrás de los PDF de su sección.
+  webNotes?: UnitPost[]
+  webExercises?: UnitPost[]
   subjectId?: number
   status?: Map<number, QuizStatus>
   pdfActions?: (pdf: DisplayPdf) => React.ReactNode
@@ -172,7 +222,7 @@ export function UnitContent({
   const shown = !status || filter === "all" ? quizzes : quizzes.filter((quiz) => (filter === "done") === isDone(quiz))
   const hiddenCount = expanded ? 0 : Math.max(0, shown.length - QUIZ_PREVIEW)
 
-  if (materialHeading && pdfs.length === 0 && exercises.length === 0 && cheatsheets.length === 0 && quizzes.length === 0 && tools.length === 0) return null
+  if (materialHeading && pdfs.length + webNotes.length === 0 && exercises.length + webExercises.length === 0 && cheatsheets.length === 0 && quizzes.length === 0 && tools.length === 0) return null
   const level = materialHeading ? "h5" : "h4"
 
   return (
@@ -183,24 +233,34 @@ export function UnitContent({
           <span className="text-[13px] text-muted-foreground">Lo que no está en la ruta, para practicar más</span>
         </div>
       )}
-      {pdfs.length > 0 && (
-        <Section title="Apuntes" count={pdfs.length} level={level}>
+      {pdfs.length + webNotes.length > 0 && (
+        <Section title="Apuntes" count={pdfs.length + webNotes.length} level={level}>
           <ul className={LIST}>
             {pdfs.map((pdf) => (
               <li key={pdf.id}>
                 <PdfRow pdf={pdf} actions={pdfActions?.(pdf)} />
               </li>
             ))}
+            {webNotes.map((post) => (
+              <li key={post.slug}>
+                <PostRow post={post} subjectId={subjectId} />
+              </li>
+            ))}
           </ul>
         </Section>
       )}
 
-      {exercises.length > 0 && (
-        <Section title="Ejercicios resueltos" count={exercises.length} level={level}>
+      {exercises.length + webExercises.length > 0 && (
+        <Section title="Ejercicios resueltos" count={exercises.length + webExercises.length} level={level}>
           <ul className={LIST}>
             {exercises.map((pdf) => (
               <li key={pdf.id}>
                 <PdfRow pdf={pdf} actions={pdfActions?.(pdf)} />
+              </li>
+            ))}
+            {webExercises.map((post) => (
+              <li key={post.slug}>
+                <PostRow post={post} subjectId={subjectId} />
               </li>
             ))}
           </ul>

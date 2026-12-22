@@ -1,0 +1,78 @@
+---
+title: "Desigualdad fundamental y dependencia de los datos, con animaciones"
+kind: idea
+question: "¿Cuánto se separan dos soluciones que empiezan cerca?"
+units: [118, 120, 124]
+date: "2026-12-22"
+description: "La desigualdad fundamental como un embudo del que no se puede salir, y el flujo como algo que mueve una mancha entera de condiciones iniciales a la vez."
+tags: ["Ecuaciones Diferenciales", "Dependencia de los datos", "Animaciones"]
+keywords: ["EDI", "tema 6", "tema 8", "tema 9", "desigualdad fundamental", "Gronwall", "dependencia continua", "condiciones iniciales", "solución general", "flujo", "Lipschitz", "solución aproximada"]
+subject: "Ecuaciones Diferenciales I"
+---
+
+Ninguna medida es exacta. Si te equivocas un poco al decir dónde empieza algo, ¿te equivocas un poco al predecir dónde acaba? Los temas 6, 8 y 9 responden que **sí, pero ese poco puede crecer como una exponencial**.
+
+Las demostraciones están en los apuntes del [tema 6](/apuntes/132), el [tema 8](/apuntes/134) y el [tema 9](/apuntes/135).
+
+## Un embudo del que no se puede salir
+
+Tienes dos soluciones y conoces la distancia entre ellas al empezar. ¿Cuánto pueden separarse? La condición de Lipschitz pone un límite: si están a distancia $d$, sus velocidades se diferencian como mucho en $\lambda d$. Más separación permite más diferencia de velocidad, que da más separación. Eso es una exponencial:
+
+$$
+\|\varphi_1(t)-\varphi_2(t)\|\le\|\varphi_1(t_0)-\varphi_2(t_0)\|\,e^{\lambda|t-t_0|}
+$$
+
+En el dibujo, la zona azul es todo lo que permite la cota alrededor de $\varphi_1$. Arrastra los dos puntos de salida y avanza el tiempo:
+
+<FundamentalFunnel />
+
+Los tres ejemplos tienen la misma constante, $\lambda=1$, y enseñan tres cosas distintas:
+
+- **$x'=x$: la cota se alcanza.** La segunda solución va pegada al borde del embudo. Nadie puede dar una cota mejor que valga para todas las ecuaciones con $\lambda=1$.
+- **$x'=-x$: la cota sobra.** Las soluciones se juntan y el embudo se abre igual. Lipschitz solo mira **cuánto** cambia $f$, no hacia dónde.
+- **$x'=x+\delta$: cambia la ecuación.** Salen del mismo sitio, pero una sigue una regla con un pequeño error.
+
+## Tres errores en una sola fórmula
+
+El tercer ejemplo es la versión completa del teorema. Junta tres fuentes de error: salir de otro punto, usar una ecuación algo distinta ($\|f_1-f_2\|\le\alpha$) y tener soluciones solo aproximadas (con errores $\varepsilon_1$ y $\varepsilon_2$):
+
+$$
+\|\pi_1(t)-\pi_2(t)\|\le\underbrace{\|\pi_1(t_0)-\pi_2(t_0)\|\,e^{\lambda|t-t_0|}}_{\text{el error al salir}}+\underbrace{(\alpha+\varepsilon_1+\varepsilon_2)\,\frac{e^{\lambda|t-t_0|}-1}{\lambda}}_{\text{los errores del camino}}
+$$
+
+El primer término es un error que se comete **una vez** y crece todo el rato. El segundo es un error que se comete **a cada instante**: el de hoy crece hasta el final, y el de última hora casi no tiene tiempo. Por eso empieza valiendo 0.
+
+Si todo es exacto y se sale del mismo punto, la cota es 0. Las dos soluciones son la misma: la unicidad sale gratis.
+
+## Mover una mancha entera
+
+Hasta ahora, dos puntos. Ahora suéltalos todos. La **solución general** $\psi(t,x^*)$ dice dónde está en el instante $t$ quien salió de $x^*$. Si fijas $t$, es una función que coge el plano y lo mueve:
+
+<FlowBlob />
+
+Haz la mancha pequeña y verás que su imagen también lo es. Eso es la **continuidad respecto de las condiciones iniciales**. Además, una mancha muy pequeña se convierte casi en una elipse: de cerca, el flujo se comporta como una aplicación lineal. Eso es que sea **diferenciable**, el tema 9.
+
+Un detalle: en estos dos campos el área no cambia, solo la forma. En la silla, lo que se estira en horizontal se encoge en vertical.
+
+## Cuidado con dejar pasar el tiempo
+
+La continuidad se afirma para un $t$ **fijo**. No dice nada de lo que ocurre cuando $t\to\infty$:
+
+- En la silla, dos puntos a los lados del eje vertical acaban infinitamente lejos, por juntos que estuvieran.
+- En el péndulo no se alejan sin límite, pero la mancha se enrolla y dos vecinos acaban en lados opuestos.
+
+Que las soluciones sigan cerca **para siempre** es otra pregunta, la de la estabilidad.
+
+## Lo que hay que llevarse
+
+- La distancia entre dos soluciones crece como mucho como $e^{\lambda t}$, y hay ecuaciones que lo alcanzan.
+- La cota puede ser muy mala: no distingue entre crecer y frenar.
+- Un error de salida crece todo el tiempo, y uno del camino, solo desde que se comete.
+- Cerca al empezar implica cerca en cada instante, pero no para siempre.
+
+## Pruébalo con tus datos
+
+- [Condición de Lipschitz](/herramientas/condicion-de-lipschitz): estima la $\lambda$ de tu ecuación.
+- [Retrato de fases](/herramientas/retrato-de-fases-no-lineal): dibuja las órbitas de tu campo.
+
+Para repasar, los cuestionarios del [tema 6](/cuestionarios/81), el [tema 8](/cuestionarios/143) y el [tema 9](/cuestionarios/146).

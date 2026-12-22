@@ -1,8 +1,11 @@
 ---
 title: "Matriz fundamental, fórmula de Liouville y variación de constantes de Lagrange"
+kind: idea
+question: "¿Cómo salen todas las soluciones de unas pocas?"
+units: [129]
 date: "2026-12-22"
 description: "Cómo resolver un sistema lineal x' = A(t)x + b(t): matriz fundamental, fórmula de Liouville del wronskiano y fórmula de Lagrange, con un ejemplo completo."
-tags: ["Ecuaciones Diferenciales", "Sistemas lineales", "Matriz fundamental"]
+tags: ["Ecuaciones Diferenciales", "Sistemas lineales", "Matriz fundamental", "Animaciones"]
 keywords: ["matriz fundamental", "Liouville", "wronskiano", "variación de constantes", "fórmula de Lagrange", "sistema lineal no homogéneo", "EDI"]
 subject: "Ecuaciones Diferenciales I"
 ---
@@ -27,6 +30,10 @@ $$
 \det\Phi(t) = \det\Phi(t_0)\,\exp\!\left(\int_{t_0}^{t}\operatorname{tr}A(s)\,ds\right).
 $$
 
+El determinante es un área: la del paralelogramo que forman las dos soluciones. Cada una se mueve por su cuenta, pero el área solo hace caso a la traza. Cámbiala y avanza el tiempo:
+
+<GrowingParallelogram />
+
 Consecuencias inmediatas:
 
 - Si $\det\Phi(t_0)\ne0$, el wronskiano **no se anula nunca**: columnas independientes en un instante lo son siempre.
@@ -42,6 +49,10 @@ x(t) = \Phi(t)\left[x_0 + \int_{t_0}^{t}\Phi(s)^{-1}\,b(s)\,ds\right],\qquad \Ph
 $$
 
 Es la solución general del homogéneo más una particular.
+
+El nombre lo explica todo: en la homogénea, $x=\Phi(t)\,c$ con $c$ constante. Con el empujón $b$, esa constante **se va corrigiendo** a cada instante. Se ve con el ejemplo que resolvemos justo después:
+
+<LagrangeConstant />
 
 ## Ejemplo completo
 

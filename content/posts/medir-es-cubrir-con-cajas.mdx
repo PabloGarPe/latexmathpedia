@@ -1,0 +1,56 @@
+---
+title: "Medida de Lebesgue: medir es cubrir con cajas, con animaciones"
+kind: idea
+question: "¿Cómo pueden infinitos puntos medir cero?"
+units: [1, 5]
+date: "2026-12-22"
+description: "Tapa todos los racionales gastando la longitud que tú quieras y llena un círculo con cuadrados cada vez más pequeños: así se mide un conjunto."
+tags: ["Análisis III", "Medida de Lebesgue", "Animaciones"]
+keywords: ["A3", "tema 1", "tema 3", "medida exterior", "medida de Lebesgue", "racionales medida cero", "conjunto numerable", "cubos diádicos", "recubrimiento", "medida nula"]
+subject: "Análisis III"
+---
+
+Entre dos números cualesquiera hay infinitos racionales. Están por todas partes. Y sin embargo, todos juntos miden **cero**. Suena a trampa, pero se puede ver con una pregunta muy de andar por casa: ¿cuánto papel hace falta para taparlos?
+
+Eso es la **medida exterior**: el menor tamaño total de las cajas con las que consigues tapar un conjunto. La definición exacta está en [los apuntes del tema 3](/apuntes/5).
+
+## Tapar infinitos puntos con casi nada
+
+Los racionales son numerables, es decir, se pueden poner en lista: el primero, el segundo, el tercero… (es lo que se ve en [el tema 1](/apuntes/1)). Pues se tapan por orden. Al primero le damos una caja de longitud $\varepsilon/2$, al segundo una de $\varepsilon/4$, al siguiente una de $\varepsilon/8$:
+
+<CoverRationals />
+
+Fíjate en la fila de abajo, que son las mismas cajas una detrás de otra. Por muchos puntos que tapes, **no pasa de $\varepsilon$**:
+
+$$
+\frac{\varepsilon}{2}+\frac{\varepsilon}{4}+\frac{\varepsilon}{8}+\cdots=\varepsilon
+$$
+
+Y $\varepsilon$ lo eliges tú. ¿Se pueden tapar gastando 0,1? Sí. ¿Y gastando 0,01? También. Si se tapan con tan poco como quieras, lo único que pueden medir es 0.
+
+Prueba ahora con las cajas iguales. También tapan los puntos, pero salen carísimas. No pasa nada: la medida exterior se queda con el recubrimiento **más barato**, no con el primero que se te ocurra.
+
+El truco solo necesita una lista. Por eso **cualquier conjunto numerable mide 0**. Con el intervalo $[0,1]$ entero no funciona: sus puntos no caben en una lista y no hay forma de taparlo con menos de 1.
+
+## Y en el plano, con cuadrados
+
+En $\mathbb{R}^2$ las cajas son cuadrados. Aquí hay dos cuentas a la vez: los que **caben dentro** y los que hacen falta para **taparlo** todo.
+
+<DyadicBoxes />
+
+Los de dentro son los **cubos diádicos** del tema 1. Se ponen primero los grandes, y en los huecos que quedan, otros con la mitad de lado, y luego otros con la mitad. No se pisan nunca, porque cada cuadrado cabe entero en uno de los grandes o no lo toca.
+
+Un círculo no se llena nunca con un número finito de cuadrados. Pero con infinitos sí: cualquier abierto es **exactamente** una unión numerable de cubos diádicos que no se solapan. Por eso basta saber lo que mide un cuadrado para saber lo que mide todo lo demás.
+
+Al hacer los cuadrados más pequeños, la cuenta de dentro sube, la de fuera baja y el área queda atrapada en medio.
+
+## Lo que hay que llevarse
+
+- Medir es tapar con cajas y quedarse con lo más barato.
+- Un conjunto numerable se tapa con cajas que se reparten un presupuesto $\varepsilon$ tan pequeño como quieras, así que mide 0.
+- Estar en todas partes no es lo mismo que ocupar mucho.
+- Un abierto es una unión numerable de cuadrados que no se pisan. De ahí sale su medida.
+
+## Pruébalo con tus datos
+
+- [Medida de Lebesgue](/herramientas/medida-de-lebesgue): recubrimientos, cubos diádicos y el conjunto de Cantor, que mide 0 sin ser numerable.

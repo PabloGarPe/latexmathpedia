@@ -1,0 +1,61 @@
+---
+title: "Memoria virtual: cada proceso cree que está solo"
+kind: idea
+question: "¿Cómo tienen dos programas la misma dirección?"
+units: [54, 12]
+date: "2026-12-22"
+description: "Sigue una dirección desde el programa hasta la RAM: página, desplazamiento, TLB y fallo de página. Y con la memoria llena, a quién echan FIFO, LRU y el óptimo."
+tags: ["Sistemas Operativos", "Memoria", "Animaciones"]
+keywords: ["SO", "Arquitectura de Computadores", "tema 4", "memoria virtual", "paginación", "tabla de páginas", "TLB", "fallo de página", "marco", "FIFO", "LRU", "algoritmo óptimo", "anomalía de Belady"]
+subject: "Sistemas Operativos"
+---
+
+Dos programas guardan algo en la dirección 1234 a la vez y ninguno pisa al otro. ¿Cómo puede ser?
+
+Porque esa dirección es **inventada**. Cada proceso cree que tiene toda la memoria para él, y el hardware traduce lo que pide a su sitio de verdad en cada acceso. La segmentación, las tablas de varios niveles y las demás políticas están en [los apuntes del tema 4](/apuntes/56).
+
+## Partir en trozos iguales
+
+La memoria del programa se divide en **páginas** y la RAM en **marcos** del mismo tamaño, aquí 4096 bytes. Cualquier página cabe en cualquier marco, así que no hace falta que estén seguidas ni en orden. Solo hay que apuntar dónde está cada una: eso es la **tabla de páginas**.
+
+Una dirección se corta en dos: a la izquierda, el número de página; a la derecha, el **desplazamiento**, que dice en qué byte de la página estás. Entra en varias páginas y mira el recorrido:
+
+<AddressTranslation />
+
+Fíjate en los dos números en binario. Los 12 bits de la derecha **no cambian nunca**: si algo está en el byte 1234 de la página, está en el byte 1234 del marco. Solo se traduce lo de la izquierda.
+
+## Por qué hace falta la TLB
+
+La tabla de páginas también está en la RAM. Sin ayuda, cada acceso costaría dos viajes: uno a mirar la tabla y otro a por el dato. La **TLB** es una libreta pequeñísima dentro del procesador con las últimas traducciones.
+
+¿De qué sirven unas pocas entradas para tantas páginas? De mucho, porque los programas insisten: usan las mismas páginas una y otra vez durante un rato. Toca dos veces seguidas la misma página y lo verás. Por eso en la práctica acierta más del 95 % de las veces.
+
+Y si la página ni siquiera está en la RAM, hay un **fallo de página**: el sistema operativo la trae del disco y el programa sigue como si nada, solo que más tarde. Así se pueden usar programas que no caben enteros en la memoria.
+
+## Memoria llena: alguien tiene que salir
+
+Para traer una página hace falta un marco libre. Si no lo hay, se echa a otra, y elegir mal se paga: si la vas a necesitar enseguida, habrá que volver al disco a por ella.
+
+- **FIFO** echa a la que lleva más tiempo dentro.
+- **LRU**, a la que hace más que no se usa.
+- El **óptimo**, a la que más tardará en volver a hacer falta. Es el mejor posible, y hay que conocer el futuro para usarlo.
+
+<PageReplacement />
+
+El óptimo no se puede programar, pero sirve de vara de medir: ninguna política puede fallar menos.
+
+Con la secuencia de los apuntes, pon 4 marcos en vez de 3. FIFO pasa de 9 a 10 fallos: **más memoria y peor resultado**. Es la **anomalía de Belady**, y a LRU y al óptimo no les puede pasar.
+
+En esa misma secuencia, con 3 marcos, LRU sale peor que FIFO. LRU apuesta por que lo reciente se volverá a usar, y ahí las páginas van en ciclo, justo al revés. Con una página favorita, que se parece más a un programa de verdad, la apuesta sale bien.
+
+## Lo que hay que llevarse
+
+- La dirección que ve el programa no es la de la RAM. Se traduce en **cada** acceso.
+- Se traduce el número de página; el desplazamiento pasa tal cual.
+- TLB: traducción a mano. Fallo de TLB: un viaje más. Fallo de página: al disco, muchísimo más lento.
+- LRU mira al pasado para adivinar el futuro. Suele acertar porque los programas se repiten.
+
+## Pruébalo con tus datos
+
+- [Traducción de direcciones](/herramientas/traduccion-de-direcciones-paginacion): con tu tamaño de página y tu tabla.
+- [Reemplazo de páginas](/herramientas/reemplazo-de-paginas): escribe tu secuencia y compara FIFO, LRU, el óptimo y el reloj.

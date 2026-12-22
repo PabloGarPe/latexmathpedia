@@ -14,7 +14,7 @@ import { PdfPublicComments } from "./pdf-public-comments"
 
 // Ficha pública de un PDF, renderizada en el servidor: es lo que ve quien no tiene cuenta y lo que
 // indexa el buscador. El PDF completo no está en la página.
-export function PdfLanding({ id, pdf }: { id: number; pdf: PDFDto }) {
+export function PdfLanding({ id, pdf, ideas }: { id: number; pdf: PDFDto; ideas?: React.ReactNode }) {
   const subjectId = pdf.subject?.id
   const unit = pdf.subjectUnit
   const authors = (pdf.authors ?? []).map(authorLabel)
@@ -66,6 +66,8 @@ export function PdfLanding({ id, pdf }: { id: number; pdf: PDFDto }) {
           )}
         </p>
       </header>
+
+      {ideas}
 
       {pdf.summary && (
         <section className="space-y-2">

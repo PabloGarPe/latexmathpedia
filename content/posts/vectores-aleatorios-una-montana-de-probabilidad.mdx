@@ -1,0 +1,71 @@
+---
+title: "Vectores aleatorios: conjunta, marginal y condicionada"
+kind: idea
+question: "¿Qué forma tiene la probabilidad de dos variables a la vez?"
+units: [99, 100]
+date: "2026-12-22"
+description: "La densidad conjunta es una montaña. Si la cortas, sale la condicionada; si la empujas contra una pared, la marginal. Con animaciones para cortarla tú."
+tags: ["Probabilidad y Estadística", "Vectores aleatorios", "Animaciones"]
+keywords: ["PyE", "tema 1", "tema 2", "vector aleatorio", "densidad conjunta", "distribución marginal", "distribución condicionada", "normal bidimensional", "correlación", "covarianza", "independencia"]
+subject: "Probabilidad y Estadística"
+---
+
+Con una variable, la densidad es una curva y la probabilidad es el área de debajo. Con dos, $X$ e $Y$, la densidad $f(x,y)$ es una **montaña** sobre el plano, y la probabilidad es el volumen. En total, el volumen es 1.
+
+De esa montaña salen dos curvas que se confunden mucho. Las definiciones están en los apuntes del [tema 1](/apuntes/108) y del [tema 2](/apuntes/109).
+
+## Cortar: la condicionada
+
+Alguien te dice cuánto vale $Y$. De toda la montaña solo te sirve el corte a esa altura.
+
+<MountainCut />
+
+El corte (en naranja) no es una densidad, porque su área no es 1. Se arregla como siempre que se condiciona: se divide entre lo que mide.
+
+$$
+f(x\,|\,y)=\frac{f(x,y)}{f_2(y)}
+$$
+
+Es [quedarse con un trozo y volver a medir](/blog/probabilidad-condicionada-bayes-con-areas), ahora con una rebanada muy fina.
+
+Ese número entre el que se divide, el área del corte, es $f_2(y)$: la **marginal** de $Y$. Si haces todos los cortes y apuntas sus áreas, sale la otra curva, la azul.
+
+Prueba con el triángulo, que es el ejemplo de los apuntes. En $y=0{,}5$ el corte va de $-0{,}5$ a $0{,}5$ y mide 1, así que $f_2(0{,}5)=1$.
+
+## Empujar: la marginal
+
+Hay otra manera de ver la marginal. Piensa en la montaña como granos de arena.
+
+<PushToWall />
+
+Se suele decir que la marginal es «la sombra» de la montaña. Es más que eso. Una sombra solo guarda la silueta, lo más alto. Aquí **se junta toda la arena** que hay en cada $x$:
+
+$$
+f_1(x)=\int_{-\infty}^{\infty} f(x,y)\,dy
+$$
+
+El triángulo lo deja claro. Es plano, con altura 1 en todas partes, y su silueta sería plana también. La marginal de $X$ no lo es: tiene un pico en el centro, porque ahí hay más sitio detrás.
+
+## La normal y el ρ
+
+Falta saber cómo se relacionan $X$ e $Y$. En la normal de dos dimensiones todo eso cabe en un número: $\rho$.
+
+<CorrelationTilt />
+
+Con $\rho=0$ la montaña es redonda y todos los cortes son iguales: independientes. Según crece, se estira en diagonal y cada corte cae en un sitio distinto. Si las dos están tipificadas, con $X=x$ la media de $Y$ es $\rho x$ y su desviación, $\sqrt{1-\rho^2}$.
+
+Mientras mueves $\rho$, la campana azul no cambia. Con **las dos marginales no puedes reconstruir la montaña**: hay infinitas montañas con esas mismas marginales, al menos una por cada $\rho$.
+
+Una advertencia: que $\rho=0$ signifique independientes vale para la normal. En general no. En el triángulo $\rho$ también es 0, y aun así el corte se estrecha según subes.
+
+## Lo que hay que llevarse
+
+- Conjunta: la montaña entera, de volumen 1.
+- Condicionada: un corte, estirado hasta que mida 1.
+- Marginal: toda la arena empujada contra un eje. También es el área de cada corte.
+- Independientes: todos los cortes tienen la misma forma.
+- Las marginales solas no cuentan cómo se relacionan las variables.
+
+## Pruébalo con tus datos
+
+- [Vector aleatorio discreto](/herramientas/vector-aleatorio-discreto-conjunta): escribe la tabla conjunta y salen marginales, condicionadas, covarianza y $\rho$.

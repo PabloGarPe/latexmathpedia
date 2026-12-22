@@ -67,6 +67,8 @@ const SEGMENT_LABELS: Record<string, string> = {
 // Etiquetas que dependen de dónde cuelga el segmento.
 const PATH_LABELS: Record<string, string> = {
   "/perfil/asignaturas": "Mis asignaturas",
+  "/blog/apuntes": "Apuntes en web",
+  "/blog/ejercicios": "Ejercicios resueltos",
 }
 
 // Segmentos que agrupan páginas pero no tienen página propia: se muestran sin enlace.
@@ -112,7 +114,7 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
       parent === "asignaturas" ? subject.data?.name
       : parent === "grados" ? degree.data?.name
       : parent === "cuestionarios" ? quiz.data?.name
-      : parent === "blog" ? (postTitle ?? "Entrada")
+      : parent === "blog" ? (postTitle ?? PATH_LABELS[hrefAt(index)] ?? "Entrada")
       : parent === "herramientas" ? (postTitle ?? "Herramienta")
       : undefined
     return (
@@ -126,6 +128,11 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
   // Una chuleta (#379) cuelga de su asignatura y su tema: la página declara el camino entero.
   if (pathSegments[0] === "chuletas" && pathSegments.length === 2) {
     return [{ label: "Asignaturas", href: "/asignaturas" }, ...labelParents, { label: postTitle ?? "Chuleta", href: hrefAt(1) }]
+  }
+
+  // Un artículo del blog cuelga de su pestaña (#697), que tampoco está en su dirección.
+  if (pathSegments[0] === "blog" && pathSegments.length === 2 && labelParents.length > 0) {
+    return [{ label: "Blog", href: "/blog" }, ...labelParents, { label: postTitle ?? "Entrada", href: hrefAt(1) }]
   }
 
   if (pdfId == null && quizId == null) {

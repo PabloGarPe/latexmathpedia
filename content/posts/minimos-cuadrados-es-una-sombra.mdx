@@ -1,0 +1,65 @@
+---
+title: "Mínimos cuadrados es una sombra: la proyección, con animaciones"
+kind: idea
+question: "¿Qué se hace cuando un sistema no tiene solución?"
+units: [18]
+date: "2026-12-22"
+description: "Ajusta una recta haciendo pequeños unos cuadrados y mira el mismo problema en el espacio: la mejor solución es la sombra de b sobre un plano."
+tags: ["Análisis Numérico Matricial", "Mínimos cuadrados", "Animaciones"]
+keywords: ["ANM", "tema 6", "mínimos cuadrados", "proyección ortogonal", "ecuación normal", "ecuaciones normales", "sistema incompatible", "recta de regresión", "ajuste de una recta", "norma residual"]
+subject: "Análisis Numérico Matricial"
+---
+
+Tienes tres puntos y quieres una recta que pase por los tres. No la hay. Con álgebra: tres ecuaciones, dos incógnitas y un sistema incompatible. Se puede dejar ahí, o se puede buscar la recta que **menos falle**.
+
+La teoría está en [los apuntes del tema 6](/apuntes/20). Los tres puntos de aquí, $(0,0)$, $(1,2)$ y $(2,1)$, son los de su ejemplo.
+
+## Los cuadrados son de verdad
+
+El fallo en cada punto es lo que le falta a la recta para llegar a él. Se dibuja un cuadrado con ese lado y se suman las áreas:
+
+<ErrorSquares />
+
+Mover la recta agranda unos cuadrados y encoge otros. La de **mínimos cuadrados** es la que deja la menor área total, y solo hay una.
+
+Sube mucho un punto y pulsa otra vez «La mejor recta». Se va detrás de él, porque al elevar al cuadrado un fallo el doble de grande cuenta cuatro veces más. Un dato malo puede arruinar el ajuste.
+
+## El mismo problema, en el espacio
+
+Ahora, otra forma de mirarlo. Que la recta $a_1x+a_0$ pase por los tres puntos es esto:
+
+$$
+a_1\underbrace{\begin{pmatrix}0\\1\\2\end{pmatrix}}_{c_1}+a_0\underbrace{\begin{pmatrix}1\\1\\1\end{pmatrix}}_{c_2}=\underbrace{\begin{pmatrix}0\\2\\1\end{pmatrix}}_{b}
+$$
+
+Al cambiar $a_1$ y $a_0$, lo de la izquierda recorre un plano: el que forman las dos columnas. Y $b$ no está en él. Por eso no hay solución.
+
+Mueve $Ax$ por el plano y busca el punto más cercano a $b$:
+
+<ShadowOnPlane />
+
+Es el que queda **justo debajo**, como la sombra de $b$ con la luz a plomo. En los apuntes se llama **proyección ortogonal** y se escribe $\hat b$.
+
+La suma de los cuadrados de antes es la longitud de esa flecha del error, al cuadrado. Son el mismo problema.
+
+## De dónde sale la ecuación normal
+
+Que el error sea perpendicular al plano es que lo sea a las dos columnas, o sea, que los dos productos escalares valgan 0. Escritos de una vez:
+
+$$
+A^T(b-A\hat x)=0\quad\Longleftrightarrow\quad A^TA\,\hat x=A^Tb
+$$
+
+Esa es la **ecuación normal**. No hace falta memorizarla: es «el error, perpendicular a las columnas» puesto en matrices.
+
+Si las columnas apuntan en la misma dirección, dejan de formar un plano. La sombra sigue siendo una sola, pero se llega a ella de infinitas maneras: por eso la solución solo es única si las columnas son independientes.
+
+## Lo que hay que llevarse
+
+- $Ax$ solo alcanza el espacio que generan las columnas. Si $b$ está fuera, se busca lo más cercano.
+- Lo más cercano es la sombra, y se reconoce porque el error queda perpendicular.
+- La ecuación normal es esa perpendicularidad escrita con matrices.
+
+## Pruébalo con tus datos
+
+- [Mínimos cuadrados](/herramientas/minimos-cuadrados): resuelve tu sistema incompatible por la ecuación normal y por QR.

@@ -1,0 +1,54 @@
+---
+title: "Ley de Amdahl: acelerar lo que no importa"
+kind: idea
+question: "¿Cuánto se gana con una CPU infinitamente rápida?"
+units: [10, 65]
+date: "2026-12-22"
+description: "Un programa de 100 segundos y una CPU infinitamente rápida: baja a 80. Mueve la barra y verás por qué el límite lo pone siempre la parte que no aceleras."
+tags: ["Arquitectura de Computadores", "Rendimiento", "Animaciones"]
+keywords: ["AC", "TPP", "tema 1", "ley de Amdahl", "speedup", "aceleración", "fracción mejorada", "rendimiento", "paralelismo", "núcleos", "parte secuencial"]
+subject: "Arquitectura de Computadores"
+---
+
+Un programa tarda 100 segundos: 20 de CPU, 35 de memoria, 40 de entrada y salida y 5 de otras cosas. Te ofrecen una CPU **infinitamente rápida**. ¿Cuánto tarda ahora?
+
+Ochenta segundos. Lo mismo que si hubieras comprado un disco el doble de rápido.
+
+Las métricas de rendimiento y la ley de hierro están en [los apuntes del tema 1](/apuntes/10).
+
+## Solo se encoge un trozo
+
+<AmdahlBar />
+
+Al mejorar una parte, las demás siguen tardando lo mismo. Con la CPU puedes ganar **como mucho** los 20 segundos que gastaba. Por eso conviene mirar primero en qué se va el tiempo, y no qué es más fácil o más vistoso de acelerar.
+
+Fíjate también en cómo se frena. Pasar de 1 a 2 en la CPU ahorra 10 segundos; de 2 a 3, algo más de 3; de 19 a 20, casi nada.
+
+La **ley de Amdahl** es esa barra escrita como fórmula. Si mejoras $A$ veces una fracción $F$ del tiempo:
+
+$$
+\text{Aceleración}=\frac{1}{(1-F)+\dfrac{F}{A}}
+$$
+
+Abajo están los dos trozos: el que no tocas, $1-F$, y el que encoges, $F/A$. Aunque $A$ sea enorme, el primero sigue ahí.
+
+## Lo mismo pasa con los núcleos
+
+Repartir el trabajo entre varios núcleos es acelerar una parte, la que **se puede** repartir. Lo demás va en fila: leer el fichero, juntar los resultados, esperar a un cerrojo.
+
+<CoresLimit />
+
+Con un 20 % que no se reparte, ni con infinitos núcleos se pasa de $\times 5$. Con 8 núcleos te quedas en $\times 3{,}3$, y pasar de 16 a 64 apenas se nota. Baja ese 20 % al 5 % y el techo sube a $\times 20$: suele rendir más quitar trabajo secuencial que añadir núcleos.
+
+Una salvedad: esto vale para un problema de tamaño **fijo**. Si con más núcleos te atreves con un problema más grande, la parte que se reparte crece y el resultado es mejor. Es la otra cara de la moneda, la ley de Gustafson.
+
+## Lo que hay que llevarse
+
+- El techo de una mejora es $1/(1-F)$, y no depende de lo buena que sea.
+- Mejorar un poco lo que más pesa gana a mejorar muchísimo lo que pesa poco.
+- Después de mejorar algo, vuelve a medir: ahora lo que más pesa es otra cosa.
+
+## Pruébalo con tus datos
+
+- [Rendimiento del computador](/herramientas/rendimiento-del-computador): ley de hierro, CPI y Amdahl con varias mejoras a la vez.
+- [Aceleración paralela](/herramientas/aceleracion-paralela-amdahl-gustafson): Amdahl y Gustafson según los núcleos, y cuántos hacen falta para una meta.

@@ -1,0 +1,71 @@
+---
+title: "Errores de tipo I y II, potencia y p-valor, con animaciones"
+kind: idea
+question: "¿Por qué bajar un error hace subir el otro?"
+units: [23, 24]
+date: "2026-12-22"
+description: "Dos campanas y una raya que se arrastra: error de tipo I, error de tipo II y potencia a la vez, qué es un p-valor y la idea del lema de Neyman-Pearson."
+tags: ["Inferencia estadística", "Contrastes de hipótesis", "Animaciones"]
+keywords: ["IE", "tema 3", "tema 4", "contraste de hipótesis", "error tipo I", "error tipo II", "potencia", "p-valor", "nivel de significación", "región crítica", "Neyman-Pearson", "cociente de verosimilitudes"]
+subject: "Inferencia Estadística"
+---
+
+Un contraste de hipótesis es un juicio con poca información. Se puede condenar a un inocente o absolver a un culpable, y **no hay forma de evitar las dos cosas a la vez**. Todo lo demás del tema es decidir cómo se reparte ese riesgo.
+
+La teoría está en los apuntes del [tema 3](/apuntes/25) y del [tema 4](/apuntes/26).
+
+## Dos campanas y una raya
+
+O bien $\mu=0$ (es $H_0$) o bien $\mu=1$ (es $H_1$). Ves una media y tienes que decidir. La regla es una raya: si la media cae a la derecha, se rechaza $H_0$. Arrástrala:
+
+<TwoBells />
+
+- En **rojo**, el error de tipo I: rechazar $H_0$ cuando era cierta. La falsa alarma.
+- En **naranja**, el error de tipo II: no rechazarla cuando era falsa. No darse cuenta.
+- En **verde**, la **potencia**: darse cuenta de que $H_0$ es falsa.
+
+Llevar la raya a la derecha baja el rojo y sube el naranja. Hacia la izquierda, al revés. Como no se puede ganar en los dos, se hace un trato: **se pone un tope al error de tipo I**, normalmente el 5 %, y luego se busca toda la potencia posible.
+
+Pulsa el botón del 5 % con un solo dato. La potencia se queda en el 26 %: tres de cada cuatro veces no te enterarías. La raya no puede arreglarlo. Lo que sí lo arregla es **separar las campanas**:
+
+- Con más datos se estrechan. Sube $n$ hasta 9 y vuelve a pulsar el botón.
+- Con una diferencia mayor se alejan. Un cambio enorme se ve con poquísimos datos.
+
+## El p-valor
+
+En lugar de contestar solo «sí» o «no», se puede decir **cómo de raro** es lo que has visto. Este es el ejemplo de los apuntes: 25 datos, $\sigma=1$ y $H_0:\mu=5$. Ha salido una media de 5,4:
+
+<PValueArea />
+
+El p-valor es el área naranja: la probabilidad de ver algo **tan lejos o más, si $H_0$ fuera cierta**. Si es menor que 0,05, la media ha caído en la zona roja, y se rechaza. Son dos maneras de decir lo mismo.
+
+Deja la media en 5,38 y cambia de hipótesis. Con $\mu>5$ se rechaza, y con $\mu\neq5$, no. Los datos son los mismos. Por eso **la pregunta se escribe antes de mirarlos**.
+
+Y dos cosas que el p-valor no es:
+
+- No es la probabilidad de que $H_0$ sea cierta. Se calcula *suponiendo* que lo es.
+- Un p-valor grande no demuestra $H_0$. Puede que sea verdad o que tengas pocos datos.
+
+## ¿Y por qué una raya?
+
+Se podría rechazar $H_0$ en cualquier parte: en el centro, en trozos sueltos… ¿Por qué justo en la cola? El **lema de Neyman-Pearson** lo contesta, y se entiende muy bien como una compra.
+
+Tienes un 5 % de error de tipo I para gastar. Cada trozo de la recta **cuesta** la barra azul y te **da** la naranja en potencia. Compra los que quieras:
+
+<NeymanPearson />
+
+La estrategia es la de cualquier compra: mirar lo que te dan por cada euro. Aquí ese precio es el **cociente de verosimilitudes** $f_1/f_0$, el número de debajo. Se compra el mejor, luego el siguiente, y así hasta gastar el 5 %.
+
+En este caso el cociente crece con $x$, y los elegidos salen todos seguidos. De ahí la raya. El lema dice algo más general: con ese presupuesto, **ninguna otra región tiene más potencia**.
+
+## Lo que hay que llevarse
+
+- Con los mismos datos, bajar un error sube el otro.
+- Se fija el de tipo I y se busca la mayor potencia. Más datos mejoran los dos.
+- El p-valor mide lo raros que son los datos si $H_0$ es cierta, y nada más.
+- La mejor región de rechazo es la que más potencia da por cada unidad de error.
+
+## Pruébalo con tus datos
+
+- [Potencia de un contraste y Neyman-Pearson](/herramientas/potencia-de-un-contraste-y-neyman-pearson): también cuántos datos hacen falta para la potencia que quieres.
+- [Contraste de la media](/herramientas/contraste-hipotesis-media): estadístico, región crítica y p-valor con tu muestra.

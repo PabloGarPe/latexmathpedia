@@ -11,6 +11,8 @@ import { getTool, toolsOfSubject } from "@/lib/tools/registry"
 import { linkedSlugs, unplacedTools } from "@/lib/unit-tools"
 import { getAllBlogPosts } from "@/lib/content/posts"
 import { postsOfSubject } from "@/lib/content/related"
+import { placePosts } from "@/lib/content/unit-posts"
+import { BlogCover } from "@/components/blog/blog-cover"
 import { formatYearLong } from "@/lib/degrees"
 import { pageMetadata, truncateDescription } from "@/lib/seo"
 import SubjectDetailPage from "./subject-client"
@@ -90,7 +92,8 @@ export default async function Page({ params }: Props) {
   // backend, la página sale sin cuestionarios y el cliente los pide.
   const publicQuizzes = await getPublicQuizzes().catch(() => null)
   const quizzes = (publicQuizzes ?? []).filter((quiz) => quiz.subject?.id === id)
-  const posts = postsOfSubject(getAllBlogPosts(), subject.name)
+  const allPosts = getAllBlogPosts()
+  const posts = postsOfSubject(allPosts, subject.name)
   const tools = toolsOfSubject(id)
   const [units, pdfs] = await Promise.all([getSubjectUnits(id), getSubjectPdfs(id)])
   // Ejercicios resueltos y exámenes (#378). Si el back falla no se precargan (una lista vacía se tomaría por
@@ -122,6 +125,13 @@ export default async function Page({ params }: Props) {
   // Las que ya salen dentro de un tema no se repiten en la entrada rápida de la ficha (#441).
   const looseTools = unplacedTools(tools, units)
 
+  // Las entradas del blog salen en su tema; las que no tienen, en «Del blog» (#698). Las portadas se pintan aquí:
+  // sus trazos no viajan en el JavaScript.
+  const { placed, loose } = placePosts(posts, units, allPosts.filter((post) => !posts.includes(post)))
+  const covers = Object.fromEntries(
+    placed.filter((post) => post.kind === "idea").map((post) => [post.slug, <BlogCover key={post.slug} slug={post.slug} subject={subject.name} subjectId={id} />]),
+  )
+
   const state = await prefetchQueries([
     [queryKeys.subjects.detail(id), () => Promise.resolve(subject)],
     [queryKeys.subjects.units(id), () => Promise.resolve(units)],
@@ -151,11 +161,11 @@ export default async function Page({ params }: Props) {
         ]}
       />
       <ServerHydration state={state}>
-        <SubjectDetailPage tools={toolInfo} />
+        <SubjectDetailPage tools={toolInfo} posts={placed} covers={covers} />
       </ServerHydration>
       <PageContainer className="space-y-6 pt-0">
         <SubjectToolsSection tools={looseTools} subjectId={id} />
-        <SubjectPostsSection posts={posts} subjectId={id} />
+        <SubjectPostsSection posts={loose} subjectId={id} />
         <SubjectAboutCard
           subject={subject}
           summary={subjectSummary(subject, { units: units.length, pdfs: pdfs.length, exercises: exercises?.length ?? 0, exams: exams?.length ?? 0, quizzes: quizzes.length, posts: posts.length })}
