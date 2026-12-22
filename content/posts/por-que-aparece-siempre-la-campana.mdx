@@ -1,0 +1,67 @@
+---
+title: "Ley de los grandes números y teorema central del límite"
+kind: idea
+question: "¿Por qué aparece siempre la campana?"
+units: [101]
+date: "2026-12-22"
+description: "Tira un dado cientos de veces y mira cómo se calma la media. Luego dibuja la distribución más rara que se te ocurra y súmala: acaba saliendo una campana."
+tags: ["Probabilidad y Estadística", "Teorema central del límite", "Animaciones"]
+keywords: ["PyE", "tema 3", "TCL", "teorema del límite central", "ley de los grandes números", "ley débil", "distribución normal", "campana de Gauss", "media muestral", "suma de variables"]
+subject: "Probabilidad y Estadística"
+---
+
+La altura de la gente, los errores al medir, los seises que salen en mil tiradas. Son cosas que no se parecen en nada y todas dibujan la misma campana. ¿Qué tienen en común?
+
+Que son **sumas** de muchas cosas pequeñas. Vamos por partes. Los enunciados están en [los apuntes del tema 3](/apuntes/110).
+
+## Primero, la media se calma
+
+<RunningMean />
+
+Cada partida empieza a su manera y todas acaban en el 3,5. Es la **ley de los grandes números**: $\overline X_n\to\mu$.
+
+Fíjate en los puntos de más. No tienen por qué volver a 0. El dado no tiene memoria y no compensa nada: si llevas 20 puntos de más, lo normal es seguir con unos 20 de más. Lo que pasa es que 20 puntos entre 600 tiradas no son nada. La mala suerte no se compensa, **se diluye**.
+
+## Entre qué hay que dividir
+
+La suma $S_n$ se separa de lo esperado, $n\mu$. Los apuntes hablan de una *sucesión normalizadora*: algo entre lo que dividir para que el resultado se porte bien. Aquí puedes elegirla.
+
+<ThreeScales />
+
+- Sin dividir, se va cada vez más lejos.
+- Entre $n$, se aplasta. Eso es la ley de los grandes números, y te dice **dónde** acaba.
+- Entre $\sqrt n$, se queda con la misma anchura. Eso es el teorema central del límite, y te dice **qué forma** tiene lo que falta.
+
+## Y la forma es siempre la misma
+
+<SumOfCopies />
+
+Da igual por dónde empieces. Con los dos picos parece imposible, y con dos copias ya hay un tercero en el centro.
+
+El motivo está en contar. Para que la suma de dos dados sea 12 solo hay una manera; para que sea 7 hay seis. Cuantas más copias, más exagerado: los extremos piden que todo salga a la vez del mismo lado, y al centro se llega de muchísimas formas.
+
+El teorema lo dice así, con las variables independientes, la misma distribución y varianza finita:
+
+$$
+\frac{S_n-n\mu}{\sigma\sqrt n}\ \overset{\mathcal D}{\longrightarrow}\ \mathcal N(0,1)
+$$
+
+De la distribución de partida solo quedan $\mu$ y $\sigma$. Lo demás se borra.
+
+## Cuántas copias hacen falta
+
+La regla de los apuntes es $n\geq 30$. Depende de lo torcida que sea la de partida: con un dado bastan 5, y con la que está toda a un lado hacen falta bastantes más.
+
+La suma de variables que valen 0 o 1 es la binomial. Ese caso está contado en [por qué la binomial acaba pareciendo una campana](/blog/normal-binomial).
+
+## Lo que hay que llevarse
+
+- La media se acerca a $\mu$ porque la suerte se diluye, no porque se compense.
+- La suma se separa como $\sqrt n$. Por eso, para la mitad de error hacen falta cuatro veces más datos.
+- La campana sale de sumar. No hace falta que los datos sean normales.
+- Si algo es la suma de muchos efectos pequeños e independientes, espera una campana.
+
+## Pruébalo con tus datos
+
+- [Desigualdades y teorema central del límite](/herramientas/desigualdades-y-teorema-central-del-limite): sumas, medias y el $n$ que necesitas.
+- [Aproximaciones de la binomial](/herramientas/aproximaciones-binomial): por la normal y por la Poisson.

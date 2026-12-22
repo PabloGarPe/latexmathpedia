@@ -4,6 +4,7 @@
 
 import { apply, bestLine, iteration, turn, turnStretchTurn, type Mat, type System } from "../animations/matrices.ts"
 import { newtonPath, runge, rungeFit, toyFloats, wave } from "../animations/numeric.ts"
+import { sumLaw } from "../animations/probability.ts"
 import { fourierStep, radius } from "../animations/measure.ts"
 import { dyadicSquares } from "../tools/analysis/lebesgue.ts"
 
@@ -486,6 +487,47 @@ function errorValley(): Cover {
   return { line: line(24, 140, 300, 140) + line(24, 14, 24, 140), blue: line(40, 24, 176, 146), orange: path([[40, 26], ...up]), dots: circle(150, 124) }
 }
 
+// El cuadrado de la población: pocos enfermos, casi todos positivos, y muchos sanos con una franja de positivos.
+function positiveStrip(): Cover {
+  const [x, y, size, thin] = [97, 12, 126, 16]
+  return {
+    line: rect(x, y, size, size, 2),
+    soft: rect(x + thin, y, size - thin, size, 2),
+    orange: rect(x, y + 8, thin, size - 8, 1),
+    orangefill: rect(x, y + 8, thin, size - 8, 1),
+    blue: rect(x + thin + 3, y + size - 26, size - thin - 3, 26, 1),
+    bluefill: rect(x + thin + 3, y + size - 26, size - thin - 3, 26, 1),
+  }
+}
+
+// La suma de cuatro dados en barras y la campana encima.
+function bellBars(): Cover {
+  const { from, p, mean, sd } = sumLaw([1, 1, 1, 1, 1, 1], 4)
+  const sx = (z: number) => 160 + z * 44
+  const sy = (density: number) => 130 - density * 260
+  const wide = 44 / sd
+  const bars = p.map((value, i) => rect(sx((from + i - mean) / sd) - wide / 2 + 1, sy(value * sd), wide - 2, 130 - sy(value * sd), 0.1)).join("")
+  return { line: line(16, 130, 304, 130), orangefill: bars, orange: bars, blue: graph((z) => Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI), -3.2, 3.2, sx, sy) }
+}
+
+// La normal de dos variables desde arriba, con un corte y su campana.
+function tiltedRings(): Cover {
+  const [rho, x] = [0.75, 0.8]
+  const narrow = Math.sqrt(1 - rho * rho)
+  const [sx, sy] = [(value: number) => 150 + value * 38, (value: number) => 75 - value * 27]
+  const ring = (r: number) => path(range(72).map((k): Point => { const a = (k * Math.PI) / 36; return [sx(r * Math.cos(a)), sy(r * (rho * Math.cos(a) + narrow * Math.sin(a)))] }), true)
+  const bell = path(range(61).map((i): Point => { const y = -2.4 + i * 0.09; return [sx(x + 1.5 * Math.exp(-(((y - rho * x) / narrow) ** 2) / 2)), sy(y)] }))
+  return { blue: [2.4, 1.7, 1].map(ring).join(""), bluefill: ring(2.4), orange: bell, orangefill: bell, dots: circle(sx(x), sy(rho * x), 4) }
+}
+
+// Una campana, la misma del revés y cada valor unido con su contrario.
+function mirroredBells(): Cover {
+  const sx = (z: number) => 160 + z * 42
+  const curve = (side: number) => graph((z) => side * Math.exp((-z * z) / 2), -3.2, 3.2, sx, (y) => 75 - side * 20 - y * 44)
+  const values = [-1.9, -0.8, 1.2]
+  return { line: values.map((z) => line(sx(z), 55, sx(-z), 95)).join(""), blue: curve(1), orange: curve(-1), dots: values.map((z) => circle(sx(z), 55, 4) + circle(sx(-z), 95, 4)).join("") }
+}
+
 export const COVERS: Record<string, Cover> = {
   "rnedo-tema-1-integracion-numerica": gauss(),
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
@@ -603,4 +645,8 @@ export const COVERS: Record<string, Cover> = {
   "cuatro-maneras-de-buscar-una-raiz": newtonTangents(),
   "fenomeno-de-runge-mas-puntos": rungeWiggle(),
   "derivar-con-numeros-el-mejor-paso": errorValley(),
+  "probabilidad-condicionada-bayes-con-areas": positiveStrip(),
+  "por-que-aparece-siempre-la-campana": bellBars(),
+  "vectores-aleatorios-una-montana-de-probabilidad": tiltedRings(),
+  "convergencia-de-variables-aleatorias-cuatro-formas": mirroredBells(),
 }

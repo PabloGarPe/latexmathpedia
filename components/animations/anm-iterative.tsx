@@ -95,7 +95,7 @@ export function SpectralSpeed() {
         <Plot x={[0, LAST + 1]} y={[0, 2.4]} ratio={0.73} min={190} max={320} label={`Tamaño del error en ${LAST} pasos; el último es ${format(sizes[LAST])}`}>
           {(scale) => (
             <>
-              {sizes.map((size, k) => <rect key={k} x={scale.px(k) + 1.5} width={scale.px(1) - 3} y={Math.max(scale.py(size), 0)} height={scale.height - Math.max(scale.py(size), 0)} className={tone} />)}
+              {sizes.map((size, k) => <rect key={k} x={scale.px(k) + 1.5} width={Math.max(scale.px(1) - 3, 0)} y={Math.max(scale.py(size), 0)} height={scale.height - Math.max(scale.py(size), 0)} className={tone} />)}
               <text x={scale.width - 8} y={18} textAnchor="end" fontSize={13} className="fill-muted-foreground">tamaño del error en cada paso</text>
             </>
           )}

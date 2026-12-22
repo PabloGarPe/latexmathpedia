@@ -1,0 +1,74 @@
+---
+title: "Probabilidad condicionada y Bayes, con áreas"
+kind: idea
+question: "Das positivo en una prueba: ¿es probable que estés enfermo?"
+units: [98]
+date: "2026-12-22"
+description: "Una prueba que casi nunca falla y un positivo que casi siempre es falso. Condicionar es quedarse con un trozo del cuadrado y volver a medir; Bayes sale solo."
+tags: ["Probabilidad y Estadística", "Probabilidad", "Animaciones"]
+keywords: ["PyE", "tema inicial", "tema 0", "probabilidad condicionada", "Bayes", "probabilidad total", "falso positivo", "sucesos independientes", "sistema completo de sucesos", "urna"]
+subject: "Probabilidad y Estadística"
+---
+
+Una enfermedad la tiene 1 de cada 100 personas. Hay una prueba que acierta el 95 % de las veces, con enfermos y con sanos. Te la haces y das positivo. ¿Qué probabilidad hay de que estés enfermo?
+
+Casi todo el mundo contesta que un 95 %. La respuesta es un **16 %**.
+
+Las definiciones y las fórmulas están en [los apuntes del tema inicial](/apuntes/106).
+
+## Quedarse con un trozo y volver a medir
+
+Mete a toda la población en un cuadrado de área 1. La anchura reparte enfermos y sanos. La altura, quién da positivo.
+
+<PositiveTest />
+
+Los positivos son dos trozos: uno alto y muy estrecho, y otro bajito y larguísimo. El segundo tiene más área.
+
+Al saber que has dado positivo, todo lo demás desaparece. Lo que queda pasa a ser el 100 %. Eso es **condicionar**, y es lo único que dice la fórmula:
+
+$$
+P(A\,|\,B)=\frac{P(A\cap B)}{P(B)}
+$$
+
+Arriba, el trozo que te interesa. Abajo, lo que queda. Dividir entre $P(B)$ es volver a medir para que el total sea 1.
+
+Ahora sube el porcentaje de enfermos al 10 %. Con la misma prueba, la respuesta pasa a ser casi un 68 %. La prueba no lo decide todo: importa mucho **cuánta gente estaba enferma antes de hacerla**.
+
+## Las fórmulas de siempre, en el dibujo
+
+Con más columnas la idea es la misma. Esta es la urna de los apuntes:
+
+<UrnColumns />
+
+- **Probabilidad total.** El área marcada es la suma de los trozos de cada columna, y cada trozo es anchura por altura: $P(B)=\sum_i P(B|A_i)\,P(A_i)$.
+- **Bayes.** Qué parte de esa área cae en una columna: ese trozo dividido entre la suma de todos.
+
+$$
+P(A_l\,|\,B)=\frac{P(B|A_l)\,P(A_l)}{\sum_i P(B|A_i)\,P(A_i)}
+$$
+
+Bayes le da la vuelta a la pregunta. Lo fácil es saber qué pasa con la segunda bola si conoces la primera. El dibujo te deja preguntar al revés: si la segunda ha sido amarilla, la primera era verde con probabilidad $2/5$.
+
+Y mira la columna amarilla cuando la segunda es amarilla: no tiene nada marcado, porque solo había una. Al condicionar, desaparece.
+
+## Independientes: un solo corte
+
+<AlignedCuts />
+
+Si los dos cortes están a distinta altura, saber si ha pasado $A$ cambia lo que esperas de $B$. Si están a la misma, da igual: $P(B|A)=P(B)$.
+
+Entonces $A\cap B$ es un rectángulo de lados $P(A)$ y $P(B)$, y su área es el producto. De ahí sale la definición de los apuntes, $P(A\cap B)=P(A)\,P(B)$.
+
+No confundas independientes con incompatibles. Dos sucesos incompatibles no pueden pasar a la vez, así que saber que ha pasado uno te lo dice todo del otro.
+
+## Lo que hay que llevarse
+
+- Condicionar es tirar lo que no puede ser y volver a medir lo que queda.
+- $P(A|B)$ y $P(B|A)$ son preguntas distintas, y pueden dar un 16 % y un 95 %.
+- Cuando algo es muy raro, la mayoría de los avisos son falsos.
+- Independientes quiere decir que el corte va de lado a lado.
+
+## Pruébalo con tus datos
+
+- [Probabilidad total y Bayes](/herramientas/probabilidad-total-y-bayes): con los sucesos que quieras.
+- [Probabilidad de sucesos e independencia](/herramientas/probabilidad-de-sucesos-e-independencia): uniones, condicionadas y si son independientes.

@@ -206,6 +206,18 @@ Las que hay se escriben sin parámetros:
 | `<OneSidedCentered />` | La derivada con la secante de un lado y con la centrada |
 | `<RoundingStairs />` | La gráfica de eˣ ampliada hasta ver los escalones del redondeo |
 | `<StepError />` | El error de derivar frente al paso, con forma de V |
+| `<PositiveTest />` | Una enfermedad rara y su prueba: quedarse con los positivos y volver a medir |
+| `<UrnColumns />` | La urna de los apuntes en columnas: probabilidad total y Bayes |
+| `<AlignedCuts />` | Dos cortes que se arrastran: independientes si quedan a la misma altura |
+| `<RunningMean />` | La media de un dado, tirada a tirada, y los puntos que lleva de más |
+| `<ThreeScales />` | Cuarenta sumas divididas entre 1, entre n y entre √n |
+| `<SumOfCopies />` | Una distribución dibujada a mano y la suma de sus copias, que acaba en campana |
+| `<MountainCut />` | Una densidad conjunta en 3D que se corta: condicionada y marginal |
+| `<PushToWall />` | Los granos de la montaña empujados contra un eje: la marginal |
+| `<CorrelationTilt />` | La normal de dos variables con ρ y un corte que se arrastran |
+| `<MirrorNormal />` | X y −X: la misma campana con los valores cambiados de lado |
+| `<OmegaSweep />` | Tres sucesiones sobre [0, 1] y cuál de las cuatro convergencias cumplen |
+| `<BandPaths />` | Sesenta medias y una banda ε: ley débil y ley fuerte |
 
 ## Vídeo con Manim
 
