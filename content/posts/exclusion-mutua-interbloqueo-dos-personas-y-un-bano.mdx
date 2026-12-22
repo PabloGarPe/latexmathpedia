@@ -1,0 +1,71 @@
+---
+title: "Dos personas y un baño: exclusión mutua e interbloqueo"
+kind: idea
+question: "¿Por qué 1 + 1 a veces da 1?"
+units: [53, 65]
+date: "2026-12-22"
+description: "Haz que dos hilos pierdan una suma, pon un semáforo en la puerta del baño y bloquea dos procesos: la concurrencia se entiende rompiéndola con tus manos."
+tags: ["Sistemas Operativos", "Concurrencia", "Animaciones"]
+keywords: ["SO", "TPP", "tema 3", "condición de carrera", "sección crítica", "exclusión mutua", "semáforo", "mutex", "interbloqueo", "deadlock", "espera circular", "hilos"]
+subject: "Sistemas Operativos"
+---
+
+Dos hilos suman 1 al mismo contador, que empieza en 0. Tiene que acabar en 2. Casi siempre acaba en 2. Y de vez en cuando acaba en 1.
+
+Las soluciones completas (Dekker, Peterson, Lamport, semáforos y monitores) están en [los apuntes del tema 3](/apuntes/55).
+
+## Haz que falle
+
+`x = x + 1` parece una sola cosa, pero son tres: leer `x`, sumar y escribir el resultado. El sistema operativo puede cambiar de hilo entre dos cualesquiera, y aquí el sistema operativo eres tú:
+
+<LostUpdate />
+
+La suma se pierde cuando uno lee antes de que el otro haya escrito. Es una **condición de carrera**: el resultado depende de quién llegue antes.
+
+Lo peligroso no es que falle, es que falle **solo a veces**. En un ordenador de verdad estos tres pasos duran tan poco que casi nunca se cruzan. El programa pasa todas las pruebas y falla un martes cualquiera, sin que nadie haya tocado nada.
+
+El trozo que no se puede hacer a medias es la **sección crítica**. Lo que hace falta es que dentro haya solo uno a la vez: **exclusión mutua**.
+
+## La puerta del baño
+
+Es el problema del baño de la oficina: hay uno y lo quieren usar varias personas. Un **semáforo** es un contador en la puerta. Al llegar se resta 1 (*wait*) y al salir se suma 1 (*signal*). Si al restar queda negativo, no hay sitio y te pones a la cola:
+
+<OfficeBathroom />
+
+Con el contador empezando en 1 cabe una persona. En 2, caben dos: sirve igual para dos impresoras o para diez conexiones. Y cuando es negativo, te dice cuánta gente espera.
+
+Prueba ahora «Avisa alguien de fuera» con alguien dentro y otra persona en la cola. El semáforo no sabe quién ha entrado, solo cuenta, así que deja pasar a otro. El **mutex** sí lo sabe: solo puede abrir quien ha cerrado.
+
+## Cuando cada uno tiene media solución
+
+Poner cerrojos trae un problema nuevo. Para hacer una fotocopia hacen falta el escáner **y** la impresora. A coge uno, B coge el otro, y luego cada uno pide el que le falta:
+
+<DeadlockCycle />
+
+Nadie ha hecho nada raro, y aun así se quedan parados para siempre. Es un **interbloqueo**, y se reconoce en el dibujo porque las flechas cierran un **ciclo**.
+
+Para que ocurra hacen falta cuatro cosas a la vez:
+
+- cada recurso lo usa solo uno;
+- quien espera no suelta lo que ya tiene;
+- nadie se lo puede quitar;
+- y la espera da la vuelta.
+
+Basta con romper **una**. La más cómoda suele ser la última: si todos piden los recursos en el mismo orden, el ciclo no se puede cerrar. Pulsa «Los dos en el mismo orden» e intenta bloquearlos.
+
+## Bloqueado no es lo mismo que olvidado
+
+En un interbloqueo se espera algo que **no va a pasar**. En la [inanición](/blog/planificacion-de-procesos-quien-usa-la-cpu) se espera algo que podría pasar, pero que nunca toca. Desde fuera se parecen: alguien no avanza. El arreglo es distinto.
+
+## Lo que hay que llevarse
+
+- Una operación que parece una sola puede ser varias, y entre medias pasa de todo.
+- Que funcione al probarlo no demuestra nada: hay que razonar sobre **todos** los órdenes posibles.
+- Semáforo: cuenta cuántos caben. Mutex: sabe quién ha cerrado.
+- Interbloqueo es un ciclo de esperas. Pedir siempre en el mismo orden lo evita.
+
+## Pruébalo con tus datos
+
+- [Condiciones de carrera](/herramientas/hilos-intercalado-y-condiciones-de-carrera): todos los intercalados de varios hilos y cuántos dan cada resultado.
+- [Semáforos e interbloqueos](/herramientas/semaforos-e-interbloqueos-de-hilos): escribe los P y V de tus hilos y busca si se pueden bloquear.
+- [Algoritmo del banquero](/herramientas/algoritmo-del-banquero): decide si conceder una petición es seguro.

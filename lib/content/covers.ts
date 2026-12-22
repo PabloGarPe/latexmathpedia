@@ -364,6 +364,62 @@ function squareToTorus(): Cover {
   }
 }
 
+// Tres procesos que se turnan la CPU.
+function turns(): Cover {
+  const rows = [30, 66, 102]
+  const x = (slot: number) => 34 + slot * 28
+  const own = (slots: number[], y: number) => slots.map((slot) => rect(x(slot), y, 26, 22)).join("")
+  return {
+    line: rows.map((y) => line(30, y + 28, 292, y + 28)).join(""),
+    blue: own([0, 3, 6, 8], rows[0]),
+    bluefill: own([0, 3, 6, 8], rows[0]),
+    orange: own([1, 4, 7], rows[1]),
+    orangefill: own([1, 4, 7], rows[1]),
+    soft: own([2, 5], rows[2]),
+  }
+}
+
+// Cada proceso (redondo) espera el recurso (cuadrado) que tiene el otro.
+function waitingCycle(): Cover {
+  const [left, right, top, bottom] = [[84, 75], [236, 75], [160, 32], [160, 118]]
+  const arrow = ([x1, y1]: number[], [x2, y2]: number[]) => {
+    const [dx, dy] = [(x2 - x1) / Math.hypot(x2 - x1, y2 - y1), (y2 - y1) / Math.hypot(x2 - x1, y2 - y1)]
+    const [ax, ay, bx, by] = [x1 + 27 * dx, y1 + 27 * dy, x2 - 29 * dx, y2 - 29 * dy]
+    return line(ax, ay, bx, by) + path([[bx - 9 * dx - 6 * dy, by - 9 * dy + 6 * dx], [bx, by], [bx - 9 * dx + 6 * dy, by - 9 * dy - 6 * dx]])
+  }
+  const boxes = [top, bottom].map(([x, y]) => rect(x - 20, y - 16, 40, 32, 5)).join("")
+  const people = [left, right].map(([x, y]) => circle(x, y, 20)).join("")
+  return { line: boxes, blue: people, bluefill: people, orange: arrow(left, top) + arrow(top, right) + arrow(right, bottom) + arrow(bottom, left) }
+}
+
+// Las páginas de un proceso, en orden, repartidas por los marcos de la RAM.
+function pagesToFrames(): Cover {
+  const pages = range(4).map((i) => 14 + 31 * i)
+  const frames = range(6).map((i) => 8 + 22.5 * i)
+  const target = [3, 0, 4, 1]
+  return {
+    line: frames.map((y) => rect(206, y, 74, 20, 3)).join(""),
+    blue: pages.map((y) => rect(40, y, 74, 28, 3)).join(""),
+    bluefill: pages.map((y) => rect(40, y, 74, 28, 3)).join(""),
+    orange: pages.map((y, i) => line(114, y + 14, 206, frames[target[i]] + 10)).join(""),
+    orangefill: target.map((i) => rect(206, frames[i], 74, 20, 3)).join(""),
+  }
+}
+
+// Una ficha con las direcciones de unos bloques desperdigados por el disco.
+function scatteredBlocks(): Cover {
+  const cell = (i: number) => [150 + 25 * (i % 6), 14 + 25 * Math.floor(i / 6)]
+  const blocks = [3, 13, 10, 25]
+  const box = (i: number) => rect(cell(i)[0], cell(i)[1], 21, 21, 3)
+  return {
+    line: rect(24, 20, 66, 110, 6),
+    soft: range(30).filter((i) => !blocks.includes(i)).map(box).join(""),
+    blue: blocks.map((_, i) => line(34, 38 + 25 * i, 80, 38 + 25 * i)).join(""),
+    orange: blocks.map(box).join("") + blocks.map((block, i) => line(80, 38 + 25 * i, cell(block)[0], cell(block)[1] + 10)).join(""),
+    orangefill: blocks.map(box).join(""),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "rnedo-tema-1-integracion-numerica": gauss(),
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
@@ -470,4 +526,8 @@ export const COVERS: Record<string, Cover> = {
   "continuidad-sin-epsilon-ni-delta": jumpPreimage(),
   "compacidad-bastan-unos-pocos": fewIntervals(),
   "topologia-cociente-pegar-y-doblar": squareToTorus(),
+  "planificacion-de-procesos-quien-usa-la-cpu": turns(),
+  "exclusion-mutua-interbloqueo-dos-personas-y-un-bano": waitingCycle(),
+  "memoria-virtual-paginacion-tlb": pagesToFrames(),
+  "donde-esta-un-fichero-fat-inodos-raid": scatteredBlocks(),
 }

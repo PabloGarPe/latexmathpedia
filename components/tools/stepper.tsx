@@ -86,8 +86,10 @@ export function Stepper({
         className="min-w-24 flex-1 accent-primary"
         disabled={count <= 1}
       />
-      <span className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
-        {label} {index + firstNumber} de {last + firstNumber}
+      {/* Reserva el ancho del último paso: al llegar a dos cifras, la barra no salta de línea. */}
+      <span className="grid text-right text-sm tabular-nums text-muted-foreground">
+        <span aria-hidden="true" className="invisible col-start-1 row-start-1">{label} {last + firstNumber} de {last + firstNumber}</span>
+        <span aria-live="polite" className="col-start-1 row-start-1">{label} {index + firstNumber} de {last + firstNumber}</span>
       </span>
       {reduced && <span className="basis-full text-xs text-muted-foreground">Tu sistema pide reducir el movimiento: no hay reproducción automática, avanza con los botones.</span>}
     </div>
