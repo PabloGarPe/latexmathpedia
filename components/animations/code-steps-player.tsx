@@ -124,10 +124,7 @@ export default function CodeStepsPlayer({ title, file, tokens, steps, uml, href,
         <Editor file={file} tokens={tokens} steps={steps} index={index} animate={!reduced} large={large} />
         {uml && <UmlFigure uml={uml} index={index} large={large} />}
       </div>
-      {/* A la vista aunque el código no quepa en la pantalla. En el artículo, por encima del botón del chat. */}
-      <div className={cn("z-10 rounded-lg", large ? "sticky bottom-3 shadow-md" : "@4xl:sticky @4xl:bottom-20 @4xl:shadow-md")}>
-        <Stepper count={steps.length} index={index} onChange={setIndex} intervalMs={5000} firstNumber={1} />
-      </div>
+      <Stepper count={steps.length} index={index} onChange={setIndex} intervalMs={5000} firstNumber={1} />
     </AnimationFrame>
   )
 }
