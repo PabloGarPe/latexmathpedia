@@ -3,10 +3,13 @@ import { cn } from "@/lib/utils"
 
 // Marco común de las animaciones de los artículos. `not-prose` porque dentro del texto de un post heredarían
 // sus márgenes y su estilo de código.
-export function AnimationFrame({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+export function AnimationFrame({ title, action, children, className }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <figure className={cn("not-prose my-8 space-y-3 rounded-xl border bg-card p-4 text-card-foreground", className)}>
-      <figcaption className="text-sm font-semibold">{title}</figcaption>
+      <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm font-semibold">
+        {title}
+        {action}
+      </figcaption>
       {children}
     </figure>
   )

@@ -10,7 +10,7 @@ import { notFound } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { formatDate } from "@/lib/utils"
 import MDXContent from "@/components/mdx-content"
-import { MDX_COMPONENTS } from "@/components/mdx/components"
+import { mdxComponents } from "@/components/mdx/components"
 import { BlogSeriesNav } from "@/components/blog/blog-series-nav"
 import { getSeriesParts } from "@/lib/content/blog"
 import { getAllBlogPosts, type BlogPostMeta } from "@/lib/content/posts"
@@ -174,7 +174,7 @@ export default async function BlogPost({ params }: Props) {
 
             <Separator className="my-4" />
 
-            <MDXContent source={content} components={MDX_COMPONENTS} />
+            <MDXContent source={content} components={mdxComponents({ source: slug })} />
 
             {seriesNav}
           </article>

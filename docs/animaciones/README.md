@@ -4,7 +4,7 @@ Ejemplos de todas en `/admin/animaciones` (sus textos están en `content/animaci
 
 | Quieres enseñar… | Usa | Cuesta |
 |---|---|---|
-| Cómo cambia un código | `<CodeSteps>` | Escribir el código de cada paso |
+| Cómo cambia un código, con su UML si quieres | `<CodeSteps>` | Escribir el código de cada paso |
 | Quién habla con quién y en qué orden | `<MessageFlow>` | Una línea por mensaje |
 | Algo que se entiende moviéndolo | Un componente propio, como `<SecantTangent />` | Programarlo |
 | Una explicación larga, tipo 3Blue1Brown | `<AnimationVideo>` con Manim | Un script de Python y generarlo |
@@ -14,7 +14,7 @@ Ejemplos de todas en `/admin/animaciones` (sus textos están en `content/animaci
 Cada `<CodeStep>` lleva un título, una explicación corta y el código **completo** de ese paso. La animación sale de comparar un paso con el siguiente, así que cambia pocas cosas cada vez y no renombres lo que sigue siendo lo mismo. Deja líneas en blanco alrededor de las etiquetas.
 
 ````mdx
-<CodeSteps title="De un bucle a un stream">
+<CodeSteps title="De un bucle a un stream" file="Suma.java">
 
 <CodeStep title="Con un bucle">
 
@@ -40,6 +40,38 @@ int suma = numeros.stream().filter(n -> n % 2 == 0).mapToInt(n -> n).sum();
 </CodeSteps>
 ````
 
+`file` es el nombre que sale en la pestaña. Las marcas se calculan solas comparando con el paso anterior: verde, línea nueva o cambiada; azul, línea que solo ha cambiado de sitio. Cambiar la sangría no cuenta. El botón «Abrir en grande» abre la animación en otra pestaña, a todo el ancho; por eso no puede haber dos con el mismo título en un artículo.
+
+### Con el UML al lado
+
+Añade un segundo bloque, `uml`, en los pasos que quieras. Si en un paso no cambia, se omite y sigue el anterior. Las clases se colocan solas, y las nuevas y las que cambian se marcan. La sintaxis es la de PlantUML, pero solo esto:
+
+````mdx
+```uml
+interface Canal {
+  + enviar(texto)
+}
+abstract class Avisador {
+  + avisar(texto)
+  # {abstract} crearCanal()
+}
+class AvisadorEmail
+AvisadorEmail --|> Avisador
+Avisador ..> Canal : usa
+```
+````
+
+| Se escribe | Significa |
+|---|---|
+| `A --\|> B` | A hereda de B |
+| `A ..\|> B` | A implementa B |
+| `A --> B` | A conoce a B |
+| `A ..> B` | A depende de B |
+| `A *-- B` | A se compone de B |
+| `A o-- B` | A agrega B |
+
+Toda clase que salga en una relación tiene que estar declarada. El texto tras `:` es el rótulo. Hasta unas ocho clases se lee bien; en el móvil el diagrama va debajo del código y se desplaza a los lados.
+
 ## Mensajes: `<MessageFlow>`
 
 Los participantes van en `nodes`, separados por `|`. Cada línea es un paso: `A -> B: mensaje // nota`. La nota es opcional.
@@ -62,7 +94,7 @@ Cliente -> Servidor: ACK // Conexión abierta.
 
 ## Componente propio
 
-Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.ts`.
+Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.tsx`.
 
 ## Vídeo con Manim
 
