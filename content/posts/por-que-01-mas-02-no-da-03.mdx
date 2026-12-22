@@ -1,0 +1,64 @@
+---
+title: "Coma flotante: por qué 0,1 + 0,2 no da 0,3"
+kind: idea
+question: "¿Por qué el ordenador dice que 0,1 + 0,2 no es 0,3?"
+units: [92, 82]
+date: "2026-12-22"
+description: "El ordenador solo tiene unos cuantos números y todo lo demás lo redondea. Mira cuáles son, dónde cae 0,1 + 0,2 y cómo una resta borra las cifras buenas."
+tags: ["Métodos Numéricos", "Coma flotante", "Animaciones"]
+keywords: ["MN", "FCR", "tema 1", "IEEE 754", "error de redondeo", "épsilon de máquina", "cancelación", "mantisa", "exponente", "0.1 + 0.2", "double"]
+subject: "Métodos Numéricos"
+---
+
+Abre la consola del navegador y escribe `0.1 + 0.2`. Sale `0.30000000000000004`.
+
+No es un fallo de JavaScript: Python, C y Java hacen lo mismo. Y tiene una explicación que se puede dibujar.
+
+El reparto de los 64 bits en signo, exponente y mantisa está en [los apuntes del tema 1](/apuntes/100).
+
+## Solo hay unos cuantos números
+
+Con 64 bits se pueden escribir muchos números, pero no todos. Aquí hay una versión de juguete, con muy pocos bits. Cada raya es un número que existe; entre dos rayas no hay nada.
+
+<ToyFloats />
+
+Mueve el punto azul: se guarda siempre la raya más cercana. Las rayas no están repartidas por igual, porque el número se escribe en **notación científica**, $1{,}m\cdot 2^e$. Con la misma mantisa y un exponente más, el hueco se dobla.
+
+Por eso no se habla de error absoluto, sino de **cifras correctas**. Un `double` tiene unas 16, tanto si el número es enorme como si es diminuto.
+
+## Dónde cae 0,1 + 0,2
+
+En binario, 0,1 no acaba nunca, igual que $1/3$ no acaba en decimal. Así que tampoco tiene su raya, y ni 0,2 ni 0,3 la tienen.
+
+<TenthSum />
+
+Tres redondeos, uno por número y otro al sumar, y no hay motivo para que cuadren. A veces se compensan: `0.1 + 0.3` sí da `0.4`.
+
+De aquí sale una regla práctica: no compares decimales con `==`. Mira si la diferencia es pequeña.
+
+## Lo peligroso es restar
+
+Un error en la cifra 16 no parece grave. El problema llega al restar dos números que se parecen mucho.
+
+<Cancellation />
+
+Las cifras que coinciden se van, y las que quedan eran las últimas, las redondeadas. La resta en sí no se equivoca: **deja a la vista** un error que ya estaba. Se llama cancelación.
+
+La salida suele ser escribir la cuenta de otra manera. Multiplicando y dividiendo por el conjugado:
+
+$$
+\sqrt{x+1}-\sqrt{x}=\frac{1}{\sqrt{x+1}+\sqrt{x}}
+$$
+
+Es la misma cantidad, pero ahora se suma en vez de restar, y salen casi todas las cifras. Esto volverá al [derivar con números](/blog/derivar-con-numeros-el-mejor-paso).
+
+## Lo que hay que llevarse
+
+- El ordenador tiene una lista fija de números y redondea al más cercano.
+- Los huecos crecen con el número: se conservan las cifras, no los decimales.
+- Restar números casi iguales tira las cifras buenas. Si puedes, reescribe la fórmula.
+
+## Pruébalo con tus datos
+
+- [Errores de redondeo](/herramientas/errores-de-redondeo): el valor exacto que se guarda y más ejemplos de cancelación.
+- [IEEE 754](/herramientas/ieee-754): signo, exponente y mantisa de cualquier número.

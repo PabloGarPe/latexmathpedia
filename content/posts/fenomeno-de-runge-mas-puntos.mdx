@@ -1,0 +1,69 @@
+---
+title: "Fenómeno de Runge: más puntos no siempre es mejor"
+kind: idea
+question: "¿Por qué con más puntos el polinomio sale peor?"
+units: [95]
+date: "2026-12-22"
+description: "Sube los nodos y mira cómo el polinomio se dispara en los bordes. Con los mismos puntos, colocados según Chebyshev, se calma. Arrástralos y verás por qué."
+tags: ["Métodos Numéricos", "Interpolación", "Animaciones"]
+keywords: ["MN", "tema 4", "Runge", "interpolación de Lagrange", "nodos equiespaciados", "Chebyshev", "polinomio nodal", "error de interpolación", "constante de Lebesgue"]
+subject: "Métodos Numéricos"
+---
+
+Tienes una función y quieres un polinomio que se le parezca. Eliges unos puntos de la gráfica y haces que pase por todos. Si no queda bien, pones más puntos. Parece que no puede fallar.
+
+La construcción del polinomio, con Lagrange, Neville y Newton, está en [los apuntes del tema 4](/apuntes/103).
+
+## Sube los nodos
+
+<RungeNodes />
+
+La función es $\dfrac{1}{1+x^2}$, sin picos ni saltos. Con 11 nodos iguales el error llega casi a 2, cuando la función nunca pasa de 1. Con 21 pasa de 59.
+
+En el centro sí mejora. Los apuntes dan la frontera: para $|x|<3{,}63$ converge, y más allá se dispara. Es el **fenómeno de Runge**.
+
+Ahora cambia a los nodos de Chebyshev. Es la misma función, con los mismos nodos en número, y se acabó el problema. Solo cambia **dónde** están.
+
+## Por qué importa el sitio
+
+El error de interpolar con $n$ nodos tiene dos partes:
+
+$$
+f(x)-p(x)=\frac{f^{(n)}(\xi_x)}{n!}\,\underbrace{(x-x_1)(x-x_2)\cdots(x-x_n)}_{\pi_n(x)}
+$$
+
+La primera depende de la función, y ahí no puedes hacer nada. La segunda, el **polinomio nodal**, es el producto de las distancias de $x$ a los nodos. Esa la eliges tú.
+
+<NodalPolynomial />
+
+Con nodos iguales, un punto cerca del borde tiene casi todos los nodos lejos, a un solo lado, y el producto crece. En el centro hay nodos a los dos lados y sale pequeño. Hay que quitarle nodos al centro y dárselos a los bordes, hasta que todos los picos midan lo mismo.
+
+## La receta: una media circunferencia
+
+Esa colocación tiene una descripción muy sencilla.
+
+<SemicircleNodes />
+
+Reparte los puntos por igual en media circunferencia y déjalos caer. De ahí el coseno de la fórmula, en $[-1,1]$:
+
+$$
+x_i=\cos\left(\frac{2i-1}{2n}\,\pi\right),\qquad i=1,\dots,n
+$$
+
+En otro intervalo, se estira y se mueve. Con ellos el pico del polinomio nodal mide $1/2^{\,n-1}$, y ningún otro reparto lo baja más.
+
+Hay un segundo premio. Si los datos traen un pequeño error, los nodos iguales también lo amplifican, y mucho; con Chebyshev casi no crece.
+
+## Y si no puedes elegir los nodos
+
+Es lo normal con datos medidos: tienes los que tienes. Entonces no uses un solo polinomio de grado alto. Usa trozos de grado bajo, cada uno con sus puntos cercanos: es la idea de los *splines*.
+
+## Lo que hay que llevarse
+
+- Pasar por todos los puntos no garantiza nada entre ellos.
+- Con nodos iguales y grado alto, desconfía de los bordes.
+- Si puedes elegir, apriétalos en los extremos: Chebyshev.
+
+## Pruébalo con tus datos
+
+- [Interpolación polinómica](/herramientas/interpolacion-polinomica): tus puntos o tu función, con nodos iguales o de Chebyshev.

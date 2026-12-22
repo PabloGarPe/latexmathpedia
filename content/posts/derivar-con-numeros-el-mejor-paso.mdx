@@ -1,0 +1,67 @@
+---
+title: "Derivar con números: el mejor paso no es el más pequeño"
+kind: idea
+question: "Si h tiende a 0, ¿por qué no poner la h más pequeña?"
+units: [96]
+date: "2026-12-22"
+description: "La derivada es un límite cuando h tiende a 0, pero en el ordenador una h demasiado pequeña lo estropea. Mueve h, mira la V del error y dónde está el fondo."
+tags: ["Métodos Numéricos", "Derivación numérica", "Animaciones"]
+keywords: ["MN", "tema 5", "derivada numérica", "diferencias finitas", "fórmula progresiva", "fórmula centrada", "error de truncamiento", "error de redondeo", "paso óptimo", "inestabilidad"]
+subject: "Métodos Numéricos"
+---
+
+La derivada es la pendiente de la secante cuando los dos puntos se juntan:
+
+$$
+f'(x_0)\approx\frac{f(x_0+h)-f(x_0)}{h}
+$$
+
+Cuanto menor sea $h$, mejor. Así que ponemos $h=10^{-16}$ y listo. Con $e^x$ en 1 debería salir $2{,}718$, y sale **0**.
+
+La construcción de estas fórmulas y su error están en [los apuntes del tema 5](/apuntes/104).
+
+## Con lápiz y papel, sí
+
+<SecantTangent />
+
+Acerca Q a P todo lo que quieras: la secante acaba en la tangente. El error de la fórmula es más o menos $\frac{h}{2}f''$, y baja con $h$. Aquí no hay trampa.
+
+## En el ordenador, la curva tiene escalones
+
+El ordenador solo tiene [unos cuantos números](/blog/por-que-01-mas-02-no-da-03). De lejos no se nota. De cerca, sí:
+
+<RoundingStairs />
+
+Los valores de $f$ llevan un error de redondeo que **no depende de $h$**. Al restarlos, ese error se queda. Y después lo divides entre $h$: cuanto más pequeña, más lo aumentas.
+
+## Los dos errores a la vez
+
+<StepError />
+
+Bajar $h$ mejora la fórmula y estropea la resta. Por eso la gráfica tiene forma de V, y lo mejor está en el fondo, no en el extremo. Con la fórmula de un lado es $h\approx 10^{-8}$: consigues unas 8 cifras de las 16 que tienes.
+
+Cambia a la centrada. El fondo está más a la izquierda, con una $h$ **mayor**, y es más hondo.
+
+## Mirar a los dos lados
+
+La fórmula centrada pregunta un poco antes y un poco después:
+
+$$
+f'(x_0)\approx\frac{f(x_0+h)-f(x_0-h)}{2h}
+$$
+
+<OneSidedCentered />
+
+Cuesta lo mismo, dos evaluaciones, y al partir $h$ por la mitad el error se divide entre 4 en lugar de entre 2. Como la fórmula es mejor, no hace falta una $h$ tan pequeña, y la resta sufre menos.
+
+Eso sí, necesitas la función a los dos lados. En el borde del intervalo toca usar la de un lado.
+
+## Lo que hay que llevarse
+
+- Hay dos errores: el de la fórmula baja con $h$ y el de la resta sube.
+- Como orientación, $h\approx 10^{-8}$ con la de un lado y $h\approx 10^{-5}$ con la centrada.
+- Si necesitas más precisión, cambia de fórmula en vez de bajar $h$.
+
+## Pruébalo con tus datos
+
+- [Derivación numérica](/herramientas/derivacion-numerica): tu función, más fórmulas y el error para cada paso.

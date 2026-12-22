@@ -1,0 +1,68 @@
+---
+title: "Bisección, secante, Newton y punto fijo: cuatro maneras de buscar una raíz"
+kind: idea
+question: "¿Por qué Newton llega en cinco pasos y a veces no llega?"
+units: [93, 94]
+date: "2026-12-22"
+description: "Bisección, secante, Newton y punto fijo sobre la misma función. Arrastra el punto de salida y mira cuándo llega enseguida, da vueltas o sale disparado."
+tags: ["Métodos Numéricos", "Raíces de ecuaciones", "Animaciones"]
+keywords: ["MN", "tema 2", "tema 3", "bisección", "secante", "Newton-Raphson", "punto fijo", "regula falsi", "orden de convergencia", "cero de una función", "telaraña", "Ostrowski"]
+subject: "Métodos Numéricos"
+---
+
+¿Dónde vale cero $x^3-2x-5$? No hay una fórmula cómoda. Pero en 2 la función es negativa y en 3 es positiva, así que el cero está en medio. Falta acercarse.
+
+Los teoremas que dicen cuándo funciona cada método están en los apuntes [del tema 2](/apuntes/101) y [del tema 3](/apuntes/102).
+
+## Cambiar la curva por algo fácil
+
+<RootRace />
+
+La **bisección** solo pregunta de qué lado está el cero. Da igual que la función valga $-1$ o $-1000$: parte por la mitad y sigue.
+
+Los otros dos hacen algo más listo: cambian la curva por una **recta**, que sí sabemos resolver. La secante usa los dos últimos puntos y Newton, la tangente:
+
+$$
+x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}
+$$
+
+Avanza y mira los números de abajo del dibujo: cada paso es un zoom enorme. A esa escala la curva **ya es** casi una recta, y resolver la recta es casi resolver la ecuación.
+
+## Cuántas cifras ganas en cada paso
+
+<CorrectDigits />
+
+Eso es el **orden de convergencia**. Con orden 1 ganas, más o menos, las mismas cifras en cada paso, y sale una recta. Con orden 2 las **doblas**. La secante está entre medias, con orden $1{,}618$, pero no necesita la derivada. Como hace una sola evaluación por paso, puede salir más a cuenta que Newton.
+
+## Newton también se pierde
+
+Que la curva se parezca a su tangente solo vale cerca del cero. Lejos, la tangente puede mandarte a cualquier parte.
+
+<NewtonDrag />
+
+Fíjate en la franja de colores. Cerca de cada cero hay un tramo grande y seguro. Entre medias, moverte una centésima cambia el cero al que llegas.
+
+Por eso se suelen combinar: unos pasos de bisección para entrar en la zona buena y después Newton.
+
+## Punto fijo: meter el resultado otra vez
+
+Escribe $\cos$ en la calculadora y pulsa la tecla una y otra vez. Acabas en $0{,}739$, que es la solución de $\cos x=x$. Eso es iterar un **punto fijo**: $x_{n+1}=\Phi(x_n)$.
+
+En el dibujo, la curva da el valor siguiente y la diagonal lo devuelve al eje.
+
+<Cobweb />
+
+Las dos últimas funciones salen de la misma ecuación, $x^3-2x-5=0$, despejada de dos maneras. Una llega y la otra no. Lo que decide es la **pendiente** en el punto fijo: si $|\Phi'(x^*)|<1$, cada paso encoge la distancia; si es mayor que 1, la agranda.
+
+Y si la pendiente es 0, llega mucho más deprisa. Newton es justo eso: un punto fijo despejado para que $\Phi'(x^*)=0$.
+
+## Lo que hay que llevarse
+
+- Bisección es lenta y segura. Newton es rápido si ya estás cerca.
+- El orden dice cuántas cifras ganas: sumar las mismas en cada paso, o doblarlas.
+- En un punto fijo, mira la pendiente antes de iterar.
+
+## Pruébalo con tus datos
+
+- [Raíces de ecuaciones](/herramientas/raices-de-ecuaciones): todos los métodos con tu función y la tabla de cada paso.
+- [Condiciones de convergencia](/herramientas/condiciones-de-convergencia-de-raices): comprueba las hipótesis de los teoremas.

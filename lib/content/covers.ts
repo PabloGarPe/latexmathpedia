@@ -3,6 +3,7 @@
 // capa es el `d` de un `<path>`; el color lo pone `BlogCover`. Solo lo importa el servidor.
 
 import { apply, bestLine, iteration, turn, turnStretchTurn, type Mat, type System } from "../animations/matrices.ts"
+import { newtonPath, runge, rungeFit, toyFloats, wave } from "../animations/numeric.ts"
 import { fourierStep, radius } from "../animations/measure.ts"
 import { dyadicSquares } from "../tools/analysis/lebesgue.ts"
 
@@ -449,6 +450,42 @@ function amdahlBars(): Cover {
   return { orange: fixed, orangefill: fixed, blue: bars, bluefill: bars, line: line(99, 6, 99, 144) }
 }
 
+// Los números de una coma flotante de juguete: apretados cerca del 0 y separados lejos.
+function floatLine(): Cover {
+  const sx = (x: number) => 18 + x * 40
+  const stored = 5
+  return {
+    line: line(10, 92, 310, 92),
+    blue: toyFloats(2).filter((x) => x !== stored).map((x) => line(sx(x), 74, sx(x), 110)).join(""),
+    orange: line(sx(stored), 70, sx(stored), 114) + path([[sx(4.6), 34], [sx(stored), 60]]),
+    dots: circle(sx(4.6), 34),
+  }
+}
+
+// Tres tangentes de Newton sobre x³ − x.
+function newtonTangents(): Cover {
+  const sx = (x: number) => 160 + x * 92
+  const sy = (y: number) => 88 - y * 42
+  const { points } = newtonPath(-0.7)
+  const jumps = points.slice(0, 3).map((x, i) => path([[sx(x), sy(0)], [sx(x), sy(wave(x))], [sx(points[i + 1]), sy(0)]])).join("")
+  return { line: line(10, sy(0), 310, sy(0)), blue: graph(wave, -1.4, 1.5, sx, sy), orange: jumps, dots: circle(sx(points[0]), sy(0)) }
+}
+
+// Runge: once nodos iguales y un polinomio que se dispara en los bordes.
+function rungeWiggle(): Cover {
+  const sx = (x: number) => 160 + x * 28
+  const sy = (y: number) => 112 - y * 47
+  const { nodes, p } = rungeFit("equiespaciados", 11)
+  return { line: line(10, sy(0), 310, sy(0)), blue: graph(runge, -5, 5, sx, sy), orange: graph(p, -5, 5, sx, sy, 160), dots: nodes.map((x) => circle(sx(x), sy(runge(x)), 3.5)).join("") }
+}
+
+// El error al derivar: baja con la fórmula, sube con el redondeo.
+function errorValley(): Cover {
+  const teeth = [0, 5, -4, 6, -6, 3, -5, 7, -3, 4, 0]
+  const up = teeth.map((dy, i): Point => [150 + i * 14, 124 - i * 9.5 + dy])
+  return { line: line(24, 140, 300, 140) + line(24, 14, 24, 140), blue: line(40, 24, 176, 146), orange: path([[40, 26], ...up]), dots: circle(150, 124) }
+}
+
 export const COVERS: Record<string, Cover> = {
   "rnedo-tema-1-integracion-numerica": gauss(),
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
@@ -562,4 +599,8 @@ export const COVERS: Record<string, Cover> = {
   "segmentacion-cpu-cadena-de-montaje": pipelineStairs(),
   "cache-recorrer-por-filas-o-por-columnas": rowsWalk(),
   "ley-de-amdahl-acelerar-lo-que-no-importa": amdahlBars(),
+  "por-que-01-mas-02-no-da-03": floatLine(),
+  "cuatro-maneras-de-buscar-una-raiz": newtonTangents(),
+  "fenomeno-de-runge-mas-puntos": rungeWiggle(),
+  "derivar-con-numeros-el-mejor-paso": errorValley(),
 }

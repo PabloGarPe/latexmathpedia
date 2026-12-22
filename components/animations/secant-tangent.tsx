@@ -149,7 +149,7 @@ export default function SecantTangent() {
       </div>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <Button type="button" className="cursor-pointer" onClick={() => (playing ? setPlaying(false) : play())}>
+        <Button type="button" className="min-w-44 cursor-pointer" onClick={() => (playing ? setPlaying(false) : play())}>
           {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
           {playing ? "Pausar" : "Acercar Q a P"}
         </Button>
