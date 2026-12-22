@@ -2,11 +2,13 @@ import type { ComponentProps } from "react"
 import { AnimationVideo } from "@/components/animations/animation-video"
 import { CodeStep, CodeSteps } from "@/components/animations/code-steps"
 import {
-  BlowUpTime, ConjugatePortraits, DirectionField, EnergyLevels, EntityLifecycle, ExponentialGrid, ExtendSolution,
-  FixedEnds, FlowBlob, ForcedSpring, FundamentalFunnel, GrowingParallelogram, InheritanceTables, IntegralSteps,
-  LagrangeConstant, LazyLoading, LeavingCompacts, LipschitzCone, NetworkCut, NoisyWeights, PendulumPhase,
-  QuadratureNodes, ReplicaLag, SecantTangent, ShardedDocuments, SnapshotIsolation, SolutionBranches, SpringRoots,
-  StraightenFlow, SturmZeros, TraceDeterminantMap, TransactionAnomalies, TwoRails,
+  AnovaGroups, BlowUpTime, ConfidenceIntervals, ConjugatePortraits, DirectionField, EmpiricalCdf, EnergyLevels,
+  EntityLifecycle, ExponentialGrid, ExtendSolution, FSimulation, FixedEnds, FlowBlob, ForcedSpring,
+  FundamentalFunnel, GrowingParallelogram, InheritanceTables, IntegralSteps, InverseTransform, LagrangeConstant,
+  LazyLoading, LeavingCompacts, LikelihoodDrag, LikelihoodPeak, LipschitzCone, NetworkCut, NeymanPearson,
+  NoisyWeights, PValueArea, PendulumPhase, QuadratureNodes, ReplicaLag, SecantTangent, ShardedDocuments,
+  SnapshotIsolation, SolutionBranches, SpringRoots, StraightenFlow, SturmZeros, TraceDeterminantMap,
+  TransactionAnomalies, TwoBells, TwoRails, YourInterval,
 } from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
@@ -57,5 +59,16 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   ShardedDocuments,
   ReplicaLag,
   NetworkCut,
+  ConfidenceIntervals,
+  YourInterval,
+  LikelihoodDrag,
+  LikelihoodPeak,
+  TwoBells,
+  PValueArea,
+  NeymanPearson,
+  EmpiricalCdf,
+  InverseTransform,
+  AnovaGroups,
+  FSimulation,
   AnimationVideo,
 })

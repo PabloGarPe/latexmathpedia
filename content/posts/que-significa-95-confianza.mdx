@@ -1,0 +1,54 @@
+---
+title: "Intervalos de confianza: qué significa el 95 %, con animaciones"
+kind: idea
+question: "¿Qué significa de verdad un 95 % de confianza?"
+units: [21]
+date: "2026-12-22"
+description: "Saca cien muestras, mira cien intervalos y cuenta los que fallan: el 95 % habla del método y no de tu intervalo. Con animaciones para tocar."
+tags: ["Inferencia estadística", "Intervalos de confianza", "Animaciones"]
+keywords: ["IE", "tema 2", "intervalo de confianza", "nivel de confianza", "95 %", "interpretación", "tamaño de muestra", "error", "media", "estimación por intervalo"]
+subject: "Inferencia Estadística"
+---
+
+Haces un estudio y te sale el intervalo $[9{,}2;\ 11{,}1]$ con un 95 % de confianza. Casi todo el mundo lo lee así: «hay un 95 % de probabilidad de que $\mu$ esté ahí dentro». **No es eso**, y verlo cuesta un minuto.
+
+La definición y cómo se construyen están en [los apuntes del tema 2](/apuntes/24).
+
+## El 95 % es del método
+
+Aquí $\mu$ vale 10 y no se mueve. Lo que cambia es la muestra, y con ella el intervalo. Hay cien muestras, y cada raya es el intervalo de una:
+
+<ConfidenceIntervals />
+
+Saca más. De cada 100 fallan unos 5, unas veces 3 y otras 8. Si sigues, el total se acerca al 95 %.
+
+Eso es lo que promete el nivel de confianza: **el procedimiento acierta el 95 % de las veces**. El azar está en la muestra que te toca, no en $\mu$, que es un número fijo aunque no lo conozcas.
+
+Ahora mueve las dos cosas que puedes elegir:
+
+- **Más confianza, intervalos más anchos.** Para fallar menos hay que mojarse menos. Con un 99 % casi todas las rayas rojas desaparecen, pero cada intervalo dice menos.
+- **Más datos, intervalos más estrechos.** Y fíjate en las rayas rojas: siguen fallando **los mismos**. Con más datos se afina, pero no se acierta más a menudo.
+
+La anchura va con $1/\sqrt n$. Para tener la mitad de anchura hacen falta **cuatro veces** más datos.
+
+## Pero tú solo ves uno
+
+En un estudio de verdad no hay cien muestras ni una raya azul. Hay un intervalo, y ya está:
+
+<YourInterval />
+
+Antes de sacar la muestra tenía sentido hablar del 95 %. Después ya no: ese intervalo contiene a $\mu$ o no lo contiene. Es como una moneda que ya ha caído y tienes tapada con la mano.
+
+Por eso se dice «confianza» y no «probabilidad». Confías en tu intervalo porque viene de **un método que casi siempre acierta**.
+
+## Lo que hay que llevarse
+
+- $\mu$ está quieta. Lo que baila es el intervalo.
+- El 95 % es la proporción de muestras cuyo intervalo acierta, no la probabilidad de que acierte el tuyo.
+- Más confianza ensancha y más datos estrechan.
+- Más datos no hacen que se falle menos: eso lo decide solo el nivel de confianza.
+
+## Pruébalo con tus datos
+
+- [Intervalo de confianza para la media](/herramientas/intervalo-confianza-media): con $\sigma$ conocida o sin conocer.
+- [Tamaño de muestra](/herramientas/tamano-de-muestra): cuántos datos hacen falta para la anchura que quieres.

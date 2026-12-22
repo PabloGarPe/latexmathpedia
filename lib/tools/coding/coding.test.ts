@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe as suite, test } from "node:test"
-import { seededRandom } from "../crypto/primes.ts"
+import { seededRandom } from "../../random.ts"
 import { bchCode, decodeBch } from "./bch.ts"
 import { codeField } from "./field.ts"
 import { cyclicAmbient, cyclicCode, encodeProduct, encodeSystematic, generatorOf, toWord } from "./cyclic.ts"

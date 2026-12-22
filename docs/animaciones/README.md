@@ -133,6 +133,17 @@ Las que hay se escriben sin parámetros:
 | `<ShardedDocuments />` | Fragmentación por hash, copias y servidores que se caen |
 | `<ReplicaLag />` | Maestro y esclavos: copias que llegan tarde |
 | `<NetworkCut />` | CAP: cortar la red y reservar la última habitación |
+| `<ConfidenceIntervals />` | Cien intervalos de confianza y los que fallan |
+| `<YourInterval />` | Un solo intervalo, sin saber si acierta |
+| `<LikelihoodDrag />` | Arrastrar la densidad sobre los datos y dibujar la verosimilitud |
+| `<LikelihoodPeak />` | El pico de la verosimilitud, más estrecho con más datos |
+| `<TwoBells />` | Errores de tipo I y II y potencia con una raya que se mueve |
+| `<PValueArea />` | El p-valor como área desde lo observado |
+| `<NeymanPearson />` | La región crítica como una compra con presupuesto α |
+| `<EmpiricalCdf />` | Ojiva empírica y distancia máxima hasta F |
+| `<InverseTransform />` | Simular con F⁻¹: del número uniforme al dato |
+| `<AnovaGroups />` | Tres grupos, CMF, CME y F |
+| `<FSimulation />` | Reparto de F en muchos experimentos |
 
 ## Vídeo con Manim
 

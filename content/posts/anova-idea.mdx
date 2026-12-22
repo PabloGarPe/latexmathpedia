@@ -1,0 +1,67 @@
+---
+title: "ANOVA: comparar medias mirando varianzas, con animaciones"
+kind: idea
+question: "¿Son distintos los grupos o es que la gente varía?"
+units: [23]
+date: "2026-12-22"
+description: "Arrastra las medias de tres grupos, cambia lo que varían por dentro y mira la F: por qué para comparar medias se estudian varianzas, sin una sola matriz."
+tags: ["Inferencia estadística", "ANOVA", "Animaciones"]
+keywords: ["IE", "tema 3", "ANOVA", "análisis de la varianza", "F de Snedecor", "CMF", "CME", "suma de cuadrados", "variabilidad entre grupos", "variabilidad dentro", "Bonferroni", "comparaciones múltiples"]
+subject: "Inferencia Estadística"
+---
+
+Tres tipos de neumático y cinco frenadas con cada uno. Las medias no salen iguales, pero **nunca salen iguales**: aunque los tres fueran el mismo neumático, habría diferencias. La pregunta es si son más grandes de lo normal.
+
+Para saber qué es lo normal hay que mirar cuánto varían las frenadas de un mismo neumático. Por eso una técnica para comparar medias se llama análisis de la **varianza**. Las cuentas completas están en [los apuntes del tema 3](/apuntes/25).
+
+## Señal y ruido
+
+Cada punto es una frenada, y cada raya azul, la media de su grupo. Arrastra las medias y cambia lo que varía cada grupo por dentro:
+
+<AnovaGroups />
+
+Se comparan dos cosas:
+
+- **Entre grupos (CMF)**: lo lejos que están las medias de la media de todos. Es la señal.
+- **Dentro de los grupos (CME)**: lo lejos que está cada punto de la media de su grupo. Es el ruido.
+
+Y $F$ es la división: **cuántas veces es mayor la señal que el ruido**.
+
+Haz esta prueba. Separa las medias hasta que se rechace y no las toques más. Sube solo la variación de dentro. Las medias son las mismas y la diferencia deja de ser significativa. Dos metros son muchos o pocos **según lo que varíe cada neumático**.
+
+## ¿Cuánto es mucho?
+
+Si los tres grupos son iguales, CMF y CME estiman lo mismo, la varianza de los datos, y $F$ ronda el 1. Pero solo ronda. Para poner un límite hay que saber hasta dónde llega **por casualidad**. Repite el experimento entero muchas veces:
+
+<FSimulation />
+
+Con los grupos iguales, unas 5 de cada 100 veces $F$ pasa de 3,89. Es el error de tipo I, y se ha elegido ese límite para que sea justo así. La curva azul es la $F$ de Snedecor, que ahorra tener que simularlo: con 3 grupos y 15 datos tiene 2 y 12 grados de libertad.
+
+Cambia a «Uno es distinto». Ahora $F$ sale grande mucho más a menudo, pero **no siempre**. Cuando no pasa del límite no se ha demostrado que los grupos sean iguales: puede que falten datos.
+
+## ¿Y por qué no compararlos de dos en dos?
+
+Porque cada comparación es otra oportunidad de equivocarse. Con un 5 % de error en cada una, y si fueran independientes:
+
+| Comparaciones | Alguna falsa alarma |
+|---|---|
+| 1 | 5 % |
+| 3 | 14 % |
+| 10 | 40 % |
+
+Si buscas lo bastante, encuentras una diferencia donde no la hay. ANOVA hace **una sola pregunta**: ¿hay alguno distinto?
+
+Solo si contesta que sí se busca cuál, y entonces se exige más a cada comparación. El criterio de **Bonferroni** es el más sencillo: si vas a hacer 3, a cada una le das un 5 % entre 3.
+
+## Lo que hay que llevarse
+
+- Una diferencia entre medias no es grande ni pequeña por sí sola. Depende de lo que varíe cada grupo.
+- $F$ es la variación entre grupos dividida entre la de dentro. Si no hay diferencias, ronda el 1.
+- Rechazar dice que alguno es distinto, no cuál.
+- Muchas comparaciones sueltas acaban dando falsas alarmas.
+
+## Pruébalo con tus datos
+
+- [Análisis de la varianza](/herramientas/analisis-de-la-varianza-anova): la tabla completa y las comparaciones de Bonferroni con tus grupos.
+
+Si el error de tipo I y la potencia no te suenan, empieza por [¿Por qué bajar un error hace subir el otro?](/blog/contrastes-errores-potencia-p-valor)
