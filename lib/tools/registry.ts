@@ -79,6 +79,9 @@ import { sensitivityContent } from "./content/sensitivity.ts"
 import { semaphoresContent } from "./content/semaphores.ts"
 import { parallelSpeedupContent } from "./content/parallel-speedup.ts"
 import { numberFieldContent } from "./content/number-field.ts"
+import { designMetricsContent } from "./content/design-metrics.ts"
+import { cohesionContent } from "./content/cohesion.ts"
+import { patternFinderContent } from "./content/pattern-finder.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -426,6 +429,9 @@ export const TOOL_SLUGS = [
   "semaforos-e-interbloqueos-de-hilos",
   "aceleracion-paralela-amdahl-gustafson",
   "cuerpos-de-numeros-q-x-f-traza-norma-minimo",
+  "metricas-de-diseno-inestabilidad-y-ciclos",
+  "cohesion-de-una-clase-lcom",
+  "elegir-patron-de-diseno-por-sintoma",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -580,6 +586,7 @@ export const TOOL_GROUPS = [
   { id: "programacion:est", category: "programacion", label: "Estructuras de datos" },
   { id: "programacion:alg", category: "programacion", label: "Algoritmos y coste" },
   { id: "programacion:dis", category: "programacion", label: "Diseño de algoritmos" },
+  { id: "programacion:sw", category: "programacion", label: "Diseño de software" },
   { id: "programacion:poo", category: "programacion", label: "Programación orientada a objetos" },
   { id: "programacion:web", category: "programacion", label: "Web y XML" },
   { id: "programacion:ui", category: "programacion", label: "Interfaces y accesibilidad" },
@@ -657,6 +664,7 @@ const INFORMATION_REPOSITORIES_SUBJECTS = [33]
 // Tecnología y Paradigmas de la Programación (13), Computabilidad (17), Comunicación Persona Máquina (18),
 // Software y Estándares para la Web (10) y Diseño del Software (3).
 const PARADIGM_SUBJECTS = [13]
+const SOFTWARE_DESIGN_SUBJECTS = [3]
 const COMPUTABILITY_SUBJECTS = [17]
 const HCI_SUBJECTS = [18]
 const WEB_SUBJECTS = [10]
@@ -3143,6 +3151,45 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["anillo cociente", "extensión de cuerpos", "cuerpo de números", "polinomio mínimo", "norma", "traza", "inverso en un cociente", "polinomio característico", "q adjunto raíz", "divisor de cero"],
     updated: "2026-12-22",
     sections: numberFieldContent,
+  },
+  {
+    slug: "metricas-de-diseno-inestabilidad-y-ciclos",
+    title: "Métricas de diseño: inestabilidad, abstracción, distancia y ciclos",
+    description:
+      "Calcula el acoplamiento aferente y eferente, la inestabilidad, la abstracción y la distancia a la secuencia principal de los módulos, y detecta ciclos.",
+    summary: "Inestabilidad, abstracción y distancia de Martin, y ciclos de dependencias.",
+    category: "programacion",
+    group: "programacion:sw",
+    subjectIds: SOFTWARE_DESIGN_SUBJECTS,
+    keywords: ["acoplamiento", "inestabilidad", "secuencia principal", "zona de dolor", "dependencias cíclicas", "principio de dependencias estables", "robert martin", "paquetes", "solid", "dip"],
+    updated: "2026-12-22",
+    sections: designMetricsContent,
+  },
+  {
+    slug: "cohesion-de-una-clase-lcom",
+    title: "Cohesión de una clase: LCOM, componentes y responsabilidades",
+    description:
+      "Mide la cohesión de una clase con LCOM4, LCOM1 y LCOM* a partir de los atributos que usa cada método, y sugiere cómo dividirla.",
+    summary: "LCOM4, LCOM1 y LCOM* de una clase y los grupos de métodos que se pueden separar.",
+    category: "programacion",
+    group: "programacion:sw",
+    subjectIds: SOFTWARE_DESIGN_SUBJECTS,
+    keywords: ["cohesión", "lcom", "responsabilidad única", "srp", "dividir una clase", "clase dios", "atributos y métodos", "henderson-sellers", "chidamber"],
+    updated: "2026-12-22",
+    sections: cohesionContent,
+  },
+  {
+    slug: "elegir-patron-de-diseno-por-sintoma",
+    title: "Elegir un patrón de diseño por el síntoma en el código",
+    description:
+      "Encuentra el patrón de diseño que encaja con lo que ves en el código (switch, instanceof, new…) o con lo que quieres poder cambiar, con la pregunta que decide.",
+    summary: "Del síntoma en el código al patrón de diseño o refactorización recomendados.",
+    category: "programacion",
+    group: "programacion:sw",
+    subjectIds: SOFTWARE_DESIGN_SUBJECTS,
+    keywords: ["patrón de diseño", "strategy", "state", "observer", "factory method", "decorator", "visitor", "command", "refactorización", "gof", "olor de código"],
+    updated: "2026-12-22",
+    sections: patternFinderContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
