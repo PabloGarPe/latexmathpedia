@@ -2,6 +2,9 @@
 // que el artículo y los colores de las animaciones (azul, lo exacto; naranja, lo que se calcula o se mueve). Cada
 // capa es el `d` de un `<path>`; el color lo pone `BlogCover`. Solo lo importa el servidor.
 
+import { fourierStep, radius } from "../animations/measure.ts"
+import { dyadicSquares } from "../tools/analysis/lebesgue.ts"
+
 export type CoverLayer = "line" | "soft" | "blue" | "bluefill" | "orange" | "orangefill" | "dots"
 export type Cover = Partial<Record<CoverLayer, string>>
 
@@ -214,6 +217,63 @@ function threeGroups(): Cover {
   }
 }
 
+// El área en columnas (Riemann) y, encima, las franjas de altura de Lebesgue.
+function twoCuts(): Cover {
+  const f = (x: number) => 1.35 + 0.8 * Math.sin(1.6 * x) + 0.4 * Math.sin(3.7 * x + 0.6)
+  const sx = (x: number) => 26 + x * 67
+  const sy = (y: number) => 128 - y * 48
+  const level = (x: number) => Math.floor(f(x) / 0.45) * 0.45
+  const xs = range(134).map((i) => (i + 0.5) / 33.5)
+  const steps: Point[] = [[sx(0), 128], ...xs.flatMap((x): Point[] => [[sx(x - 0.0149), sy(level(x))], [sx(x + 0.0149), sy(level(x))]]), [sx(4), 128]]
+  return {
+    line: line(24, 128, 296, 128) + [1, 2, 3, 4].map((i) => line(26, sy(i * 0.45), 294, sy(i * 0.45))).join(""),
+    orangefill: path(steps, true),
+    orange: path(steps),
+    blue: graph(f, 0, 4, sx, sy, 90),
+  }
+}
+
+// Un disco con cuadrados diádicos por dentro.
+function dyadicDisc(): Cover {
+  const squares = dyadicSquares("disco", 3).map(({ order, i, j }) => {
+    const side = 62 / 2 ** order
+    const [x, y] = [160 + i * side, 75 - (j + 1) * side]
+    return path([[x, y], [x + side, y], [x + side, y + side], [x, y + side]], true)
+  })
+  return { orange: squares.join(""), orangefill: squares.join(""), blue: circle(160, 75, 62) }
+}
+
+// Bloques de la misma área que se van, y el techo que no los deja.
+function escaping(): Cover {
+  const blocks = [0, 1, 2].map((i) => rect(96 + i * 68, 74, 44, 54, 2))
+  return {
+    line: line(24, 128, 296, 128),
+    orange: blocks.join(""),
+    orangefill: blocks.join(""),
+    blue: graph((x) => 110 / (1 + x) ** 2, 0, 4, (x) => 28 + x * 67, (y) => 126 - y),
+  }
+}
+
+// Tres círculos encadenados y la suma parcial que dibujan.
+function epicycles(): Cover {
+  const at = 5.1
+  const unit = 62
+  const joints: Point[] = [[70, 75]]
+  for (const k of [1, 3, 5]) {
+    const [x, y] = joints[joints.length - 1]
+    joints.push([x + radius(k) * unit * Math.cos(k * at), y + radius(k) * unit * Math.sin(k * at)])
+  }
+  const sx = (x: number) => 160 + x * 22
+  const sy = (y: number) => 75 - (y - 0.5) * unit
+  const tip = joints[3]
+  return {
+    line: joints.slice(0, 3).map(([x, y], i) => circle(x, y, radius(2 * i + 1) * unit)).join("") + path(joints) + line(tip[0], tip[1], sx(at), tip[1]),
+    blue: line(sx(0), sy(0), sx(Math.PI), sy(0)) + line(sx(Math.PI), sy(1), sx(2 * Math.PI), sy(1)),
+    orange: graph((x) => fourierStep(5, x), 0, at, sx, sy, 120),
+    dots: circle(tip[0], tip[1], 4.5) + circle(sx(at), tip[1], 4.5),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "rnedo-tema-1-integracion-numerica": gauss(),
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
@@ -229,6 +289,10 @@ export const COVERS: Record<string, Cover> = {
   "contrastes-errores-potencia-p-valor": twoBells(),
   "ojiva-empirica-simulacion-idea": staircase(),
   "anova-idea": threeGroups(),
+  "riemann-lebesgue-idea": twoCuts(),
+  "medir-es-cubrir-con-cajas": dyadicDisc(),
+  "limite-dentro-de-la-integral": escaping(),
+  "series-de-fourier-circulos": epicycles(),
   "normal-binomial": binomial(),
   "que-es-metrica": balls(),
   "teorema-darboux": darboux(),

@@ -144,6 +144,17 @@ Las que hay se escriben sin parámetros:
 | `<InverseTransform />` | Simular con F⁻¹: del número uniforme al dato |
 | `<AnovaGroups />` | Tres grupos, CMF, CME y F |
 | `<FSimulation />` | Reparto de F en muchos experimentos |
+| `<RiemannLebesgue />` | La misma función cortada por el eje x o por alturas |
+| `<SimpleStairs />` | Las funciones simples sₙ que suben hasta f |
+| `<DirichletSums />` | Función de Dirichlet: sumas de Riemann según la etiqueta y la de Lebesgue |
+| `<CoverRationals />` | Tapar los racionales con cajas de longitud ε/2ⁿ |
+| `<DyadicBoxes />` | Cuadrados diádicos por dentro y recubrimiento por fuera |
+| `<EscapingArea />` | Tres bloques de área 1 cuyo límite es 0 |
+| `<DominatedRoof />` | Convergencia dominada: el techo integrable |
+| `<GrowingArea />` | Convergencia monótona |
+| `<FourierCircles />` | Círculos encadenados que dibujan el escalón |
+| `<GibbsPeak />` | El pico de Gibbs, con lupa |
+| `<FejerAverage />` | Media de las sumas parciales (Fejér) |
 
 ## Vídeo con Manim
 
