@@ -39,9 +39,9 @@ const TECHNIQUES: Technique[] = [
     id: "interactiva",
     title: "Matemáticas que se tocan",
     tool: "SVG propio, sin librería",
-    goodFor: "Ideas que se entienden moviendo algo: arrastra P y Q, o cambia de función. Es la base de los gráficos de las herramientas.",
+    goodFor: "Ideas que se entienden moviendo algo: arrastra P y Q, o suelta un punto en un campo de direcciones. Es la base de los gráficos de las herramientas.",
     cost: "Cada una se programa a medida, así que cuesta más que las anteriores.",
-    examples: ["mates-secante-tangente"],
+    examples: ["mates-secante-tangente", "mates-campo-de-direcciones"],
   },
   {
     id: "video",

@@ -1,0 +1,130 @@
+---
+title: "Integración numérica que se entiende moviéndola: Newton-Cotes, Gauss, Radau y Lobatto"
+date: "2026-12-22"
+description: "Grado de precisión, fórmulas de Gauss, Radau y Lobatto y estabilidad, con animaciones: mueve los nodos y mira qué integra bien cada fórmula y qué no."
+tags: ["Integración numérica", "Cuadratura de Gauss", "RNEDO", "Animaciones"]
+keywords: ["RNEDO", "tema 1", "cuadratura", "Newton-Cotes", "Gauss-Legendre", "Radau", "Lobatto", "grado de precisión", "polinomios ortogonales", "estabilidad", "pesos negativos"]
+subject: "Resolución Numérica de Ecuaciones Diferenciales Ordinarias"
+---
+
+Quieres calcular un área y solo puedes preguntar la altura de la función en dos o tres puntos. ¿En cuáles preguntas? De esa decisión sale todo el tema 1 de RNEDO.
+
+Este artículo es para ver las ideas. Las demostraciones están en [los apuntes del tema 1](/apuntes/124).
+
+## Una fórmula es una suma con pesos
+
+Una fórmula de cuadratura mira la función en $n$ puntos (los **nodos** $x_i$) y suma lo que ve, dando a cada valor una importancia (los **pesos** $\lambda_i$):
+
+$$
+\int_\alpha^\beta f(x)\,dx \approx \sum_{i=1}^{n}\lambda_i f(x_i).
+$$
+
+Los pesos no se eligen a ojo. Se traza el polinomio que pasa por los puntos y se calcula su área exacta, así que **una vez puestos los nodos, los pesos ya están decididos**. Con dos nodos el polinomio es una recta; con tres, una parábola.
+
+Lo único que queda por elegir es dónde poner los nodos. Pruébalo:
+
+<QuadratureNodes />
+
+Tres cosas que merece la pena hacer:
+
+1. **Empieza con dos nodos en los extremos.** Es la fórmula del trapecio. La recta sobra por arriba y las barras dicen que falla ya en $x^2$.
+2. **Pulsa «Llevarlos a Gauss».** Los nodos entran un poco, la recta corta a la curva y lo que sobra por un lado se compensa con lo que falta por el otro. Las barras de $x^2$ y $x^3$ bajan a cero.
+3. **Ahora arrastra un nodo solo un poco.** Las barras vuelven a subir. Ese sitio es especial, y es único.
+
+## El grado de precisión
+
+Las barras de la animación son la definición. Una fórmula tiene **grado de precisión $N$** si integra bien $1, x, x^2, \dots, x^N$ y falla en $x^{N+1}$. Como la integral y la suma son lineales, acertar en esas potencias es acertar en todos los polinomios de grado $N$ o menor.
+
+| Fórmula | Nodos | Primer fallo | Grado |
+|---|---|---|---|
+| Punto medio | 1 | $x^2$ | 1 |
+| Trapecio | 2 | $x^2$ | 1 |
+| Gauss | 2 | $x^4$ | 3 |
+| Simpson | 3 | $x^4$ | 3 |
+| Gauss | 3 | $x^6$ | 5 |
+
+Con dos preguntas bien puestas, Gauss llega tan lejos como Simpson con tres.
+
+## Por qué no se puede pasar de $2n-1$
+
+Imagina el polinomio $p(x) = (x-x_1)^2(x-x_2)^2\cdots(x-x_n)^2$. Toca el eje justo en los nodos y en todos los demás puntos es positivo.
+
+- Su área es mayor que cero.
+- La fórmula solo mira en los nodos, donde $p$ vale cero, y responde $0$.
+
+La fórmula se equivoca, y $p$ tiene grado $2n$. Por tanto, el grado de precisión nunca pasa de $2n-1$, pongas los nodos donde los pongas. Gauss es la fórmula que llega a ese límite.
+
+## Dónde están los nodos de Gauss
+
+Son las raíces de un **polinomio ortogonal**: el polinomio $p_n$ de grado $n$ cuyo producto por cualquier otro de grado menor tiene integral cero. Se obtiene con Gram-Schmidt a partir de $1, x, x^2, \dots$ En $[-1,1]$ salen
+
+$$
+p_1 = x,\qquad p_2 = x^2-\tfrac13,\qquad p_3 = x^3-\tfrac35x.
+$$
+
+Las raíces de $p_2$ son $\pm\tfrac{1}{\sqrt3}\approx\pm0{,}577$, el sitio al que iban los dos nodos de la animación. Con pesos $\lambda_1=\lambda_2=1$ queda una de las fórmulas más rentables que existen:
+
+$$
+\int_{-1}^{1}f(x)\,dx\approx f\!\left(-\tfrac{1}{\sqrt3}\right)+f\!\left(\tfrac{1}{\sqrt3}\right).
+$$
+
+Para $e^x$, con dos evaluaciones, se equivoca en $0{,}0077$. El trapecio, con las mismas dos, en $0{,}7358$: casi cien veces más.
+
+## Si obligas a usar los extremos
+
+Al resolver una ecuación diferencial interesa que los extremos sean nodos, porque son los instantes donde ya conoces la solución o donde la buscas. Se puede, pero tiene un precio. Fija un extremo y luego el otro:
+
+<FixedEnds />
+
+Cada extremo que fijas es un nodo que ya no puedes colocar, y se pierde **un grado de precisión**. Los demás se recolocan en las raíces de otro polinomio ortogonal.
+
+| Fórmula | Extremos fijados | Grado |
+|---|---|---|
+| Gauss | ninguno | $2n-1$ |
+| Radau | uno | $2n-2$ |
+| Lobatto | los dos | $2n-3$ |
+
+En general, con $n$ nodos de los que $m$ son libres, el máximo es $n+m-1$. Y ya conocías algunas: el trapecio es Lobatto con dos nodos, y Simpson, Lobatto con tres.
+
+## Cuando la función se va a infinito
+
+Con esta integral, el trapecio y Simpson no pueden ni empezar, porque en $x=\pm1$ se divide entre cero:
+
+$$
+\int_{-1}^{1}\frac{x^2\log(1+x^2)}{\sqrt{1-x^2}}\,dx.
+$$
+
+La solución es apartar la parte que molesta. Se llama **función peso** a $\omega(x)=\tfrac{1}{\sqrt{1-x^2}}$, se integra de forma exacta dentro de los pesos $\lambda_i$, y la fórmula solo tiene que mirar $f(x)=x^2\log(1+x^2)$, que es suave. Con seis nodos sale $0{,}8608$, con un error de unas tres cienmilésimas.
+
+## Más nodos no siempre es mejor
+
+En la práctica no conoces $f(x_i)$ con exactitud: hay redondeo, o errores que vienen de un paso anterior. ¿Cuánto de ese error llega al resultado? Sube poco a poco el número de nodos y fíjate en los puntos de abajo:
+
+<NoisyWeights />
+
+Con pocos nodos las dos fórmulas se comportan igual. Cuando aparecen **pesos negativos** en Newton-Cotes, los resultados se dispersan; Gauss ni se inmuta.
+
+El motivo está en las barras. Los pesos siempre suman lo mismo, la longitud del intervalo. Si unos son negativos, otros tienen que ser muy grandes para compensar, y un peso grande multiplica el error de su dato. El peor caso posible lo mide la **constante de estabilidad**:
+
+$$
+K_n=\sum_{i=1}^{n}|\lambda_i|,\qquad \text{error del resultado}\le K_n\cdot\text{error de los datos}.
+$$
+
+- En **Gauss, Radau y Lobatto** los pesos son siempre positivos, así que $K_n$ es la longitud del intervalo, con los nodos que sean.
+- En **Newton-Cotes** hay pesos negativos con 9 nodos y con 11 o más (con 10, curiosamente, no). En $[0,1]$, $K_{13}\approx7{,}5$ y $K_{21}\approx544$: un error de una milésima en los datos puede convertirse en uno de más de media unidad.
+
+## Lo que hay que llevarse
+
+- Los nodos determinan los pesos. La única decisión es dónde poner los nodos.
+- Con $n$ nodos libres se llega como mucho a grado $2n-1$, y solo Gauss lo consigue.
+- Cada extremo fijado cuesta un grado.
+- Con pesos positivos, el ruido no se amplifica.
+
+## Pruébalo con tus datos
+
+- [Cuadratura gaussiana](/herramientas/cuadratura-gaussiana): nodos y pesos de Gauss, Radau y Lobatto para tu función.
+- [Integración numérica](/herramientas/integracion-numerica): trapecio, Simpson, Newton-Cotes y grado de precisión.
+- [Función peso y nodos prefijados](/herramientas/formulas-interpolatorias-con-peso): los polinomios ortogonales, paso a paso.
+- [Estabilidad de las cuadraturas](/herramientas/estabilidad-de-cuadraturas): la constante $K_n$ y el experimento con ruido.
+
+Cuando lo tengas, haz [el cuestionario de integración numérica](/cuestionarios/175). Y para ver en qué se usa todo esto, sigue con [qué significa resolver una ecuación diferencial](/blog/rnedo-tema-2-problema-de-valor-inicial).
