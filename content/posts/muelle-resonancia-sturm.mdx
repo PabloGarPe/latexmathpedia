@@ -1,0 +1,82 @@
+---
+title: "Muelles, rozamiento, resonancia y Sturm, con animaciones"
+kind: idea
+question: "¿Por qué un empujón pequeño puede romper algo grande?"
+units: [130, 131]
+date: "2026-12-22"
+description: "Las ecuaciones lineales de orden 2 con un muelle: sube el rozamiento y mira moverse las raíces, rómpelo por resonancia y cuenta los ceros como Sturm."
+tags: ["Ecuaciones Diferenciales", "Ecuaciones lineales de orden n", "Animaciones"]
+keywords: ["EDI", "tema 15", "tema 16", "muelle", "oscilador", "rozamiento", "amortiguamiento", "polinomio característico", "resonancia", "separación de Sturm", "comparación de Sturm", "ceros de las soluciones"]
+subject: "Ecuaciones Diferenciales I"
+---
+
+A un columpio no se le da impulso con fuerza, sino **a tiempo**. Con un muelle se entienden el tema 15 (cómo son las soluciones, y qué hace un empujón) y el 16 (cada cuánto pasan por cero).
+
+Las cuentas están en los apuntes del [tema 15](/apuntes/141) y del [tema 16](/apuntes/142).
+
+## Un muelle con rozamiento
+
+Una bola sujeta a un muelle, con un rozamiento $\alpha$, cumple
+
+$$
+x''+\alpha x'+\omega^2x=0.
+$$
+
+Al probar con $x=e^{\lambda t}$ queda una ecuación de segundo grado, $\lambda^2+\alpha\lambda+\omega^2=0$. Sus dos raíces lo dicen todo. Con $\omega=1$, sube el rozamiento y no pierdas de vista los puntos azules:
+
+<SpringRoots />
+
+Las raíces recorren la circunferencia hasta chocar, y después se separan por el eje horizontal. Cada posición se lee así:
+
+- **La altura** (parte imaginaria) es lo deprisa que oscila. Si es 0, no oscila.
+- **Lo a la izquierda que está** (parte real) es lo deprisa que se apaga. Si hay dos raíces reales, manda la más cercana a 0.
+
+Son los mismos casos que en el [mapa de los sistemas lineales](/blog/mapa-sistemas-lineales-plano): foco, nodo de transición y nodo. No se puede pasar del primero al último sin cruzar el del medio, porque dos raíces conjugadas solo pueden volverse reales si antes se juntan.
+
+Y el resultado curioso: **con mucho rozamiento se tarda más en llegar al reposo**. Prueba con 2 y con 3.
+
+## Empujar a tiempo
+
+Quita el rozamiento y empuja el muelle una y otra vez, con una fuerza $F_0\cos\alpha t$:
+
+$$
+x''+\omega^2x=F_0\cos\alpha t
+$$
+
+Aquí $\alpha$ es la **frecuencia del empujón**, como en los apuntes, no el rozamiento de antes. Supongamos que el muelle se rompe si se estira más de 5:
+
+<ForcedSpring />
+
+Primero ponlo lejos de 1 y sube la fuerza al máximo. Aguanta. Después baja la fuerza al mínimo y pon la frecuencia en 1. **Se rompe siempre**, solo hay que esperar.
+
+- Si las frecuencias son distintas, unas veces el empujón ayuda y otras frena. La amplitud no pasa de $\dfrac{2F_0}{|\omega^2-\alpha^2|}$. Es mucho si están cerca, pero tiene un tope.
+- Si son iguales, el empujón **siempre ayuda**. La solución es $\dfrac{F_0}{2\omega}\,t\operatorname{sen}\omega t$, y esa $t$ de delante crece sin parar.
+
+De ahí sale la regla de multiplicar por $t$ cuando la solución de prueba ya resuelve la homogénea. No es un truco: es la resonancia.
+
+En un muelle real siempre hay algo de rozamiento, y la amplitud no llega a infinito. Pero puede ser enorme.
+
+## Contar los ceros sin resolver
+
+Si el muelle se endurece o se ablanda con el tiempo, la ecuación es $u''+q(t)u=0$, y casi nunca hay fórmula para la solución. Aun así, los teoremas de Sturm dicen cada cuánto pasa por cero. Piensa en $q$ como la **fuerza con la que tira hacia el centro**:
+
+<SturmZeros />
+
+- **Separación.** Dos soluciones independientes de la misma ecuación se turnan: entre dos ceros de una hay exactamente uno de la otra. Si una oscila, oscilan todas.
+- **Comparación.** Si $q$ es mayor que $\tilde q$, tira con más fuerza y vuelve antes: entre dos ceros de la lenta hay al menos uno de la rápida.
+
+Lo segundo sirve para comparar con algo conocido. En $u''+(1+\operatorname{sen}^2t)\,u=0$ no hay solución a mano, pero su $q$ es al menos 1. Como las soluciones de $u''+u=0$ tienen infinitos ceros, las suyas también.
+
+## Lo que hay que llevarse
+
+- Las raíces del polinomio característico dicen cómo oscila (altura) y cómo se apaga (parte real).
+- Entre oscilar y no oscilar hay una frontera: la raíz doble.
+- En la resonancia importa la frecuencia, no la fuerza.
+- Más fuerza de vuelta, ceros más juntos. Y los ceros de dos soluciones de la misma ecuación se turnan.
+
+## Pruébalo con tus datos
+
+- [EDO lineal con coeficientes constantes](/herramientas/edo-lineal-coeficientes-constantes): raíces, solución general y detección de la resonancia.
+- [Clasificación de campos lineales](/herramientas/clasificacion-campos-lineales-plano): el muelle como sistema, con su retrato.
+
+Para repasar, los cuestionarios del [tema 15](/cuestionarios/164) y del [tema 16](/cuestionarios/167).

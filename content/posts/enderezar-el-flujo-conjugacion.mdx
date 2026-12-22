@@ -1,0 +1,73 @@
+---
+title: "Rectificación del flujo y conjugación topológica, con animaciones"
+kind: idea
+question: "¿Cuándo dos campos son «el mismo»?"
+units: [125, 128]
+date: "2026-12-22"
+description: "Endereza las órbitas de un campo alrededor de un punto y mira cuándo falla. Después, dos retratos distintos con un punto que se mueve a la vez en los dos."
+tags: ["Ecuaciones Diferenciales", "Conjugación topológica", "Animaciones"]
+keywords: ["EDI", "tema 10", "tema 14", "rectificación del flujo", "teorema de rectificación", "conjugación topológica", "conjugación lineal", "punto regular", "punto singular", "homeomorfismo", "difeomorfismo"]
+subject: "Ecuaciones Diferenciales I"
+---
+
+Mira un río desde un puente, solo el trozo que tienes debajo. Si el agua se mueve, verás líneas que pasan, y todos los ríos parecen iguales. **Lo interesante está donde el agua se para.** Eso es el teorema de rectificación del flujo.
+
+El enunciado y la demostración están en los apuntes del [tema 10](/apuntes/136).
+
+## Enderezar un trozo
+
+Un **punto regular** es uno donde el campo no se anula. Alrededor de él, las órbitas pasan en la misma dirección, más o menos torcidas. Pulsa «Enderezar» para cambiar de coordenadas hasta que sean rectas:
+
+<StraightenFlow />
+
+El truco es poner coordenadas que hablen el idioma del campo. Para localizar un punto se dan dos datos: **por qué órbita va** (dónde cruza una línea que corta a todas, como una línea de salida) y **cuánto tiempo hace que la cruzó**. En esas coordenadas, moverse es dejar quieto el primer número y sumar $t$ al segundo. Son rectas recorridas a velocidad 1.
+
+Ahora intenta que falle:
+
+- **Agranda el entorno.** Llega un momento en que la línea de salida toca alguna órbita de lado, y todo se pliega. El teorema solo promete un entorno, quizá muy pequeño.
+- **En la silla, acércate al origen.** El trozo que se puede enderezar es cada vez más pequeño. En el propio origen el campo vale 0 y no hay ninguna dirección que enderezar.
+
+## No basta con que no haya puntos singulares
+
+El primer campo, $(x_1^2-1,\,x_1)$, es el ejemplo de los apuntes. No se anula nunca: **todos** sus puntos son regulares, y alrededor de cada uno se puede enderezar. Pero el campo entero, no.
+
+Fíjate en las órbitas con forma de U invertida que hay entre las rectas $x_1=-1$ y $x_1=1$. Cada una separa el plano de forma que las dos rectas quedan del mismo lado, y entre las tres encierran una región. Con rectas paralelas eso es imposible: una región entre paralelas solo toca dos de ellas. Lo que se puede hacer cerca de cada punto no siempre se puede hacer a la vez en todos.
+
+## Dos campos que son el mismo
+
+Enderezar es un caso de algo más general. Dos campos son **conjugados** cuando hay un cambio de coordenadas $h$ que convierte las soluciones de uno en las del otro:
+
+$$
+h\bigl(\psi_A(t,x)\bigr)=\psi_B\bigl(t,h(x)\bigr)
+$$
+
+La fórmula dice que da igual el orden: moverse y luego traducir, o traducir y luego moverse. Lo importante es que **$t$ es el mismo en los dos lados**:
+
+<ConjugatePortraits />
+
+Arrastra el punto del campo A y verás dónde cae su imagen en B. Al avanzar, llegan a la vez a todas partes. No basta con que las órbitas se parezcan: también han de recorrerse al mismo ritmo. Por eso una conjugación conserva los atractores y las órbitas periódicas **con su periodo**.
+
+## ¿Cuánto se parecen?
+
+Depende de lo que le pidas a $h$:
+
+| Si $h$ es… | dos sistemas lineales son «el mismo» cuando… |
+|---|---|
+| lineal o derivable con inversa derivable | sus matrices son semejantes |
+| solo continua, con inversa continua | se exige mucho menos |
+
+El segundo ejemplo de la animación enseña la diferencia. Un nodo y un foco atractores tienen valores propios distintos, así que no hay un cambio derivable entre ellos. Pero girando cada vez más al acercarse al origen, sí hay uno **continuo**. Visto con esos ojos, los dos hacen lo mismo: llevarlo todo al origen.
+
+## Lo que hay que llevarse
+
+- Cerca de un punto regular todos los campos son iguales: rectas paralelas a velocidad 1.
+- Eso solo vale cerca. Un campo sin puntos singulares puede no enderezarse entero.
+- Conjugar es traducir soluciones **sin cambiar el reloj**.
+- Cuanto más le pides a $h$, menos campos son «el mismo».
+
+## Pruébalo con tus datos
+
+- [Retrato de fases](/herramientas/retrato-de-fases-no-lineal): busca los puntos singulares de tu campo, que es donde pasa lo interesante.
+- [Clasificación de campos lineales](/herramientas/clasificacion-campos-lineales-plano): compara los valores propios de dos matrices.
+
+Los tipos de punto singular están en [el mapa de los sistemas lineales](/blog/mapa-sistemas-lineales-plano). Para repasar, el [cuestionario del tema 10](/cuestionarios/149).

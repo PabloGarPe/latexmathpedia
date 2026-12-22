@@ -119,6 +119,49 @@ function pythagoras(): Cover {
   return { line: rect(x, y, side, side, 0), orange: inner, orangefill: inner, blue: triangle, bluefill: triangle }
 }
 
+// x′ = x² desde tres puntos: cada solución tiene su pared.
+function walls(): Cover {
+  const sx = (t: number) => 30 + t * 62
+  const sy = (x: number) => 128 - x * 26
+  const solution = (x0: number) => graph((t) => x0 / (1 - x0 * t), 0, 1 / x0 - 1 / 4.4, sx, sy)
+  return { line: line(24, 128, 296, 128) + line(30, 12, 30, 138), blue: solution(0.7) + solution(0.27), orange: solution(0.38), soft: line(sx(1 / 0.38), 10, sx(1 / 0.38), 128), dots: circle(sx(0), sy(0.38)) }
+}
+
+// Embudo de la desigualdad fundamental alrededor de una solución.
+function funnel(): Cover {
+  const sx = (t: number) => 34 + t * 126
+  const sy = (x: number) => 112 - x * 13
+  const at = (c: number) => range(41).map((i): Point => [sx(i / 20), sy(c * Math.exp(i / 20))])
+  return { line: line(24, 125, 296, 125), blue: path(at(0.5)), bluefill: path([...at(0.95), ...at(0.05).reverse()], true), orange: path(at(0.95)), dots: circle(sx(0), sy(0.95)) }
+}
+
+// La parábola del plano traza-determinante, con un foco y una silla.
+function planarMap(): Cover {
+  const spiral = range(90).map((i): Point => { const r = 2 + i * 0.27; return [160 + r * Math.cos(i / 6), 48 + r * Math.sin(i / 6)] })
+  const branch = (sign: number) => graph((x) => sign * (90 / x), 4.2, 22, (x) => 160 + sign * x, (y) => 124 + y)
+  return {
+    line: line(20, 100, 300, 100) + line(160, 12, 160, 142),
+    blue: graph((t) => (t * t) / 4, -4, 4, (t) => 160 + t * 34, (d) => 100 - d * 22),
+    bluefill: `${graph((t) => (t * t) / 4, -4, 4, (t) => 160 + t * 34, (d) => 100 - d * 22)}Z`,
+    orange: path(spiral) + branch(1) + branch(-1),
+    dots: circle(262, 82, 6),
+  }
+}
+
+// Órbitas torcidas a la izquierda y las mismas, rectas, a la derecha.
+function straightened(): Cover {
+  const rows = range(5).map((i) => 30 + i * 22)
+  const bent = (y: number) => graph((x) => y + 16 * Math.sin(x / 26) + (x - 60) * 0.08, 0, 118, (x) => 22 + x, (v) => v)
+  return { blue: rows.map(bent).join(""), line: line(150, 75, 172, 75) + line(172, 75, 165, 69) + line(172, 75, 165, 81), orange: rows.map((y) => line(184, y, 298, y)).join(""), dots: circle(80, 74 + 16 * Math.sin(58 / 26)) + circle(241, 74) }
+}
+
+// Resonancia: t·sen t entre las dos rectas que la envuelven.
+function resonance(): Cover {
+  const sx = (t: number) => 24 + t * 7
+  const sy = (x: number) => 75 - x * 1.65
+  return { line: line(18, 75, 302, 75), blue: line(24, 75, sx(38), sy(38)) + line(24, 75, sx(38), sy(-38)), orange: graph((t) => t * Math.sin(t), 0, 38, sx, sy, 320) }
+}
+
 const replicas = range(5).map((i) => 44 + 58 * i)
 const sprintBars = rect(127, 96, 66, 28) + rect(127, 62, 66, 30) + rect(218, 86, 66, 38)
 const readSet = rect(134, 30, 168, 90, 42)
@@ -129,6 +172,11 @@ export const COVERS: Record<string, Cover> = {
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
   "integrales-primeras-sistemas-planos": pendulum(),
   "matriz-fundamental-liouville-lagrange": parallelogram(),
+  "hasta-donde-llega-una-solucion": walls(),
+  "cuanto-se-separan-dos-soluciones": funnel(),
+  "mapa-sistemas-lineales-plano": planarMap(),
+  "enderezar-el-flujo-conjugacion": straightened(),
+  "muelle-resonancia-sturm": resonance(),
   "normal-binomial": binomial(),
   "que-es-metrica": balls(),
   "teorema-darboux": darboux(),
