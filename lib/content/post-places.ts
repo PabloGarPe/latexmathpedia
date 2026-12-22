@@ -5,7 +5,8 @@ import { unitsLabel, type CatalogPost } from "@/lib/content/blog-catalog"
 import type { BlogPostMeta } from "@/lib/content/posts"
 import { sameSubjectName } from "@/lib/content/related"
 
-export type PostUnit = { id: number; name: string; position: number }
+// `tools`: los slugs de las herramientas que el admin ha puesto en el tema.
+export type PostUnit = { id: number; name: string; position: number; tools: string[] }
 // Dónde está una entrada en el catálogo: su asignatura y los temas a los que acompaña.
 export type PostPlace = { subjectId?: number; units: PostUnit[] }
 
@@ -20,7 +21,7 @@ export async function getPostPlaces(posts: BlogPostMeta[]): Promise<Map<string, 
   await Promise.all(
     [...wanted].map(async (subjectId) => {
       for (const unit of await getSubjectUnits(subjectId).catch(() => [])) {
-        if (unit.id != null && unit.name) units.set(unit.id, { id: unit.id, name: unit.name, position: unit.position ?? 0 })
+        if (unit.id != null && unit.name) units.set(unit.id, { id: unit.id, name: unit.name, position: unit.position ?? 0, tools: unit.tools ?? [] })
       }
     }),
   )

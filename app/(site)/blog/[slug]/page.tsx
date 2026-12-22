@@ -1,29 +1,27 @@
 import fs from "fs"
 import path from "path"
 import matter from "gray-matter"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { Card, CardContent } from "@/components/ui/card"
-import { CalendarIcon, Clock, RefreshCw } from "lucide-react"
+import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { formatMinutes, readingMinutes } from "@/lib/reading-time"
-import { formatDate } from "@/lib/utils"
+import { BlogSeriesNav } from "@/components/blog/blog-series-nav"
+import { PostAside } from "@/components/blog/post-aside"
+import { NextIdea, PostNextSteps } from "@/components/blog/post-next"
 import MDXContent from "@/components/mdx-content"
 import { mdxComponents } from "@/components/mdx/components"
-import { BlogSeriesNav } from "@/components/blog/blog-series-nav"
-import { getSeriesParts } from "@/lib/content/blog"
-import { getAllBlogPosts, type BlogPostMeta } from "@/lib/content/posts"
-import { postsOfSubject, sameSubjectName } from "@/lib/content/related"
-import { getPublicQuizzes, getPublicSubjects, getSubjectPdfs } from "@/lib/api/server"
-import { RelatedContent, type RelatedGroup } from "@/components/related-content"
-import { DIFFICULTY_LABEL } from "@/components/ui/quiz-difficulty-badge"
-import { BreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
-import { pageMetadata, truncateDescription } from "@/lib/seo"
-import type { Metadata } from "next"
 import { JsonLd } from "@/components/seo/json-ld"
+import { BreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
+import { getSeriesParts } from "@/lib/content/blog"
+import { BLOG_TABS, shortSubject, unitsLabel } from "@/lib/content/blog-catalog"
+import { outlineOf } from "@/lib/content/headings"
+import { postNext } from "@/lib/content/post-next"
+import { getPostPlaces } from "@/lib/content/post-places"
+import { getAllBlogPosts } from "@/lib/content/posts"
+import { subjectHref } from "@/lib/routes"
+import { pageMetadata, truncateDescription } from "@/lib/seo"
 import { blogPostingJsonLd, breadcrumbJsonLd } from "@/lib/seo/json-ld"
+import { getSubjectTheme } from "@/lib/subject-theme"
+import { cn, formatDate } from "@/lib/utils"
 
 // Todos los posts se conocen en el build: cualquier otro slug da 404 y nunca se construye una ruta de fichero con él
 export const dynamicParams = false
@@ -55,132 +53,89 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   })
 }
 
-// Enlaces al resto del contenido de la asignatura del post (asignatura, PDFs, cuestionarios y otros
-// artículos). El post guarda solo el nombre de la asignatura: se enlaza por nombre. Si el backend
-// falla, el bloque sale sin la parte de la API (la página se regenera cada 10 min, ver lib/api/server.ts).
-async function relatedGroups(post: BlogPostMeta | undefined, slug: string): Promise<RelatedGroup[]> {
-  const all = getAllBlogPosts()
-  const seriesId = post?.series?.id
-  const notSameSeries = (other: BlogPostMeta) => !(seriesId && other.series?.id === seriesId)
-  const sameSubject = postsOfSubject(all, post?.subject, slug).filter(notSameSeries)
-  // Sin asignatura (o sin otros posts de ella), los más recientes.
-  const morePosts = (sameSubject.length > 0 ? sameSubject : all.filter((other) => other.slug !== slug && notSameSeries(other))).slice(0, 5)
-
-  const groups: RelatedGroup[] = []
-  if (post?.subject) {
-    try {
-      const subject = (await getPublicSubjects()).find((candidate) => sameSubjectName(candidate.name, post.subject))
-      if (subject?.id != null) {
-        const [pdfs, quizzes] = await Promise.all([getSubjectPdfs(subject.id), getPublicQuizzes()])
-        groups.push(
-          { title: "Asignatura", links: [{ href: `/asignaturas/${subject.id}`, label: subject.name ?? post.subject }] },
-          {
-            title: "Apuntes en PDF",
-            links: pdfs.slice(0, 6).map((pdf) => ({ href: `/apuntes/${pdf.id}`, label: pdf.name ?? "Apuntes", hint: pdf.subjectUnit?.name })),
-          },
-          {
-            title: "Cuestionarios",
-            links: quizzes
-              .filter((quiz) => quiz.subject?.id === subject.id)
-              .slice(0, 6)
-              .map((quiz) => ({ href: `/cuestionarios/${quiz.id}`, label: quiz.name ?? "Cuestionario", hint: quiz.difficulty ? DIFFICULTY_LABEL[quiz.difficulty] : undefined })),
-          },
-        )
-      }
-    } catch {
-      // Sin backend: solo los artículos.
-    }
-  }
-  groups.push({
-    title: sameSubject.length > 0 ? `Más artículos de ${post?.subject}` : "Más artículos",
-    links: morePosts.map((other) => ({ href: `/blog/${other.slug}`, label: other.title })),
-  })
-  return groups
-}
-
 export default async function BlogPost({ params }: Props) {
-  const { slug } = await params;
+  const { slug } = await params
+  const post = getAllBlogPosts().find((candidate) => candidate.slug === slug)
+  if (!post) notFound()
+  const { content } = matter(fs.readFileSync(path.join(process.cwd(), "content/posts", `${slug}.mdx`), "utf-8"))
 
-  const filePath = path.join(process.cwd(), "content/posts", `${slug}.mdx`);
-  const file = fs.readFileSync(filePath, "utf-8");
-  const { content, data } = matter(file);
+  const place = (await getPostPlaces([post])).get(slug) ?? { units: [] }
+  const { steps, idea, ideaPlace } = await postNext(post, place, content)
+  const outline = outlineOf(content)
+  const parts = post.series ? getSeriesParts(getAllBlogPosts(), post.series.id) : []
+  const seriesNav = post.series && <BlogSeriesNav title={post.series.title} parts={parts} slug={slug} />
 
-  const estimatedReadTime = formatMinutes(readingMinutes(content))
+  const tab = BLOG_TABS.find((item) => item.kind === post.kind)!
+  const parents = post.kind === "idea" ? [] : [{ label: tab.label, href: tab.href }]
+  const unitLabel = unitsLabel(place.units.map((unit) => unit.name))
+  // «el tema 1», «los temas 2 y 3»; un tema con otro nombre, tal cual.
+  const theUnit = unitLabel?.replace(/^Tema (?=\d)/, "el tema ").replace(/^Temas (?=\d)/, "los temas ")
+  const notes = steps.find((step) => step.verb === "Estudia")?.links[0]
+  const companion =
+    post.kind === "idea" && place.subjectId != null && theUnit && notes
+      ? { subjectId: place.subjectId, label: `Acompaña ${theUnit.startsWith("el ") ? `al ${theUnit.slice(3)}` : `a ${theUnit}`} de ${shortSubject(post.subject)}`, href: notes.href }
+      : undefined
+  // El código animado con su diagrama necesita todo el ancho: ahí la columna de al lado va tumbada bajo la cabecera.
+  const wide = /^<CodeSteps/m.test(content)
 
-  const tags = (data.tags as string[]) || [];
-  const subject = typeof data.subject === "string" ? data.subject : undefined;
-  const series =
-    typeof data.series === "string"
-      ? { title: typeof data.seriesTitle === "string" ? data.seriesTitle : data.series, parts: getSeriesParts(getAllBlogPosts(), data.series) }
-      : null;
-  const seriesNav = series && <BlogSeriesNav title={series.title} parts={series.parts} slug={slug} />;
-
-  const post = getAllBlogPosts().find((p) => p.slug === slug);
-  const related = await relatedGroups(post, slug);
+  const meta = [
+    formatDate(post.date),
+    post.updated && post.updated !== post.date && `Actualizado el ${formatDate(post.updated)}`,
+    `${post.estimatedReadTime} de lectura`,
+    post.animations > 0 && `${post.animations} ${post.animations === 1 ? "animación" : "animaciones"}`,
+  ].filter(Boolean)
 
   return (
-    <div className="container max-w-[1200px] mx-auto py-6">
-      <BreadcrumbLabel label={String(data.title)} />
+    <div className="mx-auto w-full max-w-[1130px] px-4 py-6 sm:px-8 lg:py-8">
+      <BreadcrumbLabel label={post.title} parents={parents} />
       <JsonLd
         data={[
-          breadcrumbJsonLd([
-            { name: "Blog", path: "/blog" },
-            { name: String(data.title), path: `/blog/${slug}` },
-          ]),
-          blogPostingJsonLd({ slug, title: String(data.title), description: post?.description, date: post?.date, updated: post?.updated, tags }),
+          breadcrumbJsonLd([{ name: "Blog", path: "/blog" }, ...parents.map(({ label, href }) => ({ name: label, path: href })), { name: post.title, path: `/blog/${slug}` }]),
+          blogPostingJsonLd({ slug, title: post.title, description: post.description, date: post.date, updated: post.updated, tags: post.tags }),
         ]}
       />
-      <div className="mb-6">
-        <Link href="/blog">
-          <Button variant="ghost" size="sm" className="mb-4">
-            ← Volver a Blog
-          </Button>
-        </Link>
-      </div>
 
-      <Card>
-        <CardContent className="pt-6">
-          <article className="space-y-6">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{data.title}</h1>
-
-              <div className="flex flex-wrap gap-2 mt-4">
-                {subject && <Badge>{subject}</Badge>}
-                {tags.filter((tag) => tag.toLowerCase() !== subject?.toLowerCase()).map((tag) => (
-                  <Badge key={tag} variant="secondary">{tag}</Badge>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 mt-4 text-sm text-muted-foreground">
-                <div className="flex items-center gap-2">
-                  <CalendarIcon className="h-4 w-4" />
-                  <span>{formatDate(data.date as string)}</span>
-                </div>
-                {post?.updated && post.updated !== post.date && (
-                  <div className="flex items-center gap-2">
-                    <RefreshCw className="h-4 w-4" />
-                    <span>Actualizado el {formatDate(post.updated)}</span>
-                  </div>
+      <div className={wide ? "space-y-8" : "grid grid-cols-1 gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_260px] lg:grid-rows-[auto_1fr]"}>
+        <header className="max-w-3xl space-y-3.5">
+          <p className="flex flex-wrap items-center gap-2 text-[13.5px]">
+            <Link href={tab.href} className="font-medium text-muted-foreground hover:text-foreground">
+              {tab.label}
+            </Link>
+            {post.subject && (
+              <>
+                <span aria-hidden="true" className="text-muted-foreground">
+                  /
+                </span>
+                {place.subjectId != null ? (
+                  <Link href={subjectHref(place.subjectId, place.units[0]?.id)} className={cn("font-semibold hover:underline", getSubjectTheme(place.subjectId).text)}>
+                    {[shortSubject(post.subject), unitLabel].filter(Boolean).join(", ")}
+                  </Link>
+                ) : (
+                  <span className="font-semibold">{shortSubject(post.subject)}</span>
                 )}
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4" />
-                  <span>{estimatedReadTime} de lectura</span>
-                </div>
-              </div>
-            </div>
+              </>
+            )}
+          </p>
+          <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance md:text-4xl">{post.title}</h1>
+          <p className="text-[13.5px] text-muted-foreground">{meta.join(" · ")}</p>
+        </header>
 
-            {seriesNav}
+        <div className={wide ? undefined : "lg:col-start-2 lg:row-span-2 lg:row-start-1"}>
+          <PostAside companion={companion} headings={outline.headings} strip={wide} />
+        </div>
 
-            <Separator className="my-4" />
-
-            <MDXContent source={content} components={mdxComponents({ source: slug })} />
-
-            {seriesNav}
-          </article>
-        </CardContent>
-      </Card>
-
-      <RelatedContent groups={related} className="mt-8 px-1" />
+        <article className="min-w-0 space-y-10">
+          {seriesNav}
+          <MDXContent source={content} components={mdxComponents({ source: slug })} outline={outline} />
+          {seriesNav}
+          <PostNextSteps
+            title={theUnit ? (post.kind === "idea" ? `Ya tienes la idea. Ahora, ${theUnit}` : `Sigue con ${theUnit}`) : "Para seguir"}
+            steps={steps}
+            subjectId={place.subjectId}
+          />
+          {idea && <NextIdea from={post} idea={idea} place={ideaPlace} />}
+        </article>
+      </div>
     </div>
-  );
+  )
 }
