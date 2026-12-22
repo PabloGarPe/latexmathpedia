@@ -2,6 +2,7 @@ import { Children, isValidElement, type ReactNode } from "react"
 import { codeToKeyedTokens } from "@shikijs/magic-move/core"
 import { getSingletonHighlighter, type BundledLanguage } from "shiki"
 import { diffLines } from "@/lib/animations/code-diff"
+import { animationId } from "@/lib/animations/code-steps-source"
 import { animateUml, parseUml, type UmlDiagram } from "@/lib/animations/uml"
 import { splitFencedCode } from "./fenced-code"
 import { CodeStepsPlayer } from "./lazy"
@@ -24,7 +25,7 @@ function readStep({ title, children }: StepProps) {
 // Código que se transforma de un paso a otro (#632), con las líneas que cambian marcadas y, si algún paso trae
 // bloque ```uml, el diagrama de clases al lado (#638). Es de servidor: Shiki colorea y dagre coloca aquí, y al
 // navegador solo llega el resultado.
-export async function CodeSteps({ title, file, children }: { title: string; file?: string; children: ReactNode }) {
+export async function CodeSteps({ title, file, source, large, children }: { title: string; file?: string; source?: string; large?: boolean; children: ReactNode }) {
   const steps = Children.toArray(children).flatMap((child) => (isValidElement<StepProps>(child) && child.props.title ? [readStep(child.props)] : []))
   if (steps.length === 0) throw new Error("<CodeSteps> no tiene ningún <CodeStep title=\"…\">")
 
@@ -40,6 +41,8 @@ export async function CodeSteps({ title, file, children }: { title: string; file
   return (
     <CodeStepsPlayer
       title={title}
+      href={source ? `/animacion/${source}/${animationId(title)}` : null}
+      large={large}
       file={file ?? steps[0].lang}
       tokens={tokens}
       steps={steps.map((step, i) => ({ title: step.title, note: step.note, diff: diffLines(steps[i - 1]?.code ?? null, step.code) }))}

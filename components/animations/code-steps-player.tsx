@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
-import { FileCode2 } from "lucide-react"
+import { useEffect, useState, type ReactNode } from "react"
+import { ExternalLink, FileCode2 } from "lucide-react"
 import { ShikiMagicMovePrecompiled } from "@shikijs/magic-move/react"
 import type { KeyedTokensInfo } from "@shikijs/magic-move/core"
 import { Stepper } from "@/components/tools/stepper"
@@ -43,7 +43,7 @@ function StatusBar({ steps, index }: { steps: Step[]; index: number }) {
   )
 }
 
-function Editor({ file, tokens, steps, index, animate }: { file: string; tokens: KeyedTokensInfo[]; steps: Step[]; index: number; animate: boolean }) {
+function Editor({ file, tokens, steps, index, animate, large }: { file: string; tokens: KeyedTokensInfo[]; steps: Step[]; index: number; animate: boolean; large: boolean }) {
   const { marks } = steps[index].diff
   // Se reserva el alto del paso más largo: la página no salta al avanzar.
   const lines = Math.max(...steps.map((step) => step.diff.marks.length))
@@ -55,7 +55,7 @@ function Editor({ file, tokens, steps, index, animate }: { file: string; tokens:
           {file}
         </span>
       </div>
-      <div className="flex-1 overflow-x-auto font-mono text-[13px]">
+      <div className={cn("flex-1 overflow-x-auto font-mono", large ? "text-[15px]" : "text-[13px]")}>
         <div className="relative flex w-max min-w-full py-2 leading-6" style={{ minHeight: `${lines * 1.5 + 1}rem` }}>
           <div key={index} aria-hidden="true" className="absolute inset-x-0 top-2">
             {marks.map((mark, i) => (
@@ -84,18 +84,49 @@ function Editor({ file, tokens, steps, index, animate }: { file: string; tokens:
   )
 }
 
-export default function CodeStepsPlayer({ title, file, tokens, steps, uml }: { title: string; file: string; tokens: KeyedTokensInfo[]; steps: Step[]; uml: UmlAnimation | null }) {
+type Props = {
+  title: string
+  file: string
+  tokens: KeyedTokensInfo[]
+  steps: Step[]
+  uml: UmlAnimation | null
+  // Página propia de la animación; `null` si no tiene o ya se está en ella.
+  href: string | null
+  // En su página: letra y diagrama más grandes.
+  large?: boolean
+}
+
+export default function CodeStepsPlayer({ title, file, tokens, steps, uml, href, large = false }: Props) {
   const [index, setIndex] = useState(0)
   const reduced = useReducedMotion()
 
+  // Su página se abre con `#paso-N`, para seguir en el paso en el que se estaba.
+  useEffect(() => {
+    const step = large ? Number(/^#paso-(\d+)$/.exec(window.location.hash)?.[1]) : NaN
+    if (step >= 1 && step <= steps.length) setIndex(step - 1)
+  }, [large, steps.length])
+
   return (
-    <AnimationFrame title={title} className="@container">
+    <AnimationFrame
+      title={title}
+      className="@container"
+      action={
+        href && (
+          <a href={`${href}#paso-${index + 1}`} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+            Abrir en grande
+          </a>
+        )
+      }
+    >
       <StepNotes steps={steps} index={index} />
       <div className={cn("grid gap-3", uml && "@4xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]")}>
-        <Editor file={file} tokens={tokens} steps={steps} index={index} animate={!reduced} />
-        {uml && <UmlFigure uml={uml} index={index} />}
+        <Editor file={file} tokens={tokens} steps={steps} index={index} animate={!reduced} large={large} />
+        {uml && <UmlFigure uml={uml} index={index} large={large} />}
       </div>
-      <Stepper count={steps.length} index={index} onChange={setIndex} intervalMs={5000} firstNumber={1} />
+      <div className={cn(large && "sticky bottom-3 z-10 rounded-lg shadow-md")}>
+        <Stepper count={steps.length} index={index} onChange={setIndex} intervalMs={5000} firstNumber={1} />
+      </div>
     </AnimationFrame>
   )
 }

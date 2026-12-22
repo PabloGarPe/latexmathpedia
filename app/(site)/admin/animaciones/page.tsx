@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { AdminOnly } from "@/components/admin/admin-only"
 import { ManimWebScene } from "@/components/animations/manim-web-scene"
 import MDXContent from "@/components/mdx-content"
-import { MDX_COMPONENTS } from "@/components/mdx/components"
+import { mdxComponents } from "@/components/mdx/components"
 import { PageContainer, PageHeader } from "@/components/page-shell"
 import { Badge } from "@/components/ui/badge"
 
@@ -92,7 +92,7 @@ export default function AnimationsPage() {
                 const source = readExample(name)
                 return (
                   <div key={name}>
-                    <MDXContent source={source} components={MDX_COMPONENTS} />
+                    <MDXContent source={source} components={mdxComponents({ source: name })} />
                     <details className="-mt-4 text-sm">
                       <summary className="cursor-pointer font-medium">Ver cómo está escrito</summary>
                       <pre className="mt-2 max-h-96 overflow-auto rounded-lg border bg-muted/40 p-4 text-xs leading-5">{source}</pre>

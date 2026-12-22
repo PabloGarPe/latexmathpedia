@@ -21,6 +21,7 @@ const PUBLIC_HTML_PATHS = [
   '/herramientas/:slug',
   '/blog',
   '/blog/:slug',
+  '/animacion/:source/:id',
   '/sobre-nosotros',
   '/preguntas-frecuentes',
   '/contacto',

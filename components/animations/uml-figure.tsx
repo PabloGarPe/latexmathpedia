@@ -73,7 +73,7 @@ function Box({ box, visible }: { box: UmlBox; visible: boolean }) {
 
 // Diagrama de clases que se recoloca de un paso a otro. Las cajas de todos los pasos están siempre en el dibujo (las
 // que no tocan, transparentes): así cada una viaja a su sitio nuevo en vez de desaparecer y volver a salir.
-export function UmlFigure({ uml, index }: { uml: UmlAnimation; index: number }) {
+export function UmlFigure({ uml, index, large }: { uml: UmlAnimation; index: number; large: boolean }) {
   const { frames, width, height } = uml
   const names = [...new Set(frames.flatMap((frame) => frame.boxes.map((box) => box.name)))]
   const at = (step: number, name: string) => frames[step].boxes.find((box) => box.name === name)
@@ -87,7 +87,7 @@ export function UmlFigure({ uml, index }: { uml: UmlAnimation; index: number }) 
   return (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-background">
       <div className="flex flex-1 items-center overflow-x-auto p-3">
-        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={frames[index].description} className="mx-auto block h-auto w-full font-mono" style={{ maxWidth: width, minWidth: width * 0.75 }}>
+        <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={frames[index].description} className="mx-auto block h-auto w-full font-mono" style={{ maxWidth: large ? width * 1.5 : width, minWidth: width * 0.75 }}>
           <g key={index}>
             {frames[index].edges.map((edge, i) => (
               <Edge key={i} edge={edge} />

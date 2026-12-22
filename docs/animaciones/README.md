@@ -40,7 +40,7 @@ int suma = numeros.stream().filter(n -> n % 2 == 0).mapToInt(n -> n).sum();
 </CodeSteps>
 ````
 
-`file` es el nombre que sale en la pestaña. Las marcas se calculan solas comparando con el paso anterior: verde, línea nueva o cambiada; azul, línea que solo ha cambiado de sitio. Cambiar la sangría no cuenta.
+`file` es el nombre que sale en la pestaña. Las marcas se calculan solas comparando con el paso anterior: verde, línea nueva o cambiada; azul, línea que solo ha cambiado de sitio. Cambiar la sangría no cuenta. El botón «Abrir en grande» abre la animación en otra pestaña, a todo el ancho; por eso no puede haber dos con el mismo título en un artículo.
 
 ### Con el UML al lado
 
@@ -94,7 +94,7 @@ Cliente -> Servidor: ACK // Conexión abierta.
 
 ## Componente propio
 
-Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.ts`.
+Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.tsx`.
 
 ## Vídeo con Manim
 
