@@ -176,6 +176,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "skolem-y-resolucion-general": dynamic(() => import("@/components/tools/tools/predicate-resolution-tool").then((m) => m.PredicateResolutionTool), { loading }),
   "arbol-binario-de-busqueda": dynamic(() => import("@/components/tools/tools/bst-tool").then((m) => m.BstTool), { loading }),
   "funciones-hash-claves": dynamic(() => import("@/components/tools/tools/hash-functions-tool").then((m) => m.HashFunctionsTool), { loading }),
+  "condiciones-de-convergencia-de-raices": dynamic(() => import("@/components/tools/tools/root-conditions-tool").then((m) => m.RootConditionsTool), { loading }),
   "curvas-parametrizadas-frenet": dynamic(() => import("@/components/tools/tools/frenet-tool").then((m) => m.FrenetTool), { loading }),
   "movimientos-y-grupos-de-matrices": dynamic(() => import("@/components/tools/tools/motions-tool").then((m) => m.MotionsTool), { loading }),
   "vectores-producto-mixto-formas-cuadraticas": dynamic(() => import("@/components/tools/tools/vectors-tool").then((m) => m.VectorsTool), { loading }),

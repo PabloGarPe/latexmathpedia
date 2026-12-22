@@ -48,6 +48,7 @@ import { humanProcessorContent } from "./content/human-processor.ts"
 import { cardSortingContent } from "./content/card-sorting.ts"
 import { bstContent } from "./content/bst.ts"
 import { hashFunctionsContent } from "./content/hash-functions.ts"
+import { rootConditionsContent } from "./content/root-conditions.ts"
 import { frenetContent } from "./content/frenet.ts"
 import { motionsContent } from "./content/motions.ts"
 import { vectors3dContent } from "./content/vectors3d.ts"
@@ -349,6 +350,7 @@ export const TOOL_SLUGS = [
   "topologias-en-conjuntos-finitos",
   "interior-clausura-frontera",
   "curvas-parametrizadas-frenet",
+  "condiciones-de-convergencia-de-raices",
   "movimientos-y-grupos-de-matrices",
   "vectores-producto-mixto-formas-cuadraticas",
   "aplicaciones-continuas-homeomorfismos",
@@ -2643,6 +2645,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
     updated: "2026-12-14",
     sections: latexContent,
+  },
+  {
+    slug: "condiciones-de-convergencia-de-raices",
+    title: "Condiciones de convergencia: Newton, regula falsi y punto fijo",
+    description:
+      "Comprueba las hipótesis de los teoremas de convergencia global de Newton, regula falsi y punto fijo en un intervalo y compara la eficiencia de los métodos.",
+    summary: "Comprueba si Newton, regula falsi o el punto fijo convergen en un intervalo, qué hipótesis falla, y su eficiencia.",
+    category: "analisis-numerico",
+    group: "analisis-numerico:err",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["convergencia global", "teorema de convergencia", "condiciones de fourier", "contracción", "índice de eficiencia", "newton", "regula falsi", "punto fijo", "constante de lipschitz", "cota a priori"],
+    updated: "2026-12-22",
+    sections: rootConditionsContent,
   },
   {
     slug: "curvas-parametrizadas-frenet",
