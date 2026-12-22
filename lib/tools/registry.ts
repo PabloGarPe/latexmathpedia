@@ -48,6 +48,9 @@ import { humanProcessorContent } from "./content/human-processor.ts"
 import { cardSortingContent } from "./content/card-sorting.ts"
 import { bstContent } from "./content/bst.ts"
 import { hashFunctionsContent } from "./content/hash-functions.ts"
+import { frenetContent } from "./content/frenet.ts"
+import { motionsContent } from "./content/motions.ts"
+import { vectors3dContent } from "./content/vectors3d.ts"
 import { unificationContent } from "./content/unification.ts"
 import { predicateResolutionContent } from "./content/predicate-resolution.ts"
 import { truthTableContent } from "./content/truth-table.ts"
@@ -345,6 +348,9 @@ export const TOOL_SLUGS = [
   "editor-latex",
   "topologias-en-conjuntos-finitos",
   "interior-clausura-frontera",
+  "curvas-parametrizadas-frenet",
+  "movimientos-y-grupos-de-matrices",
+  "vectores-producto-mixto-formas-cuadraticas",
   "aplicaciones-continuas-homeomorfismos",
   "subespacio-producto-suma-cociente",
   "topologias-de-la-recta-real",
@@ -453,6 +459,7 @@ export const TOOL_GROUPS = [
   { id: "analisis:edo", category: "analisis", label: "Ecuaciones diferenciales" },
   { id: "topologia:top", category: "topologia", label: "Espacios topológicos" },
   { id: "topologia:met", category: "topologia", label: "La recta real y espacios métricos" },
+  { id: "topologia:geo", category: "topologia", label: "Curvas, superficies y movimientos" },
   { id: "analisis-numerico:err", category: "analisis-numerico", label: "Ecuaciones no lineales y errores" },
   { id: "analisis-numerico:int", category: "analisis-numerico", label: "Interpolación, derivación e integración" },
   { id: "analisis-numerico:mat", category: "analisis-numerico", label: "Sistemas, factorizaciones y autovalores" },
@@ -523,6 +530,8 @@ const RNEDO_SUBJECTS = [26]
 const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
 const TOPOLOGY_SUBJECTS = [23]
+// Geometría de Curvas y Superficies: todavía no existe como asignatura en el backend; cuando se cree, su id va aquí.
+const GEOMETRY_SUBJECTS: number[] = []
 const ANALYSIS_1_SUBJECTS = [14]
 const ANALYSIS_3_SUBJECTS = [1]
 // Álgebra 1: teoría de anillos (en sus apuntes no hay álgebra lineal; ver ALGEBRA_SUBJECTS).
@@ -2634,6 +2643,45 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
     updated: "2026-12-14",
     sections: latexContent,
+  },
+  {
+    slug: "curvas-parametrizadas-frenet",
+    title: "Curvas parametrizadas: triedo de Frenet, curvatura y torsión",
+    description:
+      "Calcula la velocidad, el triedo de Frenet, la curvatura, la torsión y la longitud de arco de una curva parametrizada del plano o del espacio, y dibújala.",
+    summary: "Triedo de Frenet, curvatura, torsión y longitud de arco de una curva paramétrica, con el círculo osculador.",
+    category: "topologia",
+    group: "topologia:geo",
+    subjectIds: GEOMETRY_SUBJECTS,
+    keywords: ["curva parametrizada", "triedo de frenet", "curvatura", "torsión", "longitud de arco", "binormal", "círculo osculador", "hélice", "reparametrización natural", "geometría diferencial"],
+    updated: "2026-12-22",
+    sections: frenetContent,
+  },
+  {
+    slug: "movimientos-y-grupos-de-matrices",
+    title: "Movimientos y grupos de matrices: GL, SL, O y SO",
+    description:
+      "Clasifica una afinidad f(x) = Ax + b del plano o el espacio: pertenencia a GL, SL, O y SO, tipo de movimiento, eje, ángulo y puntos fijos, o su composición.",
+    summary: "Grupos GL, SL, O, SO y tipo de movimiento (giro, simetría, helicoidal) de una afinidad, con sus puntos fijos.",
+    category: "topologia",
+    group: "topologia:geo",
+    subjectIds: GEOMETRY_SUBJECTS,
+    keywords: ["grupo ortogonal", "grupo especial ortogonal", "grupo afín", "grupo euclídeo", "movimiento", "isometría", "giro", "simetría", "traslación", "movimiento helicoidal", "afinidad", "puntos fijos"],
+    updated: "2026-12-22",
+    sections: motionsContent,
+  },
+  {
+    slug: "vectores-producto-mixto-formas-cuadraticas",
+    title: "Producto vectorial, mixto y formas cuadráticas en R³",
+    description:
+      "Producto escalar, vectorial y mixto en el espacio, con ángulo, áreas y volúmenes, y clasificación de una forma cuadrática por sus autovalores y Sylvester.",
+    summary: "Producto vectorial y mixto de vectores de R³ con áreas y volúmenes, y signatura de una forma cuadrática.",
+    category: "topologia",
+    group: "topologia:geo",
+    subjectIds: GEOMETRY_SUBJECTS,
+    keywords: ["producto vectorial", "producto mixto", "producto escalar", "área del paralelogramo", "volumen del paralelepípedo", "forma cuadrática", "definida positiva", "criterio de sylvester", "signatura", "coplanarios"],
+    updated: "2026-12-22",
+    sections: vectors3dContent,
   },
   {
     slug: "topologias-en-conjuntos-finitos",
