@@ -1,0 +1,71 @@
+---
+title: "Cómo dividir historias de usuario y planificar sprints con la velocidad"
+date: "2026-12-22"
+description: "Qué hace buena a una historia de usuario (INVEST), los nueve patrones para dividirla cuando es grande y cómo repartir el backlog en sprints con la velocidad."
+tags: ["Ingeniería del Software", "SCRUM", "Historias de usuario", "Metodologías ágiles"]
+keywords: ["historia de usuario", "INVEST", "épica", "backlog", "sprint", "velocidad", "burndown", "refinamiento", "spike", "IPS"]
+subject: "Ingeniería del Proceso Software"
+---
+
+En SCRUM el trabajo se describe con **historias de usuario** y se reparte en **sprints**. Dos habilidades marcan la diferencia: saber **dividir** una historia grande y saber **cuántas** caben en un sprint.
+
+## La forma de una historia
+
+Una historia describe una necesidad desde el punto de vista del usuario:
+
+> **Como** tesorero, **quiero** generar los lotes de recibos **para** enviarlos al banco.
+
+Tiene tres piezas: el **rol** (quién), la **acción** (qué) y el **beneficio** (para qué). Si falta alguna, la historia suele estar mal planteada. Se acompaña de **criterios de aceptación**: condiciones que permiten comprobar que está terminada. Una **épica** es una historia demasiado grande para un sprint que se divide en otras más pequeñas.
+
+## INVEST
+
+Una buena historia es:
+
+- **I**ndependiente de las demás.
+- **N**egociable: describe el qué, no el cómo.
+- **V**aliosa para el usuario o el cliente.
+- **E**stimable: se puede dar un tamaño.
+- **P**equeña: cabe en un sprint.
+- **C**omprobable: tiene criterios de aceptación claros.
+
+## ¿Es demasiado grande?
+
+Hay dos pistas en la propia redacción:
+
+1. **Conjunciones y conectores** en la historia o en sus criterios: *y*, *o*, *también*, *pero*. Casi siempre esconden dos cosas distintas.
+2. **Palabras genéricas**: *información*, *gestionar*, *administrar*, *rápido*, *fácil*. No dicen qué se hace exactamente.
+
+Y una regla numérica: el tamaño recomendado de una historia es **entre $\tfrac1{10}$ y $\tfrac16$ de la velocidad** del equipo (los puntos que completa por sprint). Por encima, hay que dividirla; por debajo, conviene agruparla con otra.
+
+## Los patrones de división
+
+Se prueban **en orden**, y se para en el primero que sirve:
+
+1. **Pasos de un workflow**: primero el inicio y el final del flujo, o una «loncha» fina de todo el flujo.
+2. **Operaciones**: alta, baja, modificación y consulta, cada una por separado (típico de «gestionar»).
+3. **Variaciones en las reglas de negocio**: primero un subconjunto de reglas.
+4. **Variaciones en los datos**: un tipo de dato primero, los demás después.
+5. **Variaciones en la interfaz**: una sola interfaz o una versión simple primero.
+6. **Esfuerzo importante**: si una parte concentra casi todo el esfuerzo, hacerla primero.
+7. **Simple / compleja**: el núcleo simple que da la mayor parte del valor, antes que las mejoras.
+8. **Retrasar el rendimiento**: que funcione primero y optimizarlo después.
+9. **Spike** (último recurso): una pequeña investigación acotada cuando no se sabe cómo dividir.
+
+Al terminar hay que **evaluar** la división: historias de tamaño parecido, ninguna por encima de $\tfrac16$ de la velocidad, alguna que dé valor pronto y ninguna que sobre.
+
+### Ejemplo
+
+«Como tesorero, quiero **gestionar** la **información** de los recibos **y** enviarlos al banco» tiene una palabra genérica (*gestionar*), otra vaga (*información*) y una conjunción (*y*). Se divide por **operaciones** (crear, modificar y eliminar recibo) y se separa el envío al banco como historia aparte.
+
+## Planificar el sprint
+
+El **backlog del producto** es la lista priorizada de historias. Para cada sprint se toman, de arriba abajo, las que **caben en la velocidad**, y forman el **backlog del sprint**. Con velocidad $v$ y un backlog de $T$ puntos, hacen falta $\lceil T/v \rceil$ sprints como mínimo (algo más si las historias no encajan exactamente).
+
+Como la velocidad varía, es más honesto dar un rango con la **mejor, la media y la peor** velocidad de sprints anteriores. Con velocidades $18, 22, 20, 24$ y 58 puntos pendientes: $\lceil 58/24\rceil = 3$, $\lceil 58/21\rceil = 3$ y $\lceil 58/18\rceil = 4$ sprints. El **burndown** compara, día a día, los puntos pendientes con la recta ideal que baja hasta cero.
+
+## Pruébalo
+
+- [Historias de usuario: formato, señales de tamaño y división](/herramientas/historias-de-usuario-invest-y-division) revisa tu historia y tus criterios y sugiere patrones.
+- [Planificación de sprints: velocidad, previsión y burndown](/herramientas/planificacion-de-sprints-velocidad-y-burndown) reparte tu backlog y prevé cuántos sprints necesitas.
+
+Son avisos por palabras y reglas simples: te ayudan a revisar, pero la decisión sigue siendo del equipo.
