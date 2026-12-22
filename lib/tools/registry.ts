@@ -79,6 +79,13 @@ import { sensitivityContent } from "./content/sensitivity.ts"
 import { semaphoresContent } from "./content/semaphores.ts"
 import { parallelSpeedupContent } from "./content/parallel-speedup.ts"
 import { numberFieldContent } from "./content/number-field.ts"
+import { designMetricsContent } from "./content/design-metrics.ts"
+import { cohesionContent } from "./content/cohesion.ts"
+import { patternFinderContent } from "./content/pattern-finder.ts"
+import { firstIntegralContent } from "./content/first-integral.ts"
+import { linearSystemContent } from "./content/linear-system.ts"
+import { sprintPlannerContent } from "./content/sprint-planner.ts"
+import { userStoryContent } from "./content/user-story.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -166,7 +173,7 @@ import { integrationContent } from "./content/integration.ts"
 import { interpolationContent } from "./content/interpolation.ts"
 import { latexContent } from "./content/latex.ts"
 import { linearOdeContent } from "./content/linear-ode.ts"
-import { linearSystemContent } from "./content/linear-system.ts"
+import { linearOdeSystemContent } from "./content/linear-ode-system.ts"
 import { matrixContent } from "./content/matrix.ts"
 import { matrixExponentialContent } from "./content/matrix-exponential.ts"
 import { meanIntervalContent } from "./content/mean-interval.ts"
@@ -426,6 +433,13 @@ export const TOOL_SLUGS = [
   "semaforos-e-interbloqueos-de-hilos",
   "aceleracion-paralela-amdahl-gustafson",
   "cuerpos-de-numeros-q-x-f-traza-norma-minimo",
+  "metricas-de-diseno-inestabilidad-y-ciclos",
+  "cohesion-de-una-clase-lcom",
+  "elegir-patron-de-diseno-por-sintoma",
+  "integral-primera-de-un-sistema-plano",
+  "sistemas-lineales-liouville-y-lagrange",
+  "planificacion-de-sprints-velocidad-y-burndown",
+  "historias-de-usuario-invest-y-division",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -553,6 +567,7 @@ export const TOOL_GROUPS = [
   { id: "analisis:rie", category: "analisis", label: "Integral de Riemann" },
   { id: "analisis:med", category: "analisis", label: "Medida e integral de Lebesgue" },
   { id: "analisis:fun", category: "analisis", label: "Series y espacios de funciones" },
+  { id: "analisis:sis", category: "analisis", label: "Sistemas lineales e integrales primeras" },
   { id: "analisis:edo", category: "analisis", label: "Ecuaciones diferenciales" },
   { id: "topologia:top", category: "topologia", label: "Espacios topológicos" },
   { id: "topologia:met", category: "topologia", label: "La recta real y espacios métricos" },
@@ -580,6 +595,8 @@ export const TOOL_GROUPS = [
   { id: "programacion:est", category: "programacion", label: "Estructuras de datos" },
   { id: "programacion:alg", category: "programacion", label: "Algoritmos y coste" },
   { id: "programacion:dis", category: "programacion", label: "Diseño de algoritmos" },
+  { id: "programacion:sw", category: "programacion", label: "Diseño de software" },
+  { id: "programacion:agi", category: "programacion", label: "Metodologías ágiles" },
   { id: "programacion:poo", category: "programacion", label: "Programación orientada a objetos" },
   { id: "programacion:web", category: "programacion", label: "Web y XML" },
   { id: "programacion:ui", category: "programacion", label: "Interfaces y accesibilidad" },
@@ -657,6 +674,8 @@ const INFORMATION_REPOSITORIES_SUBJECTS = [33]
 // Tecnología y Paradigmas de la Programación (13), Computabilidad (17), Comunicación Persona Máquina (18),
 // Software y Estándares para la Web (10) y Diseño del Software (3).
 const PARADIGM_SUBJECTS = [13]
+const SOFTWARE_PROCESS_SUBJECTS = [29]
+const SOFTWARE_DESIGN_SUBJECTS = [3]
 const COMPUTABILITY_SUBJECTS = [17]
 const HCI_SUBJECTS = [18]
 const WEB_SUBJECTS = [10]
@@ -3143,6 +3162,97 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["anillo cociente", "extensión de cuerpos", "cuerpo de números", "polinomio mínimo", "norma", "traza", "inverso en un cociente", "polinomio característico", "q adjunto raíz", "divisor de cero"],
     updated: "2026-12-22",
     sections: numberFieldContent,
+  },
+  {
+    slug: "metricas-de-diseno-inestabilidad-y-ciclos",
+    title: "Métricas de diseño: inestabilidad, abstracción, distancia y ciclos",
+    description:
+      "Calcula el acoplamiento aferente y eferente, la inestabilidad, la abstracción y la distancia a la secuencia principal de los módulos, y detecta ciclos.",
+    summary: "Inestabilidad, abstracción y distancia de Martin, y ciclos de dependencias.",
+    category: "programacion",
+    group: "programacion:sw",
+    subjectIds: SOFTWARE_DESIGN_SUBJECTS,
+    keywords: ["acoplamiento", "inestabilidad", "secuencia principal", "zona de dolor", "dependencias cíclicas", "principio de dependencias estables", "robert martin", "paquetes", "solid", "dip"],
+    updated: "2026-12-22",
+    sections: designMetricsContent,
+  },
+  {
+    slug: "cohesion-de-una-clase-lcom",
+    title: "Cohesión de una clase: LCOM, componentes y responsabilidades",
+    description:
+      "Mide la cohesión de una clase con LCOM4, LCOM1 y LCOM* a partir de los atributos que usa cada método, y sugiere cómo dividirla.",
+    summary: "LCOM4, LCOM1 y LCOM* de una clase y los grupos de métodos que se pueden separar.",
+    category: "programacion",
+    group: "programacion:sw",
+    subjectIds: SOFTWARE_DESIGN_SUBJECTS,
+    keywords: ["cohesión", "lcom", "responsabilidad única", "srp", "dividir una clase", "clase dios", "atributos y métodos", "henderson-sellers", "chidamber"],
+    updated: "2026-12-22",
+    sections: cohesionContent,
+  },
+  {
+    slug: "elegir-patron-de-diseno-por-sintoma",
+    title: "Elegir un patrón de diseño por el síntoma en el código",
+    description:
+      "Encuentra el patrón de diseño que encaja con lo que ves en el código (switch, instanceof, new…) o con lo que quieres poder cambiar, con la pregunta que decide.",
+    summary: "Del síntoma en el código al patrón de diseño o refactorización recomendados.",
+    category: "programacion",
+    group: "programacion:sw",
+    subjectIds: SOFTWARE_DESIGN_SUBJECTS,
+    keywords: ["patrón de diseño", "strategy", "state", "observer", "factory method", "decorator", "visitor", "command", "refactorización", "gof", "olor de código"],
+    updated: "2026-12-22",
+    sections: patternFinderContent,
+  },
+  {
+    slug: "integral-primera-de-un-sistema-plano",
+    title: "Integral primera de un sistema plano: comprobación y curvas de nivel",
+    description:
+      "Comprueba si una función H es integral primera de un sistema x'=F, y'=G, con su derivada a lo largo del flujo, la independencia y las curvas de nivel.",
+    summary: "Derivada de H a lo largo del flujo, independencia funcional y curvas de nivel.",
+    category: "analisis",
+    group: "analisis:sis",
+    subjectIds: ODE_SUBJECTS,
+    keywords: ["integral primera", "constante de movimiento", "energía", "curvas de nivel", "sistema hamiltoniano", "conservación", "independencia funcional", "derivada orbital", "lotka-volterra"],
+    updated: "2026-12-22",
+    sections: firstIntegralContent,
+  },
+  {
+    slug: "sistemas-lineales-liouville-y-lagrange",
+    title: "Sistemas lineales: matriz fundamental, Liouville y Lagrange",
+    description:
+      "Calcula la matriz fundamental de x'=A(t)x+b(t), comprueba la fórmula de Liouville del wronskiano y la de variación de constantes de Lagrange.",
+    summary: "Matriz fundamental, wronskiano y fórmula de variación de constantes.",
+    category: "analisis",
+    group: "analisis:sis",
+    subjectIds: ODE_SUBJECTS,
+    keywords: ["matriz fundamental", "liouville", "wronskiano", "variación de constantes", "fórmula de lagrange", "sistema lineal no autónomo", "determinante wronskiano", "sistema no homogéneo", "traza"],
+    updated: "2026-12-22",
+    sections: linearOdeSystemContent,
+  },
+  {
+    slug: "planificacion-de-sprints-velocidad-y-burndown",
+    title: "Planificación de sprints: velocidad, previsión y burndown",
+    description:
+      "Reparte un backlog priorizado en sprints según la velocidad, comprueba el tamaño de las historias, prevé los sprints necesarios y dibuja el burndown.",
+    summary: "Backlog en sprints, tamaño de historias, previsión por velocidad y burndown.",
+    category: "programacion",
+    group: "programacion:agi",
+    subjectIds: SOFTWARE_PROCESS_SUBJECTS,
+    keywords: ["scrum", "sprint", "velocidad", "backlog", "burndown", "puntos de historia", "planificación ágil", "product backlog", "sprint backlog", "story points"],
+    updated: "2026-12-22",
+    sections: sprintPlannerContent,
+  },
+  {
+    slug: "historias-de-usuario-invest-y-division",
+    title: "Historias de usuario: formato, señales de tamaño y división",
+    description:
+      "Revisa una historia de usuario y sus criterios de aceptación: formato Como-quiero-para, conjunciones y palabras genéricas y patrones para dividirla.",
+    summary: "Formato de una historia, señales de que es grande y patrones de división.",
+    category: "programacion",
+    group: "programacion:agi",
+    subjectIds: SOFTWARE_PROCESS_SUBJECTS,
+    keywords: ["historia de usuario", "invest", "criterios de aceptación", "épica", "dividir historias", "refinamiento", "spike", "product owner", "requisitos ágiles"],
+    updated: "2026-12-22",
+    sections: userStoryContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
