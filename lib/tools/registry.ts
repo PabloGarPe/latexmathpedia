@@ -76,6 +76,8 @@ import { backtrackingContent } from "./content/backtracking.ts"
 import { connectionContent } from "./content/connection.ts"
 import { basicSolutionsContent } from "./content/basic-solutions.ts"
 import { sensitivityContent } from "./content/sensitivity.ts"
+import { semaphoresContent } from "./content/semaphores.ts"
+import { parallelSpeedupContent } from "./content/parallel-speedup.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -420,6 +422,8 @@ export const TOOL_SLUGS = [
   "conexion-raices-y-arborescencias-de-un-grafo",
   "soluciones-basicas-y-puntos-extremos",
   "analisis-de-sensibilidad-programacion-lineal",
+  "semaforos-e-interbloqueos-de-hilos",
+  "aceleracion-paralela-amdahl-gustafson",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -3098,6 +3102,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["análisis de sensibilidad", "precio sombra", "coste reducido", "rango de optimalidad", "postoptimal", "cambio en el término independiente", "base óptima", "análisis postóptimo"],
     updated: "2026-12-22",
     sections: sensitivityContent,
+  },
+  {
+    slug: "semaforos-e-interbloqueos-de-hilos",
+    title: "Semáforos e interbloqueos: todos los intercalados de varios hilos",
+    description:
+      "Explora todos los intercalados de hilos con semáforos y cerrojos: detecta interbloqueos, la espera circular y el intercalado más corto que los provoca.",
+    summary: "Exploración de intercalados con semáforos: interbloqueos y exclusión mutua.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PARADIGM_SUBJECTS,
+    keywords: ["semáforo", "interbloqueo", "deadlock", "cerrojo", "mutex", "espera circular", "condiciones de coffman", "exclusión mutua", "sección crítica", "lock", "productor consumidor"],
+    updated: "2026-12-22",
+    sections: semaphoresContent,
+  },
+  {
+    slug: "aceleracion-paralela-amdahl-gustafson",
+    title: "Aceleración paralela: Amdahl, Gustafson, eficiencia y Karp-Flatt",
+    description:
+      "Calcula la aceleración con n núcleos según Amdahl y Gustafson, la eficiencia, los núcleos para una meta y la fracción secuencial de Karp-Flatt.",
+    summary: "Amdahl, Gustafson, eficiencia y fracción secuencial medida de Karp-Flatt.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PARADIGM_SUBJECTS,
+    keywords: ["amdahl", "gustafson", "aceleración paralela", "speedup", "eficiencia paralela", "karp-flatt", "fracción secuencial", "escalabilidad", "multinúcleo", "hilos"],
+    updated: "2026-12-22",
+    sections: parallelSpeedupContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",

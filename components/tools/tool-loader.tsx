@@ -203,6 +203,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "conexion-raices-y-arborescencias-de-un-grafo": dynamic(() => import("@/components/tools/tools/connection-tool").then((m) => m.ConnectionTool), { loading }),
   "soluciones-basicas-y-puntos-extremos": dynamic(() => import("@/components/tools/tools/basic-solutions-tool").then((m) => m.BasicSolutionsTool), { loading }),
   "analisis-de-sensibilidad-programacion-lineal": dynamic(() => import("@/components/tools/tools/sensitivity-tool").then((m) => m.SensitivityTool), { loading }),
+  "semaforos-e-interbloqueos-de-hilos": dynamic(() => import("@/components/tools/tools/semaphores-tool").then((m) => m.SemaphoresTool), { loading }),
+  "aceleracion-paralela-amdahl-gustafson": dynamic(() => import("@/components/tools/tools/parallel-speedup-tool").then((m) => m.ParallelSpeedupTool), { loading }),
   "subespacios-suma-e-interseccion": dynamic(() => import("@/components/tools/tools/subspaces-tool").then((m) => m.SubspacesTool), { loading }),
   "aplicacion-lineal-nucleo-e-imagen": dynamic(() => import("@/components/tools/tools/linear-map-tool").then((m) => m.LinearMapTool), { loading }),
   "formas-bilineales-metodo-de-lagrange": dynamic(() => import("@/components/tools/tools/bilinear-tool").then((m) => m.BilinearTool), { loading }),
