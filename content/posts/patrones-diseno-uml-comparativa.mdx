@@ -42,7 +42,7 @@ Las tres sacan la creación del cliente, pero no de la misma forma:
 
 Así se llega a un Factory Method desde un código que ya funciona, paso a paso:
 
-<CodeSteps title="De un switch a Factory Method">
+<CodeSteps title="De un switch a Factory Method" file="Avisador.java">
 
 <CodeStep title="El punto de partida: un switch que lo hace todo">
 
@@ -60,11 +60,25 @@ class Avisador {
 }
 ```
 
+```uml
+class Avisador {
+  + avisar(tipo, texto)
+}
+class Email {
+  + enviar(texto)
+}
+class Sms {
+  + enviar(texto)
+}
+Avisador ..> Email : crea
+Avisador ..> Sms : crea
+```
+
 </CodeStep>
 
 <CodeStep title="Una interfaz común">
 
-Los dos canales hacen lo mismo, `enviar`. Con la interfaz `Canal`, el `switch` solo elige y el envío se escribe una vez.
+`Email` y `Sms` hacen lo mismo, así que implementan la interfaz `Canal`. Ahora el `switch` solo elige y el envío se escribe una vez.
 
 ```java
 interface Canal {
@@ -81,6 +95,26 @@ class Avisador {
     canal.enviar(texto);
   }
 }
+```
+
+```uml
+class Avisador {
+  + avisar(tipo, texto)
+}
+interface Canal {
+  + enviar(texto)
+}
+class Email {
+  + enviar(texto)
+}
+class Sms {
+  + enviar(texto)
+}
+Avisador ..> Canal : usa
+Avisador ..> Email : crea
+Avisador ..> Sms : crea
+Email ..|> Canal
+Sms ..|> Canal
 ```
 
 </CodeStep>
@@ -110,6 +144,27 @@ class Avisador {
 }
 ```
 
+```uml
+class Avisador {
+  + avisar(tipo, texto)
+  # crearCanal(tipo)
+}
+interface Canal {
+  + enviar(texto)
+}
+class Email {
+  + enviar(texto)
+}
+class Sms {
+  + enviar(texto)
+}
+Avisador ..> Canal : usa
+Avisador ..> Email : crea
+Avisador ..> Sms : crea
+Email ..|> Canal
+Sms ..|> Canal
+```
+
 </CodeStep>
 
 <CodeStep title="Factory Method: cada subclase decide">
@@ -137,6 +192,35 @@ class AvisadorEmail extends Avisador {
 class AvisadorSms extends Avisador {
   protected Canal crearCanal() { return new Sms(); }
 }
+```
+
+```uml
+abstract class Avisador {
+  + avisar(texto)
+  # {abstract} crearCanal()
+}
+interface Canal {
+  + enviar(texto)
+}
+class AvisadorEmail {
+  # crearCanal()
+}
+class AvisadorSms {
+  # crearCanal()
+}
+class Email {
+  + enviar(texto)
+}
+class Sms {
+  + enviar(texto)
+}
+Avisador ..> Canal : usa
+AvisadorEmail --|> Avisador
+AvisadorSms --|> Avisador
+AvisadorEmail ..> Email : crea
+AvisadorSms ..> Sms : crea
+Email ..|> Canal
+Sms ..|> Canal
 ```
 
 </CodeStep>
@@ -170,6 +254,44 @@ class AvisadorSms extends Avisador {
 class AvisadorPush extends Avisador {
   protected Canal crearCanal() { return new Push(); }
 }
+```
+
+```uml
+abstract class Avisador {
+  + avisar(texto)
+  # {abstract} crearCanal()
+}
+interface Canal {
+  + enviar(texto)
+}
+class AvisadorEmail {
+  # crearCanal()
+}
+class AvisadorSms {
+  # crearCanal()
+}
+class AvisadorPush {
+  # crearCanal()
+}
+class Email {
+  + enviar(texto)
+}
+class Sms {
+  + enviar(texto)
+}
+class Push {
+  + enviar(texto)
+}
+Avisador ..> Canal : usa
+AvisadorEmail --|> Avisador
+AvisadorSms --|> Avisador
+AvisadorPush --|> Avisador
+AvisadorEmail ..> Email : crea
+AvisadorSms ..> Sms : crea
+AvisadorPush ..> Push : crea
+Email ..|> Canal
+Sms ..|> Canal
+Push ..|> Canal
 ```
 
 </CodeStep>

@@ -23,8 +23,8 @@ const TECHNIQUES: Technique[] = [
     id: "codigo",
     title: "Código que se transforma",
     tool: "CodeSteps · Shiki Magic Move",
-    goodFor: "Refactorizaciones, patrones de diseño, o cómo crece un programa. Lo que no cambia se desplaza y lo nuevo aparece.",
-    cost: "La más fácil de repetir: se escribe el código de cada paso y la animación sale sola. Vale para cualquier lenguaje.",
+    goodFor: "Refactorizaciones, patrones de diseño, o cómo crece un programa. Marca las líneas nuevas y las que solo se mueven, y puede llevar el UML al lado.",
+    cost: "La más fácil de repetir: se escribe el código de cada paso y la animación sale sola. Vale para cualquier lenguaje. El UML es opcional y las clases se colocan solas.",
     examples: ["codigo-factory-method"],
   },
   {
