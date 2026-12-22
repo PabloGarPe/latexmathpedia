@@ -61,6 +61,10 @@ import { threadsContent } from "./content/threads.ts"
 import { multivariableContent } from "./content/multivariable.ts"
 import { criticalPointsContent } from "./content/critical-points.ts"
 import { implicitInverseContent } from "./content/implicit-inverse.ts"
+import { seriesContent } from "./content/series.ts"
+import { functionSequenceContent } from "./content/function-sequences-uniform.ts"
+import { darbouxContent } from "./content/darboux.ts"
+import { constrainedContent } from "./content/constrained.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -390,6 +394,10 @@ export const TOOL_SLUGS = [
   "gradiente-jacobiana-hessiana-y-taylor",
   "puntos-criticos-y-extremos-de-varias-variables",
   "funcion-implicita-e-inversa",
+  "series-numericas-y-criterios-de-convergencia",
+  "convergencia-uniforme-y-bernstein",
+  "sumas-de-darboux-y-riemann",
+  "extremos-condicionados-lagrange",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -513,6 +521,8 @@ export const TOOL_GROUPS = [
   { id: "algebra:mod", category: "algebra", label: "Aritmética modular y criptografía" },
   { id: "analisis:rea", category: "analisis", label: "Sucesiones y derivabilidad" },
   { id: "analisis:dif", category: "analisis", label: "Cálculo diferencial en varias variables" },
+  { id: "analisis:ser", category: "analisis", label: "Series y sucesiones de funciones" },
+  { id: "analisis:rie", category: "analisis", label: "Integral de Riemann" },
   { id: "analisis:med", category: "analisis", label: "Medida e integral de Lebesgue" },
   { id: "analisis:fun", category: "analisis", label: "Series y espacios de funciones" },
   { id: "analisis:edo", category: "analisis", label: "Ecuaciones diferenciales" },
@@ -603,6 +613,7 @@ const ANALYSIS_1_SUBJECTS = [14]
 // Introducción al Análisis (Primero) aún no existe en el backend: cuando se cree, su id va aquí.
 const INTRO_ANALYSIS_SUBJECTS: number[] = []
 const PROGRAMMING_METHODOLOGY_SUBJECTS = [25]
+const ANALYSIS_2_SUBJECTS = [15]
 const ANALYSIS_3_SUBJECTS = [1]
 // Álgebra 1: teoría de anillos (en sus apuntes no hay álgebra lineal; ver ALGEBRA_SUBJECTS).
 const RING_THEORY_SUBJECTS = [27]
@@ -2869,6 +2880,58 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["función implícita", "función inversa", "teorema de la función implícita", "jacobiano", "derivada implícita", "difeomorfismo local", "coordenadas polares jacobiano"],
     updated: "2026-12-22",
     sections: implicitInverseContent,
+  },
+  {
+    slug: "series-numericas-y-criterios-de-convergencia",
+    title: "Series numéricas: criterios de convergencia y sumas parciales",
+    description:
+      "Estudia si una serie converge con los criterios del cociente, la raíz, Leibniz y la serie p, si es absoluta o condicional, y estima su suma.",
+    summary: "Convergencia de una serie numérica con criterios, sumas parciales y suma estimada.",
+    category: "analisis",
+    group: "analisis:ser",
+    subjectIds: ANALYSIS_2_SUBJECTS,
+    keywords: ["serie", "convergencia de series", "criterio del cociente", "criterio de la raíz", "leibniz", "serie armónica", "serie p", "absolutamente convergente", "condicionalmente convergente", "suma de una serie"],
+    updated: "2026-12-22",
+    sections: seriesContent,
+  },
+  {
+    slug: "convergencia-uniforme-y-bernstein",
+    title: "Convergencia puntual y uniforme de sucesiones de funciones",
+    description:
+      "Calcula el límite puntual de una sucesión de funciones, la norma del supremo y decide si la convergencia es uniforme; incluye polinomios de Bernstein.",
+    summary: "Límite puntual, norma del supremo y convergencia uniforme de fₙ(x), y aproximación de Bernstein.",
+    category: "analisis",
+    group: "analisis:ser",
+    subjectIds: ANALYSIS_2_SUBJECTS,
+    keywords: ["convergencia uniforme", "convergencia puntual", "sucesión de funciones", "norma del supremo", "bernstein", "weierstrass", "aproximación por polinomios", "arzelà-ascoli"],
+    updated: "2026-12-22",
+    sections: functionSequenceContent,
+  },
+  {
+    slug: "sumas-de-darboux-y-riemann",
+    title: "Sumas de Darboux y de Riemann: integrabilidad de una función",
+    description:
+      "Calcula las sumas inferior y superior de Darboux de una partición, cómo se acercan al refinar y la suma de Riemann con etiquetas, y la integrabilidad.",
+    summary: "Sumas de Darboux y de Riemann de una partición y su comportamiento al refinar.",
+    category: "analisis",
+    group: "analisis:rie",
+    subjectIds: ANALYSIS_2_SUBJECTS,
+    keywords: ["suma de darboux", "suma de riemann", "suma inferior", "suma superior", "partición", "integrable", "integral de riemann", "refinamiento"],
+    updated: "2026-12-22",
+    sections: darbouxContent,
+  },
+  {
+    slug: "extremos-condicionados-lagrange",
+    title: "Extremos condicionados: multiplicadores de Lagrange",
+    description:
+      "Halla los extremos de una función de dos o tres variables sobre una restricción g = 0 con multiplicadores de Lagrange y los clasifica con la hessiana.",
+    summary: "Máximos y mínimos condicionados de f sobre g = 0 por el método de Lagrange.",
+    category: "analisis",
+    group: "analisis:dif",
+    subjectIds: ANALYSIS_2_SUBJECTS,
+    keywords: ["multiplicadores de lagrange", "extremos condicionados", "máximo condicionado", "restricción", "optimización con restricciones", "función de lagrange", "variedad diferenciable"],
+    updated: "2026-12-22",
+    sections: constrainedContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
