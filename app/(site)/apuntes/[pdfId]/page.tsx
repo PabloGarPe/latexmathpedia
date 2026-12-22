@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { UnitIdeasStrip } from "@/components/pdf-view/unit-ideas-strip"
+import { getAllBlogPosts } from "@/lib/content/posts"
 import { PdfAccess } from "@/components/pdf-view/pdf-access"
 import { PdfLanding } from "@/components/pdf-view/pdf-landing"
 import { JsonLd } from "@/components/seo/json-ld"
@@ -51,6 +53,8 @@ export default async function Page({ params }: Props) {
   const { id, pdf } = found
   const subject = pdf.subject
   const name = pdf.name ?? "Apuntes"
+  const unitId = pdf.subjectUnit?.id
+  const ideas = unitId != null ? getAllBlogPosts().filter((post) => post.kind === "idea" && post.units.includes(unitId)) : []
 
   return (
     <>
@@ -75,7 +79,11 @@ export default async function Page({ params }: Props) {
           }),
         ]}
       />
-      <PdfAccess pdf={pdf} publicView={<PdfLanding id={id} pdf={pdf} />} />
+      <PdfAccess
+        pdf={pdf}
+        publicView={<PdfLanding id={id} pdf={pdf} ideas={<UnitIdeasStrip ideas={ideas} subjectId={subject?.id} className="overflow-hidden rounded-xl" />} />}
+        ideas={<UnitIdeasStrip ideas={ideas} subjectId={subject?.id} className="shrink-0 border-x-0 border-b-0" />}
+      />
     </>
   )
 }
