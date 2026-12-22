@@ -44,6 +44,8 @@ import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
 import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
 import { minimizationContent } from "./content/minimization.ts"
 import { consequenceContent } from "./content/consequence.ts"
+import { unificationContent } from "./content/unification.ts"
+import { predicateResolutionContent } from "./content/predicate-resolution.ts"
 import { truthTableContent } from "./content/truth-table.ts"
 import { approximationContent } from "./content/approximation.ts"
 import { automataContent } from "./content/automata.ts"
@@ -316,6 +318,8 @@ export const TOOL_SLUGS = [
   "recorridos-de-arboles",
   "tablas-de-verdad",
   "consecuencia-logica-resolucion",
+  "unificacion-y-sustituciones",
+  "skolem-y-resolucion-general",
   "error-del-metodo-de-euler",
   "euler-de-paso-variable",
   "sistemas-stiff-y-estabilidad",
@@ -2440,6 +2444,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["runge kutta", "etapas", "método implícito", "euler modificado", "heun", "rk4", "orden observado", "suma de filas"],
     updated: "2026-12-14",
     sections: rungeKuttaContent,
+  },
+  {
+    slug: "unificacion-y-sustituciones",
+    title: "Unificación: umg y composición de sustituciones",
+    description:
+      "Calcula el unificador más general de varias expresiones de predicados con los desacuerdos de cada paso y compón sustituciones, con la prueba de ocurrencia.",
+    summary: "Unificador más general paso a paso, fallos de unificación y composición de sustituciones.",
+    category: "computacion",
+    group: "computacion:com",
+    subjectIds: COMPUTABILITY_SUBJECTS,
+    keywords: ["unificación", "umg", "unificador más general", "sustitución", "composición de sustituciones", "desacuerdos", "comprobación de ocurrencia", "lógica de predicados", "resolución general"],
+    updated: "2026-12-22",
+    sections: unificationContent,
+  },
+  {
+    slug: "skolem-y-resolucion-general",
+    title: "Forma de Skolem y resolución general",
+    description:
+      "Pasa fórmulas de predicados a forma normal de Skolem y clausal y comprueba una consecuencia lógica por resolución general, con unificadores y refutación.",
+    summary: "Forma de Skolem, cláusulas y refutación por resolución general de premisas y conclusión.",
+    category: "computacion",
+    group: "computacion:com",
+    subjectIds: COMPUTABILITY_SUBJECTS,
+    keywords: ["skolem", "forma normal de skolem", "forma clausal", "resolución general", "lógica de predicados", "cuantificadores", "factorización", "conjunto soporte", "cláusula vacía", "consecuencia lógica"],
+    updated: "2026-12-22",
+    sections: predicateResolutionContent,
   },
   {
     slug: "interprete-de-programas-while",
