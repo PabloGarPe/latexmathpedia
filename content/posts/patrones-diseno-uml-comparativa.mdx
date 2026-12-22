@@ -1,6 +1,7 @@
 ---
 title: "Patrones de diseño en UML: creacionales, estructurales y de comportamiento"
 date: "2026-12-21"
+updated: "2026-12-22"
 description: "Los patrones de diseño de Diseño del Software en UML y comparados: factorías, Singleton, Prototype, Adapter, Composite, Decorator, Strategy, State y más."
 tags: ["Diseño del Software", "Patrones de diseño", "UML", "GoF"]
 keywords: ["patrones GoF", "Gang of Four", "diagrama de clases", "Factory Method", "Abstract Factory", "Strategy vs State", "Composite vs Decorator", "DS"]
@@ -38,6 +39,142 @@ Las tres sacan la creación del cliente, pero no de la misma forma:
 - En la **factoría simple** el cliente conoce una sola factoría y le pide productos. Añadir un producto obliga a tocar la factoría.
 - En el **Factory Method**, `Creador` tiene una operación que necesita un producto, pero deja su creación a un método protegido (`# factoryMethod()`) que redefine cada `CreadorConcreto`. El `Creador` *usa* el producto; el concreto *lo crea*.
 - En el **Abstract Factory** cada factoría concreta crea una familia completa: `FactoriaConcreta1` crea `ProductoA1` y `ProductoB1` (en azul) y `FactoriaConcreta2` crea `ProductoA2` y `ProductoB2` (en morado). Cambiando la factoría se cambia toda la familia a la vez y nunca se mezclan productos de familias distintas.
+
+Así se llega a un Factory Method desde un código que ya funciona, paso a paso:
+
+<CodeSteps title="De un switch a Factory Method">
+
+<CodeStep title="El punto de partida: un switch que lo hace todo">
+
+`Avisador` conoce todos los canales, los crea y los usa. Añadir uno obliga a tocar este método.
+
+```java
+class Avisador {
+  void avisar(String tipo, String texto) {
+    switch (tipo) {
+      case "email" -> new Email().enviar(texto);
+      case "sms" -> new Sms().enviar(texto);
+      default -> throw new IllegalArgumentException(tipo);
+    }
+  }
+}
+```
+
+</CodeStep>
+
+<CodeStep title="Una interfaz común">
+
+Los dos canales hacen lo mismo, `enviar`. Con la interfaz `Canal`, el `switch` solo elige y el envío se escribe una vez.
+
+```java
+interface Canal {
+  void enviar(String texto);
+}
+
+class Avisador {
+  void avisar(String tipo, String texto) {
+    Canal canal = switch (tipo) {
+      case "email" -> new Email();
+      case "sms" -> new Sms();
+      default -> throw new IllegalArgumentException(tipo);
+    };
+    canal.enviar(texto);
+  }
+}
+```
+
+</CodeStep>
+
+<CodeStep title="Sacar la creación a un método">
+
+`avisar` ya no sabe cómo se crea un canal: se lo pide a `crearCanal`. Es el futuro *factory method*.
+
+```java
+interface Canal {
+  void enviar(String texto);
+}
+
+class Avisador {
+  void avisar(String tipo, String texto) {
+    Canal canal = crearCanal(tipo);
+    canal.enviar(texto);
+  }
+
+  protected Canal crearCanal(String tipo) {
+    return switch (tipo) {
+      case "email" -> new Email();
+      case "sms" -> new Sms();
+      default -> throw new IllegalArgumentException(tipo);
+    };
+  }
+}
+```
+
+</CodeStep>
+
+<CodeStep title="Factory Method: cada subclase decide">
+
+`crearCanal` pasa a ser abstracto y desaparece el `switch`: cada `Avisador` concreto crea su canal.
+
+```java
+interface Canal {
+  void enviar(String texto);
+}
+
+abstract class Avisador {
+  void avisar(String texto) {
+    Canal canal = crearCanal();
+    canal.enviar(texto);
+  }
+
+  protected abstract Canal crearCanal();
+}
+
+class AvisadorEmail extends Avisador {
+  protected Canal crearCanal() { return new Email(); }
+}
+
+class AvisadorSms extends Avisador {
+  protected Canal crearCanal() { return new Sms(); }
+}
+```
+
+</CodeStep>
+
+<CodeStep title="Un canal nuevo sin tocar lo que había">
+
+Para avisar por *push* basta con otra subclase. `Avisador` no cambia: está abierto a extensión y cerrado a modificación.
+
+```java
+interface Canal {
+  void enviar(String texto);
+}
+
+abstract class Avisador {
+  void avisar(String texto) {
+    Canal canal = crearCanal();
+    canal.enviar(texto);
+  }
+
+  protected abstract Canal crearCanal();
+}
+
+class AvisadorEmail extends Avisador {
+  protected Canal crearCanal() { return new Email(); }
+}
+
+class AvisadorSms extends Avisador {
+  protected Canal crearCanal() { return new Sms(); }
+}
+
+class AvisadorPush extends Avisador {
+  protected Canal crearCanal() { return new Push(); }
+}
+```
+
+</CodeStep>
+
+</CodeSteps>
 
 ### Singleton
 
