@@ -2,10 +2,11 @@ import type { ComponentProps } from "react"
 import { AnimationVideo } from "@/components/animations/animation-video"
 import { CodeStep, CodeSteps } from "@/components/animations/code-steps"
 import {
-  BlowUpTime, ConjugatePortraits, DirectionField, EnergyLevels, ExponentialGrid, ExtendSolution, FixedEnds,
-  FlowBlob, ForcedSpring, FundamentalFunnel, GrowingParallelogram, IntegralSteps, LagrangeConstant, LeavingCompacts,
-  LipschitzCone, NoisyWeights, PendulumPhase, QuadratureNodes, SecantTangent, SolutionBranches, SpringRoots,
-  StraightenFlow, SturmZeros, TraceDeterminantMap, TwoRails,
+  BlowUpTime, ConjugatePortraits, DirectionField, EnergyLevels, EntityLifecycle, ExponentialGrid, ExtendSolution,
+  FixedEnds, FlowBlob, ForcedSpring, FundamentalFunnel, GrowingParallelogram, InheritanceTables, IntegralSteps,
+  LagrangeConstant, LazyLoading, LeavingCompacts, LipschitzCone, NetworkCut, NoisyWeights, PendulumPhase,
+  QuadratureNodes, ReplicaLag, SecantTangent, ShardedDocuments, SnapshotIsolation, SolutionBranches, SpringRoots,
+  StraightenFlow, SturmZeros, TraceDeterminantMap, TransactionAnomalies, TwoRails,
 } from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
@@ -48,5 +49,13 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   EnergyLevels,
   GrowingParallelogram,
   LagrangeConstant,
+  TransactionAnomalies,
+  SnapshotIsolation,
+  EntityLifecycle,
+  InheritanceTables,
+  LazyLoading,
+  ShardedDocuments,
+  ReplicaLag,
+  NetworkCut,
   AnimationVideo,
 })

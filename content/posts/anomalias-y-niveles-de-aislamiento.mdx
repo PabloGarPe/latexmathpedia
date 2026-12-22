@@ -1,0 +1,67 @@
+---
+title: "Lecturas sucias, fantasmas y niveles de aislamiento, con animaciones"
+kind: idea
+question: "¿Qué puede salir mal con dos transacciones a la vez?"
+units: [145]
+date: "2026-12-22"
+description: "Lectura sucia, no repetible, fantasma y actualización perdida paso a paso: cambia el nivel de aislamiento y mira qué anomalía desaparece y a qué precio."
+tags: ["Bases de datos", "Transacciones", "Concurrencia", "Animaciones"]
+keywords: ["RI", "tema 2", "transacciones", "anomalías", "dirty read", "unrepeatable read", "phantom read", "actualización perdida", "nivel de aislamiento", "READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE", "MVCC", "instantánea"]
+subject: "Repositorios de la Información"
+---
+
+Dos transacciones pueden ser correctas por separado y dar un desastre juntas. El fallo no está en ninguna de las dos, sino en **cómo se mezclan sus pasos**.
+
+Las definiciones y los ejercicios están en [los apuntes del tema 2](/apuntes/166).
+
+## Cuatro formas de meter la pata
+
+Elige una anomalía y recorre la secuencia. T1 a la izquierda, T2 a la derecha y el dato en medio. El recuadro de rayas es lo que alguien ha escrito **sin confirmar todavía**:
+
+<TransactionAnomalies />
+
+- **Lectura sucia.** T2 lee algo que T1 aún no ha confirmado. Si T1 se arrepiente, T2 ha trabajado con un dato que nunca existió.
+- **Lectura no repetible.** T1 lee dos veces la misma fila y la segunda vez ha cambiado.
+- **Lectura fantasma.** T1 repite una búsqueda. Las filas de antes están igual, pero ahora hay una más.
+- **Actualización perdida.** Las dos leen 100, las dos calculan a partir de 100, y la última en escribir borra lo que hizo la otra.
+
+Las tres primeras son problemas de **lo que se ve**. La cuarta es de **lo que se escribe**, y es la que hace desaparecer dinero de una cuenta.
+
+## Elegir cuánto te aíslas
+
+Ahora deja quieta la anomalía y cambia el nivel. La secuencia es la misma, pero T1 y T2 ven cosas distintas:
+
+| Nivel | Sucia | No repetible | Fantasma |
+|---|---|---|---|
+| Read uncommitted | sí | sí | sí |
+| Read committed | no | sí | sí |
+| Repeatable read | no | no | sí |
+| Serializable | no | no | no |
+
+Cada nivel arregla una más que el anterior. Entonces, ¿por qué no usar siempre el más fuerte? Porque **el aislamiento se paga**: con esperas, si la base de datos usa bloqueos, o con transacciones que hay que repetir, si usa versiones.
+
+La actualización perdida no sale en la tabla porque el estándar de SQL no la usa para definir los niveles. En la animación desaparece desde *repeatable read*, que es lo que hace una base de datos con versiones: al confirmar, detecta que el dato cambió y deshace la segunda. No des por hecho que la tuya hace exactamente eso; míralo en su documentación.
+
+## La foto de cada una
+
+¿Cómo puede T1 seguir leyendo 100 si el valor ya es 50, y sin que nadie espere? Porque **no está leyendo el dato, sino una foto**. Es el control por versiones, MVCC:
+
+<SnapshotIsolation />
+
+Son tres fases: trabajar en tu copia, comprobar que nadie se te ha adelantado y publicar. Los que leen no molestan a los que escriben, ni al revés.
+
+Cambia al otro caso: si escriben datos distintos, las dos salen adelante. Por eso se llama enfoque **optimista**. Apuesta a que casi nunca habrá choque y, cuando lo hay, paga repitiendo.
+
+Lo contrario, el enfoque **pesimista**, es no dejar que ocurra: quien llega primero pone un candado y los demás esperan. Lo tienes en [¿Qué pasa si dos transacciones se esperan la una a la otra?](/blog/bloqueos-2pl-interbloqueos-aislamiento).
+
+## Lo que hay que llevarse
+
+- Una anomalía es una mezcla de pasos que no equivale a ejecutar una transacción detrás de otra.
+- El nivel de aislamiento decide **qué ve** cada transacción, y cada una puede pedir el suyo.
+- Más aislamiento quiere decir menos sorpresas y más esperas o repeticiones.
+- Con versiones nadie espera para leer, pero gana quien confirma primero.
+
+## Pruébalo con tus datos
+
+- [Serializabilidad de transacciones](/herramientas/serializabilidad-de-transacciones): escribe una planificación y mira si equivale a una en serie.
+- [Bloqueos 2PL e interbloqueos](/herramientas/bloqueos-2pl-e-interbloqueos-en-transacciones): la misma planificación, con candados.

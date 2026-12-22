@@ -1,0 +1,74 @@
+---
+title: "Fragmentar, replicar y el teorema CAP, con animaciones"
+kind: idea
+question: "¿Qué pasa si se corta la red entre dos copias?"
+units: [153]
+date: "2026-12-22"
+description: "Reparte documentos entre servidores y apágalos, mira copias que llegan tarde y corta la red en mitad de una reserva: el teorema CAP para tocarlo."
+tags: ["Bases de datos", "NoSQL", "Replicación", "Animaciones"]
+keywords: ["RI", "tema 10", "NoSQL", "sharding", "fragmentación", "replicación", "maestro-esclavo", "peer to peer", "factor de replicación", "consistencia eventual", "teorema CAP", "partición", "disponibilidad", "PACELC"]
+subject: "Repositorios de la Información"
+---
+
+Si los datos no caben en un servidor, o si un servidor no puede con todos, hay que usar varios. Se pueden hacer dos cosas, **repartir** y **copiar**, y sirven para problemas distintos.
+
+La parte completa de NoSQL está en [los apuntes del tema 10](/apuntes/158). Y empiezan con un buen consejo: si te basta con un servidor, usa uno.
+
+## Repartir no es proteger
+
+**Fragmentar** es dar a cada servidor una parte de los datos. Para saber dónde está cada documento sin preguntar a todos, se calcula a partir de su clave. Guarda unos cuantos y después **pulsa un servidor para apagarlo**:
+
+<ShardedDocuments />
+
+Sin copias, cada servidor que cae se lleva su trozo. Has repartido el trabajo, pero ahora hay cuatro cosas que se pueden romper en vez de una.
+
+**Replicar** es guardar el mismo dato en varios sitios. Pon dos copias y apaga cualquiera: sigue estando todo. El número de copias es el **factor de replicación**, y lo normal es usar las dos técnicas juntas:
+
+| | Reparte la carga | Aguanta caídas |
+|---|---|---|
+| Fragmentar | sí, de lectura y de escritura | no |
+| Replicar | sí, de lectura | sí |
+
+## Las copias llegan tarde
+
+Copiar trae un problema nuevo: si el dato cambia, hay que cambiarlo en todos los sitios, y eso lleva tiempo. En el esquema **maestro-esclavo** solo escribe uno, y luego lo cuenta:
+
+<ReplicaLag />
+
+Mientras las copias viajan, la respuesta depende de a quién preguntes. Es la **ventana de inconsistencia**. Al final todos dicen lo mismo, y por eso se llama consistencia **eventual**, en el sentido de «acabará siéndolo».
+
+¿Es grave? Depende. Que un mensaje tarde un minuto en verse en todas partes no importa a nadie. Con el saldo de una cuenta es otra cosa. Y hay un caso que molesta siempre: escribir algo, recargar la página y no verlo.
+
+## Cortar la red
+
+Hasta aquí, un retraso. ¿Y si las copias no llegan nunca, porque los nodos no se pueden hablar? Queda una habitación en el hotel y dos nodos que la venden. Corta la red y deja que reserven los dos:
+
+<NetworkCut />
+
+Repítelo con las tres opciones:
+
+- **No equivocarse.** Un nodo que no puede avisar al otro no reserva. Nunca hay dos dueños, pero con la red cortada no se vende nada.
+- **Manda N1.** Quien habla con el maestro puede reservar. Los demás esperan.
+- **Responder siempre.** Los dos venden. Cuando vuelve la red, hay dos personas con la misma habitación, y alguien tendrá que llamar para disculparse.
+
+No hay una cuarta opción que lo arregle todo. N2 tiene delante a un cliente y no puede saber si la habitación sigue libre: **o contesta arriesgándose o no contesta**. Eso es el teorema CAP.
+
+Se suele resumir como «elige dos de tres» (consistencia, disponibilidad y tolerancia a particiones), pero engaña un poco. Los cortes de red no se eligen, ocurren. Lo que se elige es **qué hacer cuando ocurren**. Y puede ser distinto para cada dato: responder siempre en el catálogo y no equivocarse en el pago.
+
+## También se paga cuando todo va bien
+
+Prueba a reservar con la red entera: los dos nodos se ponen de acuerdo, pero han tenido que hablar antes de contestar. Eso tarda. Sin cortes, la elección es entre **responder rápido y estar seguro**. Es lo que añade PACELC al teorema: qué haces si hay partición y qué haces si no.
+
+Hay un punto intermedio muy usado, no esperar a todos sino a unos cuantos. Está en [¿Por qué R + W > N?](/blog/quorums-consistencia-replicas)
+
+## Lo que hay que llevarse
+
+- Fragmentar reparte el trabajo y replicar protege de las caídas.
+- Con copias hay un rato en el que no todos dicen lo mismo.
+- Con la red cortada hay que elegir entre responder y no equivocarse.
+- Sin cortes también se elige: rapidez o seguridad.
+
+## Pruébalo con tus datos
+
+- [Quórums y consistencia](/herramientas/quorums-y-consistencia-en-bases-de-datos-replicadas): qué pasa con tu número de copias.
+- [MapReduce paso a paso](/herramientas/map-reduce-wordcount-paso-a-paso): cómo se calcula algo cuando los datos están repartidos.
