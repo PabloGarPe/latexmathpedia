@@ -169,6 +169,8 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "algoritmos-voraces-actividades-huffman-mochila": ["árbol de huffman", "comprimir con huffman", "actividades compatibles", "criterio de elección voraz"],
   "vuelta-atras-reinas-subconjuntos-coloreado": ["problema de las ocho reinas", "poda de ramas", "coloreado con m colores", "suma de subconjuntos con retroceso"],
   "conexion-raices-y-arborescencias-de-un-grafo": ["es un grafo conexo", "vértices cuya eliminación desconecta", "aristas puente", "componentes fuertemente conexas"],
+  "soluciones-basicas-y-puntos-extremos": ["cuántos vértices tiene la región factible", "puntos extremos de un poliedro", "bases factibles", "solución básica degenerada"],
+  "analisis-de-sensibilidad-programacion-lineal": ["cuánto vale una unidad más de recurso", "rango de variación del término independiente", "shadow price", "postoptimal analysis"],
   "subespacios-suma-e-interseccion": ["son linealmente independientes", "base del subespacio generado", "dimensión de la suma", "cómo hallar la intersección de dos subespacios", "linear independence"],
   "aplicacion-lineal-nucleo-e-imagen": ["kernel de una matriz", "hallar el núcleo y la imagen", "es inyectiva la aplicación", "rank nullity"],
   "formas-bilineales-metodo-de-lagrange": ["diagonalizar la forma cuadrática", "clasificar una cónica o cuádrica", "completar cuadrados en una forma", "sylvester law of inertia"],

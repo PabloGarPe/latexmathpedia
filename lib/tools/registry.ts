@@ -74,6 +74,8 @@ import { dynamicProgrammingContent } from "./content/dynamic-programming.ts"
 import { greedyContent } from "./content/greedy.ts"
 import { backtrackingContent } from "./content/backtracking.ts"
 import { connectionContent } from "./content/connection.ts"
+import { basicSolutionsContent } from "./content/basic-solutions.ts"
+import { sensitivityContent } from "./content/sensitivity.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -416,6 +418,8 @@ export const TOOL_SLUGS = [
   "algoritmos-voraces-actividades-huffman-mochila",
   "vuelta-atras-reinas-subconjuntos-coloreado",
   "conexion-raices-y-arborescencias-de-un-grafo",
+  "soluciones-basicas-y-puntos-extremos",
+  "analisis-de-sensibilidad-programacion-lineal",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -3068,6 +3072,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["conexión", "componentes conexas", "fuertemente conexo", "raíz de un grafo", "arborescencia", "punto de articulación", "istmo", "puente", "bosque", "grafo condensado"],
     updated: "2026-12-22",
     sections: connectionContent,
+  },
+  {
+    slug: "soluciones-basicas-y-puntos-extremos",
+    title: "Soluciones básicas y puntos extremos de un programa lineal",
+    description:
+      "Enumera todas las soluciones básicas de un programa lineal en forma estándar, marca las factibles (vértices) y las degeneradas y halla el mejor vértice.",
+    summary: "Todas las bases de un programa lineal, sus vértices y cuáles son degenerados.",
+    category: "discreta",
+    group: "discreta:pl",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["solución básica", "punto extremo", "vértice", "solución básica factible", "forma estándar", "variables de holgura", "degeneración", "poliedro", "bases"],
+    updated: "2026-12-22",
+    sections: basicSolutionsContent,
+  },
+  {
+    slug: "analisis-de-sensibilidad-programacion-lineal",
+    title: "Análisis de sensibilidad: precios sombra y rangos de un programa lineal",
+    description:
+      "Calcula los precios sombra, los costes reducidos y los rangos de validez de los términos independientes y de los costes sobre la base óptima.",
+    summary: "Precios sombra y rangos de b y c de un programa lineal.",
+    category: "discreta",
+    group: "discreta:pl",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["análisis de sensibilidad", "precio sombra", "coste reducido", "rango de optimalidad", "postoptimal", "cambio en el término independiente", "base óptima", "análisis postóptimo"],
+    updated: "2026-12-22",
+    sections: sensitivityContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
