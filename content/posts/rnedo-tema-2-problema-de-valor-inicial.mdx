@@ -1,0 +1,123 @@
+---
+title: "Qué significa resolver una EDO: campo de direcciones, Lipschitz y unicidad con animaciones"
+date: "2026-12-22"
+description: "El problema de valor inicial con animaciones: sigue el campo de direcciones, suelta un péndulo y mira cuándo hay una solución, infinitas o una que explota."
+tags: ["Ecuaciones Diferenciales", "Problema de valor inicial", "RNEDO", "Animaciones"]
+keywords: ["RNEDO", "tema 2", "PVI", "problema de Cauchy", "campo de direcciones", "curvas de nivel", "isoclinas", "reducción de orden", "péndulo", "Lipschitz", "Cauchy-Lipschitz", "existencia y unicidad"]
+subject: "Resolución Numérica de Ecuaciones Diferenciales Ordinarias"
+---
+
+Una ecuación diferencial no te dice dónde estás. Te dice **hacia dónde ir** desde cada sitio. Resolverla es dejarse llevar.
+
+Con esa imagen se entiende casi todo el tema 2 de RNEDO. Las definiciones exactas y las cuentas están en [los apuntes del tema 2](/apuntes/153).
+
+## Seguir las flechas
+
+Un **problema de valor inicial** tiene dos partes: una regla y un punto de salida.
+
+$$
+\begin{cases}
+y'(t)=f(t,y)\\
+y(t_0)=\eta
+\end{cases}
+$$
+
+La regla $f(t,y)$ es un número que se puede calcular en cualquier punto del plano sin saber la solución: la pendiente que tendría una solución que pasara por ahí. Si dibujas esa pendiente en muchos puntos, tienes el **campo de direcciones**. Suelta un punto y míralo avanzar:
+
+<DirectionField />
+
+La raya naranja es el vector $(1, f(t,y))$: la curva es siempre tangente a él. Eso es ser solución.
+
+- **Sin punto de salida hay infinitas curvas.** La condición inicial es la que elige una.
+- **Activa las curvas de nivel.** Son los puntos donde $f(t,y)=c$, es decir, donde todas las flechas tienen la misma inclinación. En $y'=t+y$ son rectas, y en $y'=t^2+y^2$, circunferencias. Ayudan a dibujar el campo a mano.
+
+## Una ecuación de orden 2 también es seguir flechas
+
+El péndulo cumple $\theta''=-\operatorname{sen}\theta$ (con $g/\ell=1$). Aparece una segunda derivada, y nuestra regla solo habla de la primera. ¿Se puede arreglar?
+
+Piensa en qué hace falta para predecir el péndulo. Una foto no basta: si está vertical, puede estar parado o pasando a toda velocidad. Hacen falta **dos números**, el ángulo y la velocidad:
+
+$$
+y_1=\theta,\quad y_2=\theta'\qquad\Longrightarrow\qquad
+\begin{cases}
+y_1'=y_2\\
+y_2'=-\operatorname{sen}y_1
+\end{cases}
+$$
+
+Ahora solo hay primeras derivadas. El precio es que la incógnita ya no es un número, sino un punto del plano:
+
+<PendulumPhase />
+
+Suéltalo y mira los dos dibujos a la vez. Cuando el péndulo pasa por abajo, el punto está en lo más alto o en lo más bajo: ángulo cero y velocidad máxima. Luego prueba con un ángulo pequeño (la curva es casi un círculo) y con uno cercano a 180° (se alarga, y tarda mucho en arrancar).
+
+El truco vale siempre: **una ecuación de orden $m$ es un sistema de $m$ ecuaciones de orden 1**, con una condición inicial para cada una. Por eso basta con estudiar $y'=f(t,y)$.
+
+## De la pendiente al área
+
+Hay otra forma de decir lo mismo. Si integras la ecuación entre dos instantes, lo que sube la solución es un área:
+
+$$
+y(t_{n+1})=y(t_n)+\int_{t_n}^{t_{n+1}}f\bigl(s,y(s)\bigr)\,ds.
+$$
+
+No puedes calcular esa integral, porque dentro está la propia $y$ que buscas. Pero sí aproximarla con una fórmula de [integración numérica](/blog/rnedo-tema-1-integracion-numerica). **Cada fórmula de cuadratura da un método numérico**:
+
+<IntegralSteps />
+
+Arriba, el área naranja que calcula el método. Abajo, el punto sube justo esa cantidad. La curva azul es la solución exacta de $y'=2-y$, con $y(0)=0$.
+
+| Si aproximas el área con… | obtienes… | y para calcular $y_{n+1}$… |
+|---|---|---|
+| rectángulo izquierdo | Euler explícito | basta con lo que ya sabes |
+| rectángulo derecho | Euler implícito | hay que resolver una ecuación |
+| trapecio | regla del trapecio | hay que resolver una ecuación |
+
+Compara los tres con los mismos pasos: el rectángulo izquierdo se pasa, el derecho se queda corto y el trapecio casi acierta.
+
+## Una regla que no dé sustos: Lipschitz
+
+Para que un método numérico tenga sentido, dos puntos de salida parecidos no pueden recibir instrucciones muy distintas. Eso es lo que pide la **condición de Lipschitz**: si cambias $y$ un poco, $f$ cambia como mucho $L$ veces ese poco.
+
+$$
+|f(t,y_1)-f(t,y_2)|\le L\,|y_1-y_2|
+$$
+
+En un dibujo, es un cono. Pon su vértice en cualquier punto de la gráfica: si es lipschitziana, con una $L$ fija la gráfica **nunca se sale**. Arrastra el vértice y cambia $L$:
+
+<LipschitzCone />
+
+Una forma rápida de comprobarlo, si $f$ es derivable respecto de $y$: es lipschitziana exactamente cuando $\left|\frac{\partial f}{\partial y}\right|$ está acotada, y esa cota es $L$.
+
+- $\operatorname{sen}y$: la derivada es $\cos y$, que no pasa de 1. Lo es, con $L=1$.
+- $y^2$: la derivada es $2y$, que crece sin parar. En toda la recta no lo es; en la banda $|y|\le R$ sí, con $L=2R$. Se dice que es **localmente** lipschitziana.
+- $\sqrt{|y|}$: cerca de 0 la derivada se va a infinito. No lo es en ningún entorno del 0.
+
+## Una solución, infinitas o una que no llega
+
+El **teorema de Cauchy-Lipschitz** dice que si $f$ es continua y lipschitziana respecto de $y$, por cada dato inicial pasa una solución, es única y llega al final del intervalo. Las tres funciones de antes enseñan qué ocurre cuando falta la hipótesis:
+
+<SolutionBranches />
+
+- **Una sola.** Con $y'=\operatorname{sen}y$ se cumple la hipótesis. Las curvas pueden acercarse mucho, pero no se tocan: si se cortaran, de ese punto saldrían dos soluciones.
+- **Infinitas.** Con $y'=\sqrt{|y|}$ e $y(0)=0$, quedarse en 0 vale, y también esperar hasta un instante $c$ y despegar como $y=\tfrac{(t-c)^2}{4}$. Hay una solución para cada $c$.
+- **Explota antes.** Con $y'=y^2$ la solución es única, $y=\tfrac{\eta}{1-\eta t}$, pero se va a infinito en $t=1/\eta$. Si el intervalo llega más allá, no hay solución en todo él.
+
+Cuidado con un error típico: la hipótesis es **suficiente, no necesaria**. Que $f$ no sea lipschitziana no demuestra que haya varias soluciones. El último caso es un ejemplo: no lo es en toda la recta y, aun así, la solución es única mientras existe.
+
+## Lo que hay que llevarse
+
+- $f(t,y)$ es la pendiente en cada punto; una solución es una curva que la respeta siempre.
+- Orden $m$ equivale a $m$ ecuaciones de orden 1.
+- Lo que avanza la solución es un área, y cada forma de aproximarla es un método numérico.
+- Lipschitz garantiza una única solución que llega hasta el final.
+
+## Pruébalo con tus datos
+
+- [Campo de direcciones e isoclinas](/herramientas/isoclinas-y-campo-de-direcciones): dibuja el de tu ecuación.
+- [Reducción de orden](/herramientas/reduccion-de-orden): convierte tu ecuación en un sistema.
+- [De una cuadratura a un método](/herramientas/de-cuadratura-a-metodo-numerico): las cuentas de cada paso.
+- [Condición de Lipschitz](/herramientas/condicion-de-lipschitz): estima la constante $L$ de tu función.
+- [Iterantes de Picard](/herramientas/iterantes-de-picard): construye la solución a partir de la fórmula integral.
+
+Y para comprobar que ha quedado claro, [el cuestionario de PVI, existencia y unicidad](/cuestionarios/179).

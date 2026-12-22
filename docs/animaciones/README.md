@@ -94,7 +94,21 @@ Cliente -> Servidor: ACK // Conexión abierta.
 
 ## Componente propio
 
-Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.tsx`.
+Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Para una nueva, `components/animations/plot.tsx` trae los ejes, el punto que se arrastra (también con el teclado), los deslizadores, los botones y la animación con su «reducir movimiento». Colores: azul, lo exacto; naranja, lo que se calcula o se mueve; verde, se cumple; rojo, falla. Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.tsx`.
+
+Las que hay se escriben sin parámetros:
+
+| Componente | Qué enseña |
+|---|---|
+| `<SecantTangent />` | De la recta secante a la tangente |
+| `<QuadratureNodes />` | Mover los nodos de una cuadratura y ver su grado de precisión |
+| `<FixedEnds />` | Gauss, Radau y Lobatto al fijar los extremos |
+| `<NoisyWeights />` | Pesos negativos y ruido: Newton-Cotes contra Gauss |
+| `<DirectionField />` | Soltar un punto en un campo de direcciones |
+| `<PendulumPhase />` | Reducción de orden: el péndulo y su plano (θ, θ′) |
+| `<IntegralSteps />` | Cada área es lo que avanza el método |
+| `<LipschitzCone />` | La condición de Lipschitz como un cono |
+| `<SolutionBranches />` | Una solución, infinitas o una que explota |
 
 ## Vídeo con Manim
 
