@@ -275,4 +275,20 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "series-de-fourier": ["desarrollo en serie de fourier", "senos y cosenos", "onda cuadrada", "descomponer una señal", "función periódica", "armónicos", "fourier series"],
   "espacios-lp-holder-minkowski": ["norma de una función", "desigualdad de hölder", "desigualdad de minkowski", "lp spaces"],
   "series-dobles-y-numerabilidad": ["cambiar el orden de una suma", "conjunto numerable", "infinitos numerables", "los racionales son numerables", "double series"],
+
+  // Criptografía clásica y simétrica
+  "cuerpos-finitos-polinomios-primitivos": ["galois", "galois field", "finite field", "aritmética del aes", "tabla de potencias de alfa", "campo finito", "generador del grupo multiplicativo"],
+  "cifrados-clasicos": ["cifrar un mensaje", "descifrar un mensaje", "código secreto", "caesar cipher", "mensaje en clave", "desplazar letras del alfabeto", "rot13", "vigenere cipher", "transposición"],
+  "criptoanalisis-frecuencias-kasiski": ["romper un cifrado", "descifrar sin la clave", "averiguar la clave", "frecuencia de las letras en español", "longitud de la clave", "frequency analysis", "kasiski examination"],
+  "maquina-enigma": ["alan turing", "bletchley park", "máquina alemana", "enigma simulator", "cifrado con rotores"],
+  "one-time-pad-secreto-perfecto": ["cifrado irrompible", "libreta de un solo uso", "cifrado perfecto", "usar la misma clave dos veces", "vernam cipher", "perfect secrecy"],
+  "registros-lfsr-postulados-golomb": ["registro de desplazamiento con realimentación", "linear feedback shift register", "semilla y período", "secuencia de de bruijn", "pn-secuencia"],
+  "berlekamp-massey-complejidad-lineal": ["encontrar el lfsr de una secuencia", "predecir los siguientes bits", "combinar varios registros", "polinomio mínimo de una secuencia", "linear complexity"],
+  "generadores-pseudoaleatorios-rc4-chacha20": ["números aleatorios", "random number generator", "generar bits al azar", "semilla aleatoria", "stream cipher", "linear congruential generator"],
+  "des-y-3des-paso-a-paso": ["data encryption standard", "feistel cipher", "cajas de sustitución del des", "rondas de feistel", "encuentro a medio camino"],
+  "aes-paso-a-paso": ["advanced encryption standard", "aes 128", "aes 256", "cifrar un bloque", "caja s del aes", "rondas del aes"],
+  "modos-de-operacion-ecb-cbc-ctr": ["cifrar un mensaje largo", "pingüino de ecb", "padding", "block cipher modes", "initialization vector", "cifrado por bloques encadenado"],
+  "funciones-resumen-hash-hmac": ["resumen de un mensaje", "huella digital de un archivo", "digest", "sha256", "sha512", "guardar contraseñas", "hash calculator", "calcular el hash de un texto", "integridad de un mensaje"],
+  "mac-y-cifrado-autenticado": ["comprobar que un mensaje no se ha modificado", "falsificar una marca", "message authentication code", "authenticated encryption", "alterar un mensaje cifrado", "padding oracle"],
+  "paradoja-del-cumpleanos-colisiones": ["dos personas cumplen años el mismo día", "mismo cumpleaños en una clase", "birthday attack", "birthday paradox", "cuántos bits de seguridad"],
 }

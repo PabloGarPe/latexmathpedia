@@ -186,6 +186,23 @@ bola abierta | espacios-metricos-bolas-distancias
 conjunto de cantor | medida-de-lebesgue
 desarrollo de fourier de una funcion | series-de-fourier
 desigualdad de holder | espacios-lp-holder-minkowski
+cuerpo de galois | cuerpos-finitos-polinomios-primitivos
+polinomio primitivo | cuerpos-finitos-polinomios-primitivos
+cifrado cesar | cifrados-clasicos
+descifrar vigenere sin clave | criptoanalisis-frecuencias-kasiski cifrados-clasicos
+analisis de frecuencias | criptoanalisis-frecuencias-kasiski
+maquina enigma | maquina-enigma
+one time pad | one-time-pad-secreto-perfecto
+lfsr | registros-lfsr-postulados-golomb berlekamp-massey-complejidad-lineal
+postulados de golomb | registros-lfsr-postulados-golomb
+numeros pseudoaleatorios | generadores-pseudoaleatorios-rc4-chacha20
+cifrado des | des-y-3des-paso-a-paso
+como funciona aes | aes-paso-a-paso
+cifrado cbc | modos-de-operacion-ecb-cbc-ctr mac-y-cifrado-autenticado
+calcular sha256 | funciones-resumen-hash-hmac
+hash de una contraseña | funciones-resumen-hash-hmac
+hmac | funciones-resumen-hash-hmac
+paradoja del cumpleaños | paradoja-del-cumpleanos-colisiones
 `
 
 suite("términos de búsqueda de las herramientas (#582)", () => {
@@ -201,7 +218,7 @@ suite("términos de búsqueda de las herramientas (#582)", () => {
   })
 
   test("lo que no tenemos no da nada", () => {
-    for (const query of ["galois", "maxwell", "receta de tortilla", "transformada de laplace"]) assert.deepEqual(slugs(query), [], query)
+    for (const query of ["maxwell", "receta de tortilla", "transformada de laplace"]) assert.deepEqual(slugs(query), [], query)
   })
 
   test("cada frase encuentra su herramienta", () => {
