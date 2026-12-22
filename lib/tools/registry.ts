@@ -58,6 +58,9 @@ import { differentiabilityContent } from "./content/differentiability.ts"
 import { javaTypesContent } from "./content/java-types.ts"
 import { dynamicDispatchContent } from "./content/dynamic-dispatch.ts"
 import { threadsContent } from "./content/threads.ts"
+import { multivariableContent } from "./content/multivariable.ts"
+import { criticalPointsContent } from "./content/critical-points.ts"
+import { implicitInverseContent } from "./content/implicit-inverse.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -384,6 +387,9 @@ export const TOOL_SLUGS = [
   "subtipos-casts-y-excepciones-en-java",
   "enlace-dinamico-y-sobrecarga-en-java",
   "hilos-intercalado-y-condiciones-de-carrera",
+  "gradiente-jacobiana-hessiana-y-taylor",
+  "puntos-criticos-y-extremos-de-varias-variables",
+  "funcion-implicita-e-inversa",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -506,6 +512,7 @@ export const TOOL_GROUPS = [
   { id: "algebra:ani", category: "algebra", label: "Anillos y polinomios" },
   { id: "algebra:mod", category: "algebra", label: "Aritmética modular y criptografía" },
   { id: "analisis:rea", category: "analisis", label: "Sucesiones y derivabilidad" },
+  { id: "analisis:dif", category: "analisis", label: "Cálculo diferencial en varias variables" },
   { id: "analisis:med", category: "analisis", label: "Medida e integral de Lebesgue" },
   { id: "analisis:fun", category: "analisis", label: "Series y espacios de funciones" },
   { id: "analisis:edo", category: "analisis", label: "Ecuaciones diferenciales" },
@@ -2823,6 +2830,45 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["hilos", "threads", "concurrencia", "condición de carrera", "race condition", "synchronized", "exclusión mutua", "intercalado", "monitor", "actualización perdida"],
     updated: "2026-12-22",
     sections: threadsContent,
+  },
+  {
+    slug: "gradiente-jacobiana-hessiana-y-taylor",
+    title: "Gradiente, jacobiana, hessiana, derivada direccional y Taylor",
+    description:
+      "Calcula el gradiente, la jacobiana y la hessiana de una función de varias variables, el plano tangente, la derivada direccional y el polinomio de Taylor.",
+    summary: "Derivadas de funciones de varias variables: gradiente, jacobiana, hessiana, plano tangente y Taylor.",
+    category: "analisis",
+    group: "analisis:dif",
+    subjectIds: ANALYSIS_1_SUBJECTS,
+    keywords: ["gradiente", "jacobiana", "hessiana", "derivada direccional", "derivadas parciales", "plano tangente", "taylor varias variables", "schwarz", "diferenciabilidad"],
+    updated: "2026-12-22",
+    sections: multivariableContent,
+  },
+  {
+    slug: "puntos-criticos-y-extremos-de-varias-variables",
+    title: "Puntos críticos y extremos de funciones de varias variables",
+    description:
+      "Encuentra los puntos críticos de una función de dos o tres variables y los clasifica con la hessiana: mínimo, máximo, punto de silla o no concluyente.",
+    summary: "Puntos críticos de f(x, y) o f(x, y, z) clasificados por la matriz hessiana.",
+    category: "analisis",
+    group: "analisis:dif",
+    subjectIds: ANALYSIS_1_SUBJECTS,
+    keywords: ["extremos relativos", "puntos críticos", "punto de silla", "máximo", "mínimo", "hessiana definida", "gradiente cero", "optimización sin restricciones"],
+    updated: "2026-12-22",
+    sections: criticalPointsContent,
+  },
+  {
+    slug: "funcion-implicita-e-inversa",
+    title: "Teorema de la función implícita y de la función inversa",
+    description:
+      "Aplica el teorema de la función implícita a F(x, y) = 0 o F(x, y, z) = 0 y el de la función inversa a f(x, y), con jacobiana, determinante e inversa.",
+    summary: "Derivadas de la función despejada de F = 0 y de la inversa local de f(x, y), sin despejar.",
+    category: "analisis",
+    group: "analisis:dif",
+    subjectIds: ANALYSIS_1_SUBJECTS,
+    keywords: ["función implícita", "función inversa", "teorema de la función implícita", "jacobiano", "derivada implícita", "difeomorfismo local", "coordenadas polares jacobiano"],
+    updated: "2026-12-22",
+    sections: implicitInverseContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
