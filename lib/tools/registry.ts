@@ -73,6 +73,7 @@ import { datapathContent } from "./content/datapath.ts"
 import { dynamicProgrammingContent } from "./content/dynamic-programming.ts"
 import { greedyContent } from "./content/greedy.ts"
 import { backtrackingContent } from "./content/backtracking.ts"
+import { connectionContent } from "./content/connection.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -414,6 +415,7 @@ export const TOOL_SLUGS = [
   "programacion-dinamica-mochila-lcs-edicion",
   "algoritmos-voraces-actividades-huffman-mochila",
   "vuelta-atras-reinas-subconjuntos-coloreado",
+  "conexion-raices-y-arborescencias-de-un-grafo",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -3053,6 +3055,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["backtracking", "vuelta atrás", "n reinas", "poda", "suma de subconjuntos", "coloreado de grafos", "árbol de búsqueda", "grafo implícito"],
     updated: "2026-12-22",
     sections: backtrackingContent,
+  },
+  {
+    slug: "conexion-raices-y-arborescencias-de-un-grafo",
+    title: "Conexión, raíces y arborescencias de un grafo",
+    description:
+      "Halla componentes conexas y fuertes, raíces, puntos de articulación e istmos de un grafo y comprueba si es árbol, bosque o arborescencia con sus niveles.",
+    summary: "Componentes, raíces, articulaciones, istmos y comprobación de árbol o arborescencia.",
+    category: "discreta",
+    group: "discreta:gra",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["conexión", "componentes conexas", "fuertemente conexo", "raíz de un grafo", "arborescencia", "punto de articulación", "istmo", "puente", "bosque", "grafo condensado"],
+    updated: "2026-12-22",
+    sections: connectionContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
