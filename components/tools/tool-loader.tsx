@@ -174,6 +174,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "runge-kutta-paso-a-paso": dynamic(() => import("@/components/tools/tools/runge-kutta-tool").then((m) => m.RungeKuttaTool), { loading }),
   "unificacion-y-sustituciones": dynamic(() => import("@/components/tools/tools/unification-tool").then((m) => m.UnificationTool), { loading }),
   "skolem-y-resolucion-general": dynamic(() => import("@/components/tools/tools/predicate-resolution-tool").then((m) => m.PredicateResolutionTool), { loading }),
+  "arbol-binario-de-busqueda": dynamic(() => import("@/components/tools/tools/bst-tool").then((m) => m.BstTool), { loading }),
+  "funciones-hash-claves": dynamic(() => import("@/components/tools/tools/hash-functions-tool").then((m) => m.HashFunctionsTool), { loading }),
   "interprete-de-programas-while": dynamic(() => import("@/components/tools/tools/while-tool").then((m) => m.WhileTool), { loading }),
   "codificacion-de-programas-pares-de-cantor": dynamic(() => import("@/components/tools/tools/cantor-tool").then((m) => m.CantorTool), { loading }),
   "procesador-humano-y-memoria": dynamic(() => import("@/components/tools/tools/human-processor-tool").then((m) => m.HumanProcessorTool), { loading }),
