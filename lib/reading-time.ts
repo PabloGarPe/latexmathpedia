@@ -7,3 +7,10 @@ export function readingMinutes(mdx: string): number {
   })
   return Math.ceil(text.split(/\s+/).filter(Boolean).length / 80)
 }
+
+// «14 min», «1 h», «1 h 28 min».
+export function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  return [hours > 0 && `${hours} h`, (rest > 0 || hours === 0) && `${rest} min`].filter(Boolean).join(" ")
+}

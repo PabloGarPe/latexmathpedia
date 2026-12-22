@@ -18,14 +18,19 @@ test("ninguna entrada ocupa la ruta de una pestaña", () => {
 })
 
 test("fallos del frontmatter", () => {
-  assert.deepEqual(postFieldIssues({ kind: "apuntes" }), [])
-  assert.equal(postFieldIssues({}).length, 1)
-  assert.equal(postFieldIssues({ kind: "idea" }).length, 1)
-  assert.equal(postFieldIssues({ kind: "ejercicios", question: "¿Qué?" }).length, 1)
-  assert.equal(postFieldIssues({ kind: "idea", question: "¿".padEnd(71, "a") }).length, 1)
-  assert.equal(postFieldIssues({ kind: "apuntes", units: [1] }).length, 1)
-  assert.equal(postFieldIssues({ kind: "apuntes", subject: "Análisis III", units: [] }).length, 1)
-  assert.equal(postFieldIssues({ kind: "apuntes", subject: "Análisis III", units: ["1"] }).length, 1)
+  const count = (data: Record<string, unknown>) => postFieldIssues(data).length
+  const notes = { kind: "apuntes", topic: "Grafos", subject: "Análisis III" }
+  assert.equal(count(notes), 0)
+  assert.equal(count({ kind: "idea", question: "¿Qué?" }), 0)
+  assert.equal(count({ kind: "otro", topic: "Grafos" }), 1)
+  assert.equal(count({ kind: "idea" }), 1)
+  assert.equal(count({ kind: "idea", question: "¿Qué?", topic: "Grafos" }), 1)
+  assert.equal(count({ kind: "idea", question: "¿".padEnd(71, "a") }), 1)
+  assert.equal(count({ kind: "ejercicios" }), 1)
+  assert.equal(count({ ...notes, question: "¿Qué?" }), 1)
+  assert.equal(count({ ...notes, subject: undefined, units: [1] }), 1)
+  assert.equal(count({ ...notes, units: [] }), 1)
+  assert.equal(count({ ...notes, units: ["1"] }), 1)
 })
 
 test("campos con valores que no valen", () => {

@@ -1,0 +1,177 @@
+// Portadas de las ideas del blog (#696): un dibujo quieto de 320 × 150 por entrada, hecho con las mismas funciones
+// que el artículo y los colores de las animaciones (azul, lo exacto; naranja, lo que se calcula o se mueve). Cada
+// capa es el `d` de un `<path>`; el color lo pone `BlogCover`. Solo lo importa el servidor.
+
+export type CoverLayer = "line" | "soft" | "blue" | "bluefill" | "orange" | "orangefill" | "dots"
+export type Cover = Partial<Record<CoverLayer, string>>
+
+type Point = [number, number]
+type Scale = (value: number) => number
+
+const n = (value: number) => value.toFixed(1)
+const path = (points: Point[], close = false) => `M${points.map(([x, y]) => `${n(x)} ${n(y)}`).join("L")}${close ? "Z" : ""}`
+const line = (x1: number, y1: number, x2: number, y2: number) => `M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`
+const circle = (x: number, y: number, r = 5.5) => `M${n(x - r)} ${n(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
+const rect = (x: number, y: number, w: number, h: number, r = 4) => {
+  const [a, b] = [n(w - 2 * r), n(h - 2 * r)]
+  return `M${n(x + r)} ${n(y)}h${a}a${r} ${r} 0 0 1 ${r} ${r}v${b}a${r} ${r} 0 0 1 ${-r} ${r}h-${a}a${r} ${r} 0 0 1 ${-r} ${-r}v-${b}a${r} ${r} 0 0 1 ${r} ${-r}Z`
+}
+const range = (count: number) => Array.from({ length: count }, (_, i) => i)
+const graph = (f: (x: number) => number, from: number, to: number, sx: Scale, sy: Scale, steps = 60) =>
+  path(range(steps + 1).map((i): Point => { const x = from + ((to - from) * i) / steps; return [sx(x), sy(f(x))] }))
+
+// Dos nodos de Gauss sobre e^x: la recta que pasa por ellos encierra el área exacta.
+function gauss(): Cover {
+  const sx = (x: number) => 160 + x * 118
+  const sy = (y: number) => 128 - y * 38
+  const node = 1 / Math.sqrt(3)
+  const slope = (Math.exp(node) - Math.exp(-node)) / (2 * node)
+  const chord = (x: number) => Math.exp(node) + slope * (x - node)
+  const ends: Point[] = [[sx(-1), sy(chord(-1))], [sx(1), sy(chord(1))]]
+  return {
+    line: line(24, 128, 296, 128),
+    blue: graph(Math.exp, -1, 1, sx, sy),
+    orange: path(ends),
+    orangefill: path([[sx(-1), 128], ...ends, [sx(1), 128]], true),
+    dots: circle(sx(-node), sy(Math.exp(-node))) + circle(sx(node), sy(Math.exp(node))),
+  }
+}
+
+// Campo de direcciones de x' = x·cos t y dos soluciones, x = c·e^{sen t}.
+function directionField(): Cover {
+  const sx = (t: number) => 26 + t * 43
+  const sy = (y: number) => 75 - y * 24
+  const ticks = range(13).flatMap((i) =>
+    range(6).map((j) => {
+      const [t, y] = [0.25 + i * 0.5, -2.5 + j]
+      const [vx, vy] = [43, -24 * y * Math.cos(t)]
+      const size = 7 / Math.hypot(vx, vy)
+      return line(sx(t) - vx * size, sy(y) - vy * size, sx(t) + vx * size, sy(y) + vy * size)
+    }),
+  )
+  const solution = (c: number) => graph((t) => c * Math.exp(Math.sin(t)), 0, 6.25, sx, sy)
+  return { line: ticks.join(""), orange: solution(0.95), blue: solution(-0.6), dots: circle(sx(0), sy(0.95)) }
+}
+
+// Niveles de la energía del péndulo, y²/2 − cos x, y un punto que no se sale del suyo.
+function pendulum(): Cover {
+  const sx = (x: number) => 160 + x * 42
+  const sy = (y: number) => 75 - y * 28
+  const height = (energy: number, x: number) => Math.sqrt(Math.max(0, 2 * (energy + Math.cos(x))))
+  const level = (energy: number) => {
+    const end = Math.acos(-energy)
+    const xs = range(61).map((i) => end * Math.cos(Math.PI - (Math.PI * i) / 60))
+    const top = xs.map((x): Point => [sx(x), sy(height(energy, x))])
+    const bottom = xs.map((x): Point => [sx(x), sy(-height(energy, x))]).reverse()
+    return path([...top, ...bottom], true)
+  }
+  const separatrix = (sign: number) => graph((x) => sign * 2 * Math.cos(x / 2), -Math.PI, Math.PI, sx, sy)
+  return {
+    line: line(18, 75, 302, 75) + line(160, 12, 160, 138),
+    blue: level(-0.75) + level(-0.25) + separatrix(1) + separatrix(-1),
+    orange: level(0.35),
+    dots: circle(sx(0.9), sy(height(0.35, 0.9))),
+  }
+}
+
+// El cuadrado que un sistema lineal convierte en paralelogramo.
+function parallelogram(): Cover {
+  const square = path([[60, 122], [116, 122], [116, 66], [60, 66]], true)
+  const image = path([[60, 122], [190, 98], [270, 34], [140, 58]], true)
+  return { line: line(40, 122, 296, 122) + line(60, 14, 60, 138), blue: square, bluefill: square, orange: image, orangefill: image, dots: circle(270, 34) }
+}
+
+// Binomial(16, 1/2) y la normal que la aproxima.
+function binomial(): Cover {
+  const sx = (k: number) => 32 + k * 16
+  const sy = (p: number) => 128 - p * 540
+  let choose = 1
+  const bars = range(17).map((k) => {
+    if (k > 0) choose = (choose * (17 - k)) / k
+    const p = choose / 2 ** 16
+    return p > 0.004 ? rect(sx(k) - 6, sy(p), 12, Math.max(4, 128 - sy(p)), 1.5) : ""
+  })
+  return { line: line(24, 128, 296, 128), bluefill: bars.join(""), orange: graph((x) => Math.exp(-((x - 8) ** 2) / 8) / Math.sqrt(8 * Math.PI), 0, 16, sx, sy) }
+}
+
+// Las bolas unidad de tres distancias.
+function balls(): Cover {
+  const r = 54
+  const diamond = path([[160 - r, 75], [160, 75 - r], [160 + r, 75], [160, 75 + r]], true)
+  return { line: line(80, 75, 240, 75) + line(160, 8, 160, 142), soft: rect(160 - r, 75 - r, 2 * r, 2 * r, 0), blue: circle(160, 75, r), orange: diamond, orangefill: diamond, dots: circle(160, 75, 4) }
+}
+
+// Derivada de x²·sen(1/x): no es continua en 0, pero pasa por todos los valores intermedios.
+function darboux(): Cover {
+  const derivative = (x: number) => 2 * x * Math.sin(1 / x) - Math.cos(1 / x)
+  const [near, far] = [1 / 26, 0.42]
+  const half = (sign: number) =>
+    path(range(261).map((i): Point => { const x = sign / (1 / far + ((1 / near - 1 / far) * i) / 260); return [160 + x * 320, 75 - derivative(x) * 42] }))
+  return { line: line(20, 75, 300, 75) + line(160, 12, 160, 138), blue: half(1) + half(-1), orange: line(26, 52, 294, 52) }
+}
+
+function pythagoras(): Cover {
+  const [a, b] = [44, 70]
+  const side = a + b
+  const [x, y] = [160 - side / 2, 75 - side / 2]
+  const inner = path([[x + a, y], [x + side, y + a], [x + b, y + side], [x, y + b]], true)
+  const triangle = path([[x, y], [x + a, y], [x, y + b]], true)
+  return { line: rect(x, y, side, side, 0), orange: inner, orangefill: inner, blue: triangle, bluefill: triangle }
+}
+
+const replicas = range(5).map((i) => 44 + 58 * i)
+const sprintBars = rect(127, 96, 66, 28) + rect(127, 62, 66, 30) + rect(218, 86, 66, 38)
+const readSet = rect(134, 30, 168, 90, 42)
+const writeSet = rect(18, 38, 168, 74, 37)
+
+export const COVERS: Record<string, Cover> = {
+  "rnedo-tema-1-integracion-numerica": gauss(),
+  "rnedo-tema-2-problema-de-valor-inicial": directionField(),
+  "integrales-primeras-sistemas-planos": pendulum(),
+  "matriz-fundamental-liouville-lagrange": parallelogram(),
+  "normal-binomial": binomial(),
+  "que-es-metrica": balls(),
+  "teorema-darboux": darboux(),
+  "teorema-pitagoras": pythagoras(),
+  // Código a la izquierda y su diagrama a la derecha.
+  "patrones-diseno-paso-a-paso": {
+    line: line(28, 30, 98, 30) + line(40, 48, 124, 48) + line(40, 102, 100, 102) + line(28, 120, 68, 120),
+    orange: line(40, 66, 136, 66) + line(40, 84, 116, 84),
+    orangefill: rect(26, 56, 120, 38, 5),
+    blue: rect(200, 24, 86, 34) + rect(176, 96, 58, 30) + rect(252, 96, 46, 30) + line(205, 96, 232, 58) + line(275, 96, 254, 58),
+    bluefill: rect(200, 24, 86, 34),
+  },
+  "patrones-diseno-uml-comparativa": {
+    blue: rect(26, 30, 70, 34) + rect(26, 92, 70, 30) + line(61, 92, 61, 64),
+    bluefill: rect(26, 30, 70, 34),
+    line: rect(125, 30, 70, 34) + rect(125, 92, 70, 30) + line(160, 92, 160, 64) + rect(224, 30, 70, 34) + rect(224, 92, 70, 30),
+    orange: line(259, 92, 259, 64) + line(195, 47, 224, 47),
+    orangefill: rect(224, 30, 70, 34),
+  },
+  // Cada transacción espera a la otra.
+  "bloqueos-2pl-interbloqueos-aislamiento": {
+    line: line(24, 46, 296, 46) + line(24, 108, 296, 108),
+    blue: rect(44, 34, 74, 24) + line(118, 46, 214, 96) + line(214, 96, 204, 94) + line(214, 96, 208, 87),
+    bluefill: rect(44, 34, 74, 24),
+    orange: rect(92, 96, 74, 24) + rect(214, 96, 60, 24) + line(166, 108, 214, 58) + line(214, 58, 204, 61) + line(214, 58, 212, 68),
+    orangefill: rect(92, 96, 74, 24),
+    soft: rect(214, 34, 60, 24),
+  },
+  // Lecturas y escrituras comparten al menos una réplica.
+  "quorums-consistencia-replicas": {
+    line: replicas.map((x) => circle(x, 75, 17)).join(""),
+    blue: writeSet,
+    bluefill: writeSet,
+    orange: readSet,
+    orangefill: readSet,
+    dots: circle(replicas[2], 75, 8),
+  },
+  // Lo que cabe bajo la línea de la velocidad.
+  "dividir-historias-de-usuario-y-planificar-sprints": {
+    line: line(24, 128, 296, 128),
+    soft: rect(36, 20, 66, 106),
+    blue: sprintBars,
+    bluefill: sprintBars,
+    orange: line(112, 44, 300, 44),
+  },
+}

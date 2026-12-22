@@ -131,7 +131,7 @@ export function BlogSection({ items, total }: { items: HomeBlogItem[]; total: nu
       <SectionHeader
         title={<span id="home-blog-title">Del blog</span>}
         href="/blog"
-        linkLabel={`${total} ${total === 1 ? "artículo" : "artículos"} →`}
+        linkLabel={`${total} ${total === 1 ? "idea" : "ideas"} →`}
       />
       <ul className="grid list-none gap-3 md:grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
         {items.map((post, index) => (
