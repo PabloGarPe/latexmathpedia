@@ -1,0 +1,14 @@
+<MessageFlow title="Qué pasa al abrir una página web" nodes="Navegador | DNS | Servidor | Base de datos">
+
+```
+Navegador -> DNS: ¿IP de ejemplo.es? // El navegador solo tiene el nombre: necesita una dirección IP.
+DNS -> Navegador: 192.0.2.10 // La respuesta se guarda un rato en caché para no volver a preguntar.
+Navegador -> Servidor: SYN, SYN-ACK, ACK // Se abre la conexión TCP; con HTTPS, además, se acuerda el cifrado.
+Navegador -> Servidor: GET /apuntes // Con la conexión abierta, por fin se pide la página.
+Servidor -> Base de datos: SELECT … FROM apuntes // El servidor busca los datos que necesita.
+Base de datos -> Servidor: 24 filas
+Servidor -> Servidor: monta el HTML // Junta los datos con la plantilla de la página.
+Servidor -> Navegador: 200 OK + HTML // El navegador lo pinta y repite el proceso con el CSS, el JavaScript y las imágenes.
+```
+
+</MessageFlow>

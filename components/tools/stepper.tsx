@@ -13,12 +13,15 @@ export function Stepper({
   onChange,
   intervalMs = 900,
   label = "Paso",
+  firstNumber = 0,
 }: {
   count: number
   index: number
   onChange: (index: number) => void
   intervalMs?: number
   label?: string
+  // Número con el que se nombra el primer paso: 0 si es el estado inicial, 1 si ya es un paso.
+  firstNumber?: number
 }) {
   const reduced = useReducedMotion()
   const [playing, setPlaying] = useState(false)
@@ -78,12 +81,13 @@ export function Stepper({
         max={Math.max(last, 0)}
         value={index}
         onChange={(event) => go(Number(event.target.value))}
-        aria-label={`${label} (de 0 a ${last})`}
+        aria-valuetext={`${label} ${index + firstNumber}`}
+        aria-label={`${label} (de ${firstNumber} a ${last + firstNumber})`}
         className="min-w-24 flex-1 accent-primary"
         disabled={count <= 1}
       />
       <span className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
-        {label} {index} de {last}
+        {label} {index + firstNumber} de {last + firstNumber}
       </span>
       {reduced && <span className="basis-full text-xs text-muted-foreground">Tu sistema pide reducir el movimiento: no hay reproducción automática, avanza con los botones.</span>}
     </div>

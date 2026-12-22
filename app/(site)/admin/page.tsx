@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { ArrowRight, BookOpen, ClipboardList, FileText, GraduationCap, Megaphone, MessageSquare } from "lucide-react"
+import { ArrowRight, BookOpen, Clapperboard, ClipboardList, FileText, GraduationCap, Megaphone, MessageSquare } from "lucide-react"
 import { CommentsCardSummary } from "@/components/admin/comment-moderation/summary"
 import { PageContainer, PageHeader } from "@/components/page-shell"
 import { useAdminRoute } from "@/hooks/use-protected-route"
@@ -47,6 +47,12 @@ const SECTIONS: Section[] = [
     title: "Avisos",
     description: "Envía una notificación a todos los usuarios o a usuarios concretos.",
     icon: Megaphone,
+  },
+  {
+    href: "/admin/animaciones",
+    title: "Animaciones",
+    description: "Las formas de animar código, diagramas y matemáticas en un artículo, con ejemplos y cómo escribir otra.",
+    icon: Clapperboard,
   },
 ]
 
