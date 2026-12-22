@@ -67,6 +67,8 @@ const SEGMENT_LABELS: Record<string, string> = {
 // Etiquetas que dependen de dónde cuelga el segmento.
 const PATH_LABELS: Record<string, string> = {
   "/perfil/asignaturas": "Mis asignaturas",
+  "/blog/apuntes": "Apuntes en web",
+  "/blog/ejercicios": "Ejercicios resueltos",
 }
 
 // Segmentos que agrupan páginas pero no tienen página propia: se muestran sin enlace.
@@ -112,7 +114,7 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
       parent === "asignaturas" ? subject.data?.name
       : parent === "grados" ? degree.data?.name
       : parent === "cuestionarios" ? quiz.data?.name
-      : parent === "blog" ? (postTitle ?? "Entrada")
+      : parent === "blog" ? (postTitle ?? PATH_LABELS[hrefAt(index)] ?? "Entrada")
       : parent === "herramientas" ? (postTitle ?? "Herramienta")
       : undefined
     return (

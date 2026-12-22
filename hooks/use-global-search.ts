@@ -7,6 +7,7 @@ import { useAllPdfs } from "@/hooks/api/use-pdfs"
 import { usePublicQuizzes } from "@/hooks/api/use-quizzes"
 import { useSubjects } from "@/hooks/api/use-subjects"
 import { getBlogIndex } from "@/lib/content/blog-index"
+import { POST_KIND_LABELS } from "@/lib/content/post-fields"
 import { getToolIndex } from "@/lib/content/tool-index"
 import { queryKeys } from "@/lib/query/keys"
 import { cheatsheetHref } from "@/lib/cheatsheet"
@@ -117,7 +118,8 @@ export function useGlobalSearch(query: string, enabled: boolean) {
         kind: "blog",
         key: `blog-${post.slug}`,
         title: post.title,
-        context: post.tags.join(" · "),
+        context: joinContext(POST_KIND_LABELS[post.kind], post.question),
+        hiddenContext: post.tags.join(" · "),
         keywords: post.keywords,
         href: `/blog/${post.slug}`,
       })

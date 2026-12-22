@@ -56,6 +56,7 @@ const orEmpty = <T,>(request: Promise<T[]>) => request.catch((): T[] => []);
 // el cliente: el servidor pinta la versión sin sesión.
 export default async function HomePage() {
   const posts = getAllBlogPosts();
+  const ideas = posts.filter((post) => post.kind === "idea");
   const [subjects, degrees, pdfs, quizzes, recentPdfs, recentQuizzes, topPdfs] = await Promise.all([
     orEmpty(getPublicSubjects()),
     orEmpty(getPublicDegrees()),
@@ -115,7 +116,7 @@ export default async function HomePage() {
           total={TOOLS.length}
           subjectNameById={subjectNameById}
         />
-        <BlogSection items={blogItems(posts, subjects, HOME_BLOG_LIMIT)} total={posts.length} />
+        <BlogSection items={blogItems(ideas, subjects, HOME_BLOG_LIMIT)} total={ideas.length} />
         <CatalogLinks counts={counts} />
       </div>
     </>

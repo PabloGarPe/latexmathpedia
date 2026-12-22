@@ -183,8 +183,8 @@ export function blogItems(posts: BlogPostMeta[], subjects: PublicSubject[], limi
   const idByName = new Map(subjects.map((subject) => [subject.name, subject.id]));
   return posts.slice(0, limit).map((post) => ({
     slug: post.slug,
-    title: post.title,
-    description: post.description,
+    title: post.question ?? post.title,
+    description: post.question ? post.title : post.description,
     subject: post.subject,
     subjectId: post.subject ? (idByName.get(post.subject) ?? undefined) : undefined,
   }));

@@ -3,6 +3,8 @@
 export const POST_KINDS = ["idea", "apuntes", "ejercicios"] as const
 export type PostKind = (typeof POST_KINDS)[number]
 
+export const POST_KIND_LABELS: Record<PostKind, string> = { idea: "Idea", apuntes: "Apuntes en web", ejercicios: "Ejercicios resueltos" }
+
 export const MAX_QUESTION = 70
 
 export const isPostKind = (value: unknown): value is PostKind => POST_KINDS.includes(value as PostKind)
@@ -11,6 +13,8 @@ export type PostFields = {
   kind: PostKind
   // El titular de una idea en los listados; el `title` sigue siendo el `<h1>` y el título en Google.
   question?: string
+  // Qué hay dentro, para las filas de apuntes y ejercicios: la asignatura y el tema o la parte ya salen al lado.
+  topic?: string
   // Temas del backend (ids de producción) a los que acompaña; uno que ya no exista se ignora al pintar.
   units: number[]
 }
@@ -19,6 +23,7 @@ export function postFields(data: Record<string, unknown>): PostFields {
   return {
     kind: isPostKind(data.kind) ? data.kind : "idea",
     ...(typeof data.question === "string" && { question: data.question }),
+    ...(typeof data.topic === "string" && { topic: data.topic }),
     units: Array.isArray(data.units) ? data.units.filter((id): id is number => Number.isInteger(id)) : [],
   }
 }
@@ -31,6 +36,9 @@ export function postFieldIssues(data: Record<string, unknown>): string[] {
   if (data.kind === "idea" && (typeof question !== "string" || !question.trim())) issues.push("a una idea le falta «question»")
   if (data.kind !== "idea" && question !== undefined) issues.push("solo las ideas llevan «question»")
   if (typeof question === "string" && question.length > MAX_QUESTION) issues.push(`«question» pasa de ${MAX_QUESTION} caracteres`)
+  if (data.kind === "idea" ? data.topic !== undefined : typeof data.topic !== "string" || !data.topic.trim()) {
+    issues.push("«topic» es para apuntes y ejercicios, que siempre lo llevan")
+  }
   if (data.units !== undefined) {
     if (!Array.isArray(data.units) || data.units.length === 0 || !data.units.every((id) => Number.isInteger(id) && id > 0)) {
       issues.push("«units» debe ser una lista de ids de tema")
