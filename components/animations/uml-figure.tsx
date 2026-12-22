@@ -86,7 +86,7 @@ export function UmlFigure({ uml, index, large }: { uml: UmlAnimation; index: num
 
   return (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-background">
-      <div className="flex flex-1 items-center overflow-x-auto p-3">
+      <div className="flex-1 overflow-x-auto p-3">
         <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={frames[index].description} className="mx-auto block h-auto w-full font-mono" style={{ maxWidth: large ? width * 1.5 : width, minWidth: width * 0.75 }}>
           <g key={index}>
             {frames[index].edges.map((edge, i) => (

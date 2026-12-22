@@ -40,7 +40,7 @@ int suma = numeros.stream().filter(n -> n % 2 == 0).mapToInt(n -> n).sum();
 </CodeSteps>
 ````
 
-`file` es el nombre que sale en la pestaña. Las marcas se calculan solas comparando con el paso anterior: verde, línea nueva o cambiada; azul, línea que solo ha cambiado de sitio. Cambiar la sangría no cuenta. El botón «Abrir en grande» abre la animación en otra pestaña, a todo el ancho; por eso no puede haber dos con el mismo título en un artículo.
+`file` es el nombre que sale en la pestaña. Las líneas de código, de hasta 57 caracteres: es lo que cabe en un portátil sin desplazarse a los lados. El artículo «Patrones de diseño paso a paso» tiene 14 ejemplos. Las marcas se calculan solas comparando con el paso anterior: verde, línea nueva o cambiada; azul, línea que solo ha cambiado de sitio. Cambiar la sangría no cuenta. El botón «Abrir en grande» abre la animación en otra pestaña, a todo el ancho; por eso no puede haber dos con el mismo título en un artículo.
 
 ### Con el UML al lado
 
