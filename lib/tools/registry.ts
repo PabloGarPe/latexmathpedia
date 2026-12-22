@@ -68,6 +68,8 @@ import { constrainedContent } from "./content/constrained.ts"
 import { erContent } from "./content/er.ts"
 import { instanceKeysContent } from "./content/instance-keys.ts"
 import { chaseContent } from "./content/chase.ts"
+import { superscalarContent } from "./content/superscalar.ts"
+import { datapathContent } from "./content/datapath.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -404,6 +406,8 @@ export const TOOL_SLUGS = [
   "entidad-relacion-a-tablas",
   "claves-y-dependencias-de-una-tabla",
   "descomposicion-sin-perdida-chase",
+  "superescalar-emision-en-orden",
+  "camino-de-datos-monociclo-y-senales-de-control",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -2977,6 +2981,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["descomposición sin pérdida", "chase", "tableau", "reunión natural", "lossless join", "normalización", "dependencias funcionales"],
     updated: "2026-12-22",
     sections: chaseContent,
+  },
+  {
+    slug: "superescalar-emision-en-orden",
+    title: "Procesador superescalar: emisión múltiple en orden e IPC",
+    description:
+      "Planifica un programa MIPS64 en un procesador superescalar de emisión en orden: ciclo y ranura de cada instrucción, IPC, motivos de retraso y comparación.",
+    summary: "Planificación de un programa MIPS64 con emisión múltiple en orden y su IPC.",
+    category: "computadores",
+    group: "computadores:cpu",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["superescalar", "emisión múltiple", "ipc", "paralelismo a nivel de instrucción", "ilp", "emisión en orden", "dual issue", "ranuras de emisión"],
+    updated: "2026-12-22",
+    sections: superscalarContent,
+  },
+  {
+    slug: "camino-de-datos-monociclo-y-senales-de-control",
+    title: "Camino de datos MIPS: reloj monociclo, multiciclo y señales de control",
+    description:
+      "Calcula el reloj del monociclo, multiciclo y segmentado con los tiempos de cada unidad, y muestra las señales de control de cada instrucción.",
+    summary: "Tiempo de ciclo, CPI y señales de control del camino de datos de MIPS.",
+    category: "computadores",
+    group: "computadores:cpu",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["camino de datos", "monociclo", "multiciclo", "señales de control", "regdst", "alusrc", "aluop", "unidad de control", "periodo de reloj", "etapa más lenta"],
+    updated: "2026-12-22",
+    sections: datapathContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
