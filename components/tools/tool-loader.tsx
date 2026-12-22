@@ -176,6 +176,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "skolem-y-resolucion-general": dynamic(() => import("@/components/tools/tools/predicate-resolution-tool").then((m) => m.PredicateResolutionTool), { loading }),
   "interprete-de-programas-while": dynamic(() => import("@/components/tools/tools/while-tool").then((m) => m.WhileTool), { loading }),
   "codificacion-de-programas-pares-de-cantor": dynamic(() => import("@/components/tools/tools/cantor-tool").then((m) => m.CantorTool), { loading }),
+  "procesador-humano-y-memoria": dynamic(() => import("@/components/tools/tools/human-processor-tool").then((m) => m.HumanProcessorTool), { loading }),
+  "card-sorting-agrupamiento": dynamic(() => import("@/components/tools/tools/card-sorting-tool").then((m) => m.CardSortingTool), { loading }),
   "especificidad-de-selectores-css": dynamic(() => import("@/components/tools/tools/specificity-tool").then((m) => m.SpecificityTool), { loading }),
   "contraste-de-colores-wcag": dynamic(() => import("@/components/tools/tools/wcag-tool").then((m) => m.WcagTool), { loading }),
   "leyes-de-fitts-y-hick": dynamic(() => import("@/components/tools/tools/fitts-hick-tool").then((m) => m.FittsHickTool), { loading }),
