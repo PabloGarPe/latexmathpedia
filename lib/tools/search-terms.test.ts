@@ -47,7 +47,7 @@ compacto | topologias-de-la-recta-real
 cambio de base | bases-coordenadas-cambio-de-base conversor-de-bases
 subredes | calculadora-de-subredes
 mascara de red | calculadora-de-subredes
-rsa | mcd-extendido-inverso-modular
+rsa | rsa-claves-cifrado-y-descifrado mcd-extendido-inverso-modular
 factorizar polinomio | polinomios-sobre-q-y-zp
 raices de un polinomio | polinomios-sobre-q-y-zp raices-de-ecuaciones
 newton | raices-de-ecuaciones interpolacion-polinomica
@@ -191,6 +191,22 @@ polinomio primitivo | cuerpos-finitos-polinomios-primitivos
 cifrado cesar | cifrados-clasicos
 descifrar vigenere sin clave | criptoanalisis-frecuencias-kasiski cifrados-clasicos
 analisis de frecuencias | criptoanalisis-frecuencias-kasiski
+raiz primitiva modulo p | orden-y-raices-primitivas-modulo-n
+orden de un elemento modulo n | orden-y-raices-primitivas-modulo-n
+diffie hellman | diffie-hellman-y-elgamal
+man in the middle | diffie-hellman-y-elgamal
+elgamal | diffie-hellman-y-elgamal
+logaritmo discreto | logaritmo-discreto
+baby step giant step | logaritmo-discreto
+miller rabin | tests-de-primalidad-miller-rabin
+saber si un numero es primo | tests-de-primalidad-miller-rabin
+numeros de carmichael | tests-de-primalidad-miller-rabin
+calcular la clave privada de rsa | rsa-claves-cifrado-y-descifrado
+descifrar rsa | rsa-claves-cifrado-y-descifrado
+factorizar un numero grande | factorizacion-de-enteros-fermat-pollard
+rho de pollard | factorizacion-de-enteros-fermat-pollard logaritmo-discreto
+firma digital | firma-digital-rsa
+verificar una firma | firma-digital-rsa
 maquina enigma | maquina-enigma
 one time pad | one-time-pad-secreto-perfecto
 lfsr | registros-lfsr-postulados-golomb berlekamp-massey-complejidad-lineal

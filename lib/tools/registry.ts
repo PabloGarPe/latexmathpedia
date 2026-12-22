@@ -251,6 +251,13 @@ import { blockModesContent } from "./content/block-modes.ts"
 import { cryptoHashContent } from "./content/crypto-hash.ts"
 import { messageAuthenticationContent } from "./content/message-authentication.ts"
 import { birthdayContent } from "./content/birthday.ts"
+import { unitGroupContent } from "./content/unit-group.ts"
+import { diffieHellmanContent } from "./content/diffie-hellman.ts"
+import { discreteLogContent } from "./content/discrete-log.ts"
+import { primalityContent } from "./content/primality.ts"
+import { rsaContent } from "./content/rsa.ts"
+import { factoringContent } from "./content/factoring.ts"
+import { rsaSignatureContent } from "./content/rsa-signature.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -515,6 +522,13 @@ export const TOOL_SLUGS = [
   "funciones-resumen-hash-hmac",
   "mac-y-cifrado-autenticado",
   "paradoja-del-cumpleanos-colisiones",
+  "orden-y-raices-primitivas-modulo-n",
+  "diffie-hellman-y-elgamal",
+  "logaritmo-discreto",
+  "tests-de-primalidad-miller-rabin",
+  "rsa-claves-cifrado-y-descifrado",
+  "factorizacion-de-enteros-fermat-pollard",
+  "firma-digital-rsa",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
@@ -643,6 +657,7 @@ export const TOOL_GROUPS = [
   { id: "criptografia:cla", category: "criptografia", label: "Criptografía clásica" },
   { id: "criptografia:flu", category: "criptografia", label: "Cifrado en flujo" },
   { id: "criptografia:blo", category: "criptografia", label: "Cifrado en bloque, MAC y resúmenes" },
+  { id: "criptografia:pub", category: "criptografia", label: "Criptografía de clave pública" },
   { id: "programacion:est", category: "programacion", label: "Estructuras de datos" },
   { id: "programacion:alg", category: "programacion", label: "Algoritmos y coste" },
   { id: "programacion:dis", category: "programacion", label: "Diseño de algoritmos" },
@@ -4049,6 +4064,97 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["paradoja del cumpleaños", "colisión", "ataque del cumpleaños", "resistencia a colisiones", "probabilidad de coincidencia"],
     updated: "2026-12-22",
     sections: birthdayContent,
+  },
+  {
+    slug: "orden-y-raices-primitivas-modulo-n",
+    title: "Orden de un elemento y raíces primitivas módulo n",
+    description:
+      "Calcula el orden de un número módulo n, el subgrupo que genera, si es raíz primitiva y la tabla de órdenes de todas las unidades de ℤ/nℤ.",
+    summary: "Orden de un elemento, subgrupo que genera y raíces primitivas del grupo de las unidades de ℤ/nℤ.",
+    category: "algebra",
+    group: "algebra:mod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["raíz primitiva", "orden de un elemento", "grupo de las unidades", "generador", "teorema de euler", "función de euler", "grupo multiplicativo"],
+    updated: "2026-12-22",
+    sections: unitGroupContent,
+  },
+  {
+    slug: "diffie-hellman-y-elgamal",
+    title: "Diffie-Hellman y ElGamal, con el ataque del intermediario",
+    description:
+      "Simula el intercambio de claves de Diffie-Hellman, el ataque de un intermediario que se cuela en medio y el cifrado ElGamal, con todos los cálculos.",
+    summary: "El intercambio de claves, el ataque del intermediario y el cifrado ElGamal, con lo que sabe cada parte.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["diffie-hellman", "elgamal", "intercambio de claves", "ataque de intermediario", "man in the middle", "clave pública", "clave compartida"],
+    updated: "2026-12-22",
+    sections: diffieHellmanContent,
+  },
+  {
+    slug: "logaritmo-discreto",
+    title: "Logaritmo discreto: paso enano-paso gigante, ρ y Pohlig-Hellman",
+    description:
+      "Calcula el logaritmo discreto módulo un primo por fuerza bruta, paso enano-paso gigante, ρ de Pollard y Pohlig-Hellman, con las tablas de cada método.",
+    summary: "Resolver gˣ = r módulo p con cuatro métodos, viendo las tablas y contando las operaciones.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["logaritmo discreto", "paso enano paso gigante", "baby step giant step", "pohlig-hellman", "rho de pollard", "shanks"],
+    updated: "2026-12-22",
+    sections: discreteLogContent,
+  },
+  {
+    slug: "tests-de-primalidad-miller-rabin",
+    title: "Tests de primalidad: Miller-Rabin, Fermat y búsqueda de primos",
+    description:
+      "Comprueba si un número es primo con Miller-Rabin, Fermat o divisiones, detecta pseudoprimos y números de Carmichael y busca primos de hasta 1024 bits.",
+    summary: "Miller-Rabin, Fermat y divisiones paso a paso, pseudoprimos, cuántos primos hay y cómo se buscan los grandes.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["test de primalidad", "miller-rabin", "test de fermat", "número de carmichael", "pseudoprimo", "teorema de los números primos", "generar primos"],
+    updated: "2026-12-22",
+    sections: primalityContent,
+  },
+  {
+    slug: "rsa-claves-cifrado-y-descifrado",
+    title: "RSA: claves, cifrado y descifrado",
+    description:
+      "Genera las claves de RSA a partir de dos primos, cifra y descifra paso a paso con el teorema chino del resto y lista mensajes fijos y claves parejas.",
+    summary: "Claves, cifrado y descifrado de RSA con los pasos del teorema chino, mensajes fijos y claves privadas parejas.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["RSA", "clave pública", "clave privada", "cifrado asimétrico", "exponente público", "descifrado con el teorema chino", "mensajes no cifrables"],
+    updated: "2026-12-22",
+    sections: rsaContent,
+  },
+  {
+    slug: "factorizacion-de-enteros-fermat-pollard",
+    title: "Factorización de enteros: Fermat, ρ y p − 1 de Pollard",
+    description:
+      "Factoriza un entero con divisiones, el método de Fermat, la ρ de Pollard o p − 1, o a partir de φ(N), con la tabla de cada iteración y los pasos.",
+    summary: "Factorizar N con cinco métodos, viendo cada iteración, y por qué unos primos resisten más que otros.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["factorización de enteros", "método de fermat", "rho de pollard", "p-1 de pollard", "factorizar N", "romper RSA"],
+    updated: "2026-12-22",
+    sections: factoringContent,
+  },
+  {
+    slug: "firma-digital-rsa",
+    title: "Firma digital con RSA",
+    description:
+      "Firma y verifica mensajes con RSA: la firma de libro y cómo se falsifica, la firma del resumen SHA-256 y el relleno PKCS #1 v1.5, byte a byte.",
+    summary: "Firmar y verificar con RSA, falsificar la firma de libro de texto y ver el relleno PKCS #1 v1.5.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["firma digital", "firma RSA", "verificar una firma", "PKCS #1", "falsificación existencial", "no repudio", "resumir y firmar"],
+    updated: "2026-12-22",
+    sections: rsaSignatureContent,
   },
 ]
 
