@@ -48,6 +48,11 @@ import { humanProcessorContent } from "./content/human-processor.ts"
 import { cardSortingContent } from "./content/card-sorting.ts"
 import { bstContent } from "./content/bst.ts"
 import { hashFunctionsContent } from "./content/hash-functions.ts"
+import { gammaContent } from "./content/gamma.ts"
+import { bayesContent } from "./content/bayes.ts"
+import { jointContent } from "./content/joint.ts"
+import { multinomialContent } from "./content/multinomial.ts"
+import { limitTheoremsContent } from "./content/limit-theorems.ts"
 import { rootConditionsContent } from "./content/root-conditions.ts"
 import { frenetContent } from "./content/frenet.ts"
 import { motionsContent } from "./content/motions.ts"
@@ -351,6 +356,11 @@ export const TOOL_SLUGS = [
   "interior-clausura-frontera",
   "curvas-parametrizadas-frenet",
   "condiciones-de-convergencia-de-raices",
+  "distribucion-gamma",
+  "probabilidad-total-y-bayes",
+  "vector-aleatorio-discreto-conjunta",
+  "distribucion-multinomial",
+  "desigualdades-y-teorema-central-del-limite",
   "movimientos-y-grupos-de-matrices",
   "vectores-producto-mixto-formas-cuadraticas",
   "aplicaciones-continuas-homeomorfismos",
@@ -471,6 +481,7 @@ export const TOOL_GROUPS = [
   { id: "estadistica:disc", category: "estadistica", label: "Distribuciones discretas" },
   { id: "estadistica:cont", category: "estadistica", label: "Distribuciones continuas" },
   { id: "estadistica:ic", category: "estadistica", label: "Intervalos de confianza" },
+  { id: "estadistica:prob", category: "estadistica", label: "Probabilidad y vectores aleatorios" },
   { id: "estadistica:ch", category: "estadistica", label: "Contrastes de hipótesis" },
   { id: "discreta:log", category: "discreta", label: "Lógica, relaciones y combinatoria" },
   { id: "discreta:gra", category: "discreta", label: "Grafos y árboles" },
@@ -2645,6 +2656,71 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
     updated: "2026-12-14",
     sections: latexContent,
+  },
+  {
+    slug: "distribucion-gamma",
+    title: "Calculadora de la distribución gamma",
+    description:
+      "Calcula probabilidades y cuantiles de la distribución gamma de forma α y tasa λ: P(X≤x), P(X≥x) y entre dos valores, con la densidad dibujada.",
+    summary: "Probabilidades y cuantiles de una gamma (Erlang) de forma α y tasa λ.",
+    category: "estadistica",
+    group: "estadistica:cont",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["gamma", "erlang", "tiempo hasta el n-ésimo suceso", "forma", "tasa", "distribución continua", "suma de exponenciales"],
+    updated: "2026-12-22",
+    sections: gammaContent,
+  },
+  {
+    slug: "probabilidad-total-y-bayes",
+    title: "Probabilidad total y teorema de Bayes",
+    description:
+      "Calcula P(B) con la probabilidad total y las probabilidades a posteriori P(Aᵢ|B) con Bayes para un sistema completo de sucesos, con una tabla clara.",
+    summary: "Probabilidad total y fórmula de Bayes con un sistema completo de sucesos.",
+    category: "estadistica",
+    group: "estadistica:prob",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["bayes", "probabilidad total", "probabilidad condicionada", "sistema completo de sucesos", "probabilidad a posteriori", "falsos positivos", "árbol de probabilidades"],
+    updated: "2026-12-22",
+    sections: bayesContent,
+  },
+  {
+    slug: "vector-aleatorio-discreto-conjunta",
+    title: "Vector aleatorio discreto: marginales, condicionadas y covarianza",
+    description:
+      "A partir de la tabla conjunta de (X, Y) calcula marginales, condicionadas, covarianza, correlación, independencia y la distribución de la suma X + Y.",
+    summary: "Marginales, condicionadas, covarianza, correlación e independencia de una tabla conjunta (X, Y).",
+    category: "estadistica",
+    group: "estadistica:prob",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["distribución conjunta", "marginal", "condicionada", "covarianza", "correlación", "independencia de variables", "vector aleatorio", "tabla de doble entrada"],
+    updated: "2026-12-22",
+    sections: jointContent,
+  },
+  {
+    slug: "distribucion-multinomial",
+    title: "Calculadora de la distribución multinomial",
+    description:
+      "Calcula la probabilidad de un resultado de la distribución multinomial de n pruebas con m categorías, con medias, varianzas y covarianzas de las componentes.",
+    summary: "Probabilidad multinomial y covarianzas entre las componentes.",
+    category: "estadistica",
+    group: "estadistica:prob",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["multinomial", "varias categorías", "n pruebas", "frecuencias esperadas", "vector aleatorio discreto", "covarianza negativa"],
+    updated: "2026-12-22",
+    sections: multinomialContent,
+  },
+  {
+    slug: "desigualdades-y-teorema-central-del-limite",
+    title: "Desigualdades de Markov y Tchebychev y teorema central del límite",
+    description:
+      "Cotas de Markov y Tchebychev comparadas con la probabilidad exacta, aproximación normal de sumas y medias con el TCL y tamaño n necesario.",
+    summary: "Cotas de Markov y Tchebychev, TCL para sumas y medias, y n necesario.",
+    category: "estadistica",
+    group: "estadistica:prob",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["markov", "tchebychev", "chebyshev", "teorema central del límite", "ley de los grandes números", "suma de variables", "corrección por continuidad", "convergencia"],
+    updated: "2026-12-22",
+    sections: limitTheoremsContent,
   },
   {
     slug: "condiciones-de-convergencia-de-raices",
