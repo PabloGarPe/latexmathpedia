@@ -49,6 +49,10 @@ import { humanProcessorContent } from "./content/human-processor.ts"
 import { cardSortingContent } from "./content/card-sorting.ts"
 import { bstContent } from "./content/bst.ts"
 import { hashFunctionsContent } from "./content/hash-functions.ts"
+import { subspacesContent } from "./content/subspaces.ts"
+import { linearMapContent } from "./content/linear-map.ts"
+import { bilinearContent } from "./content/bilinear.ts"
+import { affineVarietiesContent } from "./content/affine-varieties.ts"
 import { groupedContent } from "./content/grouped.ts"
 import { eventsContent } from "./content/events.ts"
 import { anovaContent } from "./content/anova.ts"
@@ -365,6 +369,10 @@ export const TOOL_SLUGS = [
   "distribucion-gamma",
   "analisis-de-la-varianza-anova",
   "datos-agrupados-en-intervalos",
+  "subespacios-suma-e-interseccion",
+  "aplicacion-lineal-nucleo-e-imagen",
+  "formas-bilineales-metodo-de-lagrange",
+  "posicion-relativa-de-variedades-afines",
   "probabilidad-de-sucesos-e-independencia",
   "estimadores-momentos-y-maxima-verosimilitud",
   "potencia-de-un-contraste-y-neyman-pearson",
@@ -476,6 +484,7 @@ export const LEGACY_CATEGORIES: Record<string, ToolCategory> = {
 // queda vacía y que ninguna pasa de 9 (si alguna pasa, se parte).
 export const TOOL_GROUPS = [
   { id: "algebra:lin", category: "algebra", label: "Álgebra lineal" },
+  { id: "algebra:sub", category: "algebra", label: "Subespacios, formas y variedades afines" },
   { id: "algebra:ani", category: "algebra", label: "Anillos y polinomios" },
   { id: "algebra:mod", category: "algebra", label: "Aritmética modular y criptografía" },
   { id: "analisis:med", category: "analisis", label: "Medida e integral de Lebesgue" },
@@ -558,6 +567,8 @@ const MATRIX_ANALYSIS_SUBJECTS = [6]
 const TOPOLOGY_SUBJECTS = [23]
 // Geometría de Curvas y Superficies: todavía no existe como asignatura en el backend; cuando se cree, su id va aquí.
 const GEOMETRY_SUBJECTS: number[] = []
+// Álgebra Lineal de primero: todavía no existe como asignatura en el backend; cuando se cree, su id va aquí.
+const LINEAR_ALGEBRA_SUBJECTS: number[] = []
 // Estadística de primero: todavía no existe como asignatura en el backend; cuando se cree, su id va aquí.
 const INTRO_STATISTICS_SUBJECTS: number[] = []
 const ANALYSIS_1_SUBJECTS = [14]
@@ -2671,6 +2682,58 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
     updated: "2026-12-14",
     sections: latexContent,
+  },
+  {
+    slug: "subespacios-suma-e-interseccion",
+    title: "Subespacios de Rⁿ: base, suma, intersección y Grassmann",
+    description:
+      "Base, dimensión y ecuaciones implícitas de lo que generan unos vectores, dependencia lineal, suma e intersección de dos subespacios y fórmula de Grassmann.",
+    summary: "Dependencia, base y ecuaciones de un subespacio; suma, intersección y suma directa de dos subespacios.",
+    category: "algebra",
+    group: "algebra:sub",
+    subjectIds: LINEAR_ALGEBRA_SUBJECTS,
+    keywords: ["subespacio vectorial", "independencia lineal", "base", "dimensión", "suma directa", "intersección de subespacios", "fórmula de grassmann", "ecuaciones implícitas", "sistema generador", "suplementario"],
+    updated: "2026-12-22",
+    sections: subspacesContent,
+  },
+  {
+    slug: "aplicacion-lineal-nucleo-e-imagen",
+    title: "Aplicación lineal: núcleo, imagen, rango e inyectividad",
+    description:
+      "Núcleo, imagen, rango y nulidad de una aplicación lineal dada por su matriz, si es inyectiva o sobreyectiva, y la antiimagen de un vector, con fracciones.",
+    summary: "Núcleo, imagen, rango, inyectividad y antiimagen de una aplicación lineal dada por una matriz.",
+    category: "algebra",
+    group: "algebra:sub",
+    subjectIds: LINEAR_ALGEBRA_SUBJECTS,
+    keywords: ["aplicación lineal", "núcleo", "imagen", "rango", "nulidad", "inyectiva", "sobreyectiva", "isomorfismo", "teorema de la dimensión", "antiimagen"],
+    updated: "2026-12-22",
+    sections: linearMapContent,
+  },
+  {
+    slug: "formas-bilineales-metodo-de-lagrange",
+    title: "Formas bilineales simétricas: método de Lagrange y signatura",
+    description:
+      "Diagonaliza por congruencia una forma bilineal simétrica con el método de Lagrange: matriz de paso, signatura y clasificación de la forma cuadrática.",
+    summary: "Método de Lagrange: diagonalización por congruencia, signatura y clasificación de una forma cuadrática.",
+    category: "algebra",
+    group: "algebra:sub",
+    subjectIds: LINEAR_ALGEBRA_SUBJECTS,
+    keywords: ["forma bilineal", "forma cuadrática", "método de lagrange", "congruencia", "signatura", "ley de inercia de sylvester", "definida positiva", "completar cuadrados", "diagonalizar una forma cuadrática"],
+    updated: "2026-12-22",
+    sections: bilinearContent,
+  },
+  {
+    slug: "posicion-relativa-de-variedades-afines",
+    title: "Variedades afines: posición relativa e intersección",
+    description:
+      "Posición relativa de dos variedades afines de Rⁿ (rectas, planos…): coincidentes, secantes, paralelas o que se cruzan, y su intersección.",
+    summary: "Posición relativa de dos rectas, planos o variedades afines, con su intersección.",
+    category: "algebra",
+    group: "algebra:sub",
+    subjectIds: LINEAR_ALGEBRA_SUBJECTS,
+    keywords: ["variedad afín", "recta y plano", "posición relativa", "rectas que se cruzan", "paralelas", "secantes", "intersección de rectas", "espacio afín"],
+    updated: "2026-12-22",
+    sections: affineVarietiesContent,
   },
   {
     slug: "datos-agrupados-en-intervalos",
