@@ -86,6 +86,9 @@ import { firstIntegralContent } from "./content/first-integral.ts"
 import { linearSystemContent } from "./content/linear-system.ts"
 import { sprintPlannerContent } from "./content/sprint-planner.ts"
 import { userStoryContent } from "./content/user-story.ts"
+import { lockingContent } from "./content/locking.ts"
+import { mapreduceContent } from "./content/mapreduce.ts"
+import { quorumContent } from "./content/quorum.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -440,6 +443,9 @@ export const TOOL_SLUGS = [
   "sistemas-lineales-liouville-y-lagrange",
   "planificacion-de-sprints-velocidad-y-burndown",
   "historias-de-usuario-invest-y-division",
+  "bloqueos-2pl-e-interbloqueos-en-transacciones",
+  "quorums-y-consistencia-en-bases-de-datos-replicadas",
+  "map-reduce-wordcount-paso-a-paso",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -607,6 +613,7 @@ export const TOOL_GROUPS = [
   { id: "computadores:ele", category: "computadores", label: "Electrónica" },
   { id: "sistemas:so", category: "sistemas", label: "Sistemas operativos" },
   { id: "sistemas:red", category: "sistemas", label: "Redes y comunicaciones" },
+  { id: "sistemas:ri", category: "sistemas", label: "Repositorios de la información" },
   { id: "sistemas:bd", category: "sistemas", label: "Bases de datos y transacciones" },
   { id: "utilidades:lat", category: "utilidades", label: "Escritura" },
 ] as const satisfies readonly { id: string; category: ToolCategory; label: string }[]
@@ -3253,6 +3260,45 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["historia de usuario", "invest", "criterios de aceptación", "épica", "dividir historias", "refinamiento", "spike", "product owner", "requisitos ágiles"],
     updated: "2026-12-22",
     sections: userStoryContent,
+  },
+  {
+    slug: "bloqueos-2pl-e-interbloqueos-en-transacciones",
+    title: "Bloqueos 2PL, interbloqueos y niveles de aislamiento",
+    description:
+      "Ejecuta una planificación con bloqueos compartidos y exclusivos bajo 2PL estricto, muestra las esperas y los interbloqueos y los niveles de aislamiento.",
+    summary: "Traza de bloqueos S/X, esperas, interbloqueos y niveles de aislamiento.",
+    category: "sistemas",
+    group: "sistemas:ri",
+    subjectIds: INFORMATION_REPOSITORIES_SUBJECTS,
+    keywords: ["2pl", "bloqueo compartido", "bloqueo exclusivo", "interbloqueo", "deadlock", "aislamiento", "read committed", "repeatable read", "lectura fantasma", "mvcc"],
+    updated: "2026-12-22",
+    sections: lockingContent,
+  },
+  {
+    slug: "quorums-y-consistencia-en-bases-de-datos-replicadas",
+    title: "Quórums y consistencia en bases de datos replicadas (R, W, N)",
+    description:
+      "Calcula si N réplicas con R lecturas y W escrituras dan consistencia fuerte, su tolerancia a caídas y la probabilidad de leer un dato antiguo.",
+    summary: "Consistencia por quórum, disponibilidad y probabilidad de lectura antigua.",
+    category: "sistemas",
+    group: "sistemas:ri",
+    subjectIds: INFORMATION_REPOSITORIES_SUBJECTS,
+    keywords: ["quorum", "réplicas", "consistencia eventual", "consistencia fuerte", "teorema cap", "pacelc", "nosql", "replicación", "cassandra", "marcas de versión"],
+    updated: "2026-12-22",
+    sections: quorumContent,
+  },
+  {
+    slug: "map-reduce-wordcount-paso-a-paso",
+    title: "Map/Reduce paso a paso: WordCount, índice invertido y agregaciones",
+    description:
+      "Simula un trabajo Map/Reduce con fases map, shuffle y reduce y combinador: cuenta palabras, índice invertido y suma, máximo o media por clave.",
+    summary: "Fases map, shuffle y reduce con combinador opcional.",
+    category: "sistemas",
+    group: "sistemas:ri",
+    subjectIds: INFORMATION_REPOSITORIES_SUBJECTS,
+    keywords: ["mapreduce", "map reduce", "wordcount", "shuffle", "combinador", "hadoop", "índice invertido", "procesamiento distribuido", "big data"],
+    updated: "2026-12-22",
+    sections: mapreduceContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
