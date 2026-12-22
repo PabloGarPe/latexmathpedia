@@ -1,0 +1,66 @@
+---
+title: "Jacobi, Gauss-Seidel y la potencia: resolver a base de acercarse, con animaciones"
+kind: idea
+question: "¿Se puede resolver un sistema a base de acercarse?"
+units: [19]
+date: "2026-12-22"
+description: "Jacobi y Gauss-Seidel paso a paso sobre dos rectas, el radio espectral como velocidad y el método de la potencia como un vector que gira."
+tags: ["Análisis Numérico Matricial", "Métodos iterativos", "Animaciones"]
+keywords: ["ANM", "tema 7", "Jacobi", "Gauss-Seidel", "métodos iterativos", "radio espectral", "punto fijo", "convergencia", "método de la potencia", "valor propio dominante", "matriz de iteración"]
+subject: "Análisis Numérico Matricial"
+---
+
+Para resolver un sistema por Gauss hay que terminar: a medias no tienes nada. Un método iterativo hace lo contrario. Empieza en un punto cualquiera y repite un movimiento que lo mejora un poco. Puedes parar cuando te baste.
+
+La pregunta es si de verdad mejora. Las condiciones están en [los apuntes del tema 7](/apuntes/21).
+
+## Una escalera entre dos rectas
+
+Con dos incógnitas, cada ecuación es una recta y la solución, su corte. Los dos métodos hacen lo mismo: despejar $x_1$ de la primera ecuación y $x_2$ de la segunda.
+
+<IterationStairs />
+
+- **Gauss-Seidel** usa cada valor en cuanto lo tiene. Va en horizontal hasta la primera recta y, desde ahí, en vertical hasta la segunda.
+- **Jacobi** calcula las dos coordenadas con el punto anterior y las cambia a la vez.
+
+Con dos ecuaciones, un paso de Gauss-Seidel vale por dos de Jacobi. En los apuntes está el caso general, que son las matrices tridiagonales. En otras matrices no hay esa garantía.
+
+Prueba con las ecuaciones cambiadas de orden. Las rectas son las mismas y la solución también, pero ahora los dos se alejan. **Que un método converja depende de cómo escribas el sistema**, y por eso ayuda que en cada ecuación mande el número de la diagonal.
+
+## Una velocidad
+
+Todos estos métodos tienen la misma forma: $x^{(k+1)}=Bx^{(k)}+c$. Al restar la solución exacta, $c$ desaparece y queda lo único que importa:
+
+$$
+e^{(k)}=B^k\,e^{(0)}
+$$
+
+Cada paso multiplica el error por $B$. Mueve el radio espectral, que es el mayor valor propio de $B$ en módulo:
+
+<SpectralSpeed />
+
+Si $\rho(B)<1$ el error acaba en 0, salgas de donde salgas. Si no, hay puntos de salida desde los que nunca llega. Y no es solo un sí o un no: dice **cuántos pasos cuesta cada cifra**. Con 0,5 son algo más de tres. Con 0,95, casi 45.
+
+En «Primero crece» el error sube al principio aunque $\rho(B)<1$. No es que vaya mal: es que $\rho$ habla de lo que pasa a la larga.
+
+## Repetir también encuentra valores propios
+
+El mismo truco de repetir sirve para otra cosa. Coge un vector cualquiera y multiplícalo por $A$ una y otra vez:
+
+<PowerTurns />
+
+El vector inicial tiene una parte en la dirección de $v_1$ y otra en la de $v_2$. Cada paso multiplica la primera por $\lambda_1$ y la segunda por $\lambda_2$. Como $|\lambda_1|$ es mayor, la primera acaba tapando a la segunda y el vector apunta hacia $v_1$. Eso es el **método de la potencia**. En la animación, además, en cada paso se vuelve a dejar con longitud 1 para que no se salga del dibujo.
+
+Lo que tarda depende de $\left|\lambda_2/\lambda_1\right|$. Acerca $\lambda_2$ a 2 y verás que apenas avanza: si las dos direcciones crecen casi igual, cuesta decidir cuál manda.
+
+## Lo que hay que llevarse
+
+- Un método iterativo repite un movimiento. Si ese movimiento encoge el error, llega.
+- Encoge, empieces donde empieces, exactamente cuando $\rho(B)<1$, y cuanto más pequeño sea, más deprisa.
+- El orden de las ecuaciones importa.
+- El método de la potencia es la misma idea: al repetir, solo sobrevive la dirección que más crece.
+
+## Pruébalo con tus datos
+
+- [Jacobi, Gauss-Seidel y SOR](/herramientas/jacobi-gauss-seidel-sor): la tabla de iteraciones de tu sistema y su radio espectral.
+- [Método de la potencia](/herramientas/metodo-de-la-potencia): el valor propio dominante de la matriz que escribas.

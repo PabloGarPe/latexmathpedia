@@ -2,6 +2,7 @@
 // que el artículo y los colores de las animaciones (azul, lo exacto; naranja, lo que se calcula o se mueve). Cada
 // capa es el `d` de un `<path>`; el color lo pone `BlogCover`. Solo lo importa el servidor.
 
+import { apply, bestLine, iteration, turn, turnStretchTurn, type Mat, type System } from "../animations/matrices.ts"
 import { fourierStep, radius } from "../animations/measure.ts"
 import { dyadicSquares } from "../tools/analysis/lebesgue.ts"
 
@@ -274,6 +275,59 @@ function epicycles(): Cover {
   }
 }
 
+// El círculo unidad y la elipse en la que lo convierte una matriz, con sus semiejes.
+function circleToEllipse(): Cover {
+  const a: Mat = [[1.5, 0], [0.7, 1]]
+  const { sigma, last } = turnStretchTurn(a)
+  const [cx, cy, unit] = [215, 75, 34]
+  const at = ([x, y]: Point): Point => [cx + x * unit, cy - y * unit]
+  const ring = range(60).map((i): Point => [Math.cos((i * Math.PI) / 30), Math.sin((i * Math.PI) / 30)])
+  const ellipse = path(ring.map((p) => at(apply(a, p))), true)
+  const [one, two] = [at(apply(turn(last), [sigma[0], 0])), at(apply(turn(last), [0, sigma[1]]))]
+  return {
+    line: circle(72, 75, unit) + line(120, 75, 142, 75) + line(142, 75, 134, 69) + line(142, 75, 134, 81),
+    orange: ellipse,
+    orangefill: ellipse,
+    blue: line(72, 75, 72 + unit, 75) + line(72, 75, 72, 75 - unit) + line(cx, cy, ...one) + line(cx, cy, ...two),
+  }
+}
+
+// Dos rectas casi paralelas: el corte salta de un punto a otro al mover una un pelo.
+function nearlyParallel(): Cover {
+  return {
+    blue: line(24, 118, 296, 32),
+    soft: line(24, 102, 296, 48),
+    orange: line(24, 94.2, 296, 40.2),
+    dots: circle(160, 75, 4) + circle(226.3, 54),
+  }
+}
+
+// Los tres puntos del ejemplo, su recta y los cuadrados de los errores.
+function errorSquares(): Cover {
+  const points: Point[] = [[0, 0], [1, 2], [2, 1]]
+  const { slope, intercept } = bestLine(points)
+  const [sx, sy] = [(x: number) => 105 + x * 50, (y: number) => 126 - y * 50]
+  const at = (x: number) => slope * x + intercept
+  const sides = points.map(([x, y]) => {
+    const side = Math.abs(y - at(x)) * 50
+    return rect(y > at(x) ? sx(x) - side : sx(x), sy(Math.max(y, at(x))), side, side, 1)
+  }).join("")
+  return { line: line(24, 138, 296, 138), orange: sides, orangefill: sides, blue: graph(at, -1.4, 3.6, sx, sy, 1), dots: points.map(([x, y]) => circle(sx(x), sy(y))).join("") }
+}
+
+// La escalera de Gauss-Seidel entre dos rectas.
+function stairs(): Cover {
+  const system: System = { a: [[3, -2], [-2, 3]], b: [1, 1] }
+  const [sx, sy] = [(x: number) => 214 + (x - 1) * 62, (y: number) => 46 - (y - 1) * 42]
+  const steps = iteration(system, "gauss-seidel", [-1.9, -1.2], 5)
+  const walk = steps.flatMap(({ x, corner }): Point[] => [corner, x]).map(([x, y]): Point => [sx(x), sy(y)])
+  return {
+    blue: graph((x) => (3 * x - 1) / 2, -0.6, 1.5, sx, sy, 1) + graph((x) => (1 + 2 * x) / 3, -2, 2.2, sx, sy, 1),
+    orange: path(walk),
+    dots: circle(...walk[0]) + circle(sx(1), sy(1)),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "rnedo-tema-1-integracion-numerica": gauss(),
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
@@ -373,4 +427,8 @@ export const COVERS: Record<string, Cover> = {
     bluefill: sprintBars,
     orange: line(112, 44, 300, 44),
   },
+  "que-hace-una-matriz-svd": circleToEllipse(),
+  "rectas-casi-paralelas-mal-condicionado": nearlyParallel(),
+  "minimos-cuadrados-es-una-sombra": errorSquares(),
+  "metodos-iterativos-a-base-de-acercarse": stairs(),
 }

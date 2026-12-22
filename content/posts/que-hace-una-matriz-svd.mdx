@@ -1,0 +1,67 @@
+---
+title: "Qué hace una matriz: girar, estirar y girar, con animaciones"
+kind: idea
+question: "¿Qué le hace una matriz al espacio?"
+units: [14, 15]
+date: "2026-12-22"
+description: "Los valores singulares explicados con un círculo que se convierte en elipse y con un gato que se reconoce guardando solo una parte de sus números."
+tags: ["Análisis Numérico Matricial", "Valores singulares", "Animaciones"]
+keywords: ["ANM", "tema 2", "tema 3", "SVD", "descomposición en valores singulares", "factorización en valores singulares", "norma 2", "rango", "aproximación de rango menor", "compresión de imágenes", "matriz unitaria"]
+subject: "Análisis Numérico Matricial"
+---
+
+Una matriz parece una tabla de números sin más. Pero si se la aplicas a todos los puntos de un círculo, siempre sale lo mismo: una elipse. Da igual la matriz. Lo que cambia es cuánto se alarga y hacia dónde apunta.
+
+La factorización y su demostración están en [los apuntes del tema 2](/apuntes/16), y las normas y la aproximación de rango menor, en [los del tema 3](/apuntes/17).
+
+## Tres movimientos
+
+Dale a reproducir. La segunda matriz es la del ejemplo de los apuntes:
+
+<TurnStretchTurn />
+
+Eso es la **factorización en valores singulares**, $A = V\Sigma U^*$, leída de derecha a izquierda:
+
+1. $U^*$ **gira**, para poner las direcciones que interesan sobre los ejes.
+2. $\Sigma$ **estira** cada eje por su cuenta. Los factores son los valores singulares, $\sigma_1\geq\sigma_2\geq\cdots\geq 0$.
+3. $V$ **gira** otra vez, para dejar la elipse en su sitio.
+
+Las matrices unitarias no cambian longitudes: todo el estiramiento está en $\Sigma$. A veces uno de los giros es también una simetría, como un espejo. Pasa siempre que el determinante es negativo.
+
+Prueba la matriz de rango 1: el segundo valor singular es 0 y la elipse se queda en un segmento. **El rango es cuántos ejes sobreviven.**
+
+## La dirección que más se estira
+
+¿Cómo se encuentran esas direcciones? Mueve el vector $u$ por la circunferencia y mira a dónde van a parar él y su perpendicular:
+
+<StretchFinder />
+
+Casi siempre, dos vectores perpendiculares dejan de serlo al pasar por la matriz. Solo hay una posición, quitando los cuartos de vuelta, en la que siguen formando 90°. Es justo la del mayor estiramiento.
+
+Ese máximo es la **norma 2** de la matriz: $\|A\|_2=\sigma_1$. Dicho de otra forma, lo más que puede alargar $A$ a un vector que mide 1.
+
+## Quedarse con lo importante
+
+Una imagen en blanco y negro es una matriz: un número por píxel, según lo claro que sea. La misma factorización se puede escribir como una suma de capas, de la que más pesa a la que menos:
+
+$$
+A=\sigma_1\,v_1u_1^*+\sigma_2\,v_2u_2^*+\cdots+\sigma_r\,v_ru_r^*
+$$
+
+¿Y si solo guardamos las primeras?
+
+<RankPicture />
+
+Cada capa es muy pobre: una matriz de rango 1, con todas las filas proporcionales. Con $k$ capas sale $A_k$, y el teorema del tema 3 dice que **ninguna matriz de rango $k$ se parece más a la original**. El error, en norma 2, es exactamente el primer valor singular que se tira: $\|A-A_k\|_2=\sigma_{k+1}$.
+
+Por eso funciona con el gato y no con el ruido. Si los valores singulares caen deprisa, casi toda la imagen está en unas pocas capas. Si no caen, no hay nada que resumir.
+
+## Lo que hay que llevarse
+
+- Toda matriz es un giro, un estiramiento por ejes y otro giro, donde un giro puede llevar también una simetría.
+- Los valores singulares son los semiejes de la elipse. El mayor es la norma 2 y los que no son 0 cuentan el rango.
+- Tirar los valores singulares pequeños es la mejor forma de aproximar una matriz por otra más sencilla.
+
+## Pruébalo con tus datos
+
+- [SVD, pseudoinversa y aproximación de rango k](/herramientas/svd-pseudoinversa-rango-k): la factorización completa de la matriz que escribas.
