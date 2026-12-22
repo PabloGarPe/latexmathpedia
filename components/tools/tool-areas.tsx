@@ -1,4 +1,4 @@
-import { Brackets, Calculator, ChartSpline, Code2, Cpu, Database, Route, Shapes, SquareFunction, Type, Workflow, type LucideIcon } from "lucide-react"
+import { Brackets, Calculator, ChartSpline, Code2, Cpu, Database, KeyRound, Route, Shapes, SquareFunction, Type, Workflow, type LucideIcon } from "lucide-react"
 import type { ToolCategory } from "@/lib/tools/registry"
 import { cn } from "@/lib/utils"
 
@@ -66,6 +66,13 @@ export const TOOL_AREA_STYLES: Record<ToolCategory, AreaStyle> = {
     text: "text-indigo-700 dark:text-indigo-300",
     mark: "bg-indigo-500/22 dark:bg-indigo-500/35",
     current: "border-indigo-500/45 bg-indigo-500/7 dark:bg-indigo-500/12",
+  },
+  criptografia: {
+    icon: KeyRound,
+    tile: "bg-lime-500/14 text-lime-700 dark:bg-lime-500/22 dark:text-lime-300",
+    text: "text-lime-700 dark:text-lime-300",
+    mark: "bg-lime-500/22 dark:bg-lime-500/35",
+    current: "border-lime-500/45 bg-lime-500/7 dark:bg-lime-500/12",
   },
   programacion: {
     icon: Code2,

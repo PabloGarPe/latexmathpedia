@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { readingMinutes } from "@/lib/reading-time";
 
 // Server-only: usa `fs`/`path`, así que solo se puede importar desde Server Components
 // (p.ej. app/(site)/blog/page.tsx, app/(site)/page.tsx), nunca desde un "use client".
@@ -41,9 +42,7 @@ function readAllBlogPosts(): BlogPostMeta[] {
     const fileContent = fs.readFileSync(filePath, "utf-8");
     const { data, content } = matter(fileContent);
 
-    // Calcular tiempo estimado de lectura (promedio 200 palabras/minuto)
-    const wordCount = content.split(/\s+/).length;
-    const estimatedReadTime = `${Math.ceil(wordCount / 80)} min`;
+    const estimatedReadTime = `${readingMinutes(content)} min`;
 
     return {
       slug,

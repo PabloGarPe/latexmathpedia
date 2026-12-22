@@ -25,8 +25,8 @@ const search = catalogSearch(tools, groups, areas)
 const slugs = (query: string) => search(query).hits.map((hit) => hit.tool.slug)
 
 suite("explorador de herramientas", () => {
-  test("once áreas en tres bloques seguidos, con todas las herramientas una sola vez", () => {
-    assert.equal(byArea.length, 11)
+  test("doce áreas en tres bloques seguidos, con todas las herramientas una sola vez", () => {
+    assert.equal(byArea.length, 12)
     const blocks = byArea.map((entry) => entry.block).filter((block, i, all) => block !== all[i - 1])
     assert.deepEqual(blocks, ["matematicas", "informatica", "general"])
     const all = byArea.flatMap((entry) => entry.sections.flatMap((section) => section.tools.map((tool) => tool.slug)))
@@ -48,9 +48,9 @@ suite("explorador de herramientas", () => {
     }
   })
 
-  test("«autómata pila» da el autómata con pila y «galois», nada", () => {
+  test("«autómata pila» da el autómata con pila y «maxwell», nada", () => {
     assert.deepEqual(slugs("autómata pila"), ["automata-de-pila"])
-    assert.deepEqual(slugs("galois"), [])
+    assert.deepEqual(slugs("maxwell"), [])
   })
 
   test("sin tildes ni mayúsculas, y las palabras clave cuentan", () => {

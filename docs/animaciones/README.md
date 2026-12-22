@@ -1,0 +1,123 @@
+# Animaciones para los artículos
+
+Ejemplos de todas en `/admin/animaciones` (sus textos están en `content/animaciones/`). Se escriben dentro de un `.mdx` de `content/posts/`, sin importar nada.
+
+| Quieres enseñar… | Usa | Cuesta |
+|---|---|---|
+| Cómo cambia un código, con su UML si quieres | `<CodeSteps>` | Escribir el código de cada paso |
+| Quién habla con quién y en qué orden | `<MessageFlow>` | Una línea por mensaje |
+| Algo que se entiende moviéndolo | Un componente propio, como `<SecantTangent />` | Programarlo |
+| Una explicación larga, tipo 3Blue1Brown | `<AnimationVideo>` con Manim | Un script de Python y generarlo |
+
+## Código: `<CodeSteps>`
+
+Cada `<CodeStep>` lleva un título, una explicación corta y el código **completo** de ese paso. La animación sale de comparar un paso con el siguiente, así que cambia pocas cosas cada vez y no renombres lo que sigue siendo lo mismo. Deja líneas en blanco alrededor de las etiquetas.
+
+````mdx
+<CodeSteps title="De un bucle a un stream" file="Suma.java">
+
+<CodeStep title="Con un bucle">
+
+Suma los pares.
+
+```java
+int suma = 0;
+for (int n : numeros) if (n % 2 == 0) suma += n;
+```
+
+</CodeStep>
+
+<CodeStep title="Con un stream">
+
+Lo mismo, sin variable que cambie.
+
+```java
+int suma = numeros.stream().filter(n -> n % 2 == 0).mapToInt(n -> n).sum();
+```
+
+</CodeStep>
+
+</CodeSteps>
+````
+
+`file` es el nombre que sale en la pestaña. Las líneas de código, de hasta 57 caracteres: es lo que cabe en un portátil sin desplazarse a los lados. El artículo «Patrones de diseño paso a paso» tiene 14 ejemplos. Las marcas se calculan solas comparando con el paso anterior: verde, línea nueva o cambiada; azul, línea que solo ha cambiado de sitio. Cambiar la sangría no cuenta. El botón «Abrir en grande» abre la animación en otra pestaña, a todo el ancho; por eso no puede haber dos con el mismo título en un artículo.
+
+### Con el UML al lado
+
+Añade un segundo bloque, `uml`, en los pasos que quieras. Si en un paso no cambia, se omite y sigue el anterior. Las clases se colocan solas, y las nuevas y las que cambian se marcan. La sintaxis es la de PlantUML, pero solo esto:
+
+````mdx
+```uml
+interface Canal {
+  + enviar(texto)
+}
+abstract class Avisador {
+  + avisar(texto)
+  # {abstract} crearCanal()
+}
+class AvisadorEmail
+AvisadorEmail --|> Avisador
+Avisador ..> Canal : usa
+```
+````
+
+| Se escribe | Significa |
+|---|---|
+| `A --\|> B` | A hereda de B |
+| `A ..\|> B` | A implementa B |
+| `A --> B` | A conoce a B |
+| `A ..> B` | A depende de B |
+| `A *-- B` | A se compone de B |
+| `A o-- B` | A agrega B |
+
+Toda clase que salga en una relación tiene que estar declarada. El texto tras `:` es el rótulo. Hasta unas ocho clases se lee bien; en el móvil el diagrama va debajo del código y se desplaza a los lados.
+
+## Mensajes: `<MessageFlow>`
+
+Los participantes van en `nodes`, separados por `|`. Cada línea es un paso: `A -> B: mensaje // nota`. La nota es opcional.
+
+- Varios destinos a la vez: `Sujeto -> Pantalla, Correo: actualizar()`.
+- Algo que hace uno mismo: `Servidor -> Servidor: monta el HTML`.
+- Hasta cuatro participantes y mensajes de unos 30 caracteres para que se lea en el móvil.
+
+````mdx
+<MessageFlow title="Abrir una conexión TCP" nodes="Cliente | Servidor">
+
+```
+Cliente -> Servidor: SYN // Pide abrir la conexión.
+Servidor -> Cliente: SYN + ACK
+Cliente -> Servidor: ACK // Conexión abierta.
+```
+
+</MessageFlow>
+````
+
+## Componente propio
+
+Para lo que hay que tocar. Modelo: `components/animations/secant-tangent.tsx` (SVG al ancho real, sin librería; los cálculos, en `lib/animations/` con tests). Se añade a `components/animations/lazy.tsx`, para que solo lo descargue quien lo ve, y a `components/mdx/components.tsx`.
+
+## Vídeo con Manim
+
+Hacen falta LaTeX, `ffmpeg`, y las librerías `cairo` y `pango`. Manim va en un entorno aparte, fuera del repo:
+
+```bash
+uv venv --python 3.13 ~/manim-env
+uv pip install --python ~/manim-env/bin/python manim
+
+cd docs/animaciones/manim
+~/manim-env/bin/manim -ql --media_dir /tmp/manim secante_tangente.py SecanteTangente          # borrador rápido
+~/manim-env/bin/manim -qh --fps 30 --media_dir /tmp/manim secante_tangente.py SecanteTangente  # final
+```
+
+Después se comprime y se saca la portada:
+
+```bash
+ffmpeg -i /tmp/manim/videos/secante_tangente/1080p30/SecanteTangente.mp4 -vf scale=1280:-2 -c:v libx264 -crf 24 -preset slow -pix_fmt yuv420p -movflags +faststart -an public/animaciones/secante-tangente.mp4
+ffmpeg -ss 5.5 -i public/animaciones/secante-tangente.mp4 -frames:v 1 -q:v 4 public/animaciones/secante-tangente.jpg
+```
+
+El script se guarda en `docs/animaciones/manim/` para poder corregir el vídeo más adelante. Uno de 15 segundos ocupa unos 200 KB. En el texto de los vídeos, coma decimal.
+
+## Descartado: manim-web
+
+[manim-web](https://github.com/maloyan/manim-web) dibuja escenas de Manim en el navegador, pero son 0,55 MB comprimidos para una sola animación (el vídeo entero de la misma escena ocupa 0,2 MB). Está en la galería para comparar y no se puede usar en los artículos.

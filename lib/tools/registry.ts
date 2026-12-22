@@ -15,6 +15,7 @@ import { differentiationContent } from "./content/differentiation.ts"
 import { roundingContent } from "./content/rounding.ts"
 import { iterativeContent } from "./content/iterative.ts"
 import { powerContent } from "./content/power.ts"
+import { testPowerContent } from "./content/test-power.ts"
 import { gramSchmidtContent } from "./content/gram-schmidt.ts"
 import { svdContent } from "./content/svd.ts"
 import { leastSquaresContent } from "./content/least-squares.ts"
@@ -44,6 +45,75 @@ import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
 import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
 import { minimizationContent } from "./content/minimization.ts"
 import { consequenceContent } from "./content/consequence.ts"
+import { humanProcessorContent } from "./content/human-processor.ts"
+import { cardSortingContent } from "./content/card-sorting.ts"
+import { bstContent } from "./content/bst.ts"
+import { hashFunctionsContent } from "./content/hash-functions.ts"
+import { planarityContent } from "./content/planarity.ts"
+import { tournamentContent } from "./content/tournament.ts"
+import { regexEquivalenceContent } from "./content/regex-equivalence.ts"
+import { sequenceContent } from "./content/sequence.ts"
+import { meanValueContent } from "./content/mean-value.ts"
+import { differentiabilityContent } from "./content/differentiability.ts"
+import { javaTypesContent } from "./content/java-types.ts"
+import { dynamicDispatchContent } from "./content/dynamic-dispatch.ts"
+import { threadsContent } from "./content/threads.ts"
+import { multivariableContent } from "./content/multivariable.ts"
+import { criticalPointsContent } from "./content/critical-points.ts"
+import { implicitInverseContent } from "./content/implicit-inverse.ts"
+import { seriesContent } from "./content/series.ts"
+import { functionSequenceContent } from "./content/function-sequences-uniform.ts"
+import { darbouxContent } from "./content/darboux.ts"
+import { constrainedContent } from "./content/constrained.ts"
+import { erContent } from "./content/er.ts"
+import { instanceKeysContent } from "./content/instance-keys.ts"
+import { chaseContent } from "./content/chase.ts"
+import { superscalarContent } from "./content/superscalar.ts"
+import { datapathContent } from "./content/datapath.ts"
+import { dynamicProgrammingContent } from "./content/dynamic-programming.ts"
+import { greedyContent } from "./content/greedy.ts"
+import { backtrackingContent } from "./content/backtracking.ts"
+import { connectionContent } from "./content/connection.ts"
+import { basicSolutionsContent } from "./content/basic-solutions.ts"
+import { sensitivityContent } from "./content/sensitivity.ts"
+import { semaphoresContent } from "./content/semaphores.ts"
+import { parallelSpeedupContent } from "./content/parallel-speedup.ts"
+import { numberFieldContent } from "./content/number-field.ts"
+import { designMetricsContent } from "./content/design-metrics.ts"
+import { cohesionContent } from "./content/cohesion.ts"
+import { patternFinderContent } from "./content/pattern-finder.ts"
+import { firstIntegralContent } from "./content/first-integral.ts"
+import { linearSystemContent } from "./content/linear-system.ts"
+import { sprintPlannerContent } from "./content/sprint-planner.ts"
+import { userStoryContent } from "./content/user-story.ts"
+import { lockingContent } from "./content/locking.ts"
+import { mapreduceContent } from "./content/mapreduce.ts"
+import { quorumContent } from "./content/quorum.ts"
+import { graphCalculatorContent } from "./content/graph-calculator.ts"
+import { derivativeStepsContent } from "./content/derivative-steps.ts"
+import { matrixOperationsContent } from "./content/matrix-operations.ts"
+import { latexTableContent } from "./content/latex-table.ts"
+import { matrixLatexContent } from "./content/matrix-latex.ts"
+import { subspacesContent } from "./content/subspaces.ts"
+import { linearMapContent } from "./content/linear-map.ts"
+import { bilinearContent } from "./content/bilinear.ts"
+import { affineVarietiesContent } from "./content/affine-varieties.ts"
+import { groupedContent } from "./content/grouped.ts"
+import { eventsContent } from "./content/events.ts"
+import { anovaContent } from "./content/anova.ts"
+import { estimationContent } from "./content/estimation.ts"
+import { orderStatisticsContent } from "./content/order-statistics.ts"
+import { gammaContent } from "./content/gamma.ts"
+import { bayesContent } from "./content/bayes.ts"
+import { jointContent } from "./content/joint.ts"
+import { multinomialContent } from "./content/multinomial.ts"
+import { limitTheoremsContent } from "./content/limit-theorems.ts"
+import { rootConditionsContent } from "./content/root-conditions.ts"
+import { frenetContent } from "./content/frenet.ts"
+import { motionsContent } from "./content/motions.ts"
+import { vectors3dContent } from "./content/vectors3d.ts"
+import { unificationContent } from "./content/unification.ts"
+import { predicateResolutionContent } from "./content/predicate-resolution.ts"
 import { truthTableContent } from "./content/truth-table.ts"
 import { approximationContent } from "./content/approximation.ts"
 import { automataContent } from "./content/automata.ts"
@@ -111,7 +181,7 @@ import { integrationContent } from "./content/integration.ts"
 import { interpolationContent } from "./content/interpolation.ts"
 import { latexContent } from "./content/latex.ts"
 import { linearOdeContent } from "./content/linear-ode.ts"
-import { linearSystemContent } from "./content/linear-system.ts"
+import { linearOdeSystemContent } from "./content/linear-ode-system.ts"
 import { matrixContent } from "./content/matrix.ts"
 import { matrixExponentialContent } from "./content/matrix-exponential.ts"
 import { meanIntervalContent } from "./content/mean-interval.ts"
@@ -167,6 +237,34 @@ import { implicitEulerContent } from "./content/implicit-euler.ts"
 import { taylorMethodContent } from "./content/taylor-method.ts"
 import { butcherContent } from "./content/butcher.ts"
 import { rungeKuttaContent } from "./content/runge-kutta.ts"
+import { finiteFieldContent } from "./content/finite-field.ts"
+import { classicalCipherContent } from "./content/classical-cipher.ts"
+import { cryptanalysisContent } from "./content/cryptanalysis.ts"
+import { enigmaContent } from "./content/enigma.ts"
+import { oneTimePadContent } from "./content/one-time-pad.ts"
+import { lfsrContent } from "./content/lfsr.ts"
+import { berlekampMasseyContent } from "./content/berlekamp-massey.ts"
+import { prngContent } from "./content/prng.ts"
+import { desContent } from "./content/des.ts"
+import { aesContent } from "./content/aes.ts"
+import { blockModesContent } from "./content/block-modes.ts"
+import { cryptoHashContent } from "./content/crypto-hash.ts"
+import { messageAuthenticationContent } from "./content/message-authentication.ts"
+import { birthdayContent } from "./content/birthday.ts"
+import { unitGroupContent } from "./content/unit-group.ts"
+import { diffieHellmanContent } from "./content/diffie-hellman.ts"
+import { discreteLogContent } from "./content/discrete-log.ts"
+import { primalityContent } from "./content/primality.ts"
+import { rsaContent } from "./content/rsa.ts"
+import { factoringContent } from "./content/factoring.ts"
+import { rsaSignatureContent } from "./content/rsa-signature.ts"
+import { blockCodeContent } from "./content/block-code.ts"
+import { linearCodeContent } from "./content/linear-code.ts"
+import { syndromeContent } from "./content/syndrome.ts"
+import { hammingCodeContent } from "./content/hamming-code.ts"
+import { golayCodeContent } from "./content/golay-code.ts"
+import { cyclicCodeContent } from "./content/cyclic-code.ts"
+import { bchCodeContent } from "./content/bch-code.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -216,6 +314,8 @@ export const TOOL_SLUGS = [
   "arbol-rojinegro",
   "monticulo-binario",
   "tablas-hash",
+  "arbol-binario-de-busqueda",
+  "funciones-hash-claves",
   "algoritmos-de-ordenacion",
   "busqueda-lineal-y-binaria",
   "recurrencias-teorema-maestro",
@@ -316,6 +416,8 @@ export const TOOL_SLUGS = [
   "recorridos-de-arboles",
   "tablas-de-verdad",
   "consecuencia-logica-resolucion",
+  "unificacion-y-sustituciones",
+  "skolem-y-resolucion-general",
   "error-del-metodo-de-euler",
   "euler-de-paso-variable",
   "sistemas-stiff-y-estabilidad",
@@ -328,11 +430,77 @@ export const TOOL_SLUGS = [
   "especificidad-de-selectores-css",
   "contraste-de-colores-wcag",
   "leyes-de-fitts-y-hick",
+  "procesador-humano-y-memoria",
+  "card-sorting-agrupamiento",
   "probador-de-xpath-y-xml",
   "calculo-lambda-paso-a-paso",
   "editor-latex",
   "topologias-en-conjuntos-finitos",
   "interior-clausura-frontera",
+  "curvas-parametrizadas-frenet",
+  "condiciones-de-convergencia-de-raices",
+  "distribucion-gamma",
+  "analisis-de-la-varianza-anova",
+  "datos-agrupados-en-intervalos",
+  "sucesiones-limite-y-epsilon-n",
+  "teorema-del-valor-medio-rolle-y-cauchy",
+  "derivabilidad-en-un-punto-funciones-a-trozos",
+  "subtipos-casts-y-excepciones-en-java",
+  "enlace-dinamico-y-sobrecarga-en-java",
+  "hilos-intercalado-y-condiciones-de-carrera",
+  "gradiente-jacobiana-hessiana-y-taylor",
+  "puntos-criticos-y-extremos-de-varias-variables",
+  "funcion-implicita-e-inversa",
+  "series-numericas-y-criterios-de-convergencia",
+  "convergencia-uniforme-y-bernstein",
+  "sumas-de-darboux-y-riemann",
+  "extremos-condicionados-lagrange",
+  "entidad-relacion-a-tablas",
+  "claves-y-dependencias-de-una-tabla",
+  "descomposicion-sin-perdida-chase",
+  "superescalar-emision-en-orden",
+  "camino-de-datos-monociclo-y-senales-de-control",
+  "programacion-dinamica-mochila-lcs-edicion",
+  "algoritmos-voraces-actividades-huffman-mochila",
+  "vuelta-atras-reinas-subconjuntos-coloreado",
+  "conexion-raices-y-arborescencias-de-un-grafo",
+  "soluciones-basicas-y-puntos-extremos",
+  "analisis-de-sensibilidad-programacion-lineal",
+  "semaforos-e-interbloqueos-de-hilos",
+  "aceleracion-paralela-amdahl-gustafson",
+  "cuerpos-de-numeros-q-x-f-traza-norma-minimo",
+  "metricas-de-diseno-inestabilidad-y-ciclos",
+  "cohesion-de-una-clase-lcom",
+  "elegir-patron-de-diseno-por-sintoma",
+  "integral-primera-de-un-sistema-plano",
+  "sistemas-lineales-liouville-y-lagrange",
+  "planificacion-de-sprints-velocidad-y-burndown",
+  "historias-de-usuario-invest-y-division",
+  "bloqueos-2pl-e-interbloqueos-en-transacciones",
+  "quorums-y-consistencia-en-bases-de-datos-replicadas",
+  "map-reduce-wordcount-paso-a-paso",
+  "calculadora-grafica-de-funciones",
+  "calculadora-de-derivadas-con-pasos",
+  "operaciones-con-matrices-suma-producto-potencia",
+  "generador-de-tablas-latex",
+  "matrices-y-sistemas-a-latex",
+  "subespacios-suma-e-interseccion",
+  "grafos-planos-y-formula-de-euler",
+  "torneos-camino-hamiltoniano",
+  "equivalencia-de-expresiones-regulares",
+  "aplicacion-lineal-nucleo-e-imagen",
+  "formas-bilineales-metodo-de-lagrange",
+  "posicion-relativa-de-variedades-afines",
+  "probabilidad-de-sucesos-e-independencia",
+  "estimadores-momentos-y-maxima-verosimilitud",
+  "potencia-de-un-contraste-y-neyman-pearson",
+  "estadigrafos-de-orden",
+  "probabilidad-total-y-bayes",
+  "vector-aleatorio-discreto-conjunta",
+  "distribucion-multinomial",
+  "desigualdades-y-teorema-central-del-limite",
+  "movimientos-y-grupos-de-matrices",
+  "vectores-producto-mixto-formas-cuadraticas",
   "aplicaciones-continuas-homeomorfismos",
   "subespacio-producto-suma-cociente",
   "topologias-de-la-recta-real",
@@ -347,6 +515,34 @@ export const TOOL_SLUGS = [
   "espacios-lp-holder-minkowski",
   "series-dobles-y-numerabilidad",
   "bolas-en-normas-p",
+  "cuerpos-finitos-polinomios-primitivos",
+  "cifrados-clasicos",
+  "criptoanalisis-frecuencias-kasiski",
+  "maquina-enigma",
+  "one-time-pad-secreto-perfecto",
+  "registros-lfsr-postulados-golomb",
+  "berlekamp-massey-complejidad-lineal",
+  "generadores-pseudoaleatorios-rc4-chacha20",
+  "des-y-3des-paso-a-paso",
+  "aes-paso-a-paso",
+  "modos-de-operacion-ecb-cbc-ctr",
+  "funciones-resumen-hash-hmac",
+  "mac-y-cifrado-autenticado",
+  "paradoja-del-cumpleanos-colisiones",
+  "orden-y-raices-primitivas-modulo-n",
+  "diffie-hellman-y-elgamal",
+  "logaritmo-discreto",
+  "tests-de-primalidad-miller-rabin",
+  "rsa-claves-cifrado-y-descifrado",
+  "factorizacion-de-enteros-fermat-pollard",
+  "firma-digital-rsa",
+  "distancia-de-hamming-codigos-bloque-isbn",
+  "codigos-lineales-matriz-generatriz-y-control",
+  "descodificacion-por-sindrome-y-lider",
+  "codigos-de-hamming-sobre-cuerpos-finitos",
+  "codigos-de-golay",
+  "codigos-ciclicos-polinomio-generador",
+  "codigos-bch-y-reed-solomon",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
@@ -361,6 +557,7 @@ export type ToolCategory =
   | "estadistica"
   | "discreta"
   | "computacion"
+  | "criptografia"
   | "programacion"
   | "computadores"
   | "sistemas"
@@ -383,6 +580,7 @@ export const TOOL_CATEGORY_LABELS: Record<ToolCategory, string> = {
   estadistica: "Probabilidad y estadística",
   discreta: "Matemática discreta y optimización",
   computacion: "Teoría de la computación",
+  criptografia: "Criptografía y códigos correctores",
   programacion: "Programación y algoritmos",
   computadores: "Computadores y electrónica",
   sistemas: "Sistemas, redes y bases de datos",
@@ -397,6 +595,7 @@ export const TOOL_CATEGORY_BLOCKS: Record<ToolCategory, ToolBlock> = {
   estadistica: "matematicas",
   discreta: "matematicas",
   computacion: "informatica",
+  criptografia: "informatica",
   programacion: "informatica",
   computadores: "informatica",
   sistemas: "informatica",
@@ -412,6 +611,7 @@ export const TOOL_CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   estadistica: "Distribuciones, intervalos y contrastes sin tablas: el resultado, la gráfica y los pasos.",
   discreta: "Lógica, combinatoria, grafos, caminos, flujos y programación lineal, paso a paso.",
   computacion: "Autómatas, gramáticas, máquinas de Turing, programas While y cálculo lambda.",
+  criptografia: "Cifrados clásicos, en flujo y en bloque, funciones resumen, clave pública y códigos correctores.",
   programacion: "Árboles, tablas hash, ordenación y coste, y herramientas para web e interfaces.",
   computadores: "De los bits y la coma flotante a la caché, el cauce de MIPS64 y los circuitos.",
   sistemas: "Planificación, memoria y disco, IPv4 y TCP, SQL, normalización y transacciones.",
@@ -434,13 +634,20 @@ export const LEGACY_CATEGORIES: Record<string, ToolCategory> = {
 // queda vacía y que ninguna pasa de 9 (si alguna pasa, se parte).
 export const TOOL_GROUPS = [
   { id: "algebra:lin", category: "algebra", label: "Álgebra lineal" },
+  { id: "algebra:sub", category: "algebra", label: "Subespacios, formas y variedades afines" },
   { id: "algebra:ani", category: "algebra", label: "Anillos y polinomios" },
-  { id: "algebra:mod", category: "algebra", label: "Aritmética modular y criptografía" },
+  { id: "algebra:mod", category: "algebra", label: "Aritmética modular y cuerpos finitos" },
+  { id: "analisis:rea", category: "analisis", label: "Sucesiones y derivabilidad" },
+  { id: "analisis:dif", category: "analisis", label: "Cálculo diferencial en varias variables" },
+  { id: "analisis:ser", category: "analisis", label: "Series y sucesiones de funciones" },
+  { id: "analisis:rie", category: "analisis", label: "Integral de Riemann" },
   { id: "analisis:med", category: "analisis", label: "Medida e integral de Lebesgue" },
   { id: "analisis:fun", category: "analisis", label: "Series y espacios de funciones" },
+  { id: "analisis:sis", category: "analisis", label: "Sistemas lineales e integrales primeras" },
   { id: "analisis:edo", category: "analisis", label: "Ecuaciones diferenciales" },
   { id: "topologia:top", category: "topologia", label: "Espacios topológicos" },
   { id: "topologia:met", category: "topologia", label: "La recta real y espacios métricos" },
+  { id: "topologia:geo", category: "topologia", label: "Curvas, superficies y movimientos" },
   { id: "analisis-numerico:err", category: "analisis-numerico", label: "Ecuaciones no lineales y errores" },
   { id: "analisis-numerico:int", category: "analisis-numerico", label: "Interpolación, derivación e integración" },
   { id: "analisis-numerico:mat", category: "analisis-numerico", label: "Sistemas, factorizaciones y autovalores" },
@@ -450,6 +657,8 @@ export const TOOL_GROUPS = [
   { id: "estadistica:disc", category: "estadistica", label: "Distribuciones discretas" },
   { id: "estadistica:cont", category: "estadistica", label: "Distribuciones continuas" },
   { id: "estadistica:ic", category: "estadistica", label: "Intervalos de confianza" },
+  { id: "estadistica:prob", category: "estadistica", label: "Probabilidad y vectores aleatorios" },
+  { id: "estadistica:est", category: "estadistica", label: "Estimación y muestreo" },
   { id: "estadistica:ch", category: "estadistica", label: "Contrastes de hipótesis" },
   { id: "discreta:log", category: "discreta", label: "Lógica, relaciones y combinatoria" },
   { id: "discreta:gra", category: "discreta", label: "Grafos y árboles" },
@@ -457,9 +666,19 @@ export const TOOL_GROUPS = [
   { id: "discreta:flu", category: "discreta", label: "Flujos y proyectos" },
   { id: "discreta:pl", category: "discreta", label: "Programación lineal" },
   { id: "computacion:aut", category: "computacion", label: "Autómatas y gramáticas" },
+  { id: "computacion:reg", category: "computacion", label: "Expresiones regulares y lenguajes" },
   { id: "computacion:com", category: "computacion", label: "Computabilidad y cálculo lambda" },
+  { id: "criptografia:cla", category: "criptografia", label: "Criptografía clásica" },
+  { id: "criptografia:flu", category: "criptografia", label: "Cifrado en flujo" },
+  { id: "criptografia:blo", category: "criptografia", label: "Cifrado en bloque, MAC y resúmenes" },
+  { id: "criptografia:pub", category: "criptografia", label: "Criptografía de clave pública" },
+  { id: "criptografia:cod", category: "criptografia", label: "Códigos correctores de errores" },
   { id: "programacion:est", category: "programacion", label: "Estructuras de datos" },
   { id: "programacion:alg", category: "programacion", label: "Algoritmos y coste" },
+  { id: "programacion:dis", category: "programacion", label: "Diseño de algoritmos" },
+  { id: "programacion:sw", category: "programacion", label: "Diseño de software" },
+  { id: "programacion:agi", category: "programacion", label: "Metodologías ágiles" },
+  { id: "programacion:poo", category: "programacion", label: "Programación orientada a objetos" },
   { id: "programacion:web", category: "programacion", label: "Web y XML" },
   { id: "programacion:ui", category: "programacion", label: "Interfaces y accesibilidad" },
   { id: "computadores:rep", category: "computadores", label: "Representación de datos" },
@@ -469,7 +688,9 @@ export const TOOL_GROUPS = [
   { id: "computadores:ele", category: "computadores", label: "Electrónica" },
   { id: "sistemas:so", category: "sistemas", label: "Sistemas operativos" },
   { id: "sistemas:red", category: "sistemas", label: "Redes y comunicaciones" },
+  { id: "sistemas:ri", category: "sistemas", label: "Repositorios de la información" },
   { id: "sistemas:bd", category: "sistemas", label: "Bases de datos y transacciones" },
+  { id: "utilidades:cal", category: "utilidades", label: "Calculadoras" },
   { id: "utilidades:lat", category: "utilidades", label: "Escritura" },
 ] as const satisfies readonly { id: string; category: ToolCategory; label: string }[]
 
@@ -511,7 +732,17 @@ const RNEDO_SUBJECTS = [26]
 const ALGEBRA_SUBJECTS = [27, 6]
 const MATRIX_ANALYSIS_SUBJECTS = [6]
 const TOPOLOGY_SUBJECTS = [23]
+// Geometría de Curvas y Superficies: todavía no existe como asignatura en el backend; cuando se cree, su id va aquí.
+const GEOMETRY_SUBJECTS: number[] = []
+// Álgebra Lineal de primero: todavía no existe como asignatura en el backend; cuando se cree, su id va aquí.
+const LINEAR_ALGEBRA_SUBJECTS: number[] = []
+// Estadística de primero: todavía no existe como asignatura en el backend; cuando se cree, su id va aquí.
+const INTRO_STATISTICS_SUBJECTS: number[] = []
 const ANALYSIS_1_SUBJECTS = [14]
+// Introducción al Análisis (Primero) aún no existe en el backend: cuando se cree, su id va aquí.
+const INTRO_ANALYSIS_SUBJECTS: number[] = []
+const PROGRAMMING_METHODOLOGY_SUBJECTS = [25]
+const ANALYSIS_2_SUBJECTS = [15]
 const ANALYSIS_3_SUBJECTS = [1]
 // Álgebra 1: teoría de anillos (en sus apuntes no hay álgebra lineal; ver ALGEBRA_SUBJECTS).
 const RING_THEORY_SUBJECTS = [27]
@@ -526,6 +757,8 @@ const INFORMATION_REPOSITORIES_SUBJECTS = [33]
 // Tecnología y Paradigmas de la Programación (13), Computabilidad (17), Comunicación Persona Máquina (18),
 // Software y Estándares para la Web (10) y Diseño del Software (3).
 const PARADIGM_SUBJECTS = [13]
+const SOFTWARE_PROCESS_SUBJECTS = [29]
+const SOFTWARE_DESIGN_SUBJECTS = [3]
 const COMPUTABILITY_SUBJECTS = [17]
 const HCI_SUBJECTS = [18]
 const WEB_SUBJECTS = [10]
@@ -555,6 +788,8 @@ const ALGORITHM_SUBJECTS = [5, 25]
 const AUTOMATA_SUBJECTS = [24, 17]
 // Y Álgebra 1 (27), para la aritmética modular.
 const MODULAR_SUBJECTS = [24, 17, 27]
+// Códigos Correctores y Criptografía. La asignatura aún no existe en el backend: cuando se cree, su id va aquí.
+const CRYPTOGRAPHY_SUBJECTS: number[] = []
 
 export const TOOLS: ToolMeta[] = [
   {
@@ -1050,6 +1285,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["hash", "tabla hash", "dispersión", "hashing", "colisiones", "encadenamiento", "exploración lineal", "exploración cuadrática", "doble hashing", "factor de carga", "redispersión", "rehashing"],
     updated: "2026-12-14",
     sections: hashContent,
+  },
+  {
+    slug: "arbol-binario-de-busqueda",
+    title: "Árbol binario de búsqueda: operaciones, recorridos y longitud de camino",
+    description:
+      "Inserta y borra claves en un árbol binario de búsqueda paso a paso y obtén recorridos, altura, LCI y LCE, y si es lleno, completo, APE o AVL.",
+    summary: "Árbol binario de búsqueda paso a paso con recorridos, LCI, LCE y clasificación del árbol.",
+    category: "programacion",
+    group: "programacion:est",
+    subjectIds: STRUCTURE_SUBJECTS,
+    keywords: ["árbol binario de búsqueda", "abb", "bst", "inserción", "borrado", "recorridos", "preorden", "inorden", "postorden", "longitud de camino interno", "longitud de camino externo", "árbol lleno", "árbol completo", "perfectamente equilibrado", "árbol de fibonacci"],
+    updated: "2026-12-22",
+    sections: bstContent,
+  },
+  {
+    slug: "funciones-hash-claves",
+    title: "Funciones hash para enteros y cadenas",
+    description:
+      "Calcula la posición de una clave con las funciones hash de los apuntes: módulo, plegamiento, mitad del cuadrado y cadenas por ASCII, pesos de 27 o 32 y Horner.",
+    summary: "Posición de una clave entera o de una cadena en la tabla con cada función hash, paso a paso.",
+    category: "programacion",
+    group: "programacion:est",
+    subjectIds: [19],
+    keywords: ["función hash", "plegamiento", "mitad del cuadrado", "regla de horner", "código ascii", "dispersión", "tabla hash", "clave", "colisión", "módulo"],
+    updated: "2026-12-22",
+    sections: hashFunctionsContent,
   },
   {
     slug: "algoritmos-de-ordenacion",
@@ -2032,7 +2293,7 @@ export const TOOLS: ToolMeta[] = [
       "Pasa una expresión regular a AFND-ε con el método de Thompson, dibuja el autómata, comprueba palabras y calcula el AFD mínimo equivalente con su tabla.",
     summary: "Convierte una expresión regular en AFND-ε (Thompson) y en AFD mínimo, y comprueba palabras.",
     category: "computacion",
-    group: "computacion:aut",
+    group: "computacion:reg",
     subjectIds: AUTOMATA_SUBJECTS,
     keywords: ["expresión regular", "thompson", "afnd épsilon", "lenguajes regulares", "regex a autómata", "cierre de kleene", "unión", "concatenación", "lenguajes formales"],
     updated: "2026-12-14",
@@ -2045,7 +2306,7 @@ export const TOOLS: ToolMeta[] = [
       "Obtén la expresión regular de un autómata finito por eliminación de estados, con las aristas que quedan tras quitar cada estado y su grafo dibujado.",
     summary: "Calcula la expresión regular de un autómata finito eliminando estados, con todos los pasos.",
     category: "computacion",
-    group: "computacion:aut",
+    group: "computacion:reg",
     subjectIds: AUTOMATA_SUBJECTS,
     keywords: ["afd a expresión regular", "eliminación de estados", "regla de arden", "lenguaje de un autómata", "expresión regular", "autómata finito", "lenguajes formales", "computabilidad"],
     updated: "2026-12-14",
@@ -2442,6 +2703,32 @@ export const TOOLS: ToolMeta[] = [
     sections: rungeKuttaContent,
   },
   {
+    slug: "unificacion-y-sustituciones",
+    title: "Unificación: umg y composición de sustituciones",
+    description:
+      "Calcula el unificador más general de varias expresiones de predicados con los desacuerdos de cada paso y compón sustituciones, con la prueba de ocurrencia.",
+    summary: "Unificador más general paso a paso, fallos de unificación y composición de sustituciones.",
+    category: "computacion",
+    group: "computacion:com",
+    subjectIds: COMPUTABILITY_SUBJECTS,
+    keywords: ["unificación", "umg", "unificador más general", "sustitución", "composición de sustituciones", "desacuerdos", "comprobación de ocurrencia", "lógica de predicados", "resolución general"],
+    updated: "2026-12-22",
+    sections: unificationContent,
+  },
+  {
+    slug: "skolem-y-resolucion-general",
+    title: "Forma de Skolem y resolución general",
+    description:
+      "Pasa fórmulas de predicados a forma normal de Skolem y clausal y comprueba una consecuencia lógica por resolución general, con unificadores y refutación.",
+    summary: "Forma de Skolem, cláusulas y refutación por resolución general de premisas y conclusión.",
+    category: "computacion",
+    group: "computacion:com",
+    subjectIds: COMPUTABILITY_SUBJECTS,
+    keywords: ["skolem", "forma normal de skolem", "forma clausal", "resolución general", "lógica de predicados", "cuantificadores", "factorización", "conjunto soporte", "cláusula vacía", "consecuencia lógica"],
+    updated: "2026-12-22",
+    sections: predicateResolutionContent,
+  },
+  {
     slug: "interprete-de-programas-while",
     title: "Intérprete de programas While paso a paso",
     description:
@@ -2466,6 +2753,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["cantor", "par de cantor", "codificación", "gödel", "enumeración", "programas", "biyección", "computabilidad", "universal", "while"],
     updated: "2026-12-20",
     sections: cantorContent,
+  },
+  {
+    slug: "procesador-humano-y-memoria",
+    title: "Modelo del Procesador Humano y memoria",
+    description:
+      "Estima el tiempo de reacción sumando ciclos perceptuales, cognitivos y de movimiento, con rango rápido y lento, y revisa la memoria sensorial y a corto plazo.",
+    summary: "Tiempo de reacción por ciclos del procesador humano y comprobación de la memoria sensorial y a corto plazo.",
+    category: "programacion",
+    group: "programacion:ui",
+    subjectIds: HCI_SUBJECTS,
+    keywords: ["procesador humano", "human processor model", "tiempo de reacción", "ciclo perceptual", "ciclo cognitivo", "ciclo del sistema de movimiento", "memoria a corto plazo", "memoria sensorial", "persona máquina", "factor humano"],
+    updated: "2026-12-22",
+    sections: humanProcessorContent,
+  },
+  {
+    slug: "card-sorting-agrupamiento",
+    title: "Card sorting: similitud y agrupamiento de tarjetas",
+    description:
+      "Analiza un card sorting abierto: matriz de similitud entre tarjetas, agrupamiento jerárquico con su dendrograma y grupos propuestos según un umbral de acuerdo.",
+    summary: "Matriz de similitud y agrupamiento jerárquico de las tarjetas que ordenan tus participantes.",
+    category: "programacion",
+    group: "programacion:ui",
+    subjectIds: HCI_SUBJECTS,
+    keywords: ["card sorting", "ordenación de tarjetas", "arquitectura de la información", "agrupamiento jerárquico", "dendrograma", "matriz de similitud", "categorías", "navegación", "persona máquina"],
+    updated: "2026-12-22",
+    sections: cardSortingContent,
   },
   {
     slug: "especificidad-de-selectores-css",
@@ -2544,6 +2857,838 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
     updated: "2026-12-14",
     sections: latexContent,
+  },
+  {
+    slug: "grafos-planos-y-formula-de-euler",
+    title: "Grafos planos: fórmula de Euler, Kuratowski y número de caras",
+    description:
+      "Decide si un grafo es plano, calcula sus caras con la fórmula de Euler, comprueba las cotas de aristas y busca K5 y K3,3 según el teorema de Kuratowski.",
+    summary: "Planaridad de un grafo: fórmula de Euler, cotas de aristas, K5, K3,3 y número de caras.",
+    category: "discreta",
+    group: "discreta:gra",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["grafo plano", "planaridad", "fórmula de euler", "kuratowski", "k5", "k3,3", "caras de un grafo", "cuatro colores", "grafo no plano"],
+    updated: "2026-12-22",
+    sections: planarityContent,
+  },
+  {
+    slug: "torneos-camino-hamiltoniano",
+    title: "Torneos: camino hamiltoniano, puntuaciones y circuito",
+    description:
+      "Comprueba si un grafo dirigido es un torneo, construye un camino hamiltoniano por inserción, un circuito si es fuertemente conexo y calcula las puntuaciones.",
+    summary: "Camino y circuito hamiltoniano de un torneo (Rédei y Camion) y sus puntuaciones.",
+    category: "discreta",
+    group: "discreta:gra",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["torneo", "camino hamiltoniano", "rédei", "camion", "puntuaciones", "grafo dirigido completo", "landau", "torneo transitivo"],
+    updated: "2026-12-22",
+    sections: tournamentContent,
+  },
+  {
+    slug: "equivalencia-de-expresiones-regulares",
+    title: "Equivalencia de expresiones regulares y palabras por longitud",
+    description:
+      "Comprueba si dos expresiones regulares definen el mismo lenguaje, da la palabra más corta que las distingue y cuenta las palabras de cada longitud.",
+    summary: "¿Son iguales dos expresiones regulares? Contraejemplo mínimo y recuento de palabras por longitud.",
+    category: "computacion",
+    group: "computacion:reg",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["equivalencia de expresiones regulares", "mismo lenguaje", "contraejemplo", "palabras de una expresión regular", "lenguaje regular", "identidades de expresiones regulares", "contar palabras"],
+    updated: "2026-12-22",
+    sections: regexEquivalenceContent,
+  },
+  {
+    slug: "sucesiones-limite-y-epsilon-n",
+    title: "Sucesiones: límite, ε–N, monotonía y condición de Cauchy",
+    description:
+      "Estudia una sucesión: carácter, límite, N de la definición ε–N, monotonía, cotas, límites superior e inferior y condición de Cauchy con sus términos.",
+    summary: "Carácter de una sucesión, N de la definición ε–N, cotas, monotonía y límites superior e inferior.",
+    category: "analisis",
+    group: "analisis:rea",
+    subjectIds: INTRO_ANALYSIS_SUBJECTS,
+    keywords: ["sucesión", "límite de una sucesión", "épsilon n", "convergente", "divergente", "acotada", "monótona", "cauchy", "límite superior", "límite inferior"],
+    updated: "2026-12-22",
+    sections: sequenceContent,
+  },
+  {
+    slug: "teorema-del-valor-medio-rolle-y-cauchy",
+    title: "Teorema del valor medio: Rolle, Lagrange, Cauchy y función inversa",
+    description:
+      "Comprueba las hipótesis de Rolle, Lagrange y Cauchy, encuentra los puntos c que cumplen la tesis y calcula la derivada de la función inversa.",
+    summary: "Rolle, valor medio de Lagrange y Cauchy con los puntos c, y derivada de la función inversa.",
+    category: "analisis",
+    group: "analisis:rea",
+    subjectIds: INTRO_ANALYSIS_SUBJECTS,
+    keywords: ["teorema de rolle", "valor medio", "lagrange", "cauchy", "punto c", "función inversa", "derivada de la inversa", "tangente paralela a la cuerda"],
+    updated: "2026-12-22",
+    sections: meanValueContent,
+  },
+  {
+    slug: "derivabilidad-en-un-punto-funciones-a-trozos",
+    title: "Derivabilidad y continuidad en un punto de una función a trozos",
+    description:
+      "Estudia si una función definida a trozos es continua y derivable en un punto: límites laterales, derivadas laterales, punto anguloso y tangente vertical.",
+    summary: "Continuidad y derivabilidad de una función a trozos con límites y derivadas laterales.",
+    category: "analisis",
+    group: "analisis:rea",
+    subjectIds: INTRO_ANALYSIS_SUBJECTS,
+    keywords: ["derivable en un punto", "derivadas laterales", "función a trozos", "punto anguloso", "continuidad", "límites laterales", "tangente vertical", "cociente incremental"],
+    updated: "2026-12-22",
+    sections: differentiabilityContent,
+  },
+  {
+    slug: "subtipos-casts-y-excepciones-en-java",
+    title: "Subtipos, casts y excepciones en Java: qué compila y qué falla",
+    description:
+      "Con una jerarquía de clases e interfaces decide si un cast o una asignación compilan, si lanzan ClassCastException y qué catch captura cada excepción.",
+    summary: "Casts, asignaciones y bloques catch en una jerarquía de tipos de Java.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PROGRAMMING_METHODOLOGY_SUBJECTS,
+    keywords: ["java", "cast", "classcastexception", "upcast", "downcast", "subtipo", "liskov", "excepciones", "catch", "herencia"],
+    updated: "2026-12-22",
+    sections: javaTypesContent,
+  },
+  {
+    slug: "enlace-dinamico-y-sobrecarga-en-java",
+    title: "Enlace dinámico y sobrecarga en Java: qué método se ejecuta",
+    description:
+      "Dada una jerarquía y sus métodos, calcula qué método se ejecuta en una llamada, separando la sobrecarga en compilación y la redefinición en ejecución.",
+    summary: "Qué método ejecuta Java según el tipo estático, el dinámico y los argumentos.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PROGRAMMING_METHODOLOGY_SUBJECTS,
+    keywords: ["enlace dinámico", "sobrecarga", "redefinición", "polimorfismo", "override", "overload", "tipo estático", "tipo dinámico", "dynamic dispatch"],
+    updated: "2026-12-22",
+    sections: dynamicDispatchContent,
+  },
+  {
+    slug: "hilos-intercalado-y-condiciones-de-carrera",
+    title: "Hilos: intercalados posibles y condiciones de carrera en x++",
+    description:
+      "Enumera todos los intercalados de varios hilos que incrementan una variable compartida y muestra los resultados posibles con y sin exclusión mutua.",
+    summary: "Todos los resultados posibles de x++ concurrente y un intercalado que pierde incrementos.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PROGRAMMING_METHODOLOGY_SUBJECTS,
+    keywords: ["hilos", "threads", "concurrencia", "condición de carrera", "race condition", "synchronized", "exclusión mutua", "intercalado", "monitor", "actualización perdida"],
+    updated: "2026-12-22",
+    sections: threadsContent,
+  },
+  {
+    slug: "gradiente-jacobiana-hessiana-y-taylor",
+    title: "Gradiente, jacobiana, hessiana, derivada direccional y Taylor",
+    description:
+      "Calcula el gradiente, la jacobiana y la hessiana de una función de varias variables, el plano tangente, la derivada direccional y el polinomio de Taylor.",
+    summary: "Derivadas de funciones de varias variables: gradiente, jacobiana, hessiana, plano tangente y Taylor.",
+    category: "analisis",
+    group: "analisis:dif",
+    subjectIds: ANALYSIS_1_SUBJECTS,
+    keywords: ["gradiente", "jacobiana", "hessiana", "derivada direccional", "derivadas parciales", "plano tangente", "taylor varias variables", "schwarz", "diferenciabilidad"],
+    updated: "2026-12-22",
+    sections: multivariableContent,
+  },
+  {
+    slug: "puntos-criticos-y-extremos-de-varias-variables",
+    title: "Puntos críticos y extremos de funciones de varias variables",
+    description:
+      "Encuentra los puntos críticos de una función de dos o tres variables y los clasifica con la hessiana: mínimo, máximo, punto de silla o no concluyente.",
+    summary: "Puntos críticos de f(x, y) o f(x, y, z) clasificados por la matriz hessiana.",
+    category: "analisis",
+    group: "analisis:dif",
+    subjectIds: ANALYSIS_1_SUBJECTS,
+    keywords: ["extremos relativos", "puntos críticos", "punto de silla", "máximo", "mínimo", "hessiana definida", "gradiente cero", "optimización sin restricciones"],
+    updated: "2026-12-22",
+    sections: criticalPointsContent,
+  },
+  {
+    slug: "funcion-implicita-e-inversa",
+    title: "Teorema de la función implícita y de la función inversa",
+    description:
+      "Aplica el teorema de la función implícita a F(x, y) = 0 o F(x, y, z) = 0 y el de la función inversa a f(x, y), con jacobiana, determinante e inversa.",
+    summary: "Derivadas de la función despejada de F = 0 y de la inversa local de f(x, y), sin despejar.",
+    category: "analisis",
+    group: "analisis:dif",
+    subjectIds: ANALYSIS_1_SUBJECTS,
+    keywords: ["función implícita", "función inversa", "teorema de la función implícita", "jacobiano", "derivada implícita", "difeomorfismo local", "coordenadas polares jacobiano"],
+    updated: "2026-12-22",
+    sections: implicitInverseContent,
+  },
+  {
+    slug: "series-numericas-y-criterios-de-convergencia",
+    title: "Series numéricas: criterios de convergencia y sumas parciales",
+    description:
+      "Estudia si una serie converge con los criterios del cociente, la raíz, Leibniz y la serie p, si es absoluta o condicional, y estima su suma.",
+    summary: "Convergencia de una serie numérica con criterios, sumas parciales y suma estimada.",
+    category: "analisis",
+    group: "analisis:ser",
+    subjectIds: ANALYSIS_2_SUBJECTS,
+    keywords: ["serie", "convergencia de series", "criterio del cociente", "criterio de la raíz", "leibniz", "serie armónica", "serie p", "absolutamente convergente", "condicionalmente convergente", "suma de una serie"],
+    updated: "2026-12-22",
+    sections: seriesContent,
+  },
+  {
+    slug: "convergencia-uniforme-y-bernstein",
+    title: "Convergencia puntual y uniforme de sucesiones de funciones",
+    description:
+      "Calcula el límite puntual de una sucesión de funciones, la norma del supremo y decide si la convergencia es uniforme; incluye polinomios de Bernstein.",
+    summary: "Límite puntual, norma del supremo y convergencia uniforme de fₙ(x), y aproximación de Bernstein.",
+    category: "analisis",
+    group: "analisis:ser",
+    subjectIds: ANALYSIS_2_SUBJECTS,
+    keywords: ["convergencia uniforme", "convergencia puntual", "sucesión de funciones", "norma del supremo", "bernstein", "weierstrass", "aproximación por polinomios", "arzelà-ascoli"],
+    updated: "2026-12-22",
+    sections: functionSequenceContent,
+  },
+  {
+    slug: "sumas-de-darboux-y-riemann",
+    title: "Sumas de Darboux y de Riemann: integrabilidad de una función",
+    description:
+      "Calcula las sumas inferior y superior de Darboux de una partición, cómo se acercan al refinar y la suma de Riemann con etiquetas, y la integrabilidad.",
+    summary: "Sumas de Darboux y de Riemann de una partición y su comportamiento al refinar.",
+    category: "analisis",
+    group: "analisis:rie",
+    subjectIds: ANALYSIS_2_SUBJECTS,
+    keywords: ["suma de darboux", "suma de riemann", "suma inferior", "suma superior", "partición", "integrable", "integral de riemann", "refinamiento"],
+    updated: "2026-12-22",
+    sections: darbouxContent,
+  },
+  {
+    slug: "extremos-condicionados-lagrange",
+    title: "Extremos condicionados: multiplicadores de Lagrange",
+    description:
+      "Halla los extremos de una función de dos o tres variables sobre una restricción g = 0 con multiplicadores de Lagrange y los clasifica con la hessiana.",
+    summary: "Máximos y mínimos condicionados de f sobre g = 0 por el método de Lagrange.",
+    category: "analisis",
+    group: "analisis:dif",
+    subjectIds: ANALYSIS_2_SUBJECTS,
+    keywords: ["multiplicadores de lagrange", "extremos condicionados", "máximo condicionado", "restricción", "optimización con restricciones", "función de lagrange", "variedad diferenciable"],
+    updated: "2026-12-22",
+    sections: constrainedContent,
+  },
+  {
+    slug: "entidad-relacion-a-tablas",
+    title: "Del modelo entidad-relación a tablas y SQL",
+    description:
+      "Traduce un modelo entidad-relación con entidades, entidades débiles y cardinalidades a tablas con claves primarias y foráneas y al CREATE TABLE en SQL.",
+    summary: "Paso de un diagrama entidad-relación a tablas, claves y CREATE TABLE.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["entidad relación", "modelo er", "paso a tablas", "clave foránea", "entidad débil", "cardinalidad", "create table", "modelo relacional", "diseño de bases de datos"],
+    updated: "2026-12-22",
+    sections: erContent,
+  },
+  {
+    slug: "claves-y-dependencias-de-una-tabla",
+    title: "Claves candidatas y dependencias funcionales de una tabla",
+    description:
+      "Pega una tabla y obtén sus superclaves, claves candidatas, atributos primos y las dependencias funcionales mínimas que cumplen sus filas.",
+    summary: "Superclaves, claves candidatas y dependencias funcionales que cumplen los datos de una tabla.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["superclave", "clave candidata", "clave primaria", "dependencia funcional", "atributo primo", "instancia de una relación", "determinante"],
+    updated: "2026-12-22",
+    sections: instanceKeysContent,
+  },
+  {
+    slug: "descomposicion-sin-perdida-chase",
+    title: "Descomposición sin pérdida de información: test del tableau",
+    description:
+      "Comprueba con el algoritmo del tableau (chase) si una descomposición de una relación con dependencias funcionales es sin pérdida, con cada paso.",
+    summary: "Test del tableau para saber si una descomposición es sin pérdida de información.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["descomposición sin pérdida", "chase", "tableau", "reunión natural", "lossless join", "normalización", "dependencias funcionales"],
+    updated: "2026-12-22",
+    sections: chaseContent,
+  },
+  {
+    slug: "superescalar-emision-en-orden",
+    title: "Procesador superescalar: emisión múltiple en orden e IPC",
+    description:
+      "Planifica un programa MIPS64 en un procesador superescalar de emisión en orden: ciclo y ranura de cada instrucción, IPC, motivos de retraso y comparación.",
+    summary: "Planificación de un programa MIPS64 con emisión múltiple en orden y su IPC.",
+    category: "computadores",
+    group: "computadores:cpu",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["superescalar", "emisión múltiple", "ipc", "paralelismo a nivel de instrucción", "ilp", "emisión en orden", "dual issue", "ranuras de emisión"],
+    updated: "2026-12-22",
+    sections: superscalarContent,
+  },
+  {
+    slug: "camino-de-datos-monociclo-y-senales-de-control",
+    title: "Camino de datos MIPS: reloj monociclo, multiciclo y señales de control",
+    description:
+      "Calcula el reloj del monociclo, multiciclo y segmentado con los tiempos de cada unidad, y muestra las señales de control de cada instrucción.",
+    summary: "Tiempo de ciclo, CPI y señales de control del camino de datos de MIPS.",
+    category: "computadores",
+    group: "computadores:cpu",
+    subjectIds: AC_SUBJECTS,
+    keywords: ["camino de datos", "monociclo", "multiciclo", "señales de control", "regdst", "alusrc", "aluop", "unidad de control", "periodo de reloj", "etapa más lenta"],
+    updated: "2026-12-22",
+    sections: datapathContent,
+  },
+  {
+    slug: "programacion-dinamica-mochila-lcs-edicion",
+    title: "Programación dinámica: mochila, LCS, distancia de edición y matrices",
+    description:
+      "Resuelve con programación dinámica la mochila 0/1, la subsecuencia común, la distancia de edición, el cambio de monedas y el producto de matrices con su tabla.",
+    summary: "Tablas de programación dinámica con recuperación de la solución.",
+    category: "programacion",
+    group: "programacion:dis",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["programación dinámica", "mochila 0/1", "lcs", "levenshtein", "distancia de edición", "principio de bellman", "producto encadenado de matrices", "cambio de monedas"],
+    updated: "2026-12-22",
+    sections: dynamicProgrammingContent,
+  },
+  {
+    slug: "algoritmos-voraces-actividades-huffman-mochila",
+    title: "Algoritmos voraces: actividades, mochila fraccionaria, Huffman y monedas",
+    description:
+      "Aplica el criterio voraz a la selección de actividades, la mochila fraccionaria, los códigos de Huffman y el cambio de monedas, y compara con el óptimo.",
+    summary: "Decisiones paso a paso de cuatro algoritmos voraces clásicos.",
+    category: "programacion",
+    group: "programacion:dis",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["algoritmo voraz", "greedy", "huffman", "selección de actividades", "mochila fraccionaria", "código de huffman", "criterio de selección", "elección voraz"],
+    updated: "2026-12-22",
+    sections: greedyContent,
+  },
+  {
+    slug: "vuelta-atras-reinas-subconjuntos-coloreado",
+    title: "Vuelta atrás: n reinas, suma de subconjuntos y coloreado de grafos",
+    description:
+      "Explora con backtracking las n reinas, la suma de subconjuntos y el coloreado de grafos; cuenta soluciones y nodos visitados con y sin poda.",
+    summary: "Backtracking con poda: soluciones y nodos visitados.",
+    category: "programacion",
+    group: "programacion:dis",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["backtracking", "vuelta atrás", "n reinas", "poda", "suma de subconjuntos", "coloreado de grafos", "árbol de búsqueda", "grafo implícito"],
+    updated: "2026-12-22",
+    sections: backtrackingContent,
+  },
+  {
+    slug: "conexion-raices-y-arborescencias-de-un-grafo",
+    title: "Conexión, raíces y arborescencias de un grafo",
+    description:
+      "Halla componentes conexas y fuertes, raíces, puntos de articulación e istmos de un grafo y comprueba si es árbol, bosque o arborescencia con sus niveles.",
+    summary: "Componentes, raíces, articulaciones, istmos y comprobación de árbol o arborescencia.",
+    category: "discreta",
+    group: "discreta:gra",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["conexión", "componentes conexas", "fuertemente conexo", "raíz de un grafo", "arborescencia", "punto de articulación", "istmo", "puente", "bosque", "grafo condensado"],
+    updated: "2026-12-22",
+    sections: connectionContent,
+  },
+  {
+    slug: "soluciones-basicas-y-puntos-extremos",
+    title: "Soluciones básicas y puntos extremos de un programa lineal",
+    description:
+      "Enumera todas las soluciones básicas de un programa lineal en forma estándar, marca las factibles (vértices) y las degeneradas y halla el mejor vértice.",
+    summary: "Todas las bases de un programa lineal, sus vértices y cuáles son degenerados.",
+    category: "discreta",
+    group: "discreta:pl",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["solución básica", "punto extremo", "vértice", "solución básica factible", "forma estándar", "variables de holgura", "degeneración", "poliedro", "bases"],
+    updated: "2026-12-22",
+    sections: basicSolutionsContent,
+  },
+  {
+    slug: "analisis-de-sensibilidad-programacion-lineal",
+    title: "Análisis de sensibilidad: precios sombra y rangos de un programa lineal",
+    description:
+      "Calcula los precios sombra, los costes reducidos y los rangos de validez de los términos independientes y de los costes sobre la base óptima.",
+    summary: "Precios sombra y rangos de b y c de un programa lineal.",
+    category: "discreta",
+    group: "discreta:pl",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["análisis de sensibilidad", "precio sombra", "coste reducido", "rango de optimalidad", "postoptimal", "cambio en el término independiente", "base óptima", "análisis postóptimo"],
+    updated: "2026-12-22",
+    sections: sensitivityContent,
+  },
+  {
+    slug: "semaforos-e-interbloqueos-de-hilos",
+    title: "Semáforos e interbloqueos: todos los intercalados de varios hilos",
+    description:
+      "Explora todos los intercalados de hilos con semáforos y cerrojos: detecta interbloqueos, la espera circular y el intercalado más corto que los provoca.",
+    summary: "Exploración de intercalados con semáforos: interbloqueos y exclusión mutua.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PARADIGM_SUBJECTS,
+    keywords: ["semáforo", "interbloqueo", "deadlock", "cerrojo", "mutex", "espera circular", "condiciones de coffman", "exclusión mutua", "sección crítica", "lock", "productor consumidor"],
+    updated: "2026-12-22",
+    sections: semaphoresContent,
+  },
+  {
+    slug: "aceleracion-paralela-amdahl-gustafson",
+    title: "Aceleración paralela: Amdahl, Gustafson, eficiencia y Karp-Flatt",
+    description:
+      "Calcula la aceleración con n núcleos según Amdahl y Gustafson, la eficiencia, los núcleos para una meta y la fracción secuencial de Karp-Flatt.",
+    summary: "Amdahl, Gustafson, eficiencia y fracción secuencial medida de Karp-Flatt.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PARADIGM_SUBJECTS,
+    keywords: ["amdahl", "gustafson", "aceleración paralela", "speedup", "eficiencia paralela", "karp-flatt", "fracción secuencial", "escalabilidad", "multinúcleo", "hilos"],
+    updated: "2026-12-22",
+    sections: parallelSpeedupContent,
+  },
+  {
+    slug: "cuerpos-de-numeros-q-x-f-traza-norma-minimo",
+    title: "Cuerpos de números ℚ[x]/(f): inverso, polinomio mínimo, traza y norma",
+    description:
+      "Calcula en el anillo cociente Q[x]/(f): si es cuerpo, el inverso de un elemento, su polinomio mínimo y característico, la traza y la norma, y productos.",
+    summary: "Inverso, polinomio mínimo, traza y norma de un elemento de ℚ[x]/(f).",
+    category: "algebra",
+    group: "algebra:ani",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["anillo cociente", "extensión de cuerpos", "cuerpo de números", "polinomio mínimo", "norma", "traza", "inverso en un cociente", "polinomio característico", "q adjunto raíz", "divisor de cero"],
+    updated: "2026-12-22",
+    sections: numberFieldContent,
+  },
+  {
+    slug: "metricas-de-diseno-inestabilidad-y-ciclos",
+    title: "Métricas de diseño: inestabilidad, abstracción, distancia y ciclos",
+    description:
+      "Calcula el acoplamiento aferente y eferente, la inestabilidad, la abstracción y la distancia a la secuencia principal de los módulos, y detecta ciclos.",
+    summary: "Inestabilidad, abstracción y distancia de Martin, y ciclos de dependencias.",
+    category: "programacion",
+    group: "programacion:sw",
+    subjectIds: SOFTWARE_DESIGN_SUBJECTS,
+    keywords: ["acoplamiento", "inestabilidad", "secuencia principal", "zona de dolor", "dependencias cíclicas", "principio de dependencias estables", "robert martin", "paquetes", "solid", "dip"],
+    updated: "2026-12-22",
+    sections: designMetricsContent,
+  },
+  {
+    slug: "cohesion-de-una-clase-lcom",
+    title: "Cohesión de una clase: LCOM, componentes y responsabilidades",
+    description:
+      "Mide la cohesión de una clase con LCOM4, LCOM1 y LCOM* a partir de los atributos que usa cada método, y sugiere cómo dividirla.",
+    summary: "LCOM4, LCOM1 y LCOM* de una clase y los grupos de métodos que se pueden separar.",
+    category: "programacion",
+    group: "programacion:sw",
+    subjectIds: SOFTWARE_DESIGN_SUBJECTS,
+    keywords: ["cohesión", "lcom", "responsabilidad única", "srp", "dividir una clase", "clase dios", "atributos y métodos", "henderson-sellers", "chidamber"],
+    updated: "2026-12-22",
+    sections: cohesionContent,
+  },
+  {
+    slug: "elegir-patron-de-diseno-por-sintoma",
+    title: "Elegir un patrón de diseño por el síntoma en el código",
+    description:
+      "Encuentra el patrón de diseño que encaja con lo que ves en el código (switch, instanceof, new…) o con lo que quieres poder cambiar, con la pregunta que decide.",
+    summary: "Del síntoma en el código al patrón de diseño o refactorización recomendados.",
+    category: "programacion",
+    group: "programacion:sw",
+    subjectIds: SOFTWARE_DESIGN_SUBJECTS,
+    keywords: ["patrón de diseño", "strategy", "state", "observer", "factory method", "decorator", "visitor", "command", "refactorización", "gof", "olor de código"],
+    updated: "2026-12-22",
+    sections: patternFinderContent,
+  },
+  {
+    slug: "integral-primera-de-un-sistema-plano",
+    title: "Integral primera de un sistema plano: comprobación y curvas de nivel",
+    description:
+      "Comprueba si una función H es integral primera de un sistema x'=F, y'=G, con su derivada a lo largo del flujo, la independencia y las curvas de nivel.",
+    summary: "Derivada de H a lo largo del flujo, independencia funcional y curvas de nivel.",
+    category: "analisis",
+    group: "analisis:sis",
+    subjectIds: ODE_SUBJECTS,
+    keywords: ["integral primera", "constante de movimiento", "energía", "curvas de nivel", "sistema hamiltoniano", "conservación", "independencia funcional", "derivada orbital", "lotka-volterra"],
+    updated: "2026-12-22",
+    sections: firstIntegralContent,
+  },
+  {
+    slug: "sistemas-lineales-liouville-y-lagrange",
+    title: "Sistemas lineales: matriz fundamental, Liouville y Lagrange",
+    description:
+      "Calcula la matriz fundamental de x'=A(t)x+b(t), comprueba la fórmula de Liouville del wronskiano y la de variación de constantes de Lagrange.",
+    summary: "Matriz fundamental, wronskiano y fórmula de variación de constantes.",
+    category: "analisis",
+    group: "analisis:sis",
+    subjectIds: ODE_SUBJECTS,
+    keywords: ["matriz fundamental", "liouville", "wronskiano", "variación de constantes", "fórmula de lagrange", "sistema lineal no autónomo", "determinante wronskiano", "sistema no homogéneo", "traza"],
+    updated: "2026-12-22",
+    sections: linearOdeSystemContent,
+  },
+  {
+    slug: "planificacion-de-sprints-velocidad-y-burndown",
+    title: "Planificación de sprints: velocidad, previsión y burndown",
+    description:
+      "Reparte un backlog priorizado en sprints según la velocidad, comprueba el tamaño de las historias, prevé los sprints necesarios y dibuja el burndown.",
+    summary: "Backlog en sprints, tamaño de historias, previsión por velocidad y burndown.",
+    category: "programacion",
+    group: "programacion:agi",
+    subjectIds: SOFTWARE_PROCESS_SUBJECTS,
+    keywords: ["scrum", "sprint", "velocidad", "backlog", "burndown", "puntos de historia", "planificación ágil", "product backlog", "sprint backlog", "story points"],
+    updated: "2026-12-22",
+    sections: sprintPlannerContent,
+  },
+  {
+    slug: "historias-de-usuario-invest-y-division",
+    title: "Historias de usuario: formato, señales de tamaño y división",
+    description:
+      "Revisa una historia de usuario y sus criterios de aceptación: formato Como-quiero-para, conjunciones y palabras genéricas y patrones para dividirla.",
+    summary: "Formato de una historia, señales de que es grande y patrones de división.",
+    category: "programacion",
+    group: "programacion:agi",
+    subjectIds: SOFTWARE_PROCESS_SUBJECTS,
+    keywords: ["historia de usuario", "invest", "criterios de aceptación", "épica", "dividir historias", "refinamiento", "spike", "product owner", "requisitos ágiles"],
+    updated: "2026-12-22",
+    sections: userStoryContent,
+  },
+  {
+    slug: "bloqueos-2pl-e-interbloqueos-en-transacciones",
+    title: "Bloqueos 2PL, interbloqueos y niveles de aislamiento",
+    description:
+      "Ejecuta una planificación con bloqueos compartidos y exclusivos bajo 2PL estricto, muestra las esperas y los interbloqueos y los niveles de aislamiento.",
+    summary: "Traza de bloqueos S/X, esperas, interbloqueos y niveles de aislamiento.",
+    category: "sistemas",
+    group: "sistemas:ri",
+    subjectIds: INFORMATION_REPOSITORIES_SUBJECTS,
+    keywords: ["2pl", "bloqueo compartido", "bloqueo exclusivo", "interbloqueo", "deadlock", "aislamiento", "read committed", "repeatable read", "lectura fantasma", "mvcc"],
+    updated: "2026-12-22",
+    sections: lockingContent,
+  },
+  {
+    slug: "quorums-y-consistencia-en-bases-de-datos-replicadas",
+    title: "Quórums y consistencia en bases de datos replicadas (R, W, N)",
+    description:
+      "Calcula si N réplicas con R lecturas y W escrituras dan consistencia fuerte, su tolerancia a caídas y la probabilidad de leer un dato antiguo.",
+    summary: "Consistencia por quórum, disponibilidad y probabilidad de lectura antigua.",
+    category: "sistemas",
+    group: "sistemas:ri",
+    subjectIds: INFORMATION_REPOSITORIES_SUBJECTS,
+    keywords: ["quorum", "réplicas", "consistencia eventual", "consistencia fuerte", "teorema cap", "pacelc", "nosql", "replicación", "cassandra", "marcas de versión"],
+    updated: "2026-12-22",
+    sections: quorumContent,
+  },
+  {
+    slug: "map-reduce-wordcount-paso-a-paso",
+    title: "Map/Reduce paso a paso: WordCount, índice invertido y agregaciones",
+    description:
+      "Simula un trabajo Map/Reduce con fases map, shuffle y reduce y combinador: cuenta palabras, índice invertido y suma, máximo o media por clave.",
+    summary: "Fases map, shuffle y reduce con combinador opcional.",
+    category: "sistemas",
+    group: "sistemas:ri",
+    subjectIds: INFORMATION_REPOSITORIES_SUBJECTS,
+    keywords: ["mapreduce", "map reduce", "wordcount", "shuffle", "combinador", "hadoop", "índice invertido", "procesamiento distribuido", "big data"],
+    updated: "2026-12-22",
+    sections: mapreduceContent,
+  },
+  {
+    slug: "calculadora-grafica-de-funciones",
+    title: "Calculadora gráfica de funciones con raíces, extremos e intersecciones",
+    description:
+      "Dibuja varias funciones de x con la ventana que elijas y marca raíces, máximos, mínimos e intersecciones, con la derivada superpuesta si quieres.",
+    summary: "Gráficas de varias funciones con raíces, extremos, cortes y derivada.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["graficar funciones", "gráfica", "raíces", "máximos y mínimos", "intersección de funciones", "derivada", "plotter", "función", "desmos"],
+    updated: "2026-12-22",
+    sections: graphCalculatorContent,
+  },
+  {
+    slug: "calculadora-de-derivadas-con-pasos",
+    title: "Calculadora de derivadas con pasos: producto, cociente, cadena y parciales",
+    description:
+      "Deriva funciones de una o varias variables hasta orden 6 y muestra la regla aplicada en cada paso, con el resultado simplificado.",
+    summary: "Derivadas con pasos, de orden n y parciales, con el resultado simplificado.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["derivada", "derivar", "regla de la cadena", "regla del producto", "regla del cociente", "derivada parcial", "derivada n-ésima", "derivación logarítmica", "pasos"],
+    updated: "2026-12-22",
+    sections: derivativeStepsContent,
+  },
+  {
+    slug: "operaciones-con-matrices-suma-producto-potencia",
+    title: "Operaciones con matrices: suma, producto, potencia, traspuesta e inversa",
+    description:
+      "Evalúa expresiones como 2A − BᵀC, (A+B)² o A⁻¹B con fracciones exactas, comprobando las dimensiones y mostrando cada operación intermedia.",
+    summary: "Expresiones con matrices con fracciones exactas y operaciones intermedias.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["matrices", "producto de matrices", "suma de matrices", "traspuesta", "potencia de una matriz", "inversa", "combinación lineal", "fracciones", "álgebra lineal"],
+    updated: "2026-12-22",
+    sections: matrixOperationsContent,
+  },
+  {
+    slug: "generador-de-tablas-latex",
+    title: "Generador de tablas LaTeX desde Excel o CSV: tabular y booktabs",
+    description:
+      "Convierte datos pegados de una hoja de cálculo o un CSV en una tabla de LaTeX con tabular o booktabs, alineación, celdas combinadas y vista previa.",
+    summary: "Tabla LaTeX a partir de datos pegados de Excel o CSV, con vista previa.",
+    category: "utilidades",
+    group: "utilidades:lat",
+    subjectIds: [],
+    keywords: ["tabla latex", "tabular", "booktabs", "csv a latex", "excel a latex", "multicolumn", "tfg", "apuntes", "tabla"],
+    updated: "2026-12-22",
+    sections: latexTableContent,
+  },
+  {
+    slug: "matrices-y-sistemas-a-latex",
+    title: "Matrices y sistemas de ecuaciones a LaTeX: pmatrix, bmatrix y cases",
+    description:
+      "Convierte una matriz o un sistema escrito a mano en LaTeX: pmatrix, bmatrix, matriz ampliada o cases, con la forma matricial Ax = b y vista previa.",
+    summary: "Matriz o sistema a código LaTeX con vista previa y forma matricial.",
+    category: "utilidades",
+    group: "utilidades:lat",
+    subjectIds: [],
+    keywords: ["matriz latex", "pmatrix", "bmatrix", "sistema de ecuaciones latex", "cases", "matriz ampliada", "array", "ax = b", "escribir matrices"],
+    updated: "2026-12-22",
+    sections: matrixLatexContent,
+  },
+  {
+    slug: "subespacios-suma-e-interseccion",
+    title: "Subespacios de Rⁿ: base, suma, intersección y Grassmann",
+    description:
+      "Base, dimensión y ecuaciones implícitas de lo que generan unos vectores, dependencia lineal, suma e intersección de dos subespacios y fórmula de Grassmann.",
+    summary: "Dependencia, base y ecuaciones de un subespacio; suma, intersección y suma directa de dos subespacios.",
+    category: "algebra",
+    group: "algebra:sub",
+    subjectIds: LINEAR_ALGEBRA_SUBJECTS,
+    keywords: ["subespacio vectorial", "independencia lineal", "base", "dimensión", "suma directa", "intersección de subespacios", "fórmula de grassmann", "ecuaciones implícitas", "sistema generador", "suplementario"],
+    updated: "2026-12-22",
+    sections: subspacesContent,
+  },
+  {
+    slug: "aplicacion-lineal-nucleo-e-imagen",
+    title: "Aplicación lineal: núcleo, imagen, rango e inyectividad",
+    description:
+      "Núcleo, imagen, rango y nulidad de una aplicación lineal dada por su matriz, si es inyectiva o sobreyectiva, y la antiimagen de un vector, con fracciones.",
+    summary: "Núcleo, imagen, rango, inyectividad y antiimagen de una aplicación lineal dada por una matriz.",
+    category: "algebra",
+    group: "algebra:sub",
+    subjectIds: LINEAR_ALGEBRA_SUBJECTS,
+    keywords: ["aplicación lineal", "núcleo", "imagen", "rango", "nulidad", "inyectiva", "sobreyectiva", "isomorfismo", "teorema de la dimensión", "antiimagen"],
+    updated: "2026-12-22",
+    sections: linearMapContent,
+  },
+  {
+    slug: "formas-bilineales-metodo-de-lagrange",
+    title: "Formas bilineales simétricas: método de Lagrange y signatura",
+    description:
+      "Diagonaliza por congruencia una forma bilineal simétrica con el método de Lagrange: matriz de paso, signatura y clasificación de la forma cuadrática.",
+    summary: "Método de Lagrange: diagonalización por congruencia, signatura y clasificación de una forma cuadrática.",
+    category: "algebra",
+    group: "algebra:sub",
+    subjectIds: LINEAR_ALGEBRA_SUBJECTS,
+    keywords: ["forma bilineal", "forma cuadrática", "método de lagrange", "congruencia", "signatura", "ley de inercia de sylvester", "definida positiva", "completar cuadrados", "diagonalizar una forma cuadrática"],
+    updated: "2026-12-22",
+    sections: bilinearContent,
+  },
+  {
+    slug: "posicion-relativa-de-variedades-afines",
+    title: "Variedades afines: posición relativa e intersección",
+    description:
+      "Posición relativa de dos variedades afines de Rⁿ (rectas, planos…): coincidentes, secantes, paralelas o que se cruzan, y su intersección.",
+    summary: "Posición relativa de dos rectas, planos o variedades afines, con su intersección.",
+    category: "algebra",
+    group: "algebra:sub",
+    subjectIds: LINEAR_ALGEBRA_SUBJECTS,
+    keywords: ["variedad afín", "recta y plano", "posición relativa", "rectas que se cruzan", "paralelas", "secantes", "intersección de rectas", "espacio afín"],
+    updated: "2026-12-22",
+    sections: affineVarietiesContent,
+  },
+  {
+    slug: "datos-agrupados-en-intervalos",
+    title: "Datos agrupados en intervalos: tabla de frecuencias y medidas",
+    description:
+      "Tabla de frecuencias de datos agrupados en intervalos: marcas de clase, acumuladas, media, mediana, moda, cuartiles y varianza, con la ojiva dibujada.",
+    summary: "Tabla de frecuencias por intervalos con media, mediana, moda, cuartiles, varianza y ojiva.",
+    category: "estadistica",
+    group: "estadistica:desc",
+    subjectIds: INTRO_STATISTICS_SUBJECTS,
+    keywords: ["datos agrupados", "intervalos de clase", "marca de clase", "tabla de frecuencias", "frecuencia acumulada", "ojiva", "moda de intervalos", "mediana de datos agrupados"],
+    updated: "2026-12-22",
+    sections: groupedContent,
+  },
+  {
+    slug: "probabilidad-de-sucesos-e-independencia",
+    title: "Probabilidad de sucesos: unión, condicionada e independencia",
+    description:
+      "Calcula la unión, las condicionadas y las regiones de Venn de dos o tres sucesos, e indica si son independientes dos a dos o en conjunto, o incompatibles.",
+    summary: "Unión por inclusión–exclusión, condicionadas e independencia de dos o tres sucesos.",
+    category: "estadistica",
+    group: "estadistica:prob",
+    subjectIds: INTRO_STATISTICS_SUBJECTS,
+    keywords: ["probabilidad de la unión", "inclusión exclusión", "sucesos independientes", "sucesos incompatibles", "probabilidad condicionada", "diagrama de venn", "independencia en conjunto"],
+    updated: "2026-12-22",
+    sections: eventsContent,
+  },
+  {
+    slug: "analisis-de-la-varianza-anova",
+    title: "ANOVA de un factor con comparaciones de Bonferroni",
+    description:
+      "ANOVA de un factor: tabla de sumas de cuadrados, estadístico F, p-valor y comparaciones por parejas de Bonferroni para contrastar la igualdad de varias medias.",
+    summary: "ANOVA de un factor: tabla, F, p-valor y comparaciones por parejas de varias medias.",
+    category: "estadistica",
+    group: "estadistica:ch",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["anova", "análisis de la varianza", "tabla anova", "varios grupos", "tratamientos", "bonferroni", "comparaciones múltiples", "suma de cuadrados"],
+    updated: "2026-12-22",
+    sections: anovaContent,
+  },
+  {
+    slug: "estimadores-momentos-y-maxima-verosimilitud",
+    title: "Estimadores: método de los momentos y máxima verosimilitud",
+    description:
+      "Estima los parámetros de un modelo con los métodos de los momentos y de máxima verosimilitud, con logverosimilitud y error asintótico, y compara sesgo y ECM.",
+    summary: "Momentos y máxima verosimilitud de los modelos usuales, con error estándar asintótico y ECM.",
+    category: "estadistica",
+    group: "estadistica:est",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["estimador", "máxima verosimilitud", "método de los momentos", "verosimilitud", "sesgo", "error cuadrático medio", "información de fisher", "estimación puntual", "mle"],
+    updated: "2026-12-22",
+    sections: estimationContent,
+  },
+  {
+    slug: "potencia-de-un-contraste-y-neyman-pearson",
+    title: "Potencia de un contraste y lema de Neyman-Pearson",
+    description:
+      "Calcula la región crítica, la potencia, el error de tipo II y el tamaño de muestra necesario de un contraste de la media normal, con la curva de potencia.",
+    summary: "Región crítica, potencia, error de tipo II, n necesario y curva de potencia de un contraste de la media.",
+    category: "estadistica",
+    group: "estadistica:ch",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["potencia", "error de tipo ii", "beta", "neyman-pearson", "región crítica", "función de potencia", "tamaño de un test", "test más potente"],
+    updated: "2026-12-22",
+    sections: testPowerContent,
+  },
+  {
+    slug: "estadigrafos-de-orden",
+    title: "Estadígrafos de orden: mínimo, máximo y k-ésimo valor",
+    description:
+      "Distribución del mínimo, del máximo y del k-ésimo estadígrafo de orden de una muestra uniforme, exponencial o normal, con esperanza, varianza y densidades.",
+    summary: "Distribución, esperanza y varianza del k-ésimo valor ordenado de una muestra.",
+    category: "estadistica",
+    group: "estadistica:est",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["estadígrafo de orden", "estadístico de orden", "mínimo de la muestra", "máximo de la muestra", "muestra ordenada", "k-ésimo valor", "distribución del máximo"],
+    updated: "2026-12-22",
+    sections: orderStatisticsContent,
+  },
+  {
+    slug: "distribucion-gamma",
+    title: "Calculadora de la distribución gamma",
+    description:
+      "Calcula probabilidades y cuantiles de la distribución gamma de forma α y tasa λ: P(X≤x), P(X≥x) y entre dos valores, con la densidad dibujada.",
+    summary: "Probabilidades y cuantiles de una gamma (Erlang) de forma α y tasa λ.",
+    category: "estadistica",
+    group: "estadistica:cont",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["gamma", "erlang", "tiempo hasta el n-ésimo suceso", "forma", "tasa", "distribución continua", "suma de exponenciales"],
+    updated: "2026-12-22",
+    sections: gammaContent,
+  },
+  {
+    slug: "probabilidad-total-y-bayes",
+    title: "Probabilidad total y teorema de Bayes",
+    description:
+      "Calcula P(B) con la probabilidad total y las probabilidades a posteriori P(Aᵢ|B) con Bayes para un sistema completo de sucesos, con una tabla clara.",
+    summary: "Probabilidad total y fórmula de Bayes con un sistema completo de sucesos.",
+    category: "estadistica",
+    group: "estadistica:prob",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["bayes", "probabilidad total", "probabilidad condicionada", "sistema completo de sucesos", "probabilidad a posteriori", "falsos positivos", "árbol de probabilidades"],
+    updated: "2026-12-22",
+    sections: bayesContent,
+  },
+  {
+    slug: "vector-aleatorio-discreto-conjunta",
+    title: "Vector aleatorio discreto: marginales, condicionadas y covarianza",
+    description:
+      "A partir de la tabla conjunta de (X, Y) calcula marginales, condicionadas, covarianza, correlación, independencia y la distribución de la suma X + Y.",
+    summary: "Marginales, condicionadas, covarianza, correlación e independencia de una tabla conjunta (X, Y).",
+    category: "estadistica",
+    group: "estadistica:prob",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["distribución conjunta", "marginal", "condicionada", "covarianza", "correlación", "independencia de variables", "vector aleatorio", "tabla de doble entrada"],
+    updated: "2026-12-22",
+    sections: jointContent,
+  },
+  {
+    slug: "distribucion-multinomial",
+    title: "Calculadora de la distribución multinomial",
+    description:
+      "Calcula la probabilidad de un resultado de la distribución multinomial de n pruebas con m categorías, con medias, varianzas y covarianzas de las componentes.",
+    summary: "Probabilidad multinomial y covarianzas entre las componentes.",
+    category: "estadistica",
+    group: "estadistica:prob",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["multinomial", "varias categorías", "n pruebas", "frecuencias esperadas", "vector aleatorio discreto", "covarianza negativa"],
+    updated: "2026-12-22",
+    sections: multinomialContent,
+  },
+  {
+    slug: "desigualdades-y-teorema-central-del-limite",
+    title: "Desigualdades de Markov y Tchebychev y teorema central del límite",
+    description:
+      "Cotas de Markov y Tchebychev comparadas con la probabilidad exacta, aproximación normal de sumas y medias con el TCL y tamaño n necesario.",
+    summary: "Cotas de Markov y Tchebychev, TCL para sumas y medias, y n necesario.",
+    category: "estadistica",
+    group: "estadistica:prob",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["markov", "tchebychev", "chebyshev", "teorema central del límite", "ley de los grandes números", "suma de variables", "corrección por continuidad", "convergencia"],
+    updated: "2026-12-22",
+    sections: limitTheoremsContent,
+  },
+  {
+    slug: "condiciones-de-convergencia-de-raices",
+    title: "Condiciones de convergencia: Newton, regula falsi y punto fijo",
+    description:
+      "Comprueba las hipótesis de los teoremas de convergencia global de Newton, regula falsi y punto fijo en un intervalo y compara la eficiencia de los métodos.",
+    summary: "Comprueba si Newton, regula falsi o el punto fijo convergen en un intervalo, qué hipótesis falla, y su eficiencia.",
+    category: "analisis-numerico",
+    group: "analisis-numerico:err",
+    subjectIds: NUMERICAL_SUBJECTS,
+    keywords: ["convergencia global", "teorema de convergencia", "condiciones de fourier", "contracción", "índice de eficiencia", "newton", "regula falsi", "punto fijo", "constante de lipschitz", "cota a priori"],
+    updated: "2026-12-22",
+    sections: rootConditionsContent,
+  },
+  {
+    slug: "curvas-parametrizadas-frenet",
+    title: "Curvas parametrizadas: triedo de Frenet, curvatura y torsión",
+    description:
+      "Calcula la velocidad, el triedo de Frenet, la curvatura, la torsión y la longitud de arco de una curva parametrizada del plano o del espacio, y dibújala.",
+    summary: "Triedo de Frenet, curvatura, torsión y longitud de arco de una curva paramétrica, con el círculo osculador.",
+    category: "topologia",
+    group: "topologia:geo",
+    subjectIds: GEOMETRY_SUBJECTS,
+    keywords: ["curva parametrizada", "triedo de frenet", "curvatura", "torsión", "longitud de arco", "binormal", "círculo osculador", "hélice", "reparametrización natural", "geometría diferencial"],
+    updated: "2026-12-22",
+    sections: frenetContent,
+  },
+  {
+    slug: "movimientos-y-grupos-de-matrices",
+    title: "Movimientos y grupos de matrices: GL, SL, O y SO",
+    description:
+      "Clasifica una afinidad f(x) = Ax + b del plano o el espacio: pertenencia a GL, SL, O y SO, tipo de movimiento, eje, ángulo y puntos fijos, o su composición.",
+    summary: "Grupos GL, SL, O, SO y tipo de movimiento (giro, simetría, helicoidal) de una afinidad, con sus puntos fijos.",
+    category: "topologia",
+    group: "topologia:geo",
+    subjectIds: GEOMETRY_SUBJECTS,
+    keywords: ["grupo ortogonal", "grupo especial ortogonal", "grupo afín", "grupo euclídeo", "movimiento", "isometría", "giro", "simetría", "traslación", "movimiento helicoidal", "afinidad", "puntos fijos"],
+    updated: "2026-12-22",
+    sections: motionsContent,
+  },
+  {
+    slug: "vectores-producto-mixto-formas-cuadraticas",
+    title: "Producto vectorial, mixto y formas cuadráticas en R³",
+    description:
+      "Producto escalar, vectorial y mixto en el espacio, con ángulo, áreas y volúmenes, y clasificación de una forma cuadrática por sus autovalores y Sylvester.",
+    summary: "Producto vectorial y mixto de vectores de R³ con áreas y volúmenes, y signatura de una forma cuadrática.",
+    category: "topologia",
+    group: "topologia:geo",
+    subjectIds: GEOMETRY_SUBJECTS,
+    keywords: ["producto vectorial", "producto mixto", "producto escalar", "área del paralelogramo", "volumen del paralelepípedo", "forma cuadrática", "definida positiva", "criterio de sylvester", "signatura", "coplanarios"],
+    updated: "2026-12-22",
+    sections: vectors3dContent,
   },
   {
     slug: "topologias-en-conjuntos-finitos",
@@ -2752,6 +3897,370 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["bola unidad", "norma p", "normas equivalentes", "constantes de equivalencia", "norma euclídea", "norma del máximo", "norma de la suma", "convexa", "espacio normado"],
     updated: "2026-12-21",
     sections: normBallsContent,
+  },
+  {
+    slug: "cuerpos-finitos-polinomios-primitivos",
+    title: "Cuerpos finitos y polinomios primitivos",
+    description:
+      "Construye el cuerpo finito de pⁿ elementos: comprueba si un polinomio es irreducible o primitivo, opera con sus elementos y lista las potencias de x.",
+    summary: "Irreducible, primitivo, orden de x, sumas, productos e inversos en 𝔽(pⁿ), y la lista de polinomios de cada grado.",
+    category: "algebra",
+    group: "algebra:mod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["cuerpo finito", "cuerpo de galois", "polinomio primitivo", "polinomio irreducible", "orden de x", "elemento primitivo", "GF(2^n)", "F256"],
+    updated: "2026-12-22",
+    sections: finiteFieldContent,
+  },
+  {
+    slug: "cifrados-clasicos",
+    title: "Cifrados clásicos: César, afín, Vigenère, Hill, escítala y Polibio",
+    description:
+      "Cifra y descifra con César, afín, Vigenère, Hill, la escítala y el tablero de Polibio, con el alfabeto de 27 o 26 letras y el cálculo letra a letra.",
+    summary: "Cifrar y descifrar con seis cifrados históricos, con la cuenta letra a letra y la inversa de la clave.",
+    category: "criptografia",
+    group: "criptografia:cla",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["cifrado césar", "cifrado afín", "cifrado de vigenère", "cifrado de hill", "escítala", "tablero de polibio", "criptografía clásica", "sustitución"],
+    updated: "2026-12-22",
+    sections: classicalCipherContent,
+  },
+  {
+    slug: "criptoanalisis-frecuencias-kasiski",
+    title: "Criptoanálisis clásico: frecuencias, Kasiski y ataque a Hill",
+    description:
+      "Rompe cifrados de César, afines y de Vigenère por frecuencias y con el método de Kasiski, y halla la matriz de Hill con un texto en claro conocido.",
+    summary: "Ataque por frecuencias a César y afín, Kasiski e índice de coincidencia para Vigenère, y ataque lineal a Hill.",
+    category: "criptografia",
+    group: "criptografia:cla",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["criptoanálisis", "análisis de frecuencias", "método de kasiski", "índice de coincidencia", "ataque con texto en claro conocido", "romper vigenère"],
+    updated: "2026-12-22",
+    sections: cryptanalysisContent,
+  },
+  {
+    slug: "maquina-enigma",
+    title: "Simulador de la máquina Enigma",
+    description:
+      "Simula la Enigma I con rotores, reflector, anillos y panel de conexiones: cifra y descifra mensajes y enseña el camino que sigue cada letra por la máquina.",
+    summary: "Enigma I con cinco rotores, dos reflectores, anillos y panel, y el recorrido de cada letra.",
+    category: "criptografia",
+    group: "criptografia:cla",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["enigma", "rotores", "reflector", "panel de conexiones", "segunda guerra mundial", "máquina de cifrar"],
+    updated: "2026-12-22",
+    sections: enigmaContent,
+  },
+  {
+    slug: "one-time-pad-secreto-perfecto",
+    title: "One time pad y secreto perfecto",
+    description:
+      "Cifra con el one time pad, calcula P(M, C) y P(M | C) para ver si hay secreto perfecto, y muestra qué pasa al repetir la clave o alterar el cifrado.",
+    summary: "XOR con una clave de un solo uso, la tabla del secreto perfecto de Shannon, la clave repetida y la maleabilidad.",
+    category: "criptografia",
+    group: "criptografia:flu",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["one time pad", "cifrado de vernam", "secreto perfecto", "shannon", "xor", "clave de un solo uso", "maleabilidad"],
+    updated: "2026-12-22",
+    sections: oneTimePadContent,
+  },
+  {
+    slug: "registros-lfsr-postulados-golomb",
+    title: "Registros LFSR, período y postulados de Golomb",
+    description:
+      "Simula un registro de desplazamiento LFSR o NLFSR desde su polinomio conector y su semilla: estados, período, ciclos y los tres postulados de Golomb.",
+    summary: "Estados y salida de un LFSR o NLFSR, período según la semilla, m-secuencias, rachas y autocorrelación.",
+    category: "criptografia",
+    group: "criptografia:flu",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["LFSR", "NLFSR", "registro de desplazamiento", "polinomio conector", "m-secuencia", "postulados de golomb", "rachas", "autocorrelación", "secuencia pseudoaleatoria"],
+    updated: "2026-12-22",
+    sections: lfsrContent,
+  },
+  {
+    slug: "berlekamp-massey-complejidad-lineal",
+    title: "Berlekamp-Massey y complejidad lineal",
+    description:
+      "Halla el LFSR más corto que genera una secuencia con el algoritmo de Berlekamp-Massey, paso a paso, y mide la complejidad lineal al combinar registros.",
+    summary: "El LFSR más corto de una secuencia, su perfil de complejidad y los generadores de Geffe, shrinking y alternating step.",
+    category: "criptografia",
+    group: "criptografia:flu",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["berlekamp-massey", "complejidad lineal", "generador de geffe", "shrinking generator", "alternating step", "ataque a un LFSR"],
+    updated: "2026-12-22",
+    sections: berlekampMasseyContent,
+  },
+  {
+    slug: "generadores-pseudoaleatorios-rc4-chacha20",
+    title: "Generadores pseudoaleatorios: RC4, ChaCha20, BBS y congruencias",
+    description:
+      "Genera bits con una congruencia lineal, Blum-Blum-Shub, RC4 o ChaCha20, con los estados internos, el período y pruebas estadísticas sobre la salida.",
+    summary: "Estados, período y pruebas de una congruencia lineal, Blum-Blum-Shub, RC4 y ChaCha20.",
+    category: "criptografia",
+    group: "criptografia:flu",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["generador pseudoaleatorio", "congruencia lineal", "blum blum shub", "RC4", "ChaCha20", "salsa20", "cifrado en flujo", "PRNG"],
+    updated: "2026-12-22",
+    sections: prngContent,
+  },
+  {
+    slug: "des-y-3des-paso-a-paso",
+    title: "DES y 3DES paso a paso",
+    description:
+      "Cifra y descifra un bloque con DES o 3DES y sigue cada ronda de Feistel: expansión, clave de ronda, S-cajas, permutación y efecto avalancha, bit a bit.",
+    summary: "Las 16 rondas de Feistel del DES, con S-cajas, claves de ronda y avalancha, y las tres pasadas de 3DES.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["DES", "3DES", "triple DES", "red de feistel", "s-cajas", "clave de ronda", "cifrado en bloque", "efecto avalancha"],
+    updated: "2026-12-22",
+    sections: desContent,
+  },
+  {
+    slug: "aes-paso-a-paso",
+    title: "AES paso a paso (128, 192 y 256 bits)",
+    description:
+      "Cifra y descifra un bloque con AES y mira el estado tras SubBytes, ShiftRows, MixColumns y AddRoundKey, con la expansión de la clave y la S-caja calculada.",
+    summary: "El estado de 4×4 tras cada paso, la expansión de la clave, la S-caja en 𝔽₂₅₆ y la avalancha.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["AES", "rijndael", "SubBytes", "ShiftRows", "MixColumns", "AddRoundKey", "expansión de la clave", "s-caja"],
+    updated: "2026-12-22",
+    sections: aesContent,
+  },
+  {
+    slug: "modos-de-operacion-ecb-cbc-ctr",
+    title: "Modos de operación: ECB, CBC, CTR y OFB",
+    description:
+      "Cifra un mensaje con AES en modo ECB, CBC, CTR u OFB: relleno, qué entra en cada bloque, por qué ECB deja ver el dibujo y cómo se propaga un error.",
+    summary: "ECB, CBC, CTR y OFB bloque a bloque, con el relleno, la propagación de errores y el dibujo que delata a ECB.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["modo de operación", "ECB", "CBC", "CTR", "OFB", "vector inicial", "IV", "relleno PKCS7", "propagación de errores"],
+    updated: "2026-12-22",
+    sections: blockModesContent,
+  },
+  {
+    slug: "funciones-resumen-hash-hmac",
+    title: "Funciones resumen (hash), HMAC y sal",
+    description:
+      "Calcula MD5, SHA-1, SHA-256, SHA-512 y SHA-3, sigue la cadena de Merkle-Damgård, construye un HMAC paso a paso y compara contraseñas con y sin sal.",
+    summary: "MD5, SHA-1, SHA-2 y SHA-3 de un texto, Merkle-Damgård con SHA-256, HMAC y contraseñas con sal.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["función resumen", "función hash criptográfica", "SHA-256", "SHA-1", "MD5", "SHA-3", "HMAC", "merkle-damgård", "sal"],
+    updated: "2026-12-22",
+    sections: cryptoHashContent,
+  },
+  {
+    slug: "mac-y-cifrado-autenticado",
+    title: "Códigos de autenticación (MAC) y cifrado autenticado",
+    description:
+      "Calcula CBC-MAC, ECBC-MAC, cascada y NMAC con AES, falsifica los que no son seguros y compara cifrar y luego MAC con las otras formas de combinarlos.",
+    summary: "CBC-MAC, ECBC, cascada y NMAC, la falsificación por extensión y el orden correcto entre cifrar y autenticar.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["MAC", "código de autenticación de mensajes", "CBC-MAC", "ECBC", "NMAC", "cifrado autenticado", "encrypt-then-mac", "integridad", "AEAD"],
+    updated: "2026-12-22",
+    sections: messageAuthenticationContent,
+  },
+  {
+    slug: "paradoja-del-cumpleanos-colisiones",
+    title: "Paradoja del cumpleaños y colisiones",
+    description:
+      "Calcula la probabilidad de que dos personas cumplan años el mismo día o de que dos resúmenes de n bits coincidan, y busca una colisión de verdad en SHA-256.",
+    summary: "Probabilidad de coincidencia, cuántos elementos hacen falta y un ataque real a los primeros bits de SHA-256.",
+    category: "criptografia",
+    group: "criptografia:blo",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["paradoja del cumpleaños", "colisión", "ataque del cumpleaños", "resistencia a colisiones", "probabilidad de coincidencia"],
+    updated: "2026-12-22",
+    sections: birthdayContent,
+  },
+  {
+    slug: "orden-y-raices-primitivas-modulo-n",
+    title: "Orden de un elemento y raíces primitivas módulo n",
+    description:
+      "Calcula el orden de un número módulo n, el subgrupo que genera, si es raíz primitiva y la tabla de órdenes de todas las unidades de ℤ/nℤ.",
+    summary: "Orden de un elemento, subgrupo que genera y raíces primitivas del grupo de las unidades de ℤ/nℤ.",
+    category: "algebra",
+    group: "algebra:mod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["raíz primitiva", "orden de un elemento", "grupo de las unidades", "generador", "teorema de euler", "función de euler", "grupo multiplicativo"],
+    updated: "2026-12-22",
+    sections: unitGroupContent,
+  },
+  {
+    slug: "diffie-hellman-y-elgamal",
+    title: "Diffie-Hellman y ElGamal, con el ataque del intermediario",
+    description:
+      "Simula el intercambio de claves de Diffie-Hellman, el ataque de un intermediario que se cuela en medio y el cifrado ElGamal, con todos los cálculos.",
+    summary: "El intercambio de claves, el ataque del intermediario y el cifrado ElGamal, con lo que sabe cada parte.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["diffie-hellman", "elgamal", "intercambio de claves", "ataque de intermediario", "man in the middle", "clave pública", "clave compartida"],
+    updated: "2026-12-22",
+    sections: diffieHellmanContent,
+  },
+  {
+    slug: "logaritmo-discreto",
+    title: "Logaritmo discreto: paso enano-paso gigante, ρ y Pohlig-Hellman",
+    description:
+      "Calcula el logaritmo discreto módulo un primo por fuerza bruta, paso enano-paso gigante, ρ de Pollard y Pohlig-Hellman, con las tablas de cada método.",
+    summary: "Resolver gˣ = r módulo p con cuatro métodos, viendo las tablas y contando las operaciones.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["logaritmo discreto", "paso enano paso gigante", "baby step giant step", "pohlig-hellman", "rho de pollard", "shanks"],
+    updated: "2026-12-22",
+    sections: discreteLogContent,
+  },
+  {
+    slug: "tests-de-primalidad-miller-rabin",
+    title: "Tests de primalidad: Miller-Rabin, Fermat y búsqueda de primos",
+    description:
+      "Comprueba si un número es primo con Miller-Rabin, Fermat o divisiones, detecta pseudoprimos y números de Carmichael y busca primos de hasta 1024 bits.",
+    summary: "Miller-Rabin, Fermat y divisiones paso a paso, pseudoprimos, cuántos primos hay y cómo se buscan los grandes.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["test de primalidad", "miller-rabin", "test de fermat", "número de carmichael", "pseudoprimo", "teorema de los números primos", "generar primos"],
+    updated: "2026-12-22",
+    sections: primalityContent,
+  },
+  {
+    slug: "rsa-claves-cifrado-y-descifrado",
+    title: "RSA: claves, cifrado y descifrado",
+    description:
+      "Genera las claves de RSA a partir de dos primos, cifra y descifra paso a paso con el teorema chino del resto y lista mensajes fijos y claves parejas.",
+    summary: "Claves, cifrado y descifrado de RSA con los pasos del teorema chino, mensajes fijos y claves privadas parejas.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["RSA", "clave pública", "clave privada", "cifrado asimétrico", "exponente público", "descifrado con el teorema chino", "mensajes no cifrables"],
+    updated: "2026-12-22",
+    sections: rsaContent,
+  },
+  {
+    slug: "factorizacion-de-enteros-fermat-pollard",
+    title: "Factorización de enteros: Fermat, ρ y p − 1 de Pollard",
+    description:
+      "Factoriza un entero con divisiones, el método de Fermat, la ρ de Pollard o p − 1, o a partir de φ(N), con la tabla de cada iteración y los pasos.",
+    summary: "Factorizar N con cinco métodos, viendo cada iteración, y por qué unos primos resisten más que otros.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["factorización de enteros", "método de fermat", "rho de pollard", "p-1 de pollard", "factorizar N", "romper RSA"],
+    updated: "2026-12-22",
+    sections: factoringContent,
+  },
+  {
+    slug: "firma-digital-rsa",
+    title: "Firma digital con RSA",
+    description:
+      "Firma y verifica mensajes con RSA: la firma de libro y cómo se falsifica, la firma del resumen SHA-256 y el relleno PKCS #1 v1.5, byte a byte.",
+    summary: "Firmar y verificar con RSA, falsificar la firma de libro de texto y ver el relleno PKCS #1 v1.5.",
+    category: "criptografia",
+    group: "criptografia:pub",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["firma digital", "firma RSA", "verificar una firma", "PKCS #1", "falsificación existencial", "no repudio", "resumir y firmar"],
+    updated: "2026-12-22",
+    sections: rsaSignatureContent,
+  },
+  {
+    slug: "distancia-de-hamming-codigos-bloque-isbn",
+    title: "Distancia de Hamming, códigos bloque e ISBN",
+    description:
+      "Calcula la distancia mínima de un código, cuántos errores detecta y corrige, descodifica por el vecino más próximo y comprueba el dígito de un ISBN.",
+    summary: "Distancia mínima, capacidad correctora y descodificación por mínima distancia de cualquier código, y el ISBN-10.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["distancia de hamming", "código bloque", "distancia mínima", "capacidad correctora", "código perfecto", "ISBN-10", "código de repetición"],
+    updated: "2026-12-22",
+    sections: blockCodeContent,
+  },
+  {
+    slug: "codigos-lineales-matriz-generatriz-y-control",
+    title: "Códigos lineales: matriz generatriz, de control y pesos",
+    description:
+      "Obtén de una matriz los parámetros de un código lineal, G y H en forma estándar, sus palabras, los pesos, el dual por MacWilliams y los automorfismos.",
+    summary: "Parámetros [n, k, d], G y H en forma estándar, pesos, dual, cotas, extensión, perforación y recorte.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["código lineal", "matriz generatriz", "matriz de control", "código dual", "identidad de macwilliams", "polinomio enumerador de pesos", "código sistemático", "cota de singleton", "cota de hamming"],
+    updated: "2026-12-22",
+    sections: linearCodeContent,
+  },
+  {
+    slug: "descodificacion-por-sindrome-y-lider",
+    title: "Descodificación por síndrome y líder",
+    description:
+      "Construye la tabla de síndromes y líderes de un código lineal, calcula el síndrome de la palabra recibida y la corrige, avisando si el líder no es único.",
+    summary: "La tabla de síndromes y líderes de un código lineal y la corrección de una palabra recibida.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["síndrome", "líder de clase", "tabla estándar", "descodificación por síndrome", "clases laterales", "matriz de control"],
+    updated: "2026-12-22",
+    sections: syndromeContent,
+  },
+  {
+    slug: "codigos-de-hamming-sobre-cuerpos-finitos",
+    title: "Códigos de Hamming y extendidos sobre cuerpos finitos",
+    description:
+      "Construye el código de Hamming de cualquier redundancia sobre 𝔽q con sus matrices, codifica, añade errores y corrige con el síndrome; también el extendido.",
+    summary: "Matrices, codificación y corrección con los códigos de Hamming sobre 𝔽q y los binarios extendidos.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["código de hamming", "hamming extendido", "código perfecto", "H2(3)", "H3(3)", "corrección de un error", "redundancia"],
+    updated: "2026-12-22",
+    sections: hammingCodeContent,
+  },
+  {
+    slug: "codigos-de-golay",
+    title: "Códigos de Golay",
+    description:
+      "Codifica y corrige errores con los códigos de Golay binarios (24 y 23) y ternarios (12 y 11), con el algoritmo de los dos síndromes paso a paso.",
+    summary: "Codificar, estropear y corregir con los cuatro códigos de Golay, viendo los intentos del descodificador.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["código de golay", "G24", "G23", "G12", "G11", "código perfecto", "código autodual", "quiniela"],
+    updated: "2026-12-22",
+    sections: golayCodeContent,
+  },
+  {
+    slug: "codigos-ciclicos-polinomio-generador",
+    title: "Códigos cíclicos: polinomio generador, control y ceros",
+    description:
+      "Factoriza Xⁿ − 1 sobre 𝔽q, elige el polinomio generador de un código cíclico y obtén sus matrices, el dual, los ceros, la cota BCH y la codificación.",
+    summary: "Factores de Xⁿ − 1, polinomio generador y de control, matrices, ceros y cota BCH de un código cíclico.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["código cíclico", "polinomio generador", "polinomio de control", "clases ciclotómicas", "raíces de la unidad", "cota BCH", "polinomio ciclotómico"],
+    updated: "2026-12-22",
+    sections: cyclicCodeContent,
+  },
+  {
+    slug: "codigos-bch-y-reed-solomon",
+    title: "Códigos BCH y Reed-Solomon",
+    description:
+      "Construye códigos BCH y Reed-Solomon y corrige errores paso a paso: síndromes, ecuación clave con Euclides, búsqueda de Chien y fórmula de Forney.",
+    summary: "Construir un BCH o un Reed-Solomon y corregir errores: síndromes, Euclides, Chien y Forney.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["código BCH", "reed-solomon", "distancia de diseño", "ecuación clave", "búsqueda de chien", "fórmula de forney", "polinomio localizador", "algoritmo de sugiyama"],
+    updated: "2026-12-22",
+    sections: bchCodeContent,
   },
 ]
 

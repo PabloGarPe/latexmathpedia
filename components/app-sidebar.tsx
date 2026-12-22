@@ -3,6 +3,7 @@
 import * as React from "react"
 import {
   BookOpen,
+  Clapperboard,
   ClipboardList,
   Command,
   FileText,
@@ -121,6 +122,12 @@ const dataAdminPanel = {
       title: "Avisos",
       url: "/admin/avisos",
       icon: Megaphone,
+      isActive: false,
+    },
+    {
+      title: "Animaciones",
+      url: "/admin/animaciones",
+      icon: Clapperboard,
       isActive: false,
     },
   ],

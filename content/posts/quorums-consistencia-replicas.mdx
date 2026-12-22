@@ -1,0 +1,62 @@
+---
+title: "Quórums y consistencia en bases de datos replicadas: por qué R + W > N"
+date: "2026-12-22"
+description: "Cómo funcionan los quórums de lectura y escritura en bases NoSQL replicadas: la regla R + W > N, la probabilidad de leer un dato antiguo y la disponibilidad."
+tags: ["Bases de datos", "NoSQL", "Replicación", "Consistencia"]
+keywords: ["quorum", "réplicas", "consistencia eventual", "consistencia fuerte", "CAP", "PACELC", "Cassandra", "marcas de versión", "RI"]
+subject: "Repositorios de la Información"
+---
+
+Cuando una base de datos replica cada dato en varios nodos, hay que decidir **cuántas réplicas** se consultan al leer y cuántas deben confirmar una escritura. Los **quórums** son la forma habitual de controlar ese equilibrio entre consistencia, latencia y disponibilidad.
+
+## Los tres parámetros
+
+- $N$: número de réplicas de cada dato.
+- $W$: réplicas que deben **confirmar** una escritura antes de darla por buena.
+- $R$: réplicas que se **consultan** en una lectura.
+
+El resto de réplicas (las $N-W$ que no confirmaron) acaban recibiendo la escritura después, de forma asíncrona.
+
+## La regla $R + W > N$
+
+Si $R + W > N$, el conjunto de nodos que se leen y el que recibió la última escritura **se solapan siempre**, por el principio del palomar: hay $R + W$ «plazas» repartidas entre solo $N$ nodos. Entre las $R$ respuestas hay, al menos, una de una réplica con la última versión. Para saber cuál es, cada valor lleva una **marca de versión** (un contador o un reloj vectorial) y la lectura se queda con la más reciente.
+
+Además, si $W > N/2$ dos escrituras concurrentes no pueden confirmarse sobre conjuntos disjuntos, así que el sistema **detecta el conflicto**.
+
+## Probabilidad de leer un dato antiguo
+
+Si $R + W \le N$ la lectura puede caer solo en nodos que no recibieron aún la escritura. Suponiendo que la escritura llegó a $W$ réplicas y la lectura elige $R$ al azar:
+
+$$
+P(\text{dato antiguo}) = \frac{\binom{N-W}{R}}{\binom{N}{R}} .
+$$
+
+Es $0$ exactamente cuando $R > N - W$, es decir, cuando $R + W > N$. Para $N = 3$:
+
+| $W$ | $R$ | $R+W>N$ | $P$(dato antiguo) |
+|---|---|---|---|
+| 1 | 1 | no | $2/3$ |
+| 1 | 2 | no | $1/3$ |
+| 2 | 1 | no | $1/3$ |
+| 2 | 2 | **sí** | $0$ |
+| 3 | 1 | **sí** | $0$ |
+
+## Disponibilidad y tolerancia a fallos
+
+Una escritura se puede completar mientras haya al menos $W$ nodos vivos, y una lectura mientras haya $R$. Se toleran, por tanto, $N-W$ caídas al escribir y $N-R$ al leer. Con una probabilidad $p$ de que cada nodo esté disponible, la disponibilidad de una operación que necesita $k$ nodos es
+
+$$
+\sum_{j=k}^{N}\binom{N}{j}\,p^{j}(1-p)^{N-j}.
+$$
+
+Con $N=3$ y $p = 0{,}99$: necesitar 1 nodo da $0{,}999999$, necesitar 2 da $0{,}999702$ y necesitar los 3 da $0{,}970299$. **Pedir más réplicas cuesta disponibilidad y latencia**, y es el compromiso que recoge el teorema CAP (y su versión PACELC, que añade la latencia cuando no hay particiones).
+
+## Configuraciones típicas
+
+- **$R = W = 1$**: máxima velocidad y disponibilidad, consistencia puramente eventual.
+- **$W = N$, $R = 1$** (*read one, write all*): lecturas muy rápidas, pero una sola caída bloquea las escrituras.
+- **$R = W = \lceil (N+1)/2 \rceil$**: el quórum de mayoría, con $N=3$ y $R=W=2$; tolera una caída en lectura y en escritura.
+
+## Pruébalo
+
+[Quórums y consistencia en bases de datos replicadas](/herramientas/quorums-y-consistencia-en-bases-de-datos-replicadas) calcula todo esto para tus $N$, $R$ y $W$ y muestra la tabla con todas las combinaciones. Para el otro lado de la moneda, el control de concurrencia en una base relacional, lee [Bloqueos 2PL, interbloqueos y niveles de aislamiento](/blog/bloqueos-2pl-interbloqueos-aislamiento).

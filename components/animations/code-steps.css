@@ -1,0 +1,9 @@
+@import "@shikijs/magic-move/style.css";
+
+.shiki-magic-move-item {
+  color: var(--shiki-light);
+}
+
+.dark .shiki-magic-move-item {
+  color: var(--shiki-dark);
+}

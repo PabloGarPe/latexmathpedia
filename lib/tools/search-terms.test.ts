@@ -22,7 +22,7 @@ diagonalizar | autovalores-autovectores
 resolver sistema de ecuaciones | sistemas-de-ecuaciones
 calcular inversa de una matriz | determinante-inversa-rango
 matriz inversa | determinante-inversa-rango
-derivada | derivacion-numerica derivacion-bajo-el-signo-integral
+derivada | derivacion-numerica derivacion-bajo-el-signo-integral calculadora-de-derivadas-con-pasos
 integral | integracion-numerica funciones-simples-integral-de-lebesgue integrales-dobles-fubini
 integral doble | integrales-dobles-fubini
 calcular integral | integracion-numerica funciones-simples-integral-de-lebesgue integrales-dobles-fubini
@@ -47,7 +47,7 @@ compacto | topologias-de-la-recta-real
 cambio de base | bases-coordenadas-cambio-de-base conversor-de-bases
 subredes | calculadora-de-subredes
 mascara de red | calculadora-de-subredes
-rsa | mcd-extendido-inverso-modular
+rsa | rsa-claves-cifrado-y-descifrado mcd-extendido-inverso-modular
 factorizar polinomio | polinomios-sobre-q-y-zp
 raices de un polinomio | polinomios-sobre-q-y-zp raices-de-ecuaciones
 newton | raices-de-ecuaciones interpolacion-polinomica
@@ -128,7 +128,7 @@ descomposicion lu | descomposicion-lu-cholesky-qr
 ortogonalizar una base | gram-schmidt bases-coordenadas-cambio-de-base
 cache | simulador-de-cache coherencia-de-cache-mesi
 cuanto vale el determinante de una matriz 3x3 | determinante-inversa-rango
-matriz traspuesta | determinante-inversa-rango triangularizacion-schur-normales
+matriz traspuesta | determinante-inversa-rango triangularizacion-schur-normales operaciones-con-matrices-suma-producto-potencia
 sistema compatible indeterminado | sistemas-de-ecuaciones
 autovectroes | autovalores-autovectores
 probabilidad de que salga cara | distribucion-binomial
@@ -186,6 +186,51 @@ bola abierta | espacios-metricos-bolas-distancias
 conjunto de cantor | medida-de-lebesgue
 desarrollo de fourier de una funcion | series-de-fourier
 desigualdad de holder | espacios-lp-holder-minkowski
+cuerpo de galois | cuerpos-finitos-polinomios-primitivos
+polinomio primitivo | cuerpos-finitos-polinomios-primitivos
+cifrado cesar | cifrados-clasicos
+descifrar vigenere sin clave | criptoanalisis-frecuencias-kasiski cifrados-clasicos
+analisis de frecuencias | criptoanalisis-frecuencias-kasiski
+raiz primitiva modulo p | orden-y-raices-primitivas-modulo-n
+orden de un elemento modulo n | orden-y-raices-primitivas-modulo-n
+diffie hellman | diffie-hellman-y-elgamal
+man in the middle | diffie-hellman-y-elgamal
+elgamal | diffie-hellman-y-elgamal
+logaritmo discreto | logaritmo-discreto
+baby step giant step | logaritmo-discreto
+miller rabin | tests-de-primalidad-miller-rabin
+saber si un numero es primo | tests-de-primalidad-miller-rabin
+numeros de carmichael | tests-de-primalidad-miller-rabin
+calcular la clave privada de rsa | rsa-claves-cifrado-y-descifrado
+descifrar rsa | rsa-claves-cifrado-y-descifrado
+factorizar un numero grande | factorizacion-de-enteros-fermat-pollard
+rho de pollard | factorizacion-de-enteros-fermat-pollard logaritmo-discreto
+firma digital | firma-digital-rsa
+verificar una firma | firma-digital-rsa
+distancia de hamming | distancia-de-hamming-codigos-bloque-isbn
+comprobar isbn | distancia-de-hamming-codigos-bloque-isbn
+matriz generatriz | codigos-lineales-matriz-generatriz-y-control
+matriz de control de un codigo | codigos-lineales-matriz-generatriz-y-control descodificacion-por-sindrome-y-lider
+identidad de macwilliams | codigos-lineales-matriz-generatriz-y-control
+tabla de sindromes | descodificacion-por-sindrome-y-lider
+codigo de hamming | codigos-de-hamming-sobre-cuerpos-finitos deteccion-y-correccion-de-errores
+codigo de golay | codigos-de-golay
+codigos ciclicos | codigos-ciclicos-polinomio-generador
+polinomio generador | codigos-ciclicos-polinomio-generador
+reed solomon | codigos-bch-y-reed-solomon
+codigo bch | codigos-bch-y-reed-solomon
+maquina enigma | maquina-enigma
+one time pad | one-time-pad-secreto-perfecto
+lfsr | registros-lfsr-postulados-golomb berlekamp-massey-complejidad-lineal
+postulados de golomb | registros-lfsr-postulados-golomb
+numeros pseudoaleatorios | generadores-pseudoaleatorios-rc4-chacha20
+cifrado des | des-y-3des-paso-a-paso
+como funciona aes | aes-paso-a-paso
+cifrado cbc | modos-de-operacion-ecb-cbc-ctr mac-y-cifrado-autenticado
+calcular sha256 | funciones-resumen-hash-hmac
+hash de una contraseña | funciones-resumen-hash-hmac
+hmac | funciones-resumen-hash-hmac
+paradoja del cumpleaños | paradoja-del-cumpleanos-colisiones
 `
 
 suite("términos de búsqueda de las herramientas (#582)", () => {
@@ -201,7 +246,7 @@ suite("términos de búsqueda de las herramientas (#582)", () => {
   })
 
   test("lo que no tenemos no da nada", () => {
-    for (const query of ["galois", "semáforos", "receta de tortilla", "transformada de laplace"]) assert.deepEqual(slugs(query), [], query)
+    for (const query of ["maxwell", "receta de tortilla", "transformada de laplace"]) assert.deepEqual(slugs(query), [], query)
   })
 
   test("cada frase encuentra su herramienta", () => {

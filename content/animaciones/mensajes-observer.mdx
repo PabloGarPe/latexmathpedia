@@ -1,0 +1,14 @@
+<MessageFlow title="El patrón Observer en marcha" nodes="Profesor | Nota (sujeto) | Pantalla | Correo">
+
+```
+Pantalla -> Nota (sujeto): suscribir(this) // Los observadores se apuntan. El sujeto solo sabe que cumplen la interfaz Observador.
+Correo -> Nota (sujeto): suscribir(this)
+Profesor -> Nota (sujeto): setValor(9)
+Nota (sujeto) -> Nota (sujeto): notificar() // El estado ha cambiado: el sujeto recorre su lista de observadores.
+Nota (sujeto) -> Pantalla, Correo: actualizar() // El mismo aviso llega a todos, y cada uno hace lo suyo.
+Correo -> Nota (sujeto): desuscribir(this)
+Profesor -> Nota (sujeto): setValor(10)
+Nota (sujeto) -> Pantalla: actualizar() // Correo ya no se entera, y no ha hecho falta tocar la clase Nota.
+```
+
+</MessageFlow>
