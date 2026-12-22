@@ -1,0 +1,60 @@
+---
+title: "Continuidad sin ε ni δ: mirar de dónde vienen los abiertos"
+kind: idea
+question: "¿Se puede hablar de continuidad sin medir distancias?"
+units: [104]
+date: "2026-12-22"
+description: "Arrastra un intervalo abierto y mira su preimagen. Con un salto deja de ser abierta, y al cambiar la topología la misma función pasa a ser continua."
+tags: ["Topología", "Continuidad", "Animaciones"]
+keywords: ["Topología I", "tema 3", "función continua", "preimagen de un abierto", "imagen inversa", "topología de Sorgenfrey", "épsilon delta", "homeomorfismo"]
+subject: "Topología I"
+---
+
+La definición con $\varepsilon$ y $\delta$ habla de distancias. Pero en un espacio topológico cualquiera no hay distancias, solo una lista de conjuntos a los que llamamos abiertos. ¿Cómo se dice ahí que una función no da saltos?
+
+Mirando hacia atrás. Eliges un abierto en la llegada y te preguntas **qué puntos caen en él**. Las demostraciones están en [los apuntes del tema 3](/apuntes/114).
+
+## De dónde viene un abierto
+
+La franja naranja es un intervalo abierto $V$ del eje vertical. Sobre el horizontal está marcada su preimagen, $f^{-1}(V)$: todos los $x$ que la función mete en $V$. Arrastra $V$ y prueba las tres funciones:
+
+<PreimageStrip />
+
+Un círculo hueco es un extremo que no está; uno relleno, un extremo que sí. En un abierto no puede haber extremos rellenos: cada punto necesita tener algo de sitio a los dos lados.
+
+- **Sin saltos**, los extremos salen siempre huecos.
+- **Con un salto**, hay una altura a la que el 0 entra en la preimagen y sus vecinos de la izquierda no. Se queda con un extremo relleno.
+
+Eso es toda la definición:
+
+$$
+f \text{ continua} \iff f^{-1}(V)\in\tau_X \quad \forall\, V\in\tau_Y
+$$
+
+Es la misma idea que con $\varepsilon$ y $\delta$. $V$ hace de «a menos de $\varepsilon$ de $f(x_0)$», y que la preimagen sea abierta quiere decir que alrededor de $x_0$ cabe un $\delta$.
+
+## Por qué hacia atrás
+
+Parece más natural pedir que los abiertos vayan a abiertos, pero eso es otra cosa. La función $f(x)=x^2$ es continua y lleva $(-1,1)$ a $[0,1)$, que no es abierto. Las que sí llevan abiertos a abiertos se llaman **aplicaciones abiertas**.
+
+## Cambia los abiertos y cambia la respuesta
+
+En la definición solo aparecen $\tau_X$ y $\tau_Y$. Así que la continuidad no es solo cosa de la función: depende de qué conjuntos hayamos llamado abiertos. Aquí la función con salto no se toca, y lo que cambia es la topología de salida:
+
+<ChangeTopology />
+
+Con la topología de Sorgenfrey los abiertos básicos son los $[a,b)$. El conjunto $[0,b)$, que antes daba el fallo, ahora es un abierto más. La función **es continua** si $f(0)$ está arriba.
+
+Cuantos más abiertos hay en la salida, más fácil es ser continua. En el extremo está la topología discreta, donde todo es abierto y cualquier función vale. En la llegada pasa lo contrario: más abiertos son más condiciones que cumplir.
+
+## Lo que hay que llevarse
+
+- Continua quiere decir que **la preimagen de cada abierto es abierta**.
+- Se mira hacia atrás. Que la imagen de un abierto no sea abierta no dice nada en contra.
+- La continuidad depende de las dos topologías, no solo de la fórmula de $f$.
+- Un **homeomorfismo** es una biyección continua con inversa continua: hace corresponder los abiertos de un espacio con los del otro. Para la topología son el mismo espacio.
+
+## Pruébalo con tus datos
+
+- [Aplicaciones continuas y homeomorfismos](/herramientas/aplicaciones-continuas-homeomorfismos): da una aplicación entre dos espacios finitos y mira la preimagen de cada abierto.
+- [Topologías de la recta real](/herramientas/topologias-de-la-recta-real): comprueba si un conjunto es abierto en la usual, la de Sorgenfrey y otras.
