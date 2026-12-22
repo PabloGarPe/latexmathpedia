@@ -49,6 +49,8 @@ import { humanProcessorContent } from "./content/human-processor.ts"
 import { cardSortingContent } from "./content/card-sorting.ts"
 import { bstContent } from "./content/bst.ts"
 import { hashFunctionsContent } from "./content/hash-functions.ts"
+import { groupedContent } from "./content/grouped.ts"
+import { eventsContent } from "./content/events.ts"
 import { anovaContent } from "./content/anova.ts"
 import { estimationContent } from "./content/estimation.ts"
 import { orderStatisticsContent } from "./content/order-statistics.ts"
@@ -362,6 +364,8 @@ export const TOOL_SLUGS = [
   "condiciones-de-convergencia-de-raices",
   "distribucion-gamma",
   "analisis-de-la-varianza-anova",
+  "datos-agrupados-en-intervalos",
+  "probabilidad-de-sucesos-e-independencia",
   "estimadores-momentos-y-maxima-verosimilitud",
   "potencia-de-un-contraste-y-neyman-pearson",
   "estadigrafos-de-orden",
@@ -554,6 +558,8 @@ const MATRIX_ANALYSIS_SUBJECTS = [6]
 const TOPOLOGY_SUBJECTS = [23]
 // Geometría de Curvas y Superficies: todavía no existe como asignatura en el backend; cuando se cree, su id va aquí.
 const GEOMETRY_SUBJECTS: number[] = []
+// Estadística de primero: todavía no existe como asignatura en el backend; cuando se cree, su id va aquí.
+const INTRO_STATISTICS_SUBJECTS: number[] = []
 const ANALYSIS_1_SUBJECTS = [14]
 const ANALYSIS_3_SUBJECTS = [1]
 // Álgebra 1: teoría de anillos (en sus apuntes no hay álgebra lineal; ver ALGEBRA_SUBJECTS).
@@ -2665,6 +2671,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
     updated: "2026-12-14",
     sections: latexContent,
+  },
+  {
+    slug: "datos-agrupados-en-intervalos",
+    title: "Datos agrupados en intervalos: tabla de frecuencias y medidas",
+    description:
+      "Tabla de frecuencias de datos agrupados en intervalos: marcas de clase, acumuladas, media, mediana, moda, cuartiles y varianza, con la ojiva dibujada.",
+    summary: "Tabla de frecuencias por intervalos con media, mediana, moda, cuartiles, varianza y ojiva.",
+    category: "estadistica",
+    group: "estadistica:desc",
+    subjectIds: INTRO_STATISTICS_SUBJECTS,
+    keywords: ["datos agrupados", "intervalos de clase", "marca de clase", "tabla de frecuencias", "frecuencia acumulada", "ojiva", "moda de intervalos", "mediana de datos agrupados"],
+    updated: "2026-12-22",
+    sections: groupedContent,
+  },
+  {
+    slug: "probabilidad-de-sucesos-e-independencia",
+    title: "Probabilidad de sucesos: unión, condicionada e independencia",
+    description:
+      "Calcula la unión, las condicionadas y las regiones de Venn de dos o tres sucesos, e indica si son independientes dos a dos o en conjunto, o incompatibles.",
+    summary: "Unión por inclusión–exclusión, condicionadas e independencia de dos o tres sucesos.",
+    category: "estadistica",
+    group: "estadistica:prob",
+    subjectIds: INTRO_STATISTICS_SUBJECTS,
+    keywords: ["probabilidad de la unión", "inclusión exclusión", "sucesos independientes", "sucesos incompatibles", "probabilidad condicionada", "diagrama de venn", "independencia en conjunto"],
+    updated: "2026-12-22",
+    sections: eventsContent,
   },
   {
     slug: "analisis-de-la-varianza-anova",
