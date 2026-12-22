@@ -9,10 +9,11 @@ type Post = { slug: string; kind: PostKind; question?: string; topic?: string; t
 export type UnitPost = { slug: string; kind: PostKind; heading: string; units: number[]; minutes: number; animations: number }
 
 // Reparte las entradas de una asignatura: las de algún tema suyo (`placed`, en orden de serie) y las demás (`loose`).
-export function placePosts<T extends Post>(posts: T[], units: { id?: number }[]): { placed: UnitPost[]; loose: T[] } {
+// `others` son las de otras asignaturas: solo salen si acompañan también a un tema de esta.
+export function placePosts<T extends Post>(posts: T[], units: { id?: number }[], others: T[] = []): { placed: UnitPost[]; loose: T[] } {
   const known = new Set(units.map((unit) => unit.id))
   const inUnit = (post: T) => post.units.some((id) => known.has(id))
-  const placed = posts
+  const placed = [...posts, ...others]
     .filter(inUnit)
     .sort((a, b) => (a.series?.part ?? 0) - (b.series?.part ?? 0))
     .map((post) => ({

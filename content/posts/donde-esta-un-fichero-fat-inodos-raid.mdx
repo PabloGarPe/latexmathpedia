@@ -1,0 +1,69 @@
+---
+title: "Dónde está de verdad un fichero: FAT, i-nodos, enlaces y RAID"
+kind: idea
+question: "¿Dónde está de verdad un fichero?"
+units: [56]
+date: "2026-12-22"
+description: "Un fichero son bloques sueltos y una forma de encontrarlos: hazlo crecer, busca su bloque 100 con FAT y con i-nodos, borra sus nombres y rompe un disco."
+tags: ["Sistemas Operativos", "Ficheros", "Animaciones"]
+keywords: ["SO", "tema 6", "sistema de ficheros", "asignación contigua", "FAT", "i-nodo", "inodo", "enlace duro", "hard link", "enlace simbólico", "RAID 0", "RAID 1", "RAID 5", "paridad"]
+subject: "Sistemas Operativos"
+---
+
+Abres `notas.txt` y lo lees de arriba abajo, todo seguido. En el disco puede estar en trozos desperdigados, y el nombre ni siquiera forma parte del fichero.
+
+Los directorios, el espacio libre y el resto de los RAID están en [los apuntes del tema 6](/apuntes/58).
+
+## Lo fácil es guardarlo seguido
+
+El disco se divide en **bloques**, típicamente de 4 KB. Lo más simple es poner los de un fichero uno detrás de otro. Funciona hasta que el fichero crece:
+
+<DiskGrow />
+
+Si detrás hay otro fichero, hay que mudarse entero. Con los bloques sueltos no se mueve nada, pero aparece otra pregunta: si están desperdigados, ¿cómo los encuentras?
+
+## Dame el bloque 100
+
+Hay dos respuestas clásicas:
+
+- **FAT**: una tabla de todo el disco donde cada bloque dice cuál es el siguiente. Es una búsqueda del tesoro: cada pista lleva a la siguiente.
+- **I-nodo**: cada fichero tiene su propio índice. Es una ficha con 13 casillas: las 10 primeras apuntan a los datos, y las otras tres, a bloques llenos de más direcciones.
+
+<FindBlock />
+
+Los números suponen que el i-nodo y la FAT ya están en la memoria. Los saltos de la FAT no leen el disco, pero hay que darlos **todos**, porque no se puede ir al bloque 100 sin pasar por el 99. Con el i-nodo se calcula en qué casilla mirar.
+
+Lo bonito de las 13 casillas es que no obligan a elegir. Un fichero pequeño se lee directamente, y uno enorme solo paga tres lecturas más.
+
+## El nombre no es el fichero
+
+En UNIX, el i-nodo guarda el tamaño, los permisos y dónde están los bloques. El nombre no está. Un directorio es una lista de parejas: nombre y número de i-nodo.
+
+Entonces nada impide que haya dos nombres con el mismo número:
+
+<HardLinks />
+
+Eso es un **enlace duro**. No es una copia ni un acceso directo: son dos nombres del mismo fichero, y ninguno manda más que el otro. Borrar es quitar **un nombre**. Los bloques se liberan cuando el contador llega a 0.
+
+El **enlace simbólico** es otra cosa: un fichero pequeño que contiene una ruta. Si esa ruta deja de existir, no lleva a ninguna parte.
+
+## ¿Y si se rompe el disco?
+
+Hasta aquí, todo dependía de un disco. Un **RAID** junta varios y los presenta como si fueran uno. Cada nivel paga algo distinto. Rompe uno, y luego dos:
+
+<RaidFailure />
+
+En RAID 5 el truco es el XOR, $\oplus$: da 1 si los dos bits son distintos. Si guardas $P = A \oplus B$ y pierdes $A$, lo recuperas con $A = P \oplus B$. Con un solo bloque de más por franja se cubre la pérdida de **cualquiera** de ellos.
+
+Un RAID protege de un disco roto, y de nada más. Si borras un fichero por error, se borra en todos los discos a la vez. Para eso están las copias de seguridad.
+
+## Lo que hay que llevarse
+
+- Un fichero son bloques sueltos **más** una forma de encontrarlos.
+- FAT sigue una cadena; el i-nodo consulta un índice. La diferencia se nota al saltar lejos.
+- El nombre está en el directorio, no en el fichero. Puede haber varios, o ninguno.
+- RAID 0 reparte, RAID 1 copia y RAID 5 guarda lo justo para reconstruir un disco.
+
+## Pruébalo con tus datos
+
+- [Sistemas de ficheros e i-nodos](/herramientas/sistemas-de-ficheros-inodos): cambia el tamaño de bloque y de puntero, y calcula el tamaño máximo y los accesos.

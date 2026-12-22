@@ -174,6 +174,18 @@ Las que hay se escriben sin parámetros:
 | `<GlueSurface />` | Un cuadrado que se pega en cilindro, banda de Möbius o toro |
 | `<GluedPatch />` | Una mancha sobre la costura y sus trozos en el cuadrado |
 | `<UnitBalls />` | La bola abierta con cuatro métricas del plano |
+| `<SchedulerRace />` | Los mismos procesos con FCFS, SJF y Round Robin, con la cola y la espera media |
+| `<QuantumSlider />` | El quantum de Round Robin, con lo que se pierde en cambios de contexto |
+| `<Starvation />` | Un proceso largo al que se le cuelan los cortos, y el envejecimiento |
+| `<LostUpdate />` | Dos hilos que suman 1; quien lee decide el orden y pierde una suma |
+| `<OfficeBathroom />` | El baño de la oficina, con semáforo a 1, a 2 y con mutex |
+| `<DeadlockCycle />` | Dos procesos, dos recursos y el ciclo de esperas |
+| `<AddressTranslation />` | Una dirección que pasa por la TLB, la tabla de páginas y su marco |
+| `<PageReplacement />` | FIFO, LRU y el óptimo con la misma secuencia |
+| `<DiskGrow />` | Un fichero que crece, seguido o en bloques sueltos |
+| `<FindBlock />` | Lo que hay que recorrer hasta el bloque k: seguido, FAT e i-nodo |
+| `<HardLinks />` | Nombres, enlaces simbólicos y el contador del i-nodo |
+| `<RaidFailure />` | RAID 0, 1 y 5 al romper discos |
 
 ## Vídeo con Manim
 

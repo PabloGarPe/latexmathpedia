@@ -1,0 +1,61 @@
+---
+title: "Planificación de procesos: quién usa la CPU ahora"
+kind: idea
+question: "¿Quién usa la CPU ahora?"
+units: [52]
+date: "2026-12-22"
+description: "Los mismos procesos con FCFS, SJF y Round Robin a la vez: qué gana cada uno, cuánto debe durar el quantum y por qué un proceso puede no entrar nunca."
+tags: ["Sistemas Operativos", "Procesos", "Animaciones"]
+keywords: ["SO", "tema 2", "planificación de procesos", "planificador", "FCFS", "SJF", "Round Robin", "quantum", "cambio de contexto", "inanición", "envejecimiento", "aging"]
+subject: "Sistemas Operativos"
+---
+
+Tienes abiertos el navegador, la música y un programa compilando. Con un solo núcleo, en cada instante **solo trabaja uno**. Los demás están listos y esperan. ¿A quién le toca ahora?
+
+Los estados de un proceso y todos los algoritmos están en [los apuntes del tema 2](/apuntes/54).
+
+## Lo que gana uno lo pierde otro
+
+La CPU es una y el trabajo es el que es. Cambiar el orden no lo reduce: solo cambia quién espera. Aquí van los mismos procesos con tres políticas:
+
+- **FCFS**: por orden de llegada, y cada uno hasta que acaba.
+- **SJF**: de los que hay, el más corto, y también hasta que acaba.
+- **Round Robin**: un turno corto para cada uno, y vuelta a la cola.
+
+<SchedulerRace />
+
+Las tres acaban en el mismo instante. Lo que cambia es la espera de cada proceso. Cuando el primero es largo, FCFS hace esperar a todos los que vienen detrás, como el carro lleno que se te pone delante en la caja del supermercado.
+
+SJF sale muy bien parado, pero tiene un problema: hay que saber de antemano cuánto va a durar cada proceso. En la práctica solo se puede estimar.
+
+Y con cuatro procesos iguales, Round Robin da la **peor** espera media. No es un error. Turnarse no sirve para acabar antes, sirve para que todos **empiecen** pronto. Si estás delante del ordenador, eso es lo que notas.
+
+## Cuánto dura un turno
+
+Ese turno se llama **quantum**. Cambiar de proceso no es gratis: hay que guardar por dónde iba uno y cargar por dónde iba el otro. Aquí cada cambio de contexto, en rojo, cuesta 1 ms, que es una exageración para que se vea:
+
+<QuantumSlider />
+
+Con turnos muy cortos, la CPU se dedica a cambiar. Con turnos muy largos, cada proceso acaba dentro del suyo y vuelves a tener FCFS. Hay que quedarse en medio.
+
+## El que nunca entra
+
+Vuelve a SJF. ¿Qué le pasa a un proceso largo si no dejan de llegar cortos?
+
+<Starvation />
+
+Con el deslizador a 0, no entra **nunca**. Eso es la **inanición**. No está bloqueado ni hay ningún fallo: es que siempre hay alguien por delante.
+
+El arreglo es el **envejecimiento**: esperar da puntos. Cuanto más tiempo lleva uno en la cola, más prioridad tiene, así que tarde o temprano le toca. Mueve el deslizador y verás que, cuanto más cuenta la espera, antes entra.
+
+## Lo que hay que llevarse
+
+- Planificar es repartir. No hay una política mejor en todo, sino una mejor **para lo que te importa**.
+- SJF baja la espera media, pero necesita conocer las duraciones y puede dejar a alguien sin entrar nunca.
+- Round Robin responde pronto a todos, a cambio de cambios de contexto.
+- Quantum enorme: FCFS. Quantum minúsculo: tiempo tirado.
+- La inanición se cura haciendo que la espera cuente.
+
+## Pruébalo con tus datos
+
+- [Planificación de procesos](/herramientas/planificacion-de-procesos): escribe llegadas y ráfagas y compara el diagrama de Gantt y los tiempos de todos los algoritmos.

@@ -17,16 +17,20 @@ export async function getPostPlaces(posts: BlogPostMeta[]): Promise<Map<string, 
   const idOf = (post: BlogPostMeta) => subjects.find((subject) => sameSubjectName(subject.name, post.subject))?.id
   const ids = new Map(posts.map((post) => [post.slug, idOf(post)]))
   const wanted = new Set(posts.flatMap((post) => (post.units.length > 0 ? [ids.get(post.slug)] : [])).filter((id) => id != null))
-  const units = new Map<number, PostUnit>()
+  const units = new Map<number, PostUnit & { subjectId: number }>()
   await Promise.all(
     [...wanted].map(async (subjectId) => {
       for (const unit of await getSubjectUnits(subjectId).catch(() => [])) {
-        if (unit.id != null && unit.name) units.set(unit.id, { id: unit.id, name: unit.name, position: unit.position ?? 0, tools: unit.tools ?? [] })
+        if (unit.id != null && unit.name) units.set(unit.id, { subjectId, id: unit.id, name: unit.name, position: unit.position ?? 0, tools: unit.tools ?? [] })
       }
     }),
   )
+  // `units` puede llevar también temas de otras asignaturas, donde la entrada sale como invitada: aquí, solo los suyos.
   return new Map(
-    posts.map((post) => [post.slug, { subjectId: ids.get(post.slug), units: post.units.flatMap((id) => units.get(id) ?? []).sort((a, b) => a.position - b.position) }]),
+    posts.map((post) => {
+      const subjectId = ids.get(post.slug)
+      return [post.slug, { subjectId, units: post.units.flatMap((id) => units.get(id) ?? []).filter((unit) => unit.subjectId === subjectId).sort((a, b) => a.position - b.position) }]
+    }),
   )
 }
 

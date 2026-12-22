@@ -5,6 +5,12 @@ import { placePosts, postsOfUnit } from "./unit-posts.ts"
 const post = (slug: string, kind: "idea" | "apuntes" | "ejercicios", units: number[], more = {}) => ({ slug, kind, title: `Título ${slug}`, units, minutes: 5, animations: 0, ...more })
 const UNITS = [{ id: 1 }, { id: 2 }]
 
+test("una entrada de otra asignatura sale en el tema al que acompaña, y si no, no", () => {
+  const { placed, loose } = placePosts([post("propia", "idea", [1])], UNITS, [post("invitada", "idea", [2, 70]), post("ajena", "idea", [70]), post("sin-tema", "idea", [])])
+  assert.deepEqual(placed.map(({ slug, units }) => [slug, units]), [["propia", [1]], ["invitada", [2]]])
+  assert.deepEqual(loose, [])
+})
+
 test("cada entrada sale en todos sus temas y la que no tiene ninguno queda suelta", () => {
   const { placed, loose } = placePosts(
     [
