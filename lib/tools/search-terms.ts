@@ -163,6 +163,8 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "entidad-relacion-a-tablas": ["pasar un diagrama er a tablas", "cómo convertir entidad relación a relacional", "er to relational", "relación n a m tabla"],
   "claves-y-dependencias-de-una-tabla": ["qué columnas son clave en mi tabla", "encontrar la clave de una tabla de datos", "find candidate key", "qué dependencias cumple mi tabla"],
   "descomposicion-sin-perdida-chase": ["la descomposición pierde información", "comprobar reunión sin pérdida", "lossless decomposition test", "algoritmo del tableau"],
+  "superescalar-emision-en-orden": ["cuántas instrucciones por ciclo", "procesador de dos vías", "cpi menor que 1", "superscalar scheduling"],
+  "camino-de-datos-monociclo-y-senales-de-control": ["señales de control de mips", "por qué la carga marca el reloj", "tiempo de ciclo del procesador monociclo", "single cycle datapath"],
   "subespacios-suma-e-interseccion": ["son linealmente independientes", "base del subespacio generado", "dimensión de la suma", "cómo hallar la intersección de dos subespacios", "linear independence"],
   "aplicacion-lineal-nucleo-e-imagen": ["kernel de una matriz", "hallar el núcleo y la imagen", "es inyectiva la aplicación", "rank nullity"],
   "formas-bilineales-metodo-de-lagrange": ["diagonalizar la forma cuadrática", "clasificar una cónica o cuádrica", "completar cuadrados en una forma", "sylvester law of inertia"],

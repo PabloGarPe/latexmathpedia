@@ -195,6 +195,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "entidad-relacion-a-tablas": dynamic(() => import("@/components/tools/tools/er-tool").then((m) => m.ErTool), { loading }),
   "claves-y-dependencias-de-una-tabla": dynamic(() => import("@/components/tools/tools/instance-keys-tool").then((m) => m.InstanceKeysTool), { loading }),
   "descomposicion-sin-perdida-chase": dynamic(() => import("@/components/tools/tools/chase-tool").then((m) => m.ChaseTool), { loading }),
+  "superescalar-emision-en-orden": dynamic(() => import("@/components/tools/tools/superscalar-tool").then((m) => m.SuperscalarTool), { loading }),
+  "camino-de-datos-monociclo-y-senales-de-control": dynamic(() => import("@/components/tools/tools/datapath-tool").then((m) => m.DatapathTool), { loading }),
   "subespacios-suma-e-interseccion": dynamic(() => import("@/components/tools/tools/subspaces-tool").then((m) => m.SubspacesTool), { loading }),
   "aplicacion-lineal-nucleo-e-imagen": dynamic(() => import("@/components/tools/tools/linear-map-tool").then((m) => m.LinearMapTool), { loading }),
   "formas-bilineales-metodo-de-lagrange": dynamic(() => import("@/components/tools/tools/bilinear-tool").then((m) => m.BilinearTool), { loading }),
