@@ -130,6 +130,11 @@ function useCrumbs(pathSegments: string[]): Crumb[] {
     return [{ label: "Asignaturas", href: "/asignaturas" }, ...labelParents, { label: postTitle ?? "Chuleta", href: hrefAt(1) }]
   }
 
+  // Un artículo del blog cuelga de su pestaña (#697), que tampoco está en su dirección.
+  if (pathSegments[0] === "blog" && pathSegments.length === 2 && labelParents.length > 0) {
+    return [{ label: "Blog", href: "/blog" }, ...labelParents, { label: postTitle ?? "Entrada", href: hrefAt(1) }]
+  }
+
   if (pdfId == null && quizId == null) {
     // "MathTexpedia" ya enlaza a la portada; "Inicio" solo se muestra estando en ella.
     if (pathSegments.length === 0) return [{ label: "Inicio", href: "/" }]

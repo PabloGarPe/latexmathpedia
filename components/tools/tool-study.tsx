@@ -4,8 +4,7 @@ import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
 
 // «Para estudiarlo» (#476): lo que hay en la web para entender y practicar lo que calcula la herramienta.
-// Sustituye a `RelatedContent` en esta página. Enlaces reales en el HTML del servidor; un grupo vacío no
-// sale y, si lo están todos, tampoco la sección. Los temas son píldoras (un tema no tiene hojita).
+// Enlaces reales en el HTML del servidor; un grupo vacío no sale y, si lo están todos, tampoco la sección. Los temas son píldoras (un tema no tiene hojita).
 
 export type StudyUnit = { href: string; label: string; subject: string; subjectId: number }
 export type StudyResource = { href: string; title: string; subject?: string; subjectId?: number }

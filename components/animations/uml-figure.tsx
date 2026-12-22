@@ -25,7 +25,7 @@ function Edge({ edge }: { edge: UmlEdge }) {
   return (
     <g className={cn(APPEAR, edge.fresh ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
       <polyline points={edge.points.map((point) => point.join(",")).join(" ")} fill="none" className="stroke-current" strokeWidth={edge.fresh ? 1.8 : 1.2} strokeDasharray={DASHED.includes(edge.kind) ? "5 4" : undefined} strokeLinejoin="round" />
-      <path d={head.path} transform={`translate(${tip[0]} ${tip[1]}) rotate(${angle})`} className={cn("stroke-current", head.className)} strokeWidth={1.2} />
+      <path d={head.path} transform={`translate(${tip[0]} ${tip[1]}) rotate(${angle.toFixed(2)})`} className={cn("stroke-current", head.className)} strokeWidth={1.2} />
       {edge.labelAt && (
         <text x={edge.labelAt[0]} y={edge.labelAt[1] + 4} textAnchor="middle" fontSize={11} strokeWidth={4} strokeLinejoin="round" className="fill-current stroke-background [paint-order:stroke]">
           {edge.label}
