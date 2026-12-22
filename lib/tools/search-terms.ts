@@ -177,6 +177,8 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "metricas-de-diseno-inestabilidad-y-ciclos": ["distancia a la secuencia principal", "depende de módulos más inestables", "paquetes con dependencias circulares", "acoplamiento entre paquetes"],
   "cohesion-de-una-clase-lcom": ["mi clase hace demasiadas cosas", "cuántas responsabilidades tiene una clase", "grupos de métodos independientes", "clase con poca cohesión"],
   "elegir-patron-de-diseno-por-sintoma": ["qué patrón uso con un switch", "cuándo usar strategy o state", "muchos instanceof", "explosión de subclases"],
+  "integral-primera-de-un-sistema-plano": ["es h constante a lo largo de las soluciones", "cantidad conservada de un sistema", "energía del péndulo como constante", "derivada orbital igual a cero"],
+  "sistemas-lineales-liouville-y-lagrange": ["determinante del wronskiano de un sistema", "solución particular por variación de constantes", "por qué la matriz fundamental es invertible", "x prima igual a a de t por x más b de t"],
   "subespacios-suma-e-interseccion": ["son linealmente independientes", "base del subespacio generado", "dimensión de la suma", "cómo hallar la intersección de dos subespacios", "linear independence"],
   "aplicacion-lineal-nucleo-e-imagen": ["kernel de una matriz", "hallar el núcleo y la imagen", "es inyectiva la aplicación", "rank nullity"],
   "formas-bilineales-metodo-de-lagrange": ["diagonalizar la forma cuadrática", "clasificar una cónica o cuádrica", "completar cuadrados en una forma", "sylvester law of inertia"],

@@ -82,6 +82,8 @@ import { numberFieldContent } from "./content/number-field.ts"
 import { designMetricsContent } from "./content/design-metrics.ts"
 import { cohesionContent } from "./content/cohesion.ts"
 import { patternFinderContent } from "./content/pattern-finder.ts"
+import { firstIntegralContent } from "./content/first-integral.ts"
+import { linearSystemContent } from "./content/linear-system.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -169,7 +171,7 @@ import { integrationContent } from "./content/integration.ts"
 import { interpolationContent } from "./content/interpolation.ts"
 import { latexContent } from "./content/latex.ts"
 import { linearOdeContent } from "./content/linear-ode.ts"
-import { linearSystemContent } from "./content/linear-system.ts"
+import { linearOdeSystemContent } from "./content/linear-ode-system.ts"
 import { matrixContent } from "./content/matrix.ts"
 import { matrixExponentialContent } from "./content/matrix-exponential.ts"
 import { meanIntervalContent } from "./content/mean-interval.ts"
@@ -432,6 +434,8 @@ export const TOOL_SLUGS = [
   "metricas-de-diseno-inestabilidad-y-ciclos",
   "cohesion-de-una-clase-lcom",
   "elegir-patron-de-diseno-por-sintoma",
+  "integral-primera-de-un-sistema-plano",
+  "sistemas-lineales-liouville-y-lagrange",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -559,6 +563,7 @@ export const TOOL_GROUPS = [
   { id: "analisis:rie", category: "analisis", label: "Integral de Riemann" },
   { id: "analisis:med", category: "analisis", label: "Medida e integral de Lebesgue" },
   { id: "analisis:fun", category: "analisis", label: "Series y espacios de funciones" },
+  { id: "analisis:sis", category: "analisis", label: "Sistemas lineales e integrales primeras" },
   { id: "analisis:edo", category: "analisis", label: "Ecuaciones diferenciales" },
   { id: "topologia:top", category: "topologia", label: "Espacios topológicos" },
   { id: "topologia:met", category: "topologia", label: "La recta real y espacios métricos" },
@@ -3190,6 +3195,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["patrón de diseño", "strategy", "state", "observer", "factory method", "decorator", "visitor", "command", "refactorización", "gof", "olor de código"],
     updated: "2026-12-22",
     sections: patternFinderContent,
+  },
+  {
+    slug: "integral-primera-de-un-sistema-plano",
+    title: "Integral primera de un sistema plano: comprobación y curvas de nivel",
+    description:
+      "Comprueba si una función H es integral primera de un sistema x'=F, y'=G, con su derivada a lo largo del flujo, la independencia y las curvas de nivel.",
+    summary: "Derivada de H a lo largo del flujo, independencia funcional y curvas de nivel.",
+    category: "analisis",
+    group: "analisis:sis",
+    subjectIds: ODE_SUBJECTS,
+    keywords: ["integral primera", "constante de movimiento", "energía", "curvas de nivel", "sistema hamiltoniano", "conservación", "independencia funcional", "derivada orbital", "lotka-volterra"],
+    updated: "2026-12-22",
+    sections: firstIntegralContent,
+  },
+  {
+    slug: "sistemas-lineales-liouville-y-lagrange",
+    title: "Sistemas lineales: matriz fundamental, Liouville y Lagrange",
+    description:
+      "Calcula la matriz fundamental de x'=A(t)x+b(t), comprueba la fórmula de Liouville del wronskiano y la de variación de constantes de Lagrange.",
+    summary: "Matriz fundamental, wronskiano y fórmula de variación de constantes.",
+    category: "analisis",
+    group: "analisis:sis",
+    subjectIds: ODE_SUBJECTS,
+    keywords: ["matriz fundamental", "liouville", "wronskiano", "variación de constantes", "fórmula de lagrange", "sistema lineal no autónomo", "determinante wronskiano", "sistema no homogéneo", "traza"],
+    updated: "2026-12-22",
+    sections: linearOdeSystemContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
