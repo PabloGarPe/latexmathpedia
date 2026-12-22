@@ -211,6 +211,8 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "elegir-patron-de-diseno-por-sintoma": dynamic(() => import("@/components/tools/tools/pattern-finder-tool").then((m) => m.PatternFinderTool), { loading }),
   "integral-primera-de-un-sistema-plano": dynamic(() => import("@/components/tools/tools/first-integral-tool").then((m) => m.FirstIntegralTool), { loading }),
   "sistemas-lineales-liouville-y-lagrange": dynamic(() => import("@/components/tools/tools/linear-ode-system-tool").then((m) => m.LinearOdeSystemTool), { loading }),
+  "planificacion-de-sprints-velocidad-y-burndown": dynamic(() => import("@/components/tools/tools/sprint-planner-tool").then((m) => m.SprintPlannerTool), { loading }),
+  "historias-de-usuario-invest-y-division": dynamic(() => import("@/components/tools/tools/user-story-tool").then((m) => m.UserStoryTool), { loading }),
   "subespacios-suma-e-interseccion": dynamic(() => import("@/components/tools/tools/subspaces-tool").then((m) => m.SubspacesTool), { loading }),
   "aplicacion-lineal-nucleo-e-imagen": dynamic(() => import("@/components/tools/tools/linear-map-tool").then((m) => m.LinearMapTool), { loading }),
   "formas-bilineales-metodo-de-lagrange": dynamic(() => import("@/components/tools/tools/bilinear-tool").then((m) => m.BilinearTool), { loading }),

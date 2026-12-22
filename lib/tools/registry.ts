@@ -84,6 +84,8 @@ import { cohesionContent } from "./content/cohesion.ts"
 import { patternFinderContent } from "./content/pattern-finder.ts"
 import { firstIntegralContent } from "./content/first-integral.ts"
 import { linearSystemContent } from "./content/linear-system.ts"
+import { sprintPlannerContent } from "./content/sprint-planner.ts"
+import { userStoryContent } from "./content/user-story.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -436,6 +438,8 @@ export const TOOL_SLUGS = [
   "elegir-patron-de-diseno-por-sintoma",
   "integral-primera-de-un-sistema-plano",
   "sistemas-lineales-liouville-y-lagrange",
+  "planificacion-de-sprints-velocidad-y-burndown",
+  "historias-de-usuario-invest-y-division",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -592,6 +596,7 @@ export const TOOL_GROUPS = [
   { id: "programacion:alg", category: "programacion", label: "Algoritmos y coste" },
   { id: "programacion:dis", category: "programacion", label: "Diseño de algoritmos" },
   { id: "programacion:sw", category: "programacion", label: "Diseño de software" },
+  { id: "programacion:agi", category: "programacion", label: "Metodologías ágiles" },
   { id: "programacion:poo", category: "programacion", label: "Programación orientada a objetos" },
   { id: "programacion:web", category: "programacion", label: "Web y XML" },
   { id: "programacion:ui", category: "programacion", label: "Interfaces y accesibilidad" },
@@ -669,6 +674,7 @@ const INFORMATION_REPOSITORIES_SUBJECTS = [33]
 // Tecnología y Paradigmas de la Programación (13), Computabilidad (17), Comunicación Persona Máquina (18),
 // Software y Estándares para la Web (10) y Diseño del Software (3).
 const PARADIGM_SUBJECTS = [13]
+const SOFTWARE_PROCESS_SUBJECTS = [29]
 const SOFTWARE_DESIGN_SUBJECTS = [3]
 const COMPUTABILITY_SUBJECTS = [17]
 const HCI_SUBJECTS = [18]
@@ -3221,6 +3227,32 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["matriz fundamental", "liouville", "wronskiano", "variación de constantes", "fórmula de lagrange", "sistema lineal no autónomo", "determinante wronskiano", "sistema no homogéneo", "traza"],
     updated: "2026-12-22",
     sections: linearOdeSystemContent,
+  },
+  {
+    slug: "planificacion-de-sprints-velocidad-y-burndown",
+    title: "Planificación de sprints: velocidad, previsión y burndown",
+    description:
+      "Reparte un backlog priorizado en sprints según la velocidad, comprueba el tamaño de las historias, prevé los sprints necesarios y dibuja el burndown.",
+    summary: "Backlog en sprints, tamaño de historias, previsión por velocidad y burndown.",
+    category: "programacion",
+    group: "programacion:agi",
+    subjectIds: SOFTWARE_PROCESS_SUBJECTS,
+    keywords: ["scrum", "sprint", "velocidad", "backlog", "burndown", "puntos de historia", "planificación ágil", "product backlog", "sprint backlog", "story points"],
+    updated: "2026-12-22",
+    sections: sprintPlannerContent,
+  },
+  {
+    slug: "historias-de-usuario-invest-y-division",
+    title: "Historias de usuario: formato, señales de tamaño y división",
+    description:
+      "Revisa una historia de usuario y sus criterios de aceptación: formato Como-quiero-para, conjunciones y palabras genéricas y patrones para dividirla.",
+    summary: "Formato de una historia, señales de que es grande y patrones de división.",
+    category: "programacion",
+    group: "programacion:agi",
+    subjectIds: SOFTWARE_PROCESS_SUBJECTS,
+    keywords: ["historia de usuario", "invest", "criterios de aceptación", "épica", "dividir historias", "refinamiento", "spike", "product owner", "requisitos ágiles"],
+    updated: "2026-12-22",
+    sections: userStoryContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
