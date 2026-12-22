@@ -65,6 +65,9 @@ import { seriesContent } from "./content/series.ts"
 import { functionSequenceContent } from "./content/function-sequences-uniform.ts"
 import { darbouxContent } from "./content/darboux.ts"
 import { constrainedContent } from "./content/constrained.ts"
+import { erContent } from "./content/er.ts"
+import { instanceKeysContent } from "./content/instance-keys.ts"
+import { chaseContent } from "./content/chase.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -398,6 +401,9 @@ export const TOOL_SLUGS = [
   "convergencia-uniforme-y-bernstein",
   "sumas-de-darboux-y-riemann",
   "extremos-condicionados-lagrange",
+  "entidad-relacion-a-tablas",
+  "claves-y-dependencias-de-una-tabla",
+  "descomposicion-sin-perdida-chase",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -2932,6 +2938,45 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["multiplicadores de lagrange", "extremos condicionados", "máximo condicionado", "restricción", "optimización con restricciones", "función de lagrange", "variedad diferenciable"],
     updated: "2026-12-22",
     sections: constrainedContent,
+  },
+  {
+    slug: "entidad-relacion-a-tablas",
+    title: "Del modelo entidad-relación a tablas y SQL",
+    description:
+      "Traduce un modelo entidad-relación con entidades, entidades débiles y cardinalidades a tablas con claves primarias y foráneas y al CREATE TABLE en SQL.",
+    summary: "Paso de un diagrama entidad-relación a tablas, claves y CREATE TABLE.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["entidad relación", "modelo er", "paso a tablas", "clave foránea", "entidad débil", "cardinalidad", "create table", "modelo relacional", "diseño de bases de datos"],
+    updated: "2026-12-22",
+    sections: erContent,
+  },
+  {
+    slug: "claves-y-dependencias-de-una-tabla",
+    title: "Claves candidatas y dependencias funcionales de una tabla",
+    description:
+      "Pega una tabla y obtén sus superclaves, claves candidatas, atributos primos y las dependencias funcionales mínimas que cumplen sus filas.",
+    summary: "Superclaves, claves candidatas y dependencias funcionales que cumplen los datos de una tabla.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["superclave", "clave candidata", "clave primaria", "dependencia funcional", "atributo primo", "instancia de una relación", "determinante"],
+    updated: "2026-12-22",
+    sections: instanceKeysContent,
+  },
+  {
+    slug: "descomposicion-sin-perdida-chase",
+    title: "Descomposición sin pérdida de información: test del tableau",
+    description:
+      "Comprueba con el algoritmo del tableau (chase) si una descomposición de una relación con dependencias funcionales es sin pérdida, con cada paso.",
+    summary: "Test del tableau para saber si una descomposición es sin pérdida de información.",
+    category: "sistemas",
+    group: "sistemas:bd",
+    subjectIds: DATABASE_SUBJECTS,
+    keywords: ["descomposición sin pérdida", "chase", "tableau", "reunión natural", "lossless join", "normalización", "dependencias funcionales"],
+    updated: "2026-12-22",
+    sections: chaseContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
