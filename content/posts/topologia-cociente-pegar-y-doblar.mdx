@@ -1,0 +1,72 @@
+---
+title: "La topología cociente: pegar y doblar"
+kind: idea
+question: "¿Cómo se fabrica un toro con un cuadrado?"
+units: [105]
+date: "2026-12-22"
+description: "Un segmento que se cierra en circunferencia y un cuadrado que acaba en cilindro, toro o banda de Möbius. Qué es un cociente y cuáles son sus abiertos."
+tags: ["Topología", "Topología cociente", "Animaciones"]
+keywords: ["Topología I", "tema 4", "espacio cociente", "relación de equivalencia", "identificación", "banda de Möbius", "toro", "cilindro", "saturación", "proyección canónica"]
+subject: "Topología I"
+---
+
+Coge una tira de papel y une los extremos: tienes un cilindro. Une los extremos dando antes media vuelta: tienes una banda de Möbius. En los dos casos has hecho lo mismo, **decidir que unos puntos pasan a ser el mismo punto**. Eso es un cociente.
+
+La definición y sus propiedades están en [los apuntes del tema 4](/apuntes/115). Estos ejemplos no salen allí, pero son la forma más rápida de verla.
+
+## Dos puntos que pasan a ser uno
+
+Empecemos con el segmento $[0,1]$ y una sola orden: el 0 y el 1 son iguales. Pulsa «Cerrar»:
+
+<CloseSegment />
+
+Sale una circunferencia. En el papel, la orden es una **relación de equivalencia** $R$: cada punto va solo, menos el 0 y el 1, que van juntos en la misma clase. Los puntos del espacio nuevo, $X/R$, son esas clases, y la **proyección** $p\colon X\to X/R$ manda cada punto a la suya.
+
+Ahora arrastra el punto $x$ hasta un extremo. Un arco alrededor del punto de pegado, visto en el segmento, son dos trozos: uno al principio y otro al final.
+
+## Qué es un abierto después de pegar
+
+Ahí está la definición entera. Para saber si $V$ es abierto en el espacio pegado, **lo despegas y miras**:
+
+$$
+V \text{ abierto en } X/R \iff p^{-1}(V) \text{ abierto en } X
+$$
+
+El trozo $[0,\,0{,}1)$ es abierto dentro de $[0,1]$. Pero su imagen en la circunferencia no lo es: al despegarla aparece también el 1, solo, sin nadie a su izquierda. Le falta el otro lado.
+
+Se eligen esos abiertos porque son todos los que se pueden tener sin que $p$ deje de ser continua. Es la topología más fina que lo permite.
+
+## Un cuadrado, tres pegados
+
+Con un cuadrado hay más donde elegir. Las flechas dicen qué lado va con cuál y en qué sentido, y se pegan de forma que coincidan:
+
+<GlueSurface />
+
+El cuadrado es siempre el mismo. Lo que cambia es la relación:
+
+- **Cilindro:** $(0,y)\sim(1,y)$.
+- **Banda de Möbius:** $(0,y)\sim(1,1-y)$.
+- **Toro:** $(0,y)\sim(1,y)$ y además $(x,0)\sim(x,1)$.
+
+Doblar y estirar es solo para poder dibujarlo. El cociente ya está hecho en cuanto dices qué puntos son el mismo, aunque el papel siga plano. Es lo que pasa en los videojuegos en los que sales por la derecha de la pantalla y apareces por la izquierda: esa pantalla plana ya es un cilindro, y si también pasa de arriba abajo, un toro.
+
+## Una mancha en la costura
+
+Lleva la mancha hacia un lado del cuadrado. En la superficie sigue siendo una mancha entera; en el cuadrado se parte:
+
+<GluedPatch />
+
+En la banda de Möbius, lo que sale por la derecha arriba vuelve a entrar por la izquierda **abajo**. Y en el toro, si la llevas a una esquina, se parte en cuatro: las cuatro esquinas del cuadrado son un solo punto.
+
+Quien viva en la superficie no nota la costura. Desde dentro, ese punto es como otro cualquiera.
+
+## Lo que hay que llevarse
+
+- Un cociente es declarar iguales unos puntos, es decir, pegarlos.
+- Sus abiertos se deciden despegando: $V$ es abierto si lo es $p^{-1}(V)$.
+- Un abierto de $X$ no siempre da un abierto al pegar. Para que lo dé seguro, tiene que llevar consigo todos los puntos pegados a los suyos: eso es ser **saturado**.
+- El espacio lo decide la relación, no el dibujo. Un cambio tan pequeño como dar la vuelta a una flecha da otro espacio.
+
+## Pruébalo con tus datos
+
+- [Subespacio, producto, suma y cociente](/herramientas/subespacio-producto-suma-cociente): elige qué puntos de un espacio finito se pegan y mira qué abiertos quedan.

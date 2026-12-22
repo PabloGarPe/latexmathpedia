@@ -6,8 +6,8 @@ subject: "Topología I"
 units: [102]
 date: "2025-09-19"
 description: "Qué es una métrica: definición y propiedades, ejemplos (euclídea, valor absoluto, discreta) y para qué sirve en topología y análisis matemático."
-tags: ["Topología", "Métrica", "Espacios métricos", "Análisis"]
-updated: "2026-12-12"
+tags: ["Topología", "Métrica", "Espacios métricos", "Análisis", "Animaciones"]
+updated: "2026-12-22"
 ---
 
 ## ¿Qué es una métrica?
@@ -91,7 +91,11 @@ $$
 B(x, r) = \{ y \in X : d(x, y) < r \}.
 $$
 
-Su forma depende de la métrica. En $ \mathbb{R}^2 $, la bola de centro el origen y radio $ 1 $ es un **círculo** con la métrica euclídea, un **rombo** con $ d_1 $ y un **cuadrado** con $ d_\infty $. En la métrica discreta, $ B(x, 1) = \{x\} $ y $ B(x, 2) = X $.
+Su forma depende de la métrica. Cambia la distancia, el radio y el punto:
+
+<UnitBalls />
+
+En $ \mathbb{R}^2 $, la bola de centro el origen y radio $ 1 $ es un **círculo** con la métrica euclídea, un **rombo** con $ d_1 $ y un **cuadrado** con $ d_\infty $. En la métrica discreta, $ B(x, 1) = \{x\} $ y $ B(x, 2) = X $.
 
 Con las bolas se define la topología: un conjunto $ U $ es **abierto** si para cada $ x \in U $ existe $ r > 0 $ con $ B(x, r) \subseteq U $.
 
@@ -113,3 +117,7 @@ Todo esto forma la base de la **topología** inducida por una métrica.
 
 El concepto de métrica es esencial en muchas ramas de las matemáticas. Permite formalizar la idea de "distancia" y construir estructuras como los **espacios métricos**, que son la base para el análisis moderno y la topología.
 
+## Pruébalo con tus datos
+
+- [Espacios métricos: bolas y distancias](/herramientas/espacios-metricos-bolas-distancias): comprueba si una tabla de distancias es una métrica y dibuja sus bolas.
+- [Bolas en normas p](/herramientas/bolas-en-normas-p): cómo pasa la bola de rombo a círculo y a cuadrado.

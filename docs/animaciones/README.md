@@ -166,6 +166,14 @@ Las que hay se escriben sin parámetros:
 | `<IterationStairs />` | Jacobi y Gauss-Seidel sobre dos rectas |
 | `<SpectralSpeed />` | El radio espectral como velocidad |
 | `<PowerTurns />` | Método de la potencia: un vector que gira |
+| `<PreimageStrip />` | Continuidad: un abierto que se arrastra y su preimagen |
+| `<ChangeTopology />` | La misma función con salto, con otras topologías en la salida |
+| `<CoverGame />` | Compacidad: tapar [0, 1] con los menos intervalos posibles |
+| `<EscapingCover />` | Los abiertos (1/n, 2), que nunca tapan (0, 1] con una cantidad finita |
+| `<CloseSegment />` | Un segmento que se cierra en circunferencia y sus abiertos |
+| `<GlueSurface />` | Un cuadrado que se pega en cilindro, banda de Möbius o toro |
+| `<GluedPatch />` | Una mancha sobre la costura y sus trozos en el cuadrado |
+| `<UnitBalls />` | La bola abierta con cuatro métricas del plano |
 
 ## Vídeo con Manim
 

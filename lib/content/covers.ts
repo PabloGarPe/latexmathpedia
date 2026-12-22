@@ -328,6 +328,42 @@ function stairs(): Cover {
   }
 }
 
+// El salto y su preimagen, que se queda con un extremo.
+function jumpPreimage(): Cover {
+  return {
+    line: line(24, 128, 296, 128),
+    soft: rect(24, 38, 272, 26) + line(160, 24, 160, 128),
+    blue: line(40, 112, 156, 86) + line(160, 60, 288, 26),
+    orange: line(160, 128, 238, 128) + line(24, 38, 24, 64),
+    orangefill: circle(160, 60, 4.5) + circle(160, 128, 4.5),
+    dots: circle(156, 86, 4),
+  }
+}
+
+// Intervalos que se solapan sobre [0, 1] y los cuatro que bastan.
+function fewIntervals(): Cover {
+  const bar = (from: number, to: number, y: number) => rect(from, y, to - from, 9)
+  return {
+    line: line(40, 128, 280, 128) + line(40, 121, 40, 135) + line(280, 121, 280, 135),
+    soft: bar(70, 140, 38) + bar(150, 206, 54) + bar(120, 170, 86) + bar(212, 262, 102) + bar(30, 76, 102),
+    orange: bar(24, 104, 22) + bar(94, 166, 70) + bar(158, 232, 22) + bar(222, 296, 70),
+    orangefill: bar(24, 104, 22) + bar(94, 166, 70) + bar(158, 232, 22) + bar(222, 296, 70),
+  }
+}
+
+// Un cuadrado con las flechas de un toro y el toro que sale.
+function squareToTorus(): Cover {
+  const ellipse = (rx: number, ry: number) => `${path(range(73).map((i) => [230 + rx * Math.cos((i * Math.PI) / 36), 75 + ry * Math.sin((i * Math.PI) / 36)]))}Z`
+  const arc = (from: number, to: number, y: number, rx: number, ry: number) => path(range(25).map((i) => { const a = from + ((to - from) * i) / 24; return [230 + rx * Math.cos(a), y + ry * Math.sin(a)] }))
+  return {
+    line: line(134, 75, 152, 75) + line(146, 69, 152, 75) + line(146, 81, 152, 75),
+    soft: rect(32, 35, 80, 80),
+    blue: ellipse(64, 40) + arc(0.15 * Math.PI, 0.85 * Math.PI, 64, 34, 18) + arc(1.12 * Math.PI, 1.88 * Math.PI, 82, 27, 15),
+    bluefill: ellipse(64, 40),
+    orange: line(32, 35, 32, 115) + line(112, 35, 112, 115) + [32, 112].map((x) => line(x - 6, 79, x, 71) + line(x + 6, 79, x, 71)).join("") + [35, 115].map((y) => line(32, y, 112, y) + [70, 77].map((x) => line(x - 6, y - 6, x, y) + line(x - 6, y + 6, x, y)).join("")).join(""),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "rnedo-tema-1-integracion-numerica": gauss(),
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
@@ -431,4 +467,7 @@ export const COVERS: Record<string, Cover> = {
   "rectas-casi-paralelas-mal-condicionado": nearlyParallel(),
   "minimos-cuadrados-es-una-sombra": errorSquares(),
   "metodos-iterativos-a-base-de-acercarse": stairs(),
+  "continuidad-sin-epsilon-ni-delta": jumpPreimage(),
+  "compacidad-bastan-unos-pocos": fewIntervals(),
+  "topologia-cociente-pegar-y-doblar": squareToTorus(),
 }
