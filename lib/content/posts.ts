@@ -1,12 +1,13 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { countAnimations, postFields, type PostFields } from "@/lib/content/post-fields";
 import { readingMinutes } from "@/lib/reading-time";
 
 // Server-only: usa `fs`/`path`, así que solo se puede importar desde Server Components
 // (p.ej. app/(site)/blog/page.tsx, app/(site)/page.tsx), nunca desde un "use client".
 
-export type BlogPostMeta = {
+export type BlogPostMeta = PostFields & {
   slug: string;
   title: string;
   description: string;
@@ -14,6 +15,8 @@ export type BlogPostMeta = {
   // Última revisión de fondo (frontmatter `updated`); sin él, el post no se ha tocado desde `date`.
   updated?: string;
   estimatedReadTime: string;
+  // Animaciones que tiene el texto, contadas al leerlo.
+  animations: number;
   tags: string[];
   // Palabras clave solo para el buscador (frontmatter `keywords`, #365): abreviaturas, variantes… No se pintan.
   keywords: string[];
@@ -51,6 +54,8 @@ function readAllBlogPosts(): BlogPostMeta[] {
       date: data.date as string,
       ...(typeof data.updated === "string" && { updated: data.updated }),
       estimatedReadTime,
+      ...postFields(data),
+      animations: countAnimations(content),
       tags: (data.tags as string[]) || [],
       keywords: Array.isArray(data.keywords) ? data.keywords.filter((keyword): keyword is string => typeof keyword === "string") : [],
       ...(typeof data.subject === "string" && { subject: data.subject }),

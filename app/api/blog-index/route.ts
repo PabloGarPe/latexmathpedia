@@ -6,6 +6,6 @@ export const dynamic = "force-static"
 
 export function GET() {
   return Response.json(
-    getAllBlogPosts().map(({ slug, title, description, tags, keywords }) => ({ slug, title, description, tags, keywords })),
+    getAllBlogPosts().map(({ slug, title, kind, question, description, tags, keywords }) => ({ slug, title, kind, question, description, tags, keywords })),
   )
 }
