@@ -15,6 +15,7 @@ import { differentiationContent } from "./content/differentiation.ts"
 import { roundingContent } from "./content/rounding.ts"
 import { iterativeContent } from "./content/iterative.ts"
 import { powerContent } from "./content/power.ts"
+import { testPowerContent } from "./content/test-power.ts"
 import { gramSchmidtContent } from "./content/gram-schmidt.ts"
 import { svdContent } from "./content/svd.ts"
 import { leastSquaresContent } from "./content/least-squares.ts"
@@ -48,6 +49,9 @@ import { humanProcessorContent } from "./content/human-processor.ts"
 import { cardSortingContent } from "./content/card-sorting.ts"
 import { bstContent } from "./content/bst.ts"
 import { hashFunctionsContent } from "./content/hash-functions.ts"
+import { anovaContent } from "./content/anova.ts"
+import { estimationContent } from "./content/estimation.ts"
+import { orderStatisticsContent } from "./content/order-statistics.ts"
 import { gammaContent } from "./content/gamma.ts"
 import { bayesContent } from "./content/bayes.ts"
 import { jointContent } from "./content/joint.ts"
@@ -357,6 +361,10 @@ export const TOOL_SLUGS = [
   "curvas-parametrizadas-frenet",
   "condiciones-de-convergencia-de-raices",
   "distribucion-gamma",
+  "analisis-de-la-varianza-anova",
+  "estimadores-momentos-y-maxima-verosimilitud",
+  "potencia-de-un-contraste-y-neyman-pearson",
+  "estadigrafos-de-orden",
   "probabilidad-total-y-bayes",
   "vector-aleatorio-discreto-conjunta",
   "distribucion-multinomial",
@@ -482,6 +490,7 @@ export const TOOL_GROUPS = [
   { id: "estadistica:cont", category: "estadistica", label: "Distribuciones continuas" },
   { id: "estadistica:ic", category: "estadistica", label: "Intervalos de confianza" },
   { id: "estadistica:prob", category: "estadistica", label: "Probabilidad y vectores aleatorios" },
+  { id: "estadistica:est", category: "estadistica", label: "Estimación y muestreo" },
   { id: "estadistica:ch", category: "estadistica", label: "Contrastes de hipótesis" },
   { id: "discreta:log", category: "discreta", label: "Lógica, relaciones y combinatoria" },
   { id: "discreta:gra", category: "discreta", label: "Grafos y árboles" },
@@ -2656,6 +2665,58 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
     updated: "2026-12-14",
     sections: latexContent,
+  },
+  {
+    slug: "analisis-de-la-varianza-anova",
+    title: "ANOVA de un factor con comparaciones de Bonferroni",
+    description:
+      "ANOVA de un factor: tabla de sumas de cuadrados, estadístico F, p-valor y comparaciones por parejas de Bonferroni para contrastar la igualdad de varias medias.",
+    summary: "ANOVA de un factor: tabla, F, p-valor y comparaciones por parejas de varias medias.",
+    category: "estadistica",
+    group: "estadistica:ch",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["anova", "análisis de la varianza", "tabla anova", "varios grupos", "tratamientos", "bonferroni", "comparaciones múltiples", "suma de cuadrados"],
+    updated: "2026-12-22",
+    sections: anovaContent,
+  },
+  {
+    slug: "estimadores-momentos-y-maxima-verosimilitud",
+    title: "Estimadores: método de los momentos y máxima verosimilitud",
+    description:
+      "Estima los parámetros de un modelo con los métodos de los momentos y de máxima verosimilitud, con logverosimilitud y error asintótico, y compara sesgo y ECM.",
+    summary: "Momentos y máxima verosimilitud de los modelos usuales, con error estándar asintótico y ECM.",
+    category: "estadistica",
+    group: "estadistica:est",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["estimador", "máxima verosimilitud", "método de los momentos", "verosimilitud", "sesgo", "error cuadrático medio", "información de fisher", "estimación puntual", "mle"],
+    updated: "2026-12-22",
+    sections: estimationContent,
+  },
+  {
+    slug: "potencia-de-un-contraste-y-neyman-pearson",
+    title: "Potencia de un contraste y lema de Neyman-Pearson",
+    description:
+      "Calcula la región crítica, la potencia, el error de tipo II y el tamaño de muestra necesario de un contraste de la media normal, con la curva de potencia.",
+    summary: "Región crítica, potencia, error de tipo II, n necesario y curva de potencia de un contraste de la media.",
+    category: "estadistica",
+    group: "estadistica:ch",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["potencia", "error de tipo ii", "beta", "neyman-pearson", "región crítica", "función de potencia", "tamaño de un test", "test más potente"],
+    updated: "2026-12-22",
+    sections: testPowerContent,
+  },
+  {
+    slug: "estadigrafos-de-orden",
+    title: "Estadígrafos de orden: mínimo, máximo y k-ésimo valor",
+    description:
+      "Distribución del mínimo, del máximo y del k-ésimo estadígrafo de orden de una muestra uniforme, exponencial o normal, con esperanza, varianza y densidades.",
+    summary: "Distribución, esperanza y varianza del k-ésimo valor ordenado de una muestra.",
+    category: "estadistica",
+    group: "estadistica:est",
+    subjectIds: STATISTICS_SUBJECTS,
+    keywords: ["estadígrafo de orden", "estadístico de orden", "mínimo de la muestra", "máximo de la muestra", "muestra ordenada", "k-ésimo valor", "distribución del máximo"],
+    updated: "2026-12-22",
+    sections: orderStatisticsContent,
   },
   {
     slug: "distribucion-gamma",
