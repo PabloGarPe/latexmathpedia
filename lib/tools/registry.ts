@@ -49,6 +49,9 @@ import { humanProcessorContent } from "./content/human-processor.ts"
 import { cardSortingContent } from "./content/card-sorting.ts"
 import { bstContent } from "./content/bst.ts"
 import { hashFunctionsContent } from "./content/hash-functions.ts"
+import { planarityContent } from "./content/planarity.ts"
+import { tournamentContent } from "./content/tournament.ts"
+import { regexEquivalenceContent } from "./content/regex-equivalence.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -370,6 +373,9 @@ export const TOOL_SLUGS = [
   "analisis-de-la-varianza-anova",
   "datos-agrupados-en-intervalos",
   "subespacios-suma-e-interseccion",
+  "grafos-planos-y-formula-de-euler",
+  "torneos-camino-hamiltoniano",
+  "equivalencia-de-expresiones-regulares",
   "aplicacion-lineal-nucleo-e-imagen",
   "formas-bilineales-metodo-de-lagrange",
   "posicion-relativa-de-variedades-afines",
@@ -511,6 +517,7 @@ export const TOOL_GROUPS = [
   { id: "discreta:flu", category: "discreta", label: "Flujos y proyectos" },
   { id: "discreta:pl", category: "discreta", label: "Programación lineal" },
   { id: "computacion:aut", category: "computacion", label: "Autómatas y gramáticas" },
+  { id: "computacion:reg", category: "computacion", label: "Expresiones regulares y lenguajes" },
   { id: "computacion:com", category: "computacion", label: "Computabilidad y cálculo lambda" },
   { id: "programacion:est", category: "programacion", label: "Estructuras de datos" },
   { id: "programacion:alg", category: "programacion", label: "Algoritmos y coste" },
@@ -2118,7 +2125,7 @@ export const TOOLS: ToolMeta[] = [
       "Pasa una expresión regular a AFND-ε con el método de Thompson, dibuja el autómata, comprueba palabras y calcula el AFD mínimo equivalente con su tabla.",
     summary: "Convierte una expresión regular en AFND-ε (Thompson) y en AFD mínimo, y comprueba palabras.",
     category: "computacion",
-    group: "computacion:aut",
+    group: "computacion:reg",
     subjectIds: AUTOMATA_SUBJECTS,
     keywords: ["expresión regular", "thompson", "afnd épsilon", "lenguajes regulares", "regex a autómata", "cierre de kleene", "unión", "concatenación", "lenguajes formales"],
     updated: "2026-12-14",
@@ -2131,7 +2138,7 @@ export const TOOLS: ToolMeta[] = [
       "Obtén la expresión regular de un autómata finito por eliminación de estados, con las aristas que quedan tras quitar cada estado y su grafo dibujado.",
     summary: "Calcula la expresión regular de un autómata finito eliminando estados, con todos los pasos.",
     category: "computacion",
-    group: "computacion:aut",
+    group: "computacion:reg",
     subjectIds: AUTOMATA_SUBJECTS,
     keywords: ["afd a expresión regular", "eliminación de estados", "regla de arden", "lenguaje de un autómata", "expresión regular", "autómata finito", "lenguajes formales", "computabilidad"],
     updated: "2026-12-14",
@@ -2682,6 +2689,45 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["latex", "katex", "fórmulas", "ecuaciones", "editor", "matemáticas", "matriz", "fracción", "integral", "markdown"],
     updated: "2026-12-14",
     sections: latexContent,
+  },
+  {
+    slug: "grafos-planos-y-formula-de-euler",
+    title: "Grafos planos: fórmula de Euler, Kuratowski y número de caras",
+    description:
+      "Decide si un grafo es plano, calcula sus caras con la fórmula de Euler, comprueba las cotas de aristas y busca K5 y K3,3 según el teorema de Kuratowski.",
+    summary: "Planaridad de un grafo: fórmula de Euler, cotas de aristas, K5, K3,3 y número de caras.",
+    category: "discreta",
+    group: "discreta:gra",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["grafo plano", "planaridad", "fórmula de euler", "kuratowski", "k5", "k3,3", "caras de un grafo", "cuatro colores", "grafo no plano"],
+    updated: "2026-12-22",
+    sections: planarityContent,
+  },
+  {
+    slug: "torneos-camino-hamiltoniano",
+    title: "Torneos: camino hamiltoniano, puntuaciones y circuito",
+    description:
+      "Comprueba si un grafo dirigido es un torneo, construye un camino hamiltoniano por inserción, un circuito si es fuertemente conexo y calcula las puntuaciones.",
+    summary: "Camino y circuito hamiltoniano de un torneo (Rédei y Camion) y sus puntuaciones.",
+    category: "discreta",
+    group: "discreta:gra",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["torneo", "camino hamiltoniano", "rédei", "camion", "puntuaciones", "grafo dirigido completo", "landau", "torneo transitivo"],
+    updated: "2026-12-22",
+    sections: tournamentContent,
+  },
+  {
+    slug: "equivalencia-de-expresiones-regulares",
+    title: "Equivalencia de expresiones regulares y palabras por longitud",
+    description:
+      "Comprueba si dos expresiones regulares definen el mismo lenguaje, da la palabra más corta que las distingue y cuenta las palabras de cada longitud.",
+    summary: "¿Son iguales dos expresiones regulares? Contraejemplo mínimo y recuento de palabras por longitud.",
+    category: "computacion",
+    group: "computacion:reg",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["equivalencia de expresiones regulares", "mismo lenguaje", "contraejemplo", "palabras de una expresión regular", "lenguaje regular", "identidades de expresiones regulares", "contar palabras"],
+    updated: "2026-12-22",
+    sections: regexEquivalenceContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
