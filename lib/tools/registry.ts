@@ -258,6 +258,13 @@ import { primalityContent } from "./content/primality.ts"
 import { rsaContent } from "./content/rsa.ts"
 import { factoringContent } from "./content/factoring.ts"
 import { rsaSignatureContent } from "./content/rsa-signature.ts"
+import { blockCodeContent } from "./content/block-code.ts"
+import { linearCodeContent } from "./content/linear-code.ts"
+import { syndromeContent } from "./content/syndrome.ts"
+import { hammingCodeContent } from "./content/hamming-code.ts"
+import { golayCodeContent } from "./content/golay-code.ts"
+import { cyclicCodeContent } from "./content/cyclic-code.ts"
+import { bchCodeContent } from "./content/bch-code.ts"
 
 // Registro de las herramientas interactivas (#380). Las herramientas son código: añadir una exige
 // desplegar, así que su colocación en asignaturas vive aquí y no en el backend. Solo datos y texto
@@ -529,6 +536,13 @@ export const TOOL_SLUGS = [
   "rsa-claves-cifrado-y-descifrado",
   "factorizacion-de-enteros-fermat-pollard",
   "firma-digital-rsa",
+  "distancia-de-hamming-codigos-bloque-isbn",
+  "codigos-lineales-matriz-generatriz-y-control",
+  "descodificacion-por-sindrome-y-lider",
+  "codigos-de-hamming-sobre-cuerpos-finitos",
+  "codigos-de-golay",
+  "codigos-ciclicos-polinomio-generador",
+  "codigos-bch-y-reed-solomon",
 ] as const
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number]
@@ -658,6 +672,7 @@ export const TOOL_GROUPS = [
   { id: "criptografia:flu", category: "criptografia", label: "Cifrado en flujo" },
   { id: "criptografia:blo", category: "criptografia", label: "Cifrado en bloque, MAC y resúmenes" },
   { id: "criptografia:pub", category: "criptografia", label: "Criptografía de clave pública" },
+  { id: "criptografia:cod", category: "criptografia", label: "Códigos correctores de errores" },
   { id: "programacion:est", category: "programacion", label: "Estructuras de datos" },
   { id: "programacion:alg", category: "programacion", label: "Algoritmos y coste" },
   { id: "programacion:dis", category: "programacion", label: "Diseño de algoritmos" },
@@ -4155,6 +4170,97 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["firma digital", "firma RSA", "verificar una firma", "PKCS #1", "falsificación existencial", "no repudio", "resumir y firmar"],
     updated: "2026-12-22",
     sections: rsaSignatureContent,
+  },
+  {
+    slug: "distancia-de-hamming-codigos-bloque-isbn",
+    title: "Distancia de Hamming, códigos bloque e ISBN",
+    description:
+      "Calcula la distancia mínima de un código, cuántos errores detecta y corrige, descodifica por el vecino más próximo y comprueba el dígito de un ISBN.",
+    summary: "Distancia mínima, capacidad correctora y descodificación por mínima distancia de cualquier código, y el ISBN-10.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["distancia de hamming", "código bloque", "distancia mínima", "capacidad correctora", "código perfecto", "ISBN-10", "código de repetición"],
+    updated: "2026-12-22",
+    sections: blockCodeContent,
+  },
+  {
+    slug: "codigos-lineales-matriz-generatriz-y-control",
+    title: "Códigos lineales: matriz generatriz, de control y pesos",
+    description:
+      "Obtén de una matriz los parámetros de un código lineal, G y H en forma estándar, sus palabras, los pesos, el dual por MacWilliams y los automorfismos.",
+    summary: "Parámetros [n, k, d], G y H en forma estándar, pesos, dual, cotas, extensión, perforación y recorte.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["código lineal", "matriz generatriz", "matriz de control", "código dual", "identidad de macwilliams", "polinomio enumerador de pesos", "código sistemático", "cota de singleton", "cota de hamming"],
+    updated: "2026-12-22",
+    sections: linearCodeContent,
+  },
+  {
+    slug: "descodificacion-por-sindrome-y-lider",
+    title: "Descodificación por síndrome y líder",
+    description:
+      "Construye la tabla de síndromes y líderes de un código lineal, calcula el síndrome de la palabra recibida y la corrige, avisando si el líder no es único.",
+    summary: "La tabla de síndromes y líderes de un código lineal y la corrección de una palabra recibida.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["síndrome", "líder de clase", "tabla estándar", "descodificación por síndrome", "clases laterales", "matriz de control"],
+    updated: "2026-12-22",
+    sections: syndromeContent,
+  },
+  {
+    slug: "codigos-de-hamming-sobre-cuerpos-finitos",
+    title: "Códigos de Hamming y extendidos sobre cuerpos finitos",
+    description:
+      "Construye el código de Hamming de cualquier redundancia sobre 𝔽q con sus matrices, codifica, añade errores y corrige con el síndrome; también el extendido.",
+    summary: "Matrices, codificación y corrección con los códigos de Hamming sobre 𝔽q y los binarios extendidos.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["código de hamming", "hamming extendido", "código perfecto", "H2(3)", "H3(3)", "corrección de un error", "redundancia"],
+    updated: "2026-12-22",
+    sections: hammingCodeContent,
+  },
+  {
+    slug: "codigos-de-golay",
+    title: "Códigos de Golay",
+    description:
+      "Codifica y corrige errores con los códigos de Golay binarios (24 y 23) y ternarios (12 y 11), con el algoritmo de los dos síndromes paso a paso.",
+    summary: "Codificar, estropear y corregir con los cuatro códigos de Golay, viendo los intentos del descodificador.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["código de golay", "G24", "G23", "G12", "G11", "código perfecto", "código autodual", "quiniela"],
+    updated: "2026-12-22",
+    sections: golayCodeContent,
+  },
+  {
+    slug: "codigos-ciclicos-polinomio-generador",
+    title: "Códigos cíclicos: polinomio generador, control y ceros",
+    description:
+      "Factoriza Xⁿ − 1 sobre 𝔽q, elige el polinomio generador de un código cíclico y obtén sus matrices, el dual, los ceros, la cota BCH y la codificación.",
+    summary: "Factores de Xⁿ − 1, polinomio generador y de control, matrices, ceros y cota BCH de un código cíclico.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["código cíclico", "polinomio generador", "polinomio de control", "clases ciclotómicas", "raíces de la unidad", "cota BCH", "polinomio ciclotómico"],
+    updated: "2026-12-22",
+    sections: cyclicCodeContent,
+  },
+  {
+    slug: "codigos-bch-y-reed-solomon",
+    title: "Códigos BCH y Reed-Solomon",
+    description:
+      "Construye códigos BCH y Reed-Solomon y corrige errores paso a paso: síndromes, ecuación clave con Euclides, búsqueda de Chien y fórmula de Forney.",
+    summary: "Construir un BCH o un Reed-Solomon y corregir errores: síndromes, Euclides, Chien y Forney.",
+    category: "criptografia",
+    group: "criptografia:cod",
+    subjectIds: CRYPTOGRAPHY_SUBJECTS,
+    keywords: ["código BCH", "reed-solomon", "distancia de diseño", "ecuación clave", "búsqueda de chien", "fórmula de forney", "polinomio localizador", "algoritmo de sugiyama"],
+    updated: "2026-12-22",
+    sections: bchCodeContent,
   },
 ]
 

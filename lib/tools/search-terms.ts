@@ -300,4 +300,13 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "rsa-claves-cifrado-y-descifrado": ["calcular d en rsa", "cifrar con rsa", "descifrar rsa", "rsa calculator", "exponente privado", "claves privadas parejas", "phi de N"],
   "factorizacion-de-enteros-fermat-pollard": ["integer factorization", "factorizar un número grande", "descomponer en factores primos", "atacar rsa", "hallar p y q", "pollard rho"],
   "firma-digital-rsa": ["digital signature", "firmar un mensaje", "firma electrónica", "comprobar una firma", "rsa signature", "certificado digital"],
+
+  // Códigos correctores de errores
+  "distancia-de-hamming-codigos-bloque-isbn": ["hamming distance", "comprobar un isbn", "dígito de control del isbn", "cuántos errores corrige un código", "detectar y corregir errores", "error correcting codes"],
+  "codigos-lineales-matriz-generatriz-y-control": ["linear code", "matriz de paridad", "generator matrix", "parity check matrix", "código autodual", "código perforado", "código recortado", "código extendido", "automorfismos de un código"],
+  "descodificacion-por-sindrome-y-lider": ["syndrome decoding", "coset leader", "standard array", "corregir una palabra con la matriz de control", "tabla de síndromes", "decodificar un código lineal"],
+  "codigos-de-hamming-sobre-cuerpos-finitos": ["hamming code", "hamming 7 4", "corregir un bit erróneo", "código [7,4,3]", "hamming ternario", "SECDED"],
+  "codigos-de-golay": ["golay code", "sondas voyager", "corregir tres errores", "código [24,12,8]", "código [11,6,5] ternario", "reducción de quinielas"],
+  "codigos-ciclicos-polinomio-generador": ["cyclic code", "factorizar x^n-1", "cyclotomic cosets", "ideal del anillo cociente", "codificación cíclica sistemática", "polinomio recíproco"],
+  "codigos-bch-y-reed-solomon": ["bch code", "reed solomon", "códigos qr", "corrección de errores de los cd", "polinomio localizador de errores", "error locator polynomial", "código MDS"],
 }

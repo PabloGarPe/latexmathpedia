@@ -271,6 +271,13 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "rsa-claves-cifrado-y-descifrado": dynamic(() => import("@/components/tools/tools/rsa-tool").then((m) => m.RsaTool), { loading }),
   "factorizacion-de-enteros-fermat-pollard": dynamic(() => import("@/components/tools/tools/factoring-tool").then((m) => m.FactoringTool), { loading }),
   "firma-digital-rsa": dynamic(() => import("@/components/tools/tools/rsa-signature-tool").then((m) => m.RsaSignatureTool), { loading }),
+  "distancia-de-hamming-codigos-bloque-isbn": dynamic(() => import("@/components/tools/tools/block-code-tool").then((m) => m.BlockCodeTool), { loading }),
+  "codigos-lineales-matriz-generatriz-y-control": dynamic(() => import("@/components/tools/tools/linear-code-tool").then((m) => m.LinearCodeTool), { loading }),
+  "descodificacion-por-sindrome-y-lider": dynamic(() => import("@/components/tools/tools/syndrome-tool").then((m) => m.SyndromeTool), { loading }),
+  "codigos-de-hamming-sobre-cuerpos-finitos": dynamic(() => import("@/components/tools/tools/hamming-code-tool").then((m) => m.HammingCodeTool), { loading }),
+  "codigos-de-golay": dynamic(() => import("@/components/tools/tools/golay-code-tool").then((m) => m.GolayCodeTool), { loading }),
+  "codigos-ciclicos-polinomio-generador": dynamic(() => import("@/components/tools/tools/cyclic-code-tool").then((m) => m.CyclicCodeTool), { loading }),
+  "codigos-bch-y-reed-solomon": dynamic(() => import("@/components/tools/tools/bch-code-tool").then((m) => m.BchCodeTool), { loading }),
 }
 
 export function ToolLoader({ slug, initial }: { slug: ToolSlug; initial: ToolProps["initial"] }) {
