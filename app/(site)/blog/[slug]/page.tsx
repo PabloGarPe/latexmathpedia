@@ -8,6 +8,7 @@ import { CalendarIcon, Clock, RefreshCw } from "lucide-react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Button } from "@/components/ui/button"
+import { readingMinutes } from "@/lib/reading-time"
 import { formatDate } from "@/lib/utils"
 import MDXContent from "@/components/mdx-content"
 import { mdxComponents } from "@/components/mdx/components"
@@ -104,9 +105,7 @@ export default async function BlogPost({ params }: Props) {
   const file = fs.readFileSync(filePath, "utf-8");
   const { content, data } = matter(file);
 
-  // Calcular tiempo estimado de lectura (promedio 200 palabras/minuto)
-  const wordCount = content.split(/\s+/).length;
-  const estimatedReadTime = `${Math.ceil(wordCount / 80)} min`;
+  const estimatedReadTime = `${readingMinutes(content)} min`
 
   const tags = (data.tags as string[]) || [];
   const subject = typeof data.subject === "string" ? data.subject : undefined;

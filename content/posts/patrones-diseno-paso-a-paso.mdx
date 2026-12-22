@@ -1,0 +1,3181 @@
+---
+title: "Patrones de diseño paso a paso: 14 patrones con código animado y UML"
+date: "2026-12-22"
+description: "Los 14 patrones de Diseño del Software explicados paso a paso: el código que da el problema, cómo cambia hasta llegar al patrón y su diagrama UML al lado."
+tags: ["Diseño del Software", "Patrones de diseño", "Java", "UML"]
+keywords: ["patrones GoF", "Gang of Four", "refactorizar", "Strategy", "State", "Observer", "Command", "Visitor", "Decorator", "Factory Method", "Abstract Factory", "Singleton", "DS"]
+subject: "Diseño del Software"
+---
+Un patrón de diseño se entiende mal si se empieza por su diagrama. Se entiende mejor al revés: primero el código que da problemas y después los cambios, de uno en uno, hasta que el patrón aparece solo. Eso es lo que hay aquí, para los 14 patrones de la asignatura.
+
+En cada animación, a la izquierda está el código y a la derecha su diagrama de clases. Al avanzar se marca **lo que cambia**: en verde lo nuevo, en azul lo que solo se ha movido. Si el código se te queda estrecho, **«Abrir en grande»** lo abre en otra pestaña.
+
+| Grupo | De qué se ocupa | Patrones |
+|---|---|---|
+| **Creacionales** | Quién hace el `new` | [Factoría simple](#factoria-simple) · [Factory Method](#factory-method) · [Abstract Factory](#abstract-factory) · [Singleton](#singleton) · [Prototype](#prototype) |
+| **Estructurales** | Cómo se encajan los objetos | [Adapter](#adapter) · [Composite](#composite) · [Decorator](#decorator) |
+| **De comportamiento** | Quién hace qué y cuándo | [Template Method](#template-method) · [Strategy](#strategy) · [State](#state) · [Command](#command) · [Observer](#observer) · [Visitor](#visitor) |
+
+Si es la primera vez que los ves, empieza por [Strategy](#strategy): casi todos los demás usan su misma idea, **sacar fuera lo que varía y ponerle delante una interfaz**. Si lo que buscas es ver todos los diagramas juntos para compararlos, están en [Patrones de diseño en UML](/blog/patrones-diseno-uml-comparativa). Y si tienes un código delante y no sabes qué le pega, ve directamente a [la tabla del final](#que-patron-es).
+
+## Creacionales
+
+`Shape s = new Circle(1)` tiene dos mitades que tiran en sentidos opuestos: a la izquierda se programa para una interfaz y a la derecha para una clase concreta. El `new` no se puede eliminar, pero sí decidir **dónde va**.
+
+<h3 id="factoria-simple" className="scroll-mt-24">Factoría simple</h3>
+
+*Una clase cuya única responsabilidad es crear.* No es uno de los patrones del GoF, sino el primer paso hacia ellos.
+
+<CodeSteps title="Factoría simple: sacar los new de la pizzería" file="PizzaStore.java">
+
+<CodeStep title="Lo que varía, mezclado con lo que no">
+
+El proceso (preparar, hornear, empaquetar) es siempre el mismo. La carta cambia cada temporada, y cada cambio obliga a tocar este método.
+
+```java
+class PizzaStore {
+  Pizza orderPizza(String type) {
+    Pizza pizza = switch (type) {
+      case "cheese" -> new CheesePizza();
+      case "greek" -> new GreekPizza();
+      default -> throw new IllegalArgumentException();
+    };
+    pizza.prepare();
+    pizza.bake();
+    pizza.box();
+    return pizza;
+  }
+}
+```
+
+```uml
+class PizzaStore {
+  + orderPizza(type)
+}
+class Pizza {
+  + prepare()
+  + bake()
+  + box()
+}
+class CheesePizza
+class GreekPizza
+PizzaStore ..> Pizza : usa
+PizzaStore ..> CheesePizza : crea
+PizzaStore ..> GreekPizza : crea
+CheesePizza --|> Pizza
+GreekPizza --|> Pizza
+```
+
+</CodeStep>
+
+<CodeStep title="Los new, a otra clase">
+
+`PizzaFactory` solo sabe crear. El `switch` no ha desaparecido, pero ahora está en un único sitio y `PizzaStore` ya no nombra ninguna pizza concreta.
+
+```java
+class PizzaStore {
+  private final PizzaFactory factory =
+      new PizzaFactory();
+
+  Pizza orderPizza(String type) {
+    Pizza pizza = factory.createPizza(type);
+    pizza.prepare();
+    pizza.bake();
+    pizza.box();
+    return pizza;
+  }
+}
+
+class PizzaFactory {
+  Pizza createPizza(String type) {
+    return switch (type) {
+      case "cheese" -> new CheesePizza();
+      case "greek" -> new GreekPizza();
+      default -> throw new IllegalArgumentException();
+    };
+  }
+}
+```
+
+```uml
+class PizzaStore {
+  - factory
+  + orderPizza(type)
+}
+class PizzaFactory {
+  + createPizza(type)
+}
+class Pizza {
+  + prepare()
+  + bake()
+  + box()
+}
+class CheesePizza
+class GreekPizza
+PizzaStore --> PizzaFactory
+PizzaStore ..> Pizza : usa
+PizzaFactory ..> CheesePizza : crea
+PizzaFactory ..> GreekPizza : crea
+CheesePizza --|> Pizza
+GreekPizza --|> Pizza
+```
+
+</CodeStep>
+
+<CodeStep title="La factoría llega desde fuera">
+
+`PizzaStore` seguía haciendo un `new`: el de su factoría. Si la recibe en el constructor, quien monta la aplicación decide cuál usa.
+
+```java
+class PizzaStore {
+  private final PizzaFactory factory;
+
+  PizzaStore(PizzaFactory factory) {
+    this.factory = factory;
+  }
+
+  Pizza orderPizza(String type) {
+    Pizza pizza = factory.createPizza(type);
+    pizza.prepare();
+    pizza.bake();
+    pizza.box();
+    return pizza;
+  }
+}
+
+class PizzaFactory {
+  Pizza createPizza(String type) {
+    return switch (type) {
+      case "cheese" -> new CheesePizza();
+      case "greek" -> new GreekPizza();
+      default -> throw new IllegalArgumentException();
+    };
+  }
+}
+```
+
+```uml
+class PizzaStore {
+  - factory
+  + orderPizza(type)
+}
+class PizzaFactory {
+  + createPizza(type)
+}
+class Pizza {
+  + prepare()
+  + bake()
+  + box()
+}
+class CheesePizza
+class GreekPizza
+PizzaStore --> PizzaFactory
+PizzaStore ..> Pizza : usa
+PizzaFactory ..> CheesePizza : crea
+PizzaFactory ..> GreekPizza : crea
+CheesePizza --|> Pizza
+GreekPizza --|> Pizza
+```
+
+</CodeStep>
+
+<CodeStep title="Cambiar la carta entera sin tocar la tienda">
+
+Otra factoría, otra carta: `new PizzaStore(new HalloweenFactory())`. `PizzaStore` no cambia ni una línea.
+
+```java
+class PizzaStore {
+  private final PizzaFactory factory;
+
+  PizzaStore(PizzaFactory factory) {
+    this.factory = factory;
+  }
+
+  Pizza orderPizza(String type) {
+    Pizza pizza = factory.createPizza(type);
+    pizza.prepare();
+    pizza.bake();
+    pizza.box();
+    return pizza;
+  }
+}
+
+class PizzaFactory {
+  Pizza createPizza(String type) {
+    return switch (type) {
+      case "cheese" -> new CheesePizza();
+      case "greek" -> new GreekPizza();
+      default -> throw new IllegalArgumentException();
+    };
+  }
+}
+
+class HalloweenFactory extends PizzaFactory {
+  Pizza createPizza(String type) {
+    return new PumpkinPizza();
+  }
+}
+```
+
+```uml
+class PizzaStore {
+  - factory
+  + orderPizza(type)
+}
+class PizzaFactory {
+  + createPizza(type)
+}
+class HalloweenFactory {
+  + createPizza(type)
+}
+class Pizza {
+  + prepare()
+  + bake()
+  + box()
+}
+class CheesePizza
+class GreekPizza
+PizzaStore --> PizzaFactory
+PizzaStore ..> Pizza : usa
+HalloweenFactory --|> PizzaFactory
+PizzaFactory ..> CheesePizza : crea
+PizzaFactory ..> GreekPizza : crea
+CheesePizza --|> Pizza
+GreekPizza --|> Pizza
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+- **Compensa** si las clases concretas van a cambiar o si el mismo `switch` de creación se repite en varios sitios.
+- **No compensa** si solo se crea en un sitio, o con clases estables como `ArrayList`.
+- **Lo que no resuelve**: la factoría sigue teniendo el `switch`. Concentra el cambio, no lo elimina.
+
+<h3 id="factory-method" className="scroll-mt-24">Factory Method</h3>
+
+*Una clase deja que sus subclases decidan qué objeto se crea.*
+
+<CodeSteps title="Factory Method: la franquicia elige la pizza" file="PizzaStore.java">
+
+<CodeStep title="Una factoría por ciudad: demasiada libertad">
+
+La pizzería abre franquicias. Con la factoría inyectada funciona, pero nada impide montar una tienda de Nueva York con la factoría de Chicago.
+
+```java
+interface PizzaFactory {
+  Pizza createPizza();
+}
+
+class NYFactory implements PizzaFactory {
+  public Pizza createPizza() {
+    return new NYCheesePizza();
+  }
+}
+
+class PizzaStore {
+  private final PizzaFactory factory;
+
+  PizzaStore(PizzaFactory factory) {
+    this.factory = factory;
+  }
+
+  Pizza orderPizza() {
+    Pizza pizza = factory.createPizza();
+    pizza.prepare();
+    pizza.bake();
+    pizza.box();
+    return pizza;
+  }
+}
+
+class NYPizzaStore extends PizzaStore {
+  NYPizzaStore(PizzaFactory factory) { super(factory); }
+}
+```
+
+```uml
+class PizzaStore {
+  - factory
+  + orderPizza()
+}
+interface PizzaFactory {
+  + createPizza()
+}
+class NYPizzaStore
+class NYFactory {
+  + createPizza()
+}
+class Pizza {
+  + prepare()
+  + bake()
+  + box()
+}
+class NYCheesePizza
+PizzaStore --> PizzaFactory
+PizzaStore ..> Pizza : usa
+NYPizzaStore --|> PizzaStore
+NYFactory ..|> PizzaFactory
+NYFactory ..> NYCheesePizza : crea
+NYCheesePizza --|> Pizza
+```
+
+</CodeStep>
+
+<CodeStep title="Crear pasa a ser un método de la propia tienda">
+
+`orderPizza` ya no se la pide a otro objeto, sino a sí misma. `createPizza` es abstracto y protegido: es el *factory method*. `orderPizza` es `final` para que ninguna franquicia se salte el proceso.
+
+```java
+abstract class PizzaStore {
+  final Pizza orderPizza() {
+    Pizza pizza = createPizza();
+    pizza.prepare();
+    pizza.bake();
+    pizza.box();
+    return pizza;
+  }
+
+  protected abstract Pizza createPizza();
+}
+
+class NYPizzaStore extends PizzaStore {
+  protected Pizza createPizza() {
+    return new NYCheesePizza();
+  }
+}
+```
+
+```uml
+abstract class PizzaStore {
+  + orderPizza()
+  # {abstract} createPizza()
+}
+class NYPizzaStore {
+  # createPizza()
+}
+class Pizza {
+  + prepare()
+  + bake()
+  + box()
+}
+class NYCheesePizza
+PizzaStore ..> Pizza : usa
+NYPizzaStore --|> PizzaStore
+NYPizzaStore ..> NYCheesePizza : crea
+NYCheesePizza --|> Pizza
+```
+
+</CodeStep>
+
+<CodeStep title="Una franquicia nueva es una subclase">
+
+La superclase sabe **cuándo** se crea; la subclase, **qué**. La mezcla inválida del principio ya no se puede ni escribir.
+
+```java
+abstract class PizzaStore {
+  final Pizza orderPizza() {
+    Pizza pizza = createPizza();
+    pizza.prepare();
+    pizza.bake();
+    pizza.box();
+    return pizza;
+  }
+
+  protected abstract Pizza createPizza();
+}
+
+class NYPizzaStore extends PizzaStore {
+  protected Pizza createPizza() {
+    return new NYCheesePizza();
+  }
+}
+
+class ChicagoPizzaStore extends PizzaStore {
+  protected Pizza createPizza() {
+    return new ChicagoCheesePizza();
+  }
+}
+```
+
+```uml
+abstract class PizzaStore {
+  + orderPizza()
+  # {abstract} createPizza()
+}
+class NYPizzaStore {
+  # createPizza()
+}
+class ChicagoPizzaStore {
+  # createPizza()
+}
+class Pizza {
+  + prepare()
+  + bake()
+  + box()
+}
+class NYCheesePizza
+class ChicagoCheesePizza
+PizzaStore ..> Pizza : usa
+NYPizzaStore --|> PizzaStore
+ChicagoPizzaStore --|> PizzaStore
+NYPizzaStore ..> NYCheesePizza : crea
+ChicagoPizzaStore ..> ChicagoCheesePizza : crea
+NYCheesePizza --|> Pizza
+ChicagoCheesePizza --|> Pizza
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+- **Compensa** si una clase tiene un proceso fijo con un paso de creación en medio y ya hay (o tiene sentido que haya) subclases.
+- **No compensa** si habría que inventar una subclase solo para cambiar un `new`.
+- **Cómo reconocerlo**: la clase se llama a sí misma, `this.createPizza()`. Si se lo pide a otro objeto, no es Factory Method. Tampoco lo es `List.of()`: un método estático no se puede redefinir.
+
+Hay otro ejemplo, el de un `switch` que envía avisos, en [el artículo de los diagramas](/blog/patrones-diseno-uml-comparativa).
+
+<h3 id="abstract-factory" className="scroll-mt-24">Abstract Factory</h3>
+
+*Un objeto que crea familias enteras de productos que van juntos.*
+
+<CodeSteps title="Abstract Factory: familias que no se mezclan" file="Editor.java">
+
+<CodeStep title="La misma pregunta en cada new">
+
+El editor funciona en dos entornos gráficos, y sus piezas no se pueden mezclar. Eso solo lo sabe el programador: un despiste en un `if` y sale una ventana Motif con la barra de Presentation Manager.
+
+```java
+class Editor {
+  private final String platform;
+
+  Editor(String platform) { this.platform = platform; }
+
+  Window buildUI() {
+    Window window = platform.equals("motif")
+        ? new MotifWindow() : new PMWindow();
+    window.add(platform.equals("motif")
+        ? new MotifScrollBar() : new PMScrollBar());
+    return window;
+  }
+}
+```
+
+```uml
+class Editor {
+  - platform
+  + buildUI()
+}
+class MotifWindow
+class MotifScrollBar
+class PMWindow
+class PMScrollBar
+Editor ..> MotifWindow : crea
+Editor ..> MotifScrollBar : crea
+Editor ..> PMWindow : crea
+Editor ..> PMScrollBar : crea
+```
+
+</CodeStep>
+
+<CodeStep title="Un factory method por producto">
+
+Sin condicionales y sin mezclas. Pero cada clase que cree ventanas (diálogos, barras de herramientas…) necesita su propia subclase por plataforma, y todas repiten qué piezas van juntas.
+
+```java
+abstract class Editor {
+  Window buildUI() {
+    Window window = createWindow();
+    window.add(createScrollBar());
+    return window;
+  }
+
+  protected abstract Window createWindow();
+  protected abstract ScrollBar createScrollBar();
+}
+
+class MotifEditor extends Editor {
+  protected Window createWindow() {
+    return new MotifWindow();
+  }
+  protected ScrollBar createScrollBar() {
+    return new MotifScrollBar();
+  }
+}
+```
+
+```uml
+abstract class Editor {
+  + buildUI()
+  # {abstract} createWindow()
+  # {abstract} createScrollBar()
+}
+class MotifEditor {
+  # createWindow()
+  # createScrollBar()
+}
+class MotifWindow
+class MotifScrollBar
+MotifEditor --|> Editor
+MotifEditor ..> MotifWindow : crea
+MotifEditor ..> MotifScrollBar : crea
+```
+
+</CodeStep>
+
+<CodeStep title="Los métodos de creación, a un objeto aparte">
+
+`WidgetFactory` tiene un método por producto y cada fábrica concreta crea una familia entera. El editor deja de ser abstracto: la recibe y se la pide.
+
+```java
+interface WidgetFactory {
+  Window createWindow();
+  ScrollBar createScrollBar();
+}
+
+class MotifFactory implements WidgetFactory {
+  public Window createWindow() {
+    return new MotifWindow();
+  }
+  public ScrollBar createScrollBar() {
+    return new MotifScrollBar();
+  }
+}
+
+class Editor {
+  private final WidgetFactory factory;
+
+  Editor(WidgetFactory factory) {
+    this.factory = factory;
+  }
+
+  Window buildUI() {
+    Window window = factory.createWindow();
+    window.add(factory.createScrollBar());
+    return window;
+  }
+}
+```
+
+```uml
+class Editor {
+  - factory
+  + buildUI()
+}
+interface WidgetFactory {
+  + createWindow()
+  + createScrollBar()
+}
+class MotifFactory {
+  + createWindow()
+  + createScrollBar()
+}
+class MotifWindow
+class MotifScrollBar
+Editor --> WidgetFactory
+MotifFactory ..|> WidgetFactory
+MotifFactory ..> MotifWindow : crea
+MotifFactory ..> MotifScrollBar : crea
+```
+
+</CodeStep>
+
+<CodeStep title="Otra familia, otra fábrica">
+
+La plataforma se elige una sola vez, al arrancar, y la fábrica se comparte entre todas las ventanas. Añadir una familia es barato; añadir un producto obliga a tocar todas las fábricas.
+
+```java
+interface WidgetFactory {
+  Window createWindow();
+  ScrollBar createScrollBar();
+}
+
+class MotifFactory implements WidgetFactory {
+  public Window createWindow() {
+    return new MotifWindow();
+  }
+  public ScrollBar createScrollBar() {
+    return new MotifScrollBar();
+  }
+}
+
+class PMFactory implements WidgetFactory {
+  public Window createWindow() {
+    return new PMWindow();
+  }
+  public ScrollBar createScrollBar() {
+    return new PMScrollBar();
+  }
+}
+
+class Editor {
+  private final WidgetFactory factory;
+
+  Editor(WidgetFactory factory) {
+    this.factory = factory;
+  }
+
+  Window buildUI() {
+    Window window = factory.createWindow();
+    window.add(factory.createScrollBar());
+    return window;
+  }
+}
+```
+
+```uml
+class Editor {
+  - factory
+  + buildUI()
+}
+interface WidgetFactory {
+  + createWindow()
+  + createScrollBar()
+}
+class MotifFactory {
+  + createWindow()
+  + createScrollBar()
+}
+class PMFactory {
+  + createWindow()
+  + createScrollBar()
+}
+class MotifWindow
+class MotifScrollBar
+class PMWindow
+class PMScrollBar
+Editor --> WidgetFactory
+MotifFactory ..|> WidgetFactory
+PMFactory ..|> WidgetFactory
+MotifFactory ..> MotifWindow : crea
+MotifFactory ..> MotifScrollBar : crea
+PMFactory ..> PMWindow : crea
+PMFactory ..> PMScrollBar : crea
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+- **Compensa** si hay varios productos que solo tienen sentido juntos y la familia se elige una vez para toda la aplicación.
+- **No compensa** si hay un solo producto, o si se añaden productos a menudo: cada uno obliga a cambiar la interfaz y todas las fábricas.
+- **Frente a Factory Method**: allí el producto lo pide la propia clase (`this.createWindow()`, herencia); aquí se lo pide a otro objeto (`factory.createWindow()`, composición).
+
+<h3 id="singleton" className="scroll-mt-24">Singleton</h3>
+
+*Una clase con una sola instancia y un punto de acceso global a ella.* La primera mitad es la que lo motiva; la segunda es la que da problemas.
+
+<CodeSteps title="Singleton: del new repetido a una sola instancia" file="Logger.java">
+
+<CodeStep title="Cada uno con su logger">
+
+Todos deberían escribir en el mismo registro, pero cada `new` abre el suyo.
+
+```java
+class Logger {
+  void log(String message) {
+    System.out.println(message);
+  }
+}
+
+class Order {
+  void confirm() {
+    new Logger().log("Pedido confirmado");
+  }
+}
+```
+
+```uml
+class Order {
+  + confirm()
+}
+class Logger {
+  + log(message)
+}
+Order ..> Logger : crea
+```
+
+</CodeStep>
+
+<CodeStep title="Compartirlo por acuerdo">
+
+Un atributo estático público. Funciona mientras nadie haga otro `new` ni le asigne otro valor: nada lo impide.
+
+```java
+class Logger {
+  public static Logger shared = new Logger();
+
+  void log(String message) {
+    System.out.println(message);
+  }
+}
+
+class Order {
+  void confirm() {
+    Logger.shared.log("Pedido confirmado");
+  }
+}
+```
+
+```uml
+class Order {
+  + confirm()
+}
+class Logger {
+  + {static} shared
+  + log(message)
+}
+Order ..> Logger : usa
+```
+
+</CodeStep>
+
+<CodeStep title="La clase lo garantiza">
+
+Constructor privado: nadie más puede crear. Atributo privado y `final`: nadie puede cambiarlo. `getInstance()` es la única puerta.
+
+```java
+class Logger {
+  private static final Logger instance = new Logger();
+
+  private Logger() { }
+
+  public static Logger getInstance() {
+    return instance;
+  }
+
+  void log(String message) {
+    System.out.println(message);
+  }
+}
+
+class Order {
+  void confirm() {
+    Logger.getInstance().log("Pedido confirmado");
+  }
+}
+```
+
+```uml
+class Order {
+  + confirm()
+}
+class Logger {
+  - {static} instance
+  - Logger()
+  + {static} getInstance()
+  + log(message)
+}
+Order ..> Logger : usa
+```
+
+</CodeStep>
+
+<CodeStep title="Una instancia, pero sin acceso global">
+
+`Order` escondía una dependencia que no se veía en su firma. Si recibe el logger, sigue habiendo uno solo (`new Order(Logger.getInstance())` al montar) y se puede cambiar en las pruebas.
+
+```java
+class Logger {
+  private static final Logger instance = new Logger();
+
+  private Logger() { }
+
+  public static Logger getInstance() {
+    return instance;
+  }
+
+  void log(String message) {
+    System.out.println(message);
+  }
+}
+
+class Order {
+  private final Logger logger;
+
+  Order(Logger logger) { this.logger = logger; }
+
+  void confirm() {
+    logger.log("Pedido confirmado");
+  }
+}
+```
+
+```uml
+class Order {
+  - logger
+  + confirm()
+}
+class Logger {
+  - {static} instance
+  - Logger()
+  + {static} getInstance()
+  + log(message)
+}
+Order --> Logger
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+- **Compensa** si de verdad solo puede haber una instancia: un registro, un gestor de conexiones.
+- **No compensa** si lo que se busca es llegar a un objeto desde cualquier sitio. Eso es una variable global con otro nombre: esconde dependencias y hace que las pruebas dependan del orden.
+- **La alternativa habitual**: crear un único objeto en `main` y pasárselo a quien lo necesite.
+
+<h3 id="prototype" className="scroll-mt-24">Prototype</h3>
+
+*Crear objetos copiando uno que ya existe.*
+
+<CodeSteps title="Prototype: figuras que inventa el usuario" file="Palette.java">
+
+<CodeStep title="Una clase por entrada de la paleta">
+
+Con figuras predefinidas, una factoría simple basta. Ahora el usuario quiere guardar un cohete que ha dibujado y que salga en la paleta: no hay clase que poner en el `switch`.
+
+```java
+class Palette {
+  Figure create(String name) {
+    return switch (name) {
+      case "rectangle" -> new Rectangle(20, 60);
+      case "circle" -> new Circle(5);
+      default -> throw new IllegalArgumentException();
+    };
+  }
+}
+```
+
+```uml
+class Palette {
+  + create(name)
+}
+interface Figure
+class Rectangle
+class Circle
+Palette ..> Rectangle : crea
+Palette ..> Circle : crea
+Rectangle ..|> Figure
+Circle ..|> Figure
+```
+
+</CodeStep>
+
+<CodeStep title="Guardar objetos y copiarlos desde fuera">
+
+La paleta ya guarda **objetos** en lugar de clases, así que admite figuras nuevas en ejecución. Pero para copiarlas tiene que conocerlas todas por dentro.
+
+```java
+class Palette {
+  private final Map<String, Figure> figures =
+      new HashMap<>();
+
+  void register(String name, Figure figure) {
+    figures.put(name, figure);
+  }
+
+  Figure create(String name) {
+    Figure figure = figures.get(name);
+    if (figure instanceof Rectangle r)
+      return new Rectangle(r.width(), r.height());
+    if (figure instanceof Circle c)
+      return new Circle(c.radius());
+    throw new IllegalArgumentException(name);
+  }
+}
+```
+
+```uml
+class Palette {
+  - figures
+  + register(name, figure)
+  + create(name)
+}
+interface Figure
+class Rectangle
+class Circle
+Palette o-- Figure
+Palette ..> Rectangle : copia
+Palette ..> Circle : copia
+Rectangle ..|> Figure
+Circle ..|> Figure
+```
+
+</CodeStep>
+
+<CodeStep title="Que cada figura se copie a sí misma">
+
+Quien mejor sabe copiar un `Rectangle` es el propio `Rectangle`. La paleta llama a `clone()` y no sabe qué clase tiene delante.
+
+```java
+interface Figure {
+  Figure clone();
+}
+
+record Rectangle(int width, int height)
+    implements Figure {
+  public Figure clone() {
+    return new Rectangle(width, height);
+  }
+}
+
+record Circle(int radius) implements Figure {
+  public Figure clone() { return new Circle(radius); }
+}
+
+class Palette {
+  private final Map<String, Figure> figures =
+      new HashMap<>();
+
+  void register(String name, Figure figure) {
+    figures.put(name, figure);
+  }
+
+  Figure create(String name) {
+    return figures.get(name).clone();
+  }
+}
+```
+
+```uml
+class Palette {
+  - figures
+  + register(name, figure)
+  + create(name)
+}
+interface Figure {
+  + clone()
+}
+class Rectangle {
+  + clone()
+}
+class Circle {
+  + clone()
+}
+Palette o-- Figure
+Rectangle ..|> Figure
+Circle ..|> Figure
+```
+
+</CodeStep>
+
+<CodeStep title="El cohete también se clona">
+
+Un grupo se copia copiando sus partes, sea cual sea su tamaño. El cohete del usuario entra en la paleta con `register` y sin escribir ninguna clase para él.
+
+```java
+interface Figure {
+  Figure clone();
+}
+
+record Rectangle(int width, int height)
+    implements Figure {
+  public Figure clone() {
+    return new Rectangle(width, height);
+  }
+}
+
+record Circle(int radius) implements Figure {
+  public Figure clone() { return new Circle(radius); }
+}
+
+class Group implements Figure {
+  private final List<Figure> parts = new ArrayList<>();
+
+  void add(Figure part) { parts.add(part); }
+
+  public Figure clone() {
+    Group copy = new Group();
+    for (Figure part : parts) copy.add(part.clone());
+    return copy;
+  }
+}
+
+class Palette {
+  private final Map<String, Figure> figures =
+      new HashMap<>();
+
+  void register(String name, Figure figure) {
+    figures.put(name, figure);
+  }
+
+  Figure create(String name) {
+    return figures.get(name).clone();
+  }
+}
+```
+
+```uml
+class Palette {
+  - figures
+  + register(name, figure)
+  + create(name)
+}
+interface Figure {
+  + clone()
+}
+class Rectangle {
+  + clone()
+}
+class Circle {
+  + clone()
+}
+class Group {
+  - parts
+  + add(part)
+  + clone()
+}
+Palette o-- Figure
+Rectangle ..|> Figure
+Circle ..|> Figure
+Group ..|> Figure
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+- **Compensa** si los tipos de objeto nacen con el programa en marcha, o si se diferencian solo en unos valores y no merecen una clase cada uno.
+- **No compensa** si son pocos y se conocen al compilar, o si los objetos son difíciles de copiar (ciclos, ficheros abiertos).
+- **La trampa**: si `Group` copiara la lista sin clonar sus partes, mover una pieza de una copia movería la de todas. Es la diferencia entre copia **superficial** y **profunda**. El `Cloneable` de Java hace la superficial.
+
+## Estructurales
+
+Los tres envuelven a otros objetos. Para distinguirlos, pregúntate qué cambia al envolver: **la interfaz** (Adapter), **lo que se hace** (Decorator) o **cuántos hay dentro** (Composite).
+
+<h3 id="adapter" className="scroll-mt-24">Adapter</h3>
+
+*Traducir la interfaz de una clase a la que espera quien la usa.*
+
+<CodeSteps title="Adapter: una clase ajena en nuestro editor" file="DrawingEditor.java">
+
+<CodeStep title="El editor se adapta a la clase ajena">
+
+`TextView` viene de una biblioteca: sabe pintar texto, pero no es un `Shape` ni lo podemos modificar. El editor acaba guardando `Object` y preguntando con `instanceof`.
+
+```java
+interface Shape {
+  Bounds boundingBox();
+}
+
+class DrawingEditor {
+  private final List<Object> items = new ArrayList<>();
+
+  void add(Object item) { items.add(item); }
+
+  Bounds boundsOf(Object item) {
+    if (item instanceof TextView text)
+      return text.getExtent();
+    return ((Shape) item).boundingBox();
+  }
+}
+```
+
+```uml
+class DrawingEditor {
+  - items
+  + add(item)
+  + boundsOf(item)
+}
+interface Shape {
+  + boundingBox()
+}
+class Line {
+  + boundingBox()
+}
+class TextView {
+  + getExtent()
+}
+DrawingEditor ..> Shape : usa
+DrawingEditor ..> TextView : usa
+Line ..|> Shape
+```
+
+</CodeStep>
+
+<CodeStep title="Un traductor en medio">
+
+`TextShape` es un `Shape` que por dentro tiene un `TextView` y traduce: `boundingBox()` pasa a ser `getExtent()`. El editor vuelve a conocer solo `Shape`.
+
+```java
+interface Shape {
+  Bounds boundingBox();
+}
+
+class TextShape implements Shape {
+  private final TextView text;
+
+  TextShape(TextView text) { this.text = text; }
+
+  public Bounds boundingBox() {
+    return text.getExtent();
+  }
+}
+
+class DrawingEditor {
+  private final List<Shape> items = new ArrayList<>();
+
+  void add(Shape item) { items.add(item); }
+
+  Bounds boundsOf(Shape item) {
+    return item.boundingBox();
+  }
+}
+```
+
+```uml
+class DrawingEditor {
+  - items
+  + add(item)
+  + boundsOf(item)
+}
+interface Shape {
+  + boundingBox()
+}
+class Line {
+  + boundingBox()
+}
+class TextShape {
+  - text
+  + boundingBox()
+}
+class TextView {
+  + getExtent()
+}
+DrawingEditor o-- Shape
+Line ..|> Shape
+TextShape ..|> Shape
+TextShape --> TextView : adapta
+```
+
+</CodeStep>
+
+<CodeStep title="El adaptador también rellena huecos">
+
+Si la interfaz pide algo que la clase ajena no tiene, lo pone el adaptador.
+
+```java
+interface Shape {
+  Bounds boundingBox();
+  Manipulator createManipulator();
+}
+
+class TextShape implements Shape {
+  private final TextView text;
+
+  TextShape(TextView text) { this.text = text; }
+
+  public Bounds boundingBox() {
+    return text.getExtent();
+  }
+
+  public Manipulator createManipulator() {
+    return new TextManipulator(text);
+  }
+}
+
+class DrawingEditor {
+  private final List<Shape> items = new ArrayList<>();
+
+  void add(Shape item) { items.add(item); }
+
+  Bounds boundsOf(Shape item) {
+    return item.boundingBox();
+  }
+}
+```
+
+```uml
+class DrawingEditor {
+  - items
+  + add(item)
+  + boundsOf(item)
+}
+interface Shape {
+  + boundingBox()
+  + createManipulator()
+}
+class Line {
+  + boundingBox()
+  + createManipulator()
+}
+class TextShape {
+  - text
+  + boundingBox()
+  + createManipulator()
+}
+class TextView {
+  + getExtent()
+}
+DrawingEditor o-- Shape
+Line ..|> Shape
+TextShape ..|> Shape
+TextShape --> TextView : adapta
+```
+
+</CodeStep>
+
+<CodeStep title="La otra versión: adaptador de clases">
+
+En lugar de **tener** un `TextView`, `TextShape` **hereda** de él. Hay un objeto menos, pero ya no puede envolver un `TextView` que exista ni una de sus subclases. Por eso la opción por defecto es la anterior.
+
+```java
+interface Shape {
+  Bounds boundingBox();
+  Manipulator createManipulator();
+}
+
+class TextShape extends TextView implements Shape {
+  public Bounds boundingBox() { return getExtent(); }
+
+  public Manipulator createManipulator() {
+    return new TextManipulator(this);
+  }
+}
+
+class DrawingEditor {
+  private final List<Shape> items = new ArrayList<>();
+
+  void add(Shape item) { items.add(item); }
+
+  Bounds boundsOf(Shape item) {
+    return item.boundingBox();
+  }
+}
+```
+
+```uml
+class DrawingEditor {
+  - items
+  + add(item)
+  + boundsOf(item)
+}
+interface Shape {
+  + boundingBox()
+  + createManipulator()
+}
+class Line {
+  + boundingBox()
+  + createManipulator()
+}
+class TextShape {
+  + boundingBox()
+  + createManipulator()
+}
+class TextView {
+  + getExtent()
+}
+DrawingEditor o-- Shape
+Line ..|> Shape
+TextShape ..|> Shape
+TextShape --|> TextView
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+- **Compensa** si ya hay una clase que hace el trabajo, con otros nombres, y no se puede o no se debe modificar.
+- **No compensa** si las dos interfaces son tuyas y el cambio es pequeño: unifícalas.
+- **En Java**: `new InputStreamReader(System.in)` es un adaptador, porque convierte bytes en caracteres. Los `MouseAdapter` de Swing no lo son, aunque se llamen así: solo traen métodos vacíos.
+
+<h3 id="composite" className="scroll-mt-24">Composite</h3>
+
+*Tratar igual a un objeto suelto y a un grupo de ellos.*
+
+<CodeSteps title="Composite: dibujos dentro de dibujos" file="Picture.java">
+
+<CodeStep title="Una lista por tipo">
+
+El dibujo distingue cada elemento. Un rectángulo sería otra lista, otro `add` y otro bucle.
+
+```java
+class Picture {
+  private final List<Line> lines = new ArrayList<>();
+  private final List<Text> texts = new ArrayList<>();
+
+  void add(Line line) { lines.add(line); }
+  void add(Text text) { texts.add(text); }
+
+  void draw() {
+    for (Line line : lines) line.draw();
+    for (Text text : texts) text.draw();
+  }
+}
+```
+
+```uml
+class Picture {
+  - lines
+  - texts
+  + add(line)
+  + add(text)
+  + draw()
+}
+class Line {
+  + draw()
+}
+class Text {
+  + draw()
+}
+Picture o-- Line
+Picture o-- Text
+```
+
+</CodeStep>
+
+<CodeStep title="Una interfaz común">
+
+Con `Graphic` basta una lista. Pero un dibujo todavía no puede contener otro dibujo: `Picture` no es un `Graphic`.
+
+```java
+interface Graphic {
+  void draw();
+}
+
+class Picture {
+  private final List<Graphic> graphics =
+      new ArrayList<>();
+
+  void add(Graphic graphic) { graphics.add(graphic); }
+
+  void draw() {
+    for (Graphic graphic : graphics) graphic.draw();
+  }
+}
+```
+
+```uml
+interface Graphic {
+  + draw()
+}
+class Picture {
+  - graphics
+  + add(graphic)
+  + draw()
+}
+class Line {
+  + draw()
+}
+class Text {
+  + draw()
+}
+Picture o-- Graphic
+Line ..|> Graphic
+Text ..|> Graphic
+```
+
+</CodeStep>
+
+<CodeStep title="El dibujo también es un elemento">
+
+Basta con añadir `implements Graphic`. Ahora `Picture` **es** un `Graphic` y **tiene** varios `Graphic`: hacen falta las dos relaciones. Ya se pueden anidar sin límite.
+
+```java
+interface Graphic {
+  void draw();
+}
+
+class Picture implements Graphic {
+  private final List<Graphic> graphics =
+      new ArrayList<>();
+
+  void add(Graphic graphic) { graphics.add(graphic); }
+
+  public void draw() {
+    for (Graphic graphic : graphics) graphic.draw();
+  }
+}
+```
+
+```uml
+interface Graphic {
+  + draw()
+}
+class Picture {
+  - graphics
+  + add(graphic)
+  + draw()
+}
+class Line {
+  + draw()
+}
+class Text {
+  + draw()
+}
+Picture o-- Graphic
+Line ..|> Graphic
+Text ..|> Graphic
+Picture ..|> Graphic
+```
+
+</CodeStep>
+
+<CodeStep title="La recursión sale sola">
+
+Una hoja vale 1 y un grupo suma lo de sus hijos. Quien llama a `count()` no sabe si tiene una línea o un árbol entero.
+
+```java
+interface Graphic {
+  void draw();
+  int count();
+}
+
+class Line implements Graphic {
+  public void draw() { System.out.println("Línea"); }
+  public int count() { return 1; }
+}
+
+class Picture implements Graphic {
+  private final List<Graphic> graphics =
+      new ArrayList<>();
+
+  void add(Graphic graphic) { graphics.add(graphic); }
+
+  public void draw() {
+    for (Graphic graphic : graphics) graphic.draw();
+  }
+
+  public int count() {
+    int total = 0;
+    for (Graphic graphic : graphics)
+      total += graphic.count();
+    return total;
+  }
+}
+```
+
+```uml
+interface Graphic {
+  + draw()
+  + count()
+}
+class Picture {
+  - graphics
+  + add(graphic)
+  + draw()
+  + count()
+}
+class Line {
+  + draw()
+  + count()
+}
+class Text {
+  + draw()
+  + count()
+}
+Picture o-- Graphic
+Line ..|> Graphic
+Text ..|> Graphic
+Picture ..|> Graphic
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+- **Compensa** si la estructura es un árbol: carpetas y ficheros, menús y submenús, figuras agrupadas.
+- **No compensa** si la profundidad es fija y conocida (un pedido y sus líneas) o si las operaciones no significan lo mismo para una hoja que para un grupo.
+- **La decisión que queda**: ¿`add` va en `Graphic` o solo en `Picture`? En la interfaz, todo se maneja igual, pero añadirle algo a una línea falla al ejecutar. Solo en `Picture`, como aquí, ese error ni compila.
+
+<h3 id="decorator" className="scroll-mt-24">Decorator</h3>
+
+*Añadir responsabilidades a un objeto envolviéndolo, sin que él lo sepa.*
+
+<CodeSteps title="Decorator: cabeceras y pies que se apilan" file="Ticket.java">
+
+<CodeStep title="Un booleano por adorno">
+
+Cada adorno nuevo toca esta clase y añade otro `if`. ¿Y dos cabeceras, o en otro orden? Con subclases sería peor: una por cada combinación.
+
+```java
+class SalesTicket {
+  boolean header, footer;
+
+  void print() {
+    if (header)
+      System.out.println("LIBRERÍA PÉREZ");
+    System.out.println("1 cuaderno   2,50 €");
+    if (footer)
+      System.out.println("Gracias por su compra");
+  }
+}
+```
+
+```uml
+class SalesTicket {
+  - header
+  - footer
+  + print()
+}
+```
+
+</CodeStep>
+
+<CodeStep title="El ticket, limpio y detrás de una interfaz">
+
+`SalesTicket` vuelve a hacer una sola cosa y no sabe que existen los adornos.
+
+```java
+interface Ticket {
+  void print();
+}
+
+class SalesTicket implements Ticket {
+  public void print() {
+    System.out.println("1 cuaderno   2,50 €");
+  }
+}
+```
+
+```uml
+interface Ticket {
+  + print()
+}
+class SalesTicket {
+  + print()
+}
+SalesTicket ..|> Ticket
+```
+
+</CodeStep>
+
+<CodeStep title="Una cabecera que envuelve a otro ticket">
+
+`Header` **es** un `Ticket` y **tiene** un `Ticket`. Imprime lo suyo y le pasa la llamada al que lleva dentro, sin saber qué es.
+
+```java
+interface Ticket {
+  void print();
+}
+
+class SalesTicket implements Ticket {
+  public void print() {
+    System.out.println("1 cuaderno   2,50 €");
+  }
+}
+
+class Header implements Ticket {
+  private final Ticket ticket;
+
+  Header(Ticket ticket) { this.ticket = ticket; }
+
+  public void print() {
+    System.out.println("LIBRERÍA PÉREZ");
+    ticket.print();
+  }
+}
+```
+
+```uml
+interface Ticket {
+  + print()
+}
+class SalesTicket {
+  + print()
+}
+class Header {
+  - ticket
+  + print()
+}
+SalesTicket ..|> Ticket
+Header ..|> Ticket
+Header o-- Ticket : envuelve
+```
+
+</CodeStep>
+
+<CodeStep title="Un pie, que actúa después">
+
+La única diferencia es el orden: `Footer` primero delega y luego imprime. Eso es lo que decide si algo sale antes o después.
+
+```java
+interface Ticket {
+  void print();
+}
+
+class SalesTicket implements Ticket {
+  public void print() {
+    System.out.println("1 cuaderno   2,50 €");
+  }
+}
+
+class Header implements Ticket {
+  private final Ticket ticket;
+
+  Header(Ticket ticket) { this.ticket = ticket; }
+
+  public void print() {
+    System.out.println("LIBRERÍA PÉREZ");
+    ticket.print();
+  }
+}
+
+class Footer implements Ticket {
+  private final Ticket ticket;
+
+  Footer(Ticket ticket) { this.ticket = ticket; }
+
+  public void print() {
+    ticket.print();
+    System.out.println("Gracias por su compra");
+  }
+}
+```
+
+```uml
+interface Ticket {
+  + print()
+}
+class SalesTicket {
+  + print()
+}
+class Header {
+  - ticket
+  + print()
+}
+class Footer {
+  - ticket
+  + print()
+}
+SalesTicket ..|> Ticket
+Header ..|> Ticket
+Header o-- Ticket : envuelve
+Footer ..|> Ticket
+Footer o-- Ticket : envuelve
+```
+
+</CodeStep>
+
+<CodeStep title="Se combinan al montarlos">
+
+La combinación la elige quien crea el ticket. Dos cabeceras son dos `new Header`; sin pie, se quita del montaje. Con *n* adornos hay *n* clases, no 2ⁿ.
+
+```java
+interface Ticket {
+  void print();
+}
+
+class SalesTicket implements Ticket {
+  public void print() {
+    System.out.println("1 cuaderno   2,50 €");
+  }
+}
+
+class Header implements Ticket {
+  private final Ticket ticket;
+
+  Header(Ticket ticket) { this.ticket = ticket; }
+
+  public void print() {
+    System.out.println("LIBRERÍA PÉREZ");
+    ticket.print();
+  }
+}
+
+class Footer implements Ticket {
+  private final Ticket ticket;
+
+  Footer(Ticket ticket) { this.ticket = ticket; }
+
+  public void print() {
+    ticket.print();
+    System.out.println("Gracias por su compra");
+  }
+}
+
+class Shop {
+  public static void main(String[] args) {
+    Ticket ticket =
+        new Header(new Footer(new SalesTicket()));
+    ticket.print();
+  }
+}
+```
+
+```uml
+interface Ticket {
+  + print()
+}
+class SalesTicket {
+  + print()
+}
+class Header {
+  - ticket
+  + print()
+}
+class Footer {
+  - ticket
+  + print()
+}
+class Shop {
+  + {static} main(args)
+}
+SalesTicket ..|> Ticket
+Header ..|> Ticket
+Header o-- Ticket : envuelve
+Footer ..|> Ticket
+Footer o-- Ticket : envuelve
+Shop ..> Ticket : monta
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+La llamada entra por el decorador de fuera, llega hasta el ticket y vuelve. Lo que se hace antes de delegar sale al bajar, y lo de después, al volver:
+
+<MessageFlow title="Decorator: qué se imprime y en qué orden" nodes="Shop | Header | Footer | SalesTicket">
+
+```
+Shop -> Header: print() // Shop solo conoce el de fuera. Para él es un Ticket cualquiera.
+Header -> Header: imprime la cabecera // Header actúa antes de delegar.
+Header -> Footer: print() // Y pasa la llamada al que lleva dentro.
+Footer -> SalesTicket: print() // Footer no imprime todavía: primero delega.
+SalesTicket -> SalesTicket: imprime la línea
+SalesTicket -> Footer: termina // La llamada vuelve por el mismo camino.
+Footer -> Footer: imprime el pie // Ahora sí: Footer actúa después de delegar.
+```
+
+</MessageFlow>
+
+- **Compensa** si los añadidos son opcionales, se combinan y se deciden para cada objeto.
+- **No compensa** si solo hay huecos fijos antes y después. Para eso, una lista de cabeceras y otra de pies dentro del ticket es más sencilla.
+- **En Java**: `new BufferedReader(…)` añade un búfer a cualquier `Reader` y sigue siendo un `Reader`.
+
+## De comportamiento
+
+<h3 id="template-method" className="scroll-mt-24">Template Method</h3>
+
+*El esqueleto de un algoritmo en la clase base y los pasos que cambian en las subclases.*
+
+<CodeSteps title="Template Method: el esqueleto, una sola vez" file="Application.java">
+
+<CodeStep title="El mismo esqueleto, copiado">
+
+Las dos aplicaciones abren documentos casi igual. Cada una tiene que acordarse de todos los pasos y de su orden.
+
+```java
+class DrawApplication {
+  private final List<Document> docs = new ArrayList<>();
+
+  void openDocument(String name) {
+    Document doc = new DrawDocument(name);
+    docs.add(doc);
+    System.out.println("Preparando la paleta");
+    doc.read();
+  }
+}
+
+class SheetApplication {
+  private final List<Document> docs = new ArrayList<>();
+
+  void openDocument(String name) {
+    Document doc = new SheetDocument(name);
+    docs.add(doc);
+    doc.read();
+  }
+}
+```
+
+```uml
+class DrawApplication {
+  - docs
+  + openDocument(name)
+}
+class SheetApplication {
+  - docs
+  + openDocument(name)
+}
+```
+
+</CodeStep>
+
+<CodeStep title="Poner nombre a lo que cambia">
+
+Lo distinto sale a métodos con la misma firma. Ahora los dos `openDocument` son **idénticos**, letra por letra.
+
+```java
+class DrawApplication {
+  private final List<Document> docs = new ArrayList<>();
+
+  void openDocument(String name) {
+    Document doc = newDocument(name);
+    docs.add(doc);
+    aboutToRead(doc);
+    doc.read();
+  }
+
+  protected Document newDocument(String name) {
+    return new DrawDocument(name);
+  }
+
+  protected void aboutToRead(Document doc) {
+    System.out.println("Preparando la paleta");
+  }
+}
+
+class SheetApplication {
+  private final List<Document> docs = new ArrayList<>();
+
+  void openDocument(String name) {
+    Document doc = newDocument(name);
+    docs.add(doc);
+    aboutToRead(doc);
+    doc.read();
+  }
+
+  protected Document newDocument(String name) {
+    return new SheetDocument(name);
+  }
+
+  protected void aboutToRead(Document doc) { }
+}
+```
+
+```uml
+class DrawApplication {
+  - docs
+  + openDocument(name)
+  # newDocument(name)
+  # aboutToRead(doc)
+}
+class SheetApplication {
+  - docs
+  + openDocument(name)
+  # newDocument(name)
+  # aboutToRead(doc)
+}
+```
+
+</CodeStep>
+
+<CodeStep title="Subir lo que ya es igual">
+
+`openDocument` pasa a la clase base: es el **método plantilla**, y es `final` porque el orden no se toca. `newDocument` es abstracto (hay que darlo) y `aboutToRead` es un **gancho**: está vacío y solo lo redefine quien lo necesita.
+
+```java
+abstract class Application {
+  private final List<Document> docs = new ArrayList<>();
+
+  final void openDocument(String name) {
+    Document doc = newDocument(name);
+    docs.add(doc);
+    aboutToRead(doc);
+    doc.read();
+  }
+
+  protected abstract Document newDocument(String name);
+
+  protected void aboutToRead(Document doc) { }
+}
+
+class DrawApplication extends Application {
+  protected Document newDocument(String name) {
+    return new DrawDocument(name);
+  }
+
+  protected void aboutToRead(Document doc) {
+    System.out.println("Preparando la paleta");
+  }
+}
+
+class SheetApplication extends Application {
+  protected Document newDocument(String name) {
+    return new SheetDocument(name);
+  }
+}
+```
+
+```uml
+abstract class Application {
+  - docs
+  + openDocument(name)
+  # {abstract} newDocument(name)
+  # aboutToRead(doc)
+}
+class DrawApplication {
+  # newDocument(name)
+  # aboutToRead(doc)
+}
+class SheetApplication {
+  # newDocument(name)
+}
+DrawApplication --|> Application
+SheetApplication --|> Application
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+- **Compensa** si varias subclases tienen métodos casi idénticos que solo se diferencian en algún paso.
+- **No compensa** si la variante tiene que cambiar en ejecución, o si varios pasos cambian cada uno por su lado: haría falta una subclase por combinación.
+- **El principio de Hollywood**: «no nos llames, ya te llamamos nosotros». La base llama a la subclase, y no al revés. Es la base de los *frameworks*.
+
+Un [Factory Method](#factory-method) es muchas veces un paso de un método plantilla: el paso que crea algo. Aquí lo es `newDocument`.
+
+<h3 id="strategy" className="scroll-mt-24">Strategy</h3>
+
+*Una familia de algoritmos intercambiables, cada uno en su clase.*
+
+<CodeSteps title="Strategy: patos que no vuelan" file="Duck.java">
+
+<CodeStep title="Volar, en la superclase">
+
+Todos los patos heredan `fly()`. También el de goma, que ahora vuela.
+
+```java
+abstract class Duck {
+  void fly() {
+    System.out.println("Vuela con las alas");
+  }
+
+  abstract void display();
+}
+
+class Mallard extends Duck {
+  void display() { System.out.println("Azulón"); }
+}
+
+class RubberDuck extends Duck {
+  void display() { System.out.println("Pato de goma"); }
+}
+```
+
+```uml
+abstract class Duck {
+  + fly()
+  + {abstract} display()
+}
+class Mallard {
+  + display()
+}
+class RubberDuck {
+  + display()
+}
+Mallard --|> Duck
+RubberDuck --|> Duck
+```
+
+</CodeStep>
+
+<CodeStep title="Anular lo heredado, pato a pato">
+
+Cada pato que no vuela repite el mismo método vacío. Y si dos vuelan igual, pero distinto del resto, se copia el código.
+
+```java
+abstract class Duck {
+  void fly() {
+    System.out.println("Vuela con las alas");
+  }
+
+  abstract void display();
+}
+
+class Mallard extends Duck {
+  void display() { System.out.println("Azulón"); }
+}
+
+class RubberDuck extends Duck {
+  void display() { System.out.println("Pato de goma"); }
+
+  void fly() { }
+}
+
+class DecoyDuck extends Duck {
+  void display() { System.out.println("Señuelo"); }
+
+  void fly() { }
+}
+```
+
+```uml
+abstract class Duck {
+  + fly()
+  + {abstract} display()
+}
+class Mallard {
+  + display()
+}
+class RubberDuck {
+  + display()
+  + fly()
+}
+class DecoyDuck {
+  + display()
+  + fly()
+}
+Mallard --|> Duck
+RubberDuck --|> Duck
+DecoyDuck --|> Duck
+```
+
+</CodeStep>
+
+<CodeStep title="Sacar fuera lo que varía">
+
+Volar pasa a ser un objeto. `Duck` no sabe cómo se vuela: se lo encarga a su `FlyBehaviour`. `display()` sigue por herencia, porque ahí no hay ningún problema que resolver.
+
+```java
+interface FlyBehaviour {
+  void fly();
+}
+
+class FlyWithWings implements FlyBehaviour {
+  public void fly() {
+    System.out.println("Vuela con las alas");
+  }
+}
+
+class NoFly implements FlyBehaviour {
+  public void fly() { }
+}
+
+abstract class Duck {
+  private final FlyBehaviour flyBehaviour;
+
+  protected Duck(FlyBehaviour f) { flyBehaviour = f; }
+
+  void fly() { flyBehaviour.fly(); }
+
+  abstract void display();
+}
+
+class Mallard extends Duck {
+  Mallard() { super(new FlyWithWings()); }
+
+  void display() { System.out.println("Azulón"); }
+}
+
+class RubberDuck extends Duck {
+  RubberDuck() { super(new NoFly()); }
+
+  void display() { System.out.println("Pato de goma"); }
+}
+```
+
+```uml
+abstract class Duck {
+  - flyBehaviour
+  + fly()
+  + {abstract} display()
+}
+class Mallard {
+  + display()
+}
+class RubberDuck {
+  + display()
+}
+interface FlyBehaviour {
+  + fly()
+}
+class FlyWithWings {
+  + fly()
+}
+class NoFly {
+  + fly()
+}
+Mallard --|> Duck
+RubberDuck --|> Duck
+Duck --> FlyBehaviour
+FlyWithWings ..|> FlyBehaviour
+NoFly ..|> FlyBehaviour
+```
+
+</CodeStep>
+
+<CodeStep title="Y se puede cambiar en marcha">
+
+Con herencia, un pato vuela siempre igual. Con un objeto, basta con cambiarlo: la misma llamada, `duck.fly()`, hace otra cosa.
+
+```java
+interface FlyBehaviour {
+  void fly();
+}
+
+class FlyWithWings implements FlyBehaviour {
+  public void fly() {
+    System.out.println("Vuela con las alas");
+  }
+}
+
+class NoFly implements FlyBehaviour {
+  public void fly() { }
+}
+
+abstract class Duck {
+  private FlyBehaviour flyBehaviour;
+
+  protected Duck(FlyBehaviour f) { flyBehaviour = f; }
+
+  void setFlyBehaviour(FlyBehaviour f) {
+    flyBehaviour = f;
+  }
+
+  void fly() { flyBehaviour.fly(); }
+
+  abstract void display();
+}
+
+class Mallard extends Duck {
+  Mallard() { super(new FlyWithWings()); }
+
+  void display() { System.out.println("Azulón"); }
+}
+
+class RubberDuck extends Duck {
+  RubberDuck() { super(new NoFly()); }
+
+  void display() { System.out.println("Pato de goma"); }
+}
+
+class Simulator {
+  public static void main(String[] args) {
+    Duck duck = new Mallard();
+    duck.fly();
+    duck.setFlyBehaviour(new NoFly());   // un ala rota
+    duck.fly();
+  }
+}
+```
+
+```uml
+abstract class Duck {
+  - flyBehaviour
+  + setFlyBehaviour(f)
+  + fly()
+  + {abstract} display()
+}
+class Mallard {
+  + display()
+}
+class RubberDuck {
+  + display()
+}
+interface FlyBehaviour {
+  + fly()
+}
+class FlyWithWings {
+  + fly()
+}
+class NoFly {
+  + fly()
+}
+Mallard --|> Duck
+RubberDuck --|> Duck
+Duck --> FlyBehaviour
+FlyWithWings ..|> FlyBehaviour
+NoFly ..|> FlyBehaviour
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+- **Compensa** si hay varias formas de hacer lo mismo y se eligen desde fuera. Sobre todo si varía más de una cosa: con volar y graznar, la herencia pide una clase por combinación (*n · m*) y Strategy, una por forma (*n + m*).
+- **No compensa** si solo hay un algoritmo y nada indica que vaya a haber más.
+- **En Java**: `list.sort(comparator)`. Si la estrategia no tiene estado, una lambda basta.
+
+<h3 id="state" className="scroll-mt-24">State</h3>
+
+*Un objeto que cambia de comportamiento cuando cambia su estado.* El ejemplo es una linterna frontal con un solo botón: una pulsación corta la enciende o la apaga y una larga pasa a la luz automática, que se ajusta sola.
+
+<CodeSteps title="State: la linterna frontal de un solo botón" file="Headlamp.java">
+
+<CodeStep title="Un switch sobre el modo en cada operación">
+
+La misma pulsación hace cosas distintas según el modo, y además lo cambia. El código está ordenado por botones; un modo nuevo obliga a tocar todos los `switch`.
+
+```java
+class Headlamp {
+  enum Mode { OFF, ON, AUTO }
+
+  final Lamp lamp = new Lamp();
+  private Mode mode = Mode.OFF;
+
+  void press() {
+    switch (mode) {
+      case OFF -> { lamp.constant(); mode = Mode.ON; }
+      case ON -> { lamp.turnOff(); mode = Mode.OFF; }
+      case AUTO -> { lamp.turnOff(); mode = Mode.OFF; }
+    }
+  }
+
+  void longPress() {
+    switch (mode) {
+      case OFF -> { }
+      case ON -> { lamp.auto(); mode = Mode.AUTO; }
+      case AUTO -> { lamp.constant(); mode = Mode.ON; }
+    }
+  }
+}
+```
+
+```uml
+class Headlamp {
+  - mode
+  + press()
+  + longPress()
+}
+class Lamp {
+  + turnOff()
+  + constant()
+  + auto()
+}
+Headlamp --> Lamp
+```
+
+</CodeStep>
+
+<CodeStep title="Cada modo, una clase">
+
+Lo que pasa en un modo queda junto. `Headlamp` solo reenvía la pulsación al estado actual, y es **el propio estado** el que decide a cuál se pasa.
+
+```java
+class Headlamp {
+  final Lamp lamp = new Lamp();
+  private State state = new Off();
+
+  void press() { state.press(this); }
+  void longPress() { state.longPress(this); }
+
+  void setState(State next) { state = next; }
+}
+
+interface State {
+  void press(Headlamp h);
+  void longPress(Headlamp h);
+}
+
+class Off implements State {
+  public void press(Headlamp h) {
+    h.lamp.constant();
+    h.setState(new On());
+  }
+  public void longPress(Headlamp h) { }
+}
+
+class On implements State {
+  public void press(Headlamp h) {
+    h.lamp.turnOff();
+    h.setState(new Off());
+  }
+  public void longPress(Headlamp h) {
+    h.lamp.auto();
+    h.setState(new Auto());
+  }
+}
+
+class Auto implements State {
+  public void press(Headlamp h) {
+    h.lamp.turnOff();
+    h.setState(new Off());
+  }
+  public void longPress(Headlamp h) {
+    h.lamp.constant();
+    h.setState(new On());
+  }
+}
+```
+
+```uml
+class Headlamp {
+  - state
+  + press()
+  + longPress()
+  ~ setState(state)
+}
+class Lamp {
+  + turnOff()
+  + constant()
+  + auto()
+}
+interface State {
+  + press(h)
+  + longPress(h)
+}
+class Off {
+  + press(h)
+  + longPress(h)
+}
+class On {
+  + press(h)
+  + longPress(h)
+}
+class Auto {
+  + press(h)
+  + longPress(h)
+}
+Headlamp --> State
+Headlamp --> Lamp
+Off ..|> State
+On ..|> State
+Auto ..|> State
+```
+
+</CodeStep>
+
+<CodeStep title="Lo que se hace al entrar">
+
+`lamp.turnOff()` se repetía en cada camino que lleva a `Off`. Con una acción de entrada se escribe una vez, y las pulsaciones se quedan solo en transiciones.
+
+```java
+class Headlamp {
+  final Lamp lamp = new Lamp();
+  private State state = new Off();
+
+  void press() { state.press(this); }
+  void longPress() { state.longPress(this); }
+
+  void setState(State next) {
+    state = next;
+    state.enter(this);
+  }
+}
+
+interface State {
+  void enter(Headlamp h);
+  void press(Headlamp h);
+  void longPress(Headlamp h);
+}
+
+class Off implements State {
+  public void enter(Headlamp h) { h.lamp.turnOff(); }
+  public void press(Headlamp h) {
+    h.setState(new On());
+  }
+  public void longPress(Headlamp h) { }
+}
+
+class On implements State {
+  public void enter(Headlamp h) { h.lamp.constant(); }
+  public void press(Headlamp h) {
+    h.setState(new Off());
+  }
+  public void longPress(Headlamp h) {
+    h.setState(new Auto());
+  }
+}
+
+class Auto implements State {
+  public void enter(Headlamp h) { h.lamp.auto(); }
+  public void press(Headlamp h) {
+    h.setState(new Off());
+  }
+  public void longPress(Headlamp h) {
+    h.setState(new On());
+  }
+}
+```
+
+```uml
+class Headlamp {
+  - state
+  + press()
+  + longPress()
+  ~ setState(state)
+}
+class Lamp {
+  + turnOff()
+  + constant()
+  + auto()
+}
+interface State {
+  + enter(h)
+  + press(h)
+  + longPress(h)
+}
+class Off {
+  + enter(h)
+  + press(h)
+  + longPress(h)
+}
+class On {
+  + enter(h)
+  + press(h)
+  + longPress(h)
+}
+class Auto {
+  + enter(h)
+  + press(h)
+  + longPress(h)
+}
+Headlamp --> State
+Headlamp --> Lamp
+Off ..|> State
+On ..|> State
+Auto ..|> State
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+El usuario pulsa dos veces el mismo botón y ocurren cosas distintas, porque quien responde es otro objeto:
+
+<MessageFlow title="State: la misma pulsación, dos respuestas" nodes="Usuario | Headlamp | Off | On">
+
+```
+Usuario -> Headlamp: press() // La linterna está apagada: su estado es Off.
+Headlamp -> Off: press(this) // No decide nada: reenvía la pulsación al estado.
+Off -> Headlamp: setState(new On()) // Off sabe qué estado va después.
+Headlamp -> On: enter(this) // Al entrar, On enciende la lámpara.
+Usuario -> Headlamp: press() // La misma llamada que antes.
+Headlamp -> On: press(this) // Pero ahora la recibe On, que apagará la luz.
+```
+
+</MessageFlow>
+
+- **Compensa** si el mismo `switch` sobre el estado se repite en varias operaciones y son ellas las que lo cambian.
+- **No compensa** con dos estados simples: un booleano es más claro.
+- **Frente a Strategy**: el diagrama es el mismo. En Strategy la pieza **la elige el cliente**; en State **la cambian los propios estados** y el cliente ni se entera.
+
+<h3 id="command" className="scroll-mt-24">Command</h3>
+
+*Convertir una petición en un objeto.*
+
+<CodeSteps title="Command: del botón soldado al documento a deshacer" file="MenuItem.java">
+
+<CodeStep title="El menú sabe demasiado">
+
+`MenuItem` es de una biblioteca, pero conoce `Document`, que es de nuestra aplicación, y todas las acciones posibles.
+
+```java
+class MenuItem {
+  private final String label;
+  private final Document doc;
+
+  MenuItem(String label, Document doc) {
+    this.label = label;
+    this.doc = doc;
+  }
+
+  void clicked() {
+    if (label.equals("Pegar")) doc.paste();
+    if (label.equals("Guardar")) doc.save();
+  }
+}
+```
+
+```uml
+class MenuItem {
+  - label
+  - doc
+  + clicked()
+}
+class Document {
+  + paste()
+  + save()
+}
+MenuItem --> Document
+```
+
+</CodeStep>
+
+<CodeStep title="La petición, convertida en objeto">
+
+`MenuItem` guarda un `Command` y solo sabe llamar a `execute()`. Qué se hace y sobre qué documento lo sabe `PasteCommand`, que escribe la aplicación.
+
+```java
+interface Command {
+  void execute();
+}
+
+class MenuItem {
+  private final Command command;
+
+  MenuItem(Command command) { this.command = command; }
+
+  void clicked() { command.execute(); }
+}
+
+class PasteCommand implements Command {
+  private final Document doc;
+
+  PasteCommand(Document doc) { this.doc = doc; }
+
+  public void execute() { doc.paste(); }
+}
+```
+
+```uml
+class MenuItem {
+  - command
+  + clicked()
+}
+interface Command {
+  + execute()
+}
+class PasteCommand {
+  - doc
+  + execute()
+}
+class Document {
+  + paste()
+  + save()
+}
+MenuItem --> Command
+PasteCommand ..|> Command
+PasteCommand --> Document
+```
+
+</CodeStep>
+
+<CodeStep title="Un objeto puede recordar">
+
+Una llamada a un método se pierde al terminar. Un objeto puede guardar cómo estaba todo antes, y con eso sabe deshacerse.
+
+```java
+interface Command {
+  void execute();
+  void undo();
+}
+
+class MenuItem {
+  private final Command command;
+
+  MenuItem(Command command) { this.command = command; }
+
+  void clicked() { command.execute(); }
+}
+
+class PasteCommand implements Command {
+  private final Document doc;
+  private String before;
+
+  PasteCommand(Document doc) { this.doc = doc; }
+
+  public void execute() {
+    before = doc.text;
+    doc.paste();
+  }
+
+  public void undo() { doc.text = before; }
+}
+```
+
+```uml
+class MenuItem {
+  - command
+  + clicked()
+}
+interface Command {
+  + execute()
+  + undo()
+}
+class PasteCommand {
+  - doc
+  - before
+  + execute()
+  + undo()
+}
+class Document {
+  + paste()
+  + save()
+}
+MenuItem --> Command
+PasteCommand ..|> Command
+PasteCommand --> Document
+```
+
+</CodeStep>
+
+<CodeStep title="Y se puede guardar">
+
+El historial apila las peticiones ya hechas y deshace la última, sin saber qué hace cada una. Crea un comando por acción: si se apila dos veces el mismo objeto, el segundo `execute()` pisa lo que recordaba el primero.
+
+```java
+interface Command {
+  void execute();
+  void undo();
+}
+
+class MenuItem {
+  private final Command command;
+
+  MenuItem(Command command) { this.command = command; }
+
+  void clicked() { command.execute(); }
+}
+
+class PasteCommand implements Command {
+  private final Document doc;
+  private String before;
+
+  PasteCommand(Document doc) { this.doc = doc; }
+
+  public void execute() {
+    before = doc.text;
+    doc.paste();
+  }
+
+  public void undo() { doc.text = before; }
+}
+
+class History {
+  private final Deque<Command> done = new ArrayDeque<>();
+
+  void run(Command command) {
+    command.execute();
+    done.push(command);
+  }
+
+  void undo() {
+    if (!done.isEmpty()) done.pop().undo();
+  }
+}
+```
+
+```uml
+class MenuItem {
+  - command
+  + clicked()
+}
+interface Command {
+  + execute()
+  + undo()
+}
+class PasteCommand {
+  - doc
+  - before
+  + execute()
+  + undo()
+}
+class Document {
+  + paste()
+  + save()
+}
+class History {
+  - done
+  + run(command)
+  + undo()
+}
+MenuItem --> Command
+PasteCommand ..|> Command
+PasteCommand --> Document
+History o-- Command
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+Lo importante no se ve en el diagrama de clases: entre que se crea la petición y se ejecuta **pasa tiempo**, y lo hacen objetos distintos.
+
+<MessageFlow title="Command: ahora se prepara, luego se ejecuta" nodes="Aplicación | MenuItem | PasteCommand | Document">
+
+```
+Aplicación -> PasteCommand: new PasteCommand(doc) // La aplicación sabe qué hay que hacer y sobre qué documento.
+Aplicación -> MenuItem: new MenuItem(command) // Se lo entrega al menú. Todavía no se ha pegado nada.
+MenuItem -> MenuItem: espera al clic // El menú sabe cuándo, pero no qué.
+MenuItem -> PasteCommand: execute() // Alguien pulsa, quizá una hora después.
+PasteCommand -> Document: paste() // Y solo entonces se hace el trabajo.
+```
+
+</MessageFlow>
+
+- **Compensa** si la petición se guarda: deshacer, colas, macros, el mismo «Pegar» en un menú y en un botón.
+- **No compensa** si se crea, se ejecuta y se tira en la misma línea. `new PasteCommand(doc).execute()` es una forma larga de escribir `doc.paste()`.
+- **Frente a Strategy**: una estrategia se usa en el momento; un comando se guarda para después.
+
+<h3 id="observer" className="scroll-mt-24">Observer</h3>
+
+*Cuando un objeto cambia, se enteran todos los que se han apuntado.*
+
+<CodeSteps title="Observer: avisar sin saber a quién" file="SecurityNotifier.java">
+
+<CodeStep title="El que avisa conoce al avisado">
+
+`SecurityNotifier` es la API de un fabricante de detectores y `SecurityMonitor` es código de un cliente. La API no puede depender de cada cliente que la use.
+
+```java
+class SecurityNotifier {
+  private final SecurityMonitor monitor;
+
+  SecurityNotifier(SecurityMonitor monitor) {
+    this.monitor = monitor;
+  }
+
+  void alarm(int device) {
+    monitor.showAlert(device);
+  }
+}
+```
+
+```uml
+class SecurityNotifier {
+  - monitor
+  + alarm(device)
+}
+class SecurityMonitor {
+  + showAlert(device)
+}
+SecurityNotifier --> SecurityMonitor
+```
+
+</CodeStep>
+
+<CodeStep title="Darle la vuelta a la dependencia">
+
+La API declara qué necesita de quien escucha, y el cliente lo implementa. Ahora es el cliente quien depende de la API.
+
+```java
+interface SecurityObserver {
+  void update(int device);
+}
+
+class SecurityNotifier {
+  private final SecurityObserver observer;
+
+  SecurityNotifier(SecurityObserver observer) {
+    this.observer = observer;
+  }
+
+  void alarm(int device) {
+    observer.update(device);
+  }
+}
+
+class SecurityMonitor implements SecurityObserver {
+  public void update(int device) {
+    System.out.println("Alerta en el sensor " + device);
+  }
+}
+```
+
+```uml
+class SecurityNotifier {
+  - observer
+  + alarm(device)
+}
+interface SecurityObserver {
+  + update(device)
+}
+class SecurityMonitor {
+  + update(device)
+}
+SecurityNotifier --> SecurityObserver
+SecurityMonitor ..|> SecurityObserver
+```
+
+</CodeStep>
+
+<CodeStep title="De uno a cualquiera que se apunte">
+
+Una lista y dos métodos para apuntarse y borrarse, incluso con el programa en marcha. El notificador no sabe cuántos hay ni qué son.
+
+```java
+interface SecurityObserver {
+  void update(int device);
+}
+
+class SecurityNotifier {
+  private final List<SecurityObserver> observers =
+      new ArrayList<>();
+
+  void addObserver(SecurityObserver o) {
+    observers.add(o);
+  }
+  void removeObserver(SecurityObserver o) {
+    observers.remove(o);
+  }
+
+  void alarm(int device) {
+    for (SecurityObserver o : observers)
+      o.update(device);
+  }
+}
+
+class SecurityMonitor implements SecurityObserver {
+  public void update(int device) {
+    System.out.println("Alerta en el sensor " + device);
+  }
+}
+```
+
+```uml
+class SecurityNotifier {
+  - observers
+  + addObserver(o)
+  + removeObserver(o)
+  + alarm(device)
+}
+interface SecurityObserver {
+  + update(device)
+}
+class SecurityMonitor {
+  + update(device)
+}
+SecurityNotifier o-- SecurityObserver
+SecurityMonitor ..|> SecurityObserver
+```
+
+</CodeStep>
+
+<CodeStep title="Un interesado más">
+
+La sirena se apunta con `addObserver(new Siren())`. No cambia ni una línea de lo que ya había.
+
+```java
+interface SecurityObserver {
+  void update(int device);
+}
+
+class SecurityNotifier {
+  private final List<SecurityObserver> observers =
+      new ArrayList<>();
+
+  void addObserver(SecurityObserver o) {
+    observers.add(o);
+  }
+  void removeObserver(SecurityObserver o) {
+    observers.remove(o);
+  }
+
+  void alarm(int device) {
+    for (SecurityObserver o : observers)
+      o.update(device);
+  }
+}
+
+class SecurityMonitor implements SecurityObserver {
+  public void update(int device) {
+    System.out.println("Alerta en el sensor " + device);
+  }
+}
+
+class Siren implements SecurityObserver {
+  public void update(int device) {
+    System.out.println("¡Uuuuh!");
+  }
+}
+```
+
+```uml
+class SecurityNotifier {
+  - observers
+  + addObserver(o)
+  + removeObserver(o)
+  + alarm(device)
+}
+interface SecurityObserver {
+  + update(device)
+}
+class SecurityMonitor {
+  + update(device)
+}
+class Siren {
+  + update(device)
+}
+SecurityNotifier o-- SecurityObserver
+SecurityMonitor ..|> SecurityObserver
+Siren ..|> SecurityObserver
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+<MessageFlow title="Observer: apuntarse, recibir y borrarse" nodes="Detector | Notificador | Monitor | Sirena">
+
+```
+Monitor -> Notificador: addObserver(monitor) // Apuntarse es solo entrar en una lista.
+Sirena -> Notificador: addObserver(sirena)
+Detector -> Notificador: alarm(3) // El sensor 3 detecta algo.
+Notificador -> Monitor, Sirena: update(3) // El aviso llega a todos. El orden no está garantizado.
+Sirena -> Notificador: removeObserver(sirena) // Se puede dejar de escuchar en cualquier momento.
+Detector -> Notificador: alarm(4)
+Notificador -> Monitor: update(4) // Ahora solo queda uno, y el notificador no ha cambiado.
+```
+
+</MessageFlow>
+
+Queda por decidir qué viaja en el aviso. En el ejemplo se envía el dato (`update(device)`): es el modelo ***push***, cómodo si los datos son pocos y siempre los mismos. En el modelo ***pull*** el sujeto solo dice «he cambiado» y cada uno le pregunta lo que necesita, que es mejor si cada observador quiere cosas distintas.
+
+- **Compensa** si no se sabe quién ni cuántos dependen de un cambio: los eventos de una interfaz o varias vistas de unos mismos datos.
+- **No compensa** si hay un único interesado que no va a cambiar, o si las reacciones tienen que ir en un orden concreto.
+
+<h3 id="visitor" className="scroll-mt-24">Visitor</h3>
+
+*Añadir operaciones a una jerarquía de clases sin tocarla.* Es el más difícil del grupo, y casi todo está en una pregunta: ¿por qué hace falta `accept`?
+
+<CodeSteps title="Visitor: operaciones nuevas sin tocar el árbol" file="Expression.java">
+
+<CodeStep title="Cada nodo sabe hacerlo todo">
+
+Un árbol de expresiones como `a + b`. Imprimir, evaluar, comprobar tipos, generar código… cada operación nueva toca todos los nodos, y las clases acumulan cosas que no tienen que ver entre sí.
+
+```java
+interface Expression {
+  String print();
+  int evaluate(Map<String, Integer> values);
+}
+
+record Variable(String name) implements Expression {
+  public String print() { return name; }
+  public int evaluate(Map<String, Integer> values) {
+    return values.get(name);
+  }
+}
+
+record Sum(Expression left, Expression right)
+    implements Expression {
+  public String print() {
+    return left.print() + " + " + right.print();
+  }
+  public int evaluate(Map<String, Integer> values) {
+    return left.evaluate(values)
+        + right.evaluate(values);
+  }
+}
+```
+
+```uml
+interface Expression {
+  + print()
+  + evaluate(values)
+}
+class Variable {
+  + print()
+  + evaluate(values)
+}
+class Sum {
+  + print()
+  + evaluate(values)
+}
+Variable ..|> Expression
+Sum ..|> Expression
+Sum o-- Expression
+```
+
+</CodeStep>
+
+<CodeStep title="Sacar la operación, con instanceof">
+
+Los nodos quedan limpios y toda la operación está en una clase. Pero si mañana hay un nodo nuevo y falta su `if`, el compilador no avisa: falla al ejecutar.
+
+```java
+interface Expression { }
+
+record Variable(String name) implements Expression { }
+
+record Sum(Expression left, Expression right)
+    implements Expression { }
+
+class Printer {
+  String print(Expression e) {
+    if (e instanceof Variable v) return v.name();
+    if (e instanceof Sum s)
+      return print(s.left()) + " + " + print(s.right());
+    throw new IllegalArgumentException();
+  }
+}
+```
+
+```uml
+interface Expression
+class Variable
+class Sum
+class Printer {
+  + print(e)
+}
+Variable ..|> Expression
+Sum ..|> Expression
+Sum o-- Expression
+Printer ..> Expression : usa
+```
+
+</CodeStep>
+
+<CodeStep title="Que el nodo diga qué es">
+
+Cada nodo tiene un único método, `accept`, que llama a `visit(this)`. Ahí `this` ya es un `Sum` o una `Variable`, así que el compilador sabe qué `visit` toca. Adiós al `instanceof`.
+
+```java
+interface Visitor<R> {
+  R visit(Variable v);
+  R visit(Sum s);
+}
+
+interface Expression {
+  <R> R accept(Visitor<R> visitor);
+}
+
+record Variable(String name) implements Expression {
+  public <R> R accept(Visitor<R> visitor) {
+    return visitor.visit(this);
+  }
+}
+
+record Sum(Expression left, Expression right)
+    implements Expression {
+  public <R> R accept(Visitor<R> visitor) {
+    return visitor.visit(this);
+  }
+}
+
+class Printer implements Visitor<String> {
+  public String visit(Variable v) { return v.name(); }
+
+  public String visit(Sum s) {
+    return s.left().accept(this) + " + "
+        + s.right().accept(this);
+  }
+}
+```
+
+```uml
+interface Expression {
+  + accept(v)
+}
+class Variable {
+  + accept(v)
+}
+class Sum {
+  + accept(v)
+}
+interface Visitor {
+  + visit(v)
+  + visit(s)
+}
+class Printer {
+  + visit(v)
+  + visit(s)
+}
+Variable ..|> Expression
+Sum ..|> Expression
+Sum o-- Expression
+Expression ..> Visitor : acepta
+Printer ..|> Visitor
+```
+
+</CodeStep>
+
+<CodeStep title="Otra operación, otra clase">
+
+Contar variables no toca ni un nodo. A cambio, un nodo nuevo (un producto) obliga a añadir su `visit` a todos los visitantes; eso sí, el compilador señala dónde falta.
+
+```java
+interface Visitor<R> {
+  R visit(Variable v);
+  R visit(Sum s);
+}
+
+interface Expression {
+  <R> R accept(Visitor<R> visitor);
+}
+
+record Variable(String name) implements Expression {
+  public <R> R accept(Visitor<R> visitor) {
+    return visitor.visit(this);
+  }
+}
+
+record Sum(Expression left, Expression right)
+    implements Expression {
+  public <R> R accept(Visitor<R> visitor) {
+    return visitor.visit(this);
+  }
+}
+
+class Printer implements Visitor<String> {
+  public String visit(Variable v) { return v.name(); }
+
+  public String visit(Sum s) {
+    return s.left().accept(this) + " + "
+        + s.right().accept(this);
+  }
+}
+
+class VariableCounter implements Visitor<Integer> {
+  public Integer visit(Variable v) { return 1; }
+
+  public Integer visit(Sum s) {
+    return s.left().accept(this)
+        + s.right().accept(this);
+  }
+}
+```
+
+```uml
+interface Expression {
+  + accept(v)
+}
+class Variable {
+  + accept(v)
+}
+class Sum {
+  + accept(v)
+}
+interface Visitor {
+  + visit(v)
+  + visit(s)
+}
+class Printer {
+  + visit(v)
+  + visit(s)
+}
+class VariableCounter {
+  + visit(v)
+  + visit(s)
+}
+Variable ..|> Expression
+Sum ..|> Expression
+Sum o-- Expression
+Expression ..> Visitor : acepta
+Printer ..|> Visitor
+VariableCounter ..|> Visitor
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+Java elige entre métodos sobrecargados mirando el tipo **declarado** del argumento, no su clase real. Con una variable de tipo `Expression`, `visit(expresion)` ni siquiera compila, porque no hay un `visit(Expression)`. La solución es dar un rodeo de dos llamadas, el **despacho doble**: la primera elige según el nodo y la segunda según el visitante.
+
+<MessageFlow title="Visitor: el rodeo del despacho doble" nodes="Programa | Sum | Variable a | Printer">
+
+```
+Programa -> Sum: accept(printer) // Primera elección: se ejecuta el accept de la clase real del nodo.
+Sum -> Printer: visit(this) // Dentro de Sum, this es un Sum: segunda elección, visit(Sum).
+Printer -> Variable a: accept(this) // Para imprimir la suma hay que visitar sus partes.
+Variable a -> Printer: visit(this) // Aquí this es una Variable: visit(Variable) devuelve «a».
+Printer -> Sum: devuelve «a + b» // Tras hacer lo mismo con la otra variable.
+```
+
+</MessageFlow>
+
+- **Compensa** si las clases son estables y lo que crece son las operaciones: un compilador es el ejemplo clásico.
+- **No compensa** si se añaden clases a menudo, o si hay pocas operaciones y son propias de cada clase. Ahí basta el polimorfismo de siempre.
+- **En Java 21** se consigue algo parecido con una interfaz `sealed` y un `switch` sobre los tipos: sin `accept`, y el compilador también avisa si falta un caso.
+
+<h2 id="que-patron-es" className="scroll-mt-24">¿Qué patrón es?</h2>
+
+Los patrones no se eligen por el nombre, sino por lo que se ve en el código:
+
+| En el código hay… | Y además… | Mira |
+|---|---|---|
+| Un `switch` que elige cómo hacer algo | la variante la elige alguien de fuera | [Strategy](#strategy) |
+| El mismo `switch` en varias operaciones | son ellas las que cambian el valor | [State](#state) |
+| Un `switch` que traduce un dato a un `new` | está repetido o cambia a menudo | [Factoría simple](#factoria-simple) |
+| Un proceso heredado que en medio crea algo | cada subclase debería crear otra cosa | [Factory Method](#factory-method) |
+| Clases con prefijo de familia: `MotifWindow`, `PMWindow` | nada impide mezclarlas | [Abstract Factory](#abstract-factory) |
+| Tipos de objeto que define el usuario | no hay clase que instanciar | [Prototype](#prototype) |
+| `instanceof` para saber si algo es un grupo | la estructura es un árbol | [Composite](#composite) |
+| Una clase ajena que ya hace el trabajo | con otros nombres | [Adapter](#adapter) |
+| Una subclase por cada combinación de añadidos | se deciden para cada objeto | [Decorator](#decorator) |
+| Subclases con métodos casi idénticos | solo cambia algún paso | [Template Method](#template-method) |
+| Peticiones que hay que guardar o deshacer | quien las ejecuta no sabe qué hacen | [Command](#command) |
+| Un método que avisa a otros objetos uno a uno | la lista crece | [Observer](#observer) |
+| Muchas operaciones sin relación en las mismas clases | las clases ya no cambian | [Visitor](#visitor) |
+
+El mismo síntoma puede tener varias soluciones razonables, y a veces la mejor es ninguna: un `switch` de tres casos que no va a crecer está bien como está. Un patrón se paga con más clases y más saltos para seguir el código, así que solo merece la pena donde de verdad se espera un cambio.
+
+## Suelen ir juntos
+
+- **Template Method y Factory Method**: un paso del esqueleto es crear algo (`orderPizza` y `createPizza`).
+- **Composite y Visitor**: uno pone el árbol y el otro, las operaciones sobre él.
+- **Composite y Prototype**: clonar un grupo copia el árbol entero, como el cohete del editor.
+- **Command y Composite**: una macro es un comando hecho de comandos.
+- **Observer y Adapter**: para que escuche una clase que ya existía y no implementa la interfaz.
+- **Strategy o State y Singleton**: si no guardan datos, basta con una instancia de cada una.

@@ -62,12 +62,12 @@ function Editor({ file, tokens, steps, index, animate, large }: { file: string; 
               <div key={i} className={cn("h-6", mark && MARKS[mark].row, mark && APPEAR)} />
             ))}
           </div>
-          <div aria-hidden="true" className="relative w-14 shrink-0 select-none">
+          <div aria-hidden="true" className="relative w-12 shrink-0 select-none">
             {marks.map((mark, i) => (
               <div key={i} className="flex h-6 text-xs leading-6 text-muted-foreground">
-                <span className="w-8 text-right tabular-nums">{i + 1}</span>
+                <span className="w-7 text-right tabular-nums">{i + 1}</span>
                 {mark && (
-                  <span key={index} className={cn("w-6 text-center font-bold", MARKS[mark].text, APPEAR)}>
+                  <span key={index} className={cn("w-5 text-center font-bold", MARKS[mark].text, APPEAR)}>
                     {MARKS[mark].sign}
                   </span>
                 )}
@@ -120,11 +120,12 @@ export default function CodeStepsPlayer({ title, file, tokens, steps, uml, href,
       }
     >
       <StepNotes steps={steps} index={index} />
-      <div className={cn("grid gap-3", uml && "@4xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]")}>
+      <div className={cn("grid gap-3", uml && "@4xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]")}>
         <Editor file={file} tokens={tokens} steps={steps} index={index} animate={!reduced} large={large} />
         {uml && <UmlFigure uml={uml} index={index} large={large} />}
       </div>
-      <div className={cn(large && "sticky bottom-3 z-10 rounded-lg shadow-md")}>
+      {/* A la vista aunque el código no quepa en la pantalla. En el artículo, por encima del botón del chat. */}
+      <div className={cn("z-10 rounded-lg", large ? "sticky bottom-3 shadow-md" : "@4xl:sticky @4xl:bottom-20 @4xl:shadow-md")}>
         <Stepper count={steps.length} index={index} onChange={setIndex} intervalMs={5000} firstNumber={1} />
       </div>
     </AnimationFrame>
