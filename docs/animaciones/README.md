@@ -193,6 +193,19 @@ Las que hay se escriben sin parámetros:
 | `<ConflictWays />` | Bloques que compiten por la misma línea, en directa y con dos vías |
 | `<AmdahlBar />` | El programa de 100 segundos y lo que baja al acelerar una parte |
 | `<CoresLimit />` | La parte secuencial, que no baja por muchos núcleos que haya |
+| `<ToyFloats />` | Los números que tiene una coma flotante de pocos bits y el que se guarda |
+| `<TenthSum />` | 0,1 + 0,2 con lupa: los dos llegan pasados y la suma cae entre dos números |
+| `<Cancellation />` | Restar dos números casi iguales con 8 cifras |
+| `<RootRace />` | Bisección, secante y Newton sobre x³ − 2x − 5, con zoom en cada paso |
+| `<NewtonDrag />` | Newton sobre x³ − x con el punto de salida en la mano y a qué cero llega cada uno |
+| `<Cobweb />` | La telaraña del punto fijo: entra o sale según la pendiente |
+| `<CorrectDigits />` | Cifras correctas en cada paso con cuatro métodos |
+| `<RungeNodes />` | Runge: más nodos iguales, más oscilaciones; con Chebyshev se calman |
+| `<SemicircleNodes />` | Los nodos de Chebyshev como sombra de una media circunferencia |
+| `<NodalPolynomial />` | El polinomio nodal de cinco nodos que se arrastran |
+| `<OneSidedCentered />` | La derivada con la secante de un lado y con la centrada |
+| `<RoundingStairs />` | La gráfica de eˣ ampliada hasta ver los escalones del redondeo |
+| `<StepError />` | El error de derivar frente al paso, con forma de V |
 
 ## Vídeo con Manim
 
