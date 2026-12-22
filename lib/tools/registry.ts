@@ -78,6 +78,7 @@ import { basicSolutionsContent } from "./content/basic-solutions.ts"
 import { sensitivityContent } from "./content/sensitivity.ts"
 import { semaphoresContent } from "./content/semaphores.ts"
 import { parallelSpeedupContent } from "./content/parallel-speedup.ts"
+import { numberFieldContent } from "./content/number-field.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -424,6 +425,7 @@ export const TOOL_SLUGS = [
   "analisis-de-sensibilidad-programacion-lineal",
   "semaforos-e-interbloqueos-de-hilos",
   "aceleracion-paralela-amdahl-gustafson",
+  "cuerpos-de-numeros-q-x-f-traza-norma-minimo",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -3128,6 +3130,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["amdahl", "gustafson", "aceleración paralela", "speedup", "eficiencia paralela", "karp-flatt", "fracción secuencial", "escalabilidad", "multinúcleo", "hilos"],
     updated: "2026-12-22",
     sections: parallelSpeedupContent,
+  },
+  {
+    slug: "cuerpos-de-numeros-q-x-f-traza-norma-minimo",
+    title: "Cuerpos de números ℚ[x]/(f): inverso, polinomio mínimo, traza y norma",
+    description:
+      "Calcula en el anillo cociente Q[x]/(f): si es cuerpo, el inverso de un elemento, su polinomio mínimo y característico, la traza y la norma, y productos.",
+    summary: "Inverso, polinomio mínimo, traza y norma de un elemento de ℚ[x]/(f).",
+    category: "algebra",
+    group: "algebra:ani",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["anillo cociente", "extensión de cuerpos", "cuerpo de números", "polinomio mínimo", "norma", "traza", "inverso en un cociente", "polinomio característico", "q adjunto raíz", "divisor de cero"],
+    updated: "2026-12-22",
+    sections: numberFieldContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
