@@ -73,6 +73,11 @@ import { datapathContent } from "./content/datapath.ts"
 import { dynamicProgrammingContent } from "./content/dynamic-programming.ts"
 import { greedyContent } from "./content/greedy.ts"
 import { backtrackingContent } from "./content/backtracking.ts"
+import { connectionContent } from "./content/connection.ts"
+import { basicSolutionsContent } from "./content/basic-solutions.ts"
+import { sensitivityContent } from "./content/sensitivity.ts"
+import { semaphoresContent } from "./content/semaphores.ts"
+import { parallelSpeedupContent } from "./content/parallel-speedup.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -414,6 +419,11 @@ export const TOOL_SLUGS = [
   "programacion-dinamica-mochila-lcs-edicion",
   "algoritmos-voraces-actividades-huffman-mochila",
   "vuelta-atras-reinas-subconjuntos-coloreado",
+  "conexion-raices-y-arborescencias-de-un-grafo",
+  "soluciones-basicas-y-puntos-extremos",
+  "analisis-de-sensibilidad-programacion-lineal",
+  "semaforos-e-interbloqueos-de-hilos",
+  "aceleracion-paralela-amdahl-gustafson",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -3053,6 +3063,71 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["backtracking", "vuelta atrás", "n reinas", "poda", "suma de subconjuntos", "coloreado de grafos", "árbol de búsqueda", "grafo implícito"],
     updated: "2026-12-22",
     sections: backtrackingContent,
+  },
+  {
+    slug: "conexion-raices-y-arborescencias-de-un-grafo",
+    title: "Conexión, raíces y arborescencias de un grafo",
+    description:
+      "Halla componentes conexas y fuertes, raíces, puntos de articulación e istmos de un grafo y comprueba si es árbol, bosque o arborescencia con sus niveles.",
+    summary: "Componentes, raíces, articulaciones, istmos y comprobación de árbol o arborescencia.",
+    category: "discreta",
+    group: "discreta:gra",
+    subjectIds: OPTIMIZATION_NETWORK_SUBJECTS,
+    keywords: ["conexión", "componentes conexas", "fuertemente conexo", "raíz de un grafo", "arborescencia", "punto de articulación", "istmo", "puente", "bosque", "grafo condensado"],
+    updated: "2026-12-22",
+    sections: connectionContent,
+  },
+  {
+    slug: "soluciones-basicas-y-puntos-extremos",
+    title: "Soluciones básicas y puntos extremos de un programa lineal",
+    description:
+      "Enumera todas las soluciones básicas de un programa lineal en forma estándar, marca las factibles (vértices) y las degeneradas y halla el mejor vértice.",
+    summary: "Todas las bases de un programa lineal, sus vértices y cuáles son degenerados.",
+    category: "discreta",
+    group: "discreta:pl",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["solución básica", "punto extremo", "vértice", "solución básica factible", "forma estándar", "variables de holgura", "degeneración", "poliedro", "bases"],
+    updated: "2026-12-22",
+    sections: basicSolutionsContent,
+  },
+  {
+    slug: "analisis-de-sensibilidad-programacion-lineal",
+    title: "Análisis de sensibilidad: precios sombra y rangos de un programa lineal",
+    description:
+      "Calcula los precios sombra, los costes reducidos y los rangos de validez de los términos independientes y de los costes sobre la base óptima.",
+    summary: "Precios sombra y rangos de b y c de un programa lineal.",
+    category: "discreta",
+    group: "discreta:pl",
+    subjectIds: OPTIMIZATION_SUBJECTS,
+    keywords: ["análisis de sensibilidad", "precio sombra", "coste reducido", "rango de optimalidad", "postoptimal", "cambio en el término independiente", "base óptima", "análisis postóptimo"],
+    updated: "2026-12-22",
+    sections: sensitivityContent,
+  },
+  {
+    slug: "semaforos-e-interbloqueos-de-hilos",
+    title: "Semáforos e interbloqueos: todos los intercalados de varios hilos",
+    description:
+      "Explora todos los intercalados de hilos con semáforos y cerrojos: detecta interbloqueos, la espera circular y el intercalado más corto que los provoca.",
+    summary: "Exploración de intercalados con semáforos: interbloqueos y exclusión mutua.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PARADIGM_SUBJECTS,
+    keywords: ["semáforo", "interbloqueo", "deadlock", "cerrojo", "mutex", "espera circular", "condiciones de coffman", "exclusión mutua", "sección crítica", "lock", "productor consumidor"],
+    updated: "2026-12-22",
+    sections: semaphoresContent,
+  },
+  {
+    slug: "aceleracion-paralela-amdahl-gustafson",
+    title: "Aceleración paralela: Amdahl, Gustafson, eficiencia y Karp-Flatt",
+    description:
+      "Calcula la aceleración con n núcleos según Amdahl y Gustafson, la eficiencia, los núcleos para una meta y la fracción secuencial de Karp-Flatt.",
+    summary: "Amdahl, Gustafson, eficiencia y fracción secuencial medida de Karp-Flatt.",
+    category: "programacion",
+    group: "programacion:poo",
+    subjectIds: PARADIGM_SUBJECTS,
+    keywords: ["amdahl", "gustafson", "aceleración paralela", "speedup", "eficiencia paralela", "karp-flatt", "fracción secuencial", "escalabilidad", "multinúcleo", "hilos"],
+    updated: "2026-12-22",
+    sections: parallelSpeedupContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",

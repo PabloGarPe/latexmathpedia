@@ -201,7 +201,7 @@ suite("términos de búsqueda de las herramientas (#582)", () => {
   })
 
   test("lo que no tenemos no da nada", () => {
-    for (const query of ["galois", "semáforos", "receta de tortilla", "transformada de laplace"]) assert.deepEqual(slugs(query), [], query)
+    for (const query of ["galois", "maxwell", "receta de tortilla", "transformada de laplace"]) assert.deepEqual(slugs(query), [], query)
   })
 
   test("cada frase encuentra su herramienta", () => {
