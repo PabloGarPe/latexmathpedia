@@ -1,0 +1,74 @@
+---
+title: "Bloqueos 2PL, interbloqueos y niveles de aislamiento en transacciones"
+date: "2026-12-22"
+description: "Cómo evita un SGBD las anomalías de concurrencia con bloqueos compartidos y exclusivos: 2PL estricto, interbloqueos y niveles de aislamiento de SQL."
+tags: ["Bases de datos", "Transacciones", "Concurrencia", "SQL"]
+keywords: ["2PL", "bloqueo compartido", "bloqueo exclusivo", "deadlock", "aislamiento", "READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE", "MVCC", "RI"]
+subject: "Repositorios de la Información"
+---
+
+Dos transacciones que se ejecutan a la vez sobre los mismos datos pueden dar resultados que no corresponden a ninguna ejecución una detrás de otra. El enfoque **pesimista** del control de concurrencia lo evita con **bloqueos**.
+
+## Bloqueos compartidos y exclusivos
+
+Antes de operar sobre un dato, una transacción pide un bloqueo:
+
+- **S** (compartido) para leer.
+- **X** (exclusivo) para escribir.
+
+La compatibilidad entre transacciones distintas es esta:
+
+| | S | X |
+|---|---|---|
+| **S** | compatible | espera |
+| **X** | espera | espera |
+
+Varias transacciones pueden leer un mismo dato a la vez; una escritura exige estar sola.
+
+## Dos fases: 2PL
+
+El protocolo de **bloqueo en dos fases** (2PL) obliga a que cada transacción tenga una fase de **crecimiento** (solo pide bloqueos) y otra de **decrecimiento** (solo los suelta); una vez que suelta uno, ya no puede pedir más. Con esto, toda planificación permitida es **serializable por conflictos**.
+
+La variante **estricta** mantiene los bloqueos de escritura —normalmente todos— hasta el `COMMIT` o el `ROLLBACK`. Así nadie lee datos sin confirmar (no hay lecturas sucias) y el orden serie equivalente coincide con el orden en que las transacciones terminan.
+
+## Ejemplo: una espera
+
+Con `W1(A) R2(A) C1 C2`:
+
+1. T1 pide X sobre A y escribe.
+2. T2 pide S sobre A: es incompatible con el X de T1, así que **espera**.
+3. T1 confirma y suelta sus bloqueos.
+4. T2 se reanuda, lee A (ya confirmado) y termina.
+
+La ejecución real es `W1 C1 R2 C2`: serie, T1 antes que T2.
+
+## Interbloqueos
+
+El precio de los bloqueos son los **interbloqueos** (*deadlocks*):
+
+`W1(A) W2(B) W1(B) W2(A)`
+
+T1 tiene X(A) y pide B, que tiene T2; T2 tiene X(B) y pide A, que tiene T1. El **grafo de espera** tiene el ciclo $T_1 \to T_2 \to T_1$ y ninguna puede avanzar. El SGBD lo detecta (buscando ciclos o por *timeout*) y aborta una transacción **víctima**, que debe reintentarse. Se reducen con un orden fijo de acceso a los datos y transacciones cortas.
+
+## Niveles de aislamiento
+
+Bloquearlo todo hasta el final es seguro pero lento, así que SQL define niveles que permiten algunas anomalías a cambio de menos esperas:
+
+| Nivel | Lectura sucia | Lectura no repetible | Lectura fantasma |
+|---|---|---|---|
+| READ UNCOMMITTED | posible | posible | posible |
+| READ COMMITTED | no | posible | posible |
+| REPEATABLE READ | no | no | posible |
+| SERIALIZABLE | no | no | no |
+
+- **Lectura sucia**: leer un dato que otra transacción escribió y aún no confirmó.
+- **Lectura no repetible**: leer dos veces el mismo dato y obtener valores distintos porque otra confirmó entre medias.
+- **Lectura fantasma**: repetir una consulta de rango y ver filas nuevas.
+
+Muchos SGBD implementan los niveles con **MVCC**: cada lectura ve una versión anterior del dato, de modo que **leer no bloquea a escribir**.
+
+## Pruébalo
+
+[Bloqueos 2PL, interbloqueos y niveles de aislamiento](/herramientas/bloqueos-2pl-e-interbloqueos-en-transacciones) ejecuta una planificación con bloqueos S/X paso a paso, enseña las esperas y detecta el ciclo del interbloqueo. Si lo que quieres es decidir si una planificación **ya dada** es serializable, usa [Serializabilidad de transacciones](/herramientas/serializabilidad-de-transacciones), con su grafo de precedencia.
+
+Y si la base de datos está replicada, el problema es otro: [quórums y consistencia](/blog/quorums-consistencia-replicas).
