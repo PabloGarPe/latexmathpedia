@@ -70,6 +70,9 @@ import { instanceKeysContent } from "./content/instance-keys.ts"
 import { chaseContent } from "./content/chase.ts"
 import { superscalarContent } from "./content/superscalar.ts"
 import { datapathContent } from "./content/datapath.ts"
+import { dynamicProgrammingContent } from "./content/dynamic-programming.ts"
+import { greedyContent } from "./content/greedy.ts"
+import { backtrackingContent } from "./content/backtracking.ts"
 import { subspacesContent } from "./content/subspaces.ts"
 import { linearMapContent } from "./content/linear-map.ts"
 import { bilinearContent } from "./content/bilinear.ts"
@@ -408,6 +411,9 @@ export const TOOL_SLUGS = [
   "descomposicion-sin-perdida-chase",
   "superescalar-emision-en-orden",
   "camino-de-datos-monociclo-y-senales-de-control",
+  "programacion-dinamica-mochila-lcs-edicion",
+  "algoritmos-voraces-actividades-huffman-mochila",
+  "vuelta-atras-reinas-subconjuntos-coloreado",
   "subespacios-suma-e-interseccion",
   "grafos-planos-y-formula-de-euler",
   "torneos-camino-hamiltoniano",
@@ -561,6 +567,7 @@ export const TOOL_GROUPS = [
   { id: "computacion:com", category: "computacion", label: "Computabilidad y cálculo lambda" },
   { id: "programacion:est", category: "programacion", label: "Estructuras de datos" },
   { id: "programacion:alg", category: "programacion", label: "Algoritmos y coste" },
+  { id: "programacion:dis", category: "programacion", label: "Diseño de algoritmos" },
   { id: "programacion:poo", category: "programacion", label: "Programación orientada a objetos" },
   { id: "programacion:web", category: "programacion", label: "Web y XML" },
   { id: "programacion:ui", category: "programacion", label: "Interfaces y accesibilidad" },
@@ -3007,6 +3014,45 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["camino de datos", "monociclo", "multiciclo", "señales de control", "regdst", "alusrc", "aluop", "unidad de control", "periodo de reloj", "etapa más lenta"],
     updated: "2026-12-22",
     sections: datapathContent,
+  },
+  {
+    slug: "programacion-dinamica-mochila-lcs-edicion",
+    title: "Programación dinámica: mochila, LCS, distancia de edición y matrices",
+    description:
+      "Resuelve con programación dinámica la mochila 0/1, la subsecuencia común, la distancia de edición, el cambio de monedas y el producto de matrices con su tabla.",
+    summary: "Tablas de programación dinámica con recuperación de la solución.",
+    category: "programacion",
+    group: "programacion:dis",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["programación dinámica", "mochila 0/1", "lcs", "levenshtein", "distancia de edición", "principio de bellman", "producto encadenado de matrices", "cambio de monedas"],
+    updated: "2026-12-22",
+    sections: dynamicProgrammingContent,
+  },
+  {
+    slug: "algoritmos-voraces-actividades-huffman-mochila",
+    title: "Algoritmos voraces: actividades, mochila fraccionaria, Huffman y monedas",
+    description:
+      "Aplica el criterio voraz a la selección de actividades, la mochila fraccionaria, los códigos de Huffman y el cambio de monedas, y compara con el óptimo.",
+    summary: "Decisiones paso a paso de cuatro algoritmos voraces clásicos.",
+    category: "programacion",
+    group: "programacion:dis",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["algoritmo voraz", "greedy", "huffman", "selección de actividades", "mochila fraccionaria", "código de huffman", "criterio de selección", "elección voraz"],
+    updated: "2026-12-22",
+    sections: greedyContent,
+  },
+  {
+    slug: "vuelta-atras-reinas-subconjuntos-coloreado",
+    title: "Vuelta atrás: n reinas, suma de subconjuntos y coloreado de grafos",
+    description:
+      "Explora con backtracking las n reinas, la suma de subconjuntos y el coloreado de grafos; cuenta soluciones y nodos visitados con y sin poda.",
+    summary: "Backtracking con poda: soluciones y nodos visitados.",
+    category: "programacion",
+    group: "programacion:dis",
+    subjectIds: ALGORITHM_SUBJECTS,
+    keywords: ["backtracking", "vuelta atrás", "n reinas", "poda", "suma de subconjuntos", "coloreado de grafos", "árbol de búsqueda", "grafo implícito"],
+    updated: "2026-12-22",
+    sections: backtrackingContent,
   },
   {
     slug: "subespacios-suma-e-interseccion",
