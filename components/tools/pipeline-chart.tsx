@@ -15,7 +15,7 @@ const COLORS: Record<string, string> = {
   WB: "bg-teal-500/25 text-teal-900 dark:text-teal-100",
 }
 
-const colorOf = (label: string) => COLORS[label.replace(/\d+$/, "")] ?? COLORS[label] ?? "bg-muted"
+export const colorOf = (label: string) => COLORS[label.replace(/\d+$/, "")] ?? COLORS[label] ?? "bg-muted"
 
 // Cronograma como los de los apuntes: una fila por instrucción, un ciclo por columna. Una etapa repetida
 // es una detención (atenuada); las instrucciones captadas por el camino equivocado van tachadas.
