@@ -46,6 +46,7 @@ export function Plot({
   max = 380,
   xName,
   yName,
+  axes = true,
   onTap,
   children,
 }: {
@@ -57,6 +58,7 @@ export function Plot({
   max?: number
   xName?: string
   yName?: string
+  axes?: boolean
   onTap?: (x: number, y: number) => void
   children: (scale: Scale) => ReactNode
 }) {
@@ -82,8 +84,8 @@ export function Plot({
           })
         }
       >
-        <line x1={0} x2={width} y1={axisY} y2={axisY} className="stroke-border" />
-        <line x1={axisX} x2={axisX} y1={0} y2={height} className="stroke-border" />
+        {axes && <line x1={0} x2={width} y1={axisY} y2={axisY} className="stroke-border" />}
+        {axes && <line x1={axisX} x2={axisX} y1={0} y2={height} className="stroke-border" />}
         {children({ width, height, px, py })}
         {xName && (
           <text x={width - 6} y={Math.min(axisY + 15, height - 5)} textAnchor="end" fontSize={13} className="fill-muted-foreground italic">
@@ -338,7 +340,10 @@ export function TimeControl({ clock, label, play = "Reproducir" }: { clock: Retu
     <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
       <Button type="button" size="sm" className="cursor-pointer" onClick={clock.toggle}>
         {clock.running ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-        {clock.running ? "Pausar" : play}
+        {/* Los dos textos ocupan el mismo hueco: si el botón cambiara de ancho, el deslizador saltaría de línea. */}
+        <span className="grid justify-items-start">
+          {[play, "Pausar"].map((text, i) => <span key={i} aria-hidden={clock.running !== (i === 1)} className={`col-start-1 row-start-1 ${clock.running === (i === 1) ? "" : "invisible"}`}>{text}</span>)}
+        </span>
       </Button>
       <div className="min-w-48 flex-1">
         <Slider label={label(format(clock.t))} value={clock.t} range={[0, clock.end]} step={clock.end / 200} onChange={clock.set} />
