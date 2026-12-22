@@ -1,0 +1,67 @@
+---
+title: "Dos rectas casi paralelas: qué es estar mal condicionado, con animaciones"
+kind: idea
+question: "¿Por qué una centésima puede cambiar toda la solución?"
+units: [17]
+date: "2026-12-22"
+description: "Mueve una recta una centésima y mira cómo la solución salta dos unidades. El número de condición y el residuo, explicados con dos rectas que se cortan."
+tags: ["Análisis Numérico Matricial", "Número de condición", "Animaciones"]
+keywords: ["ANM", "tema 5", "número de condición", "mal condicionado", "matriz mal condicionada", "residuo", "error relativo", "perturbación", "sistema perturbado", "estabilidad"]
+subject: "Análisis Numérico Matricial"
+---
+
+Resuelves un sistema de dos ecuaciones y te sale $(1,1)$. Luego te das cuenta de que un dato no era 1, sino 0,99. No vas a repetirlo todo por una centésima, ¿no? Deberías: la solución buena es $(-1,0)$.
+
+Las definiciones y las cotas están en [los apuntes del tema 5](/apuntes/19).
+
+## Una centésima
+
+Es el sistema del ejemplo de los apuntes. Cada ecuación es una recta, y la solución, el punto donde se cortan. Mueve la segunda:
+
+<NudgedLines />
+
+No es un error de cálculo. Las dos soluciones son exactas, cada una de su sistema. Lo que pasa es que **el problema amplifica**: el cambio de los datos sale multiplicado por 200.
+
+Con las rectas bien cruzadas, el mismo empujón no se nota.
+
+## Ponerle número
+
+¿Qué distingue a un sistema del otro? El ángulo. En la práctica ningún dato es exacto, así que cada recta es en realidad una franja: podría estar un poco más arriba o un poco más abajo. Cierra el ángulo:
+
+<CrossingAngle />
+
+La solución puede ser cualquier punto donde se crucen las dos franjas. Con 90° es un cuadradito. Al cerrar el ángulo, el cuadradito se convierte en una aguja, aunque las franjas sigan siendo igual de finas.
+
+Lo alargado que es ese rombo es el **número de condición**. En norma 2,
+
+$$
+\kappa_2(A)=\frac{\sigma_1}{\sigma_n},
+$$
+
+el mayor valor singular entre el menor. Vale 1 como poco, y cuanto mayor es, más puede crecer el error de los datos:
+
+$$
+\frac{\|\Delta x\|}{\|x\|}\leq\kappa(A)\,\frac{\|\Delta b\|}{\|b\|}
+$$
+
+Con $\kappa(A)$ cerca de 1, la solución es tan buena como los datos. Es una cota: dice lo peor que puede pasar, no lo que pasará siempre.
+
+## El residuo engaña
+
+Has calculado una solución aproximada $\hat x$ y no sabes la exacta. Parece razonable sustituirla en las ecuaciones y ver si casi se cumplen. Eso que falta para que se cumplan es el **residuo**, $\|b-A\hat x\|$. Mueve la aproximación:
+
+<SmallResidual />
+
+En el sistema mal condicionado hay una franja larguísima de puntos que casi cumplen las dos ecuaciones. El residuo no distingue unos de otros, así que un residuo pequeño solo asegura un error pequeño **si el número de condición también lo es**.
+
+## Lo que hay que llevarse
+
+- Estar mal condicionado es culpa del problema, no del método. Calcular con más cuidado no lo arregla.
+- El número de condición es cuánto puede amplificar el sistema los errores de los datos.
+- Una matriz mal condicionada está cerca de una singular, como dos rectas casi paralelas están cerca de no cortarse. De hecho, esa distancia relativa es justo $1/\kappa_2(A)$.
+- Residuo pequeño no es lo mismo que error pequeño.
+
+## Pruébalo con tus datos
+
+- [Error, residuo y condicionamiento](/herramientas/error-residuo-condicionamiento): perturba tu sistema y compara el error con sus cotas.
+- [Normas y condicionamiento](/herramientas/normas-y-condicionamiento): el número de condición en las normas 1, 2 e infinito.

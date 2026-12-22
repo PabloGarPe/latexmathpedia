@@ -155,6 +155,17 @@ Las que hay se escriben sin parámetros:
 | `<FourierCircles />` | Círculos encadenados que dibujan el escalón |
 | `<GibbsPeak />` | El pico de Gibbs, con lupa |
 | `<FejerAverage />` | Media de las sumas parciales (Fejér) |
+| `<TurnStretchTurn />` | SVD: el círculo unidad que gira, se estira y vuelve a girar |
+| `<StretchFinder />` | Buscar el mayor estiramiento de una matriz (norma 2) |
+| `<RankPicture />` | Una imagen reconstruida con sus k primeros valores singulares |
+| `<NudgedLines />` | Un sistema mal condicionado: mover b una centésima |
+| `<CrossingAngle />` | El número de condición como lo alargado de un rombo |
+| `<SmallResidual />` | Residuo pequeño con error grande |
+| `<ErrorSquares />` | Mínimos cuadrados con los cuadrados dibujados |
+| `<ShadowOnPlane />` | La proyección de b sobre el plano de las columnas |
+| `<IterationStairs />` | Jacobi y Gauss-Seidel sobre dos rectas |
+| `<SpectralSpeed />` | El radio espectral como velocidad |
+| `<PowerTurns />` | Método de la potencia: un vector que gira |
 
 ## Vídeo con Manim
 
