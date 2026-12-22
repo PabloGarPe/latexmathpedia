@@ -291,4 +291,13 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "funciones-resumen-hash-hmac": ["resumen de un mensaje", "huella digital de un archivo", "digest", "sha256", "sha512", "guardar contraseñas", "hash calculator", "calcular el hash de un texto", "integridad de un mensaje"],
   "mac-y-cifrado-autenticado": ["comprobar que un mensaje no se ha modificado", "falsificar una marca", "message authentication code", "authenticated encryption", "alterar un mensaje cifrado", "padding oracle"],
   "paradoja-del-cumpleanos-colisiones": ["dos personas cumplen años el mismo día", "mismo cumpleaños en una clase", "birthday attack", "birthday paradox", "cuántos bits de seguridad"],
+
+  // Criptografía de clave pública
+  "orden-y-raices-primitivas-modulo-n": ["orden multiplicativo", "primitive root", "generadores de Z/pZ", "subgrupo generado", "función lambda de carmichael", "unidades módulo n"],
+  "diffie-hellman-y-elgamal": ["key exchange", "acordar una clave por un canal inseguro", "mitm", "cifrado asimétrico", "secreto compartido", "DHE"],
+  "logaritmo-discreto": ["discrete logarithm", "despejar el exponente módulo p", "dlog", "resolver g^x = r mod p", "ataque a diffie-hellman", "primo seguro"],
+  "tests-de-primalidad-miller-rabin": ["saber si un número es primo", "comprobar si es primo", "número primo", "is prime", "prime number test", "cuántos primos hay", "primos grandes", "criba de eratóstenes"],
+  "rsa-claves-cifrado-y-descifrado": ["calcular d en rsa", "cifrar con rsa", "descifrar rsa", "rsa calculator", "exponente privado", "claves privadas parejas", "phi de N"],
+  "factorizacion-de-enteros-fermat-pollard": ["integer factorization", "factorizar un número grande", "descomponer en factores primos", "atacar rsa", "hallar p y q", "pollard rho"],
+  "firma-digital-rsa": ["digital signature", "firmar un mensaje", "firma electrónica", "comprobar una firma", "rsa signature", "certificado digital"],
 }

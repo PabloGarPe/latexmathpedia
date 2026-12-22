@@ -264,6 +264,13 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "funciones-resumen-hash-hmac": dynamic(() => import("@/components/tools/tools/crypto-hash-tool").then((m) => m.CryptoHashTool), { loading }),
   "mac-y-cifrado-autenticado": dynamic(() => import("@/components/tools/tools/message-authentication-tool").then((m) => m.MessageAuthenticationTool), { loading }),
   "paradoja-del-cumpleanos-colisiones": dynamic(() => import("@/components/tools/tools/birthday-tool").then((m) => m.BirthdayTool), { loading }),
+  "orden-y-raices-primitivas-modulo-n": dynamic(() => import("@/components/tools/tools/unit-group-tool").then((m) => m.UnitGroupTool), { loading }),
+  "diffie-hellman-y-elgamal": dynamic(() => import("@/components/tools/tools/diffie-hellman-tool").then((m) => m.DiffieHellmanTool), { loading }),
+  "logaritmo-discreto": dynamic(() => import("@/components/tools/tools/discrete-log-tool").then((m) => m.DiscreteLogTool), { loading }),
+  "tests-de-primalidad-miller-rabin": dynamic(() => import("@/components/tools/tools/primality-tool").then((m) => m.PrimalityTool), { loading }),
+  "rsa-claves-cifrado-y-descifrado": dynamic(() => import("@/components/tools/tools/rsa-tool").then((m) => m.RsaTool), { loading }),
+  "factorizacion-de-enteros-fermat-pollard": dynamic(() => import("@/components/tools/tools/factoring-tool").then((m) => m.FactoringTool), { loading }),
+  "firma-digital-rsa": dynamic(() => import("@/components/tools/tools/rsa-signature-tool").then((m) => m.RsaSignatureTool), { loading }),
 }
 
 export function ToolLoader({ slug, initial }: { slug: ToolSlug; initial: ToolProps["initial"] }) {
