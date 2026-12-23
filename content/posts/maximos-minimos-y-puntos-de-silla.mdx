@@ -1,0 +1,72 @@
+---
+title: "Máximos, mínimos y puntos de silla: lo que dice la hessiana"
+kind: idea
+question: "¿Estás en un valle, en una cumbre o en un puerto?"
+units: [70]
+date: "2026-12-23"
+description: "Cerca de un punto crítico solo hay tres formas: cuenco, cumbre y silla. Deforma una en otra, gira el corte y suelta canicas por las funciones de los apuntes."
+tags: ["Análisis I", "Extremos relativos", "Animaciones"]
+keywords: ["A1", "tema 4", "hessiana", "punto crítico", "punto de silla", "forma cuadrática", "definida positiva", "semidefinida", "indefinida", "valores propios", "extremos de varias variables", "mínimo local"]
+subject: "Análisis I"
+---
+
+Vas por el monte con niebla y el suelo que pisas está llano. Puede ser el fondo de un valle, una cumbre o un puerto entre dos montañas. ¿Cómo lo sabes sin ver más allá?
+
+Que esté llano es que el gradiente vale 0: un **punto crítico**. Ahí [el plano tangente](/blog/ser-diferenciable-es-parecerse-a-un-plano) es horizontal y ya no distingue nada. Hay que mirar cómo se curva el suelo.
+
+## Solo hay tres formas
+
+Cerca de un punto crítico, lo que manda es la **forma cuadrática** de la hessiana. Con dos variables son tres coeficientes. Elige una forma y después mueve los deslizadores:
+
+<QuadraticShape />
+
+Azul es más alto que el punto y naranja, más bajo. Para ir del cuenco a la silla hay que cruzar un canal: el momento en que un valor propio vale 0.
+
+| Hessiana | Valores propios | El punto es |
+| --- | --- | --- |
+| Definida positiva | todos positivos | un mínimo |
+| Definida negativa | todos negativos | un máximo |
+| Indefinida | de los dos signos | una silla |
+| Semidefinida | alguno vale 0 | puede ser cualquier cosa |
+
+La última fila es la que más se olvida. Tanto $x^2+y^4$ como $x^2-y^4$ tienen el mismo canal en el origen. La primera tiene un mínimo y la segunda, una silla.
+
+## Por qué bastan los valores propios
+
+Corta la superficie por el punto. Lo que ves es una parábola, más o menos cerrada según la dirección:
+
+<CurvatureCompass />
+
+Las direcciones propias son la que más se curva y la que menos, y siempre están en ángulo recto. Todas las demás quedan entre medias. Por eso no hace falta mirar infinitos cortes: si la menor es positiva, lo son todas.
+
+Las dos primeras son hessianas de los apuntes, las de sus ejercicios en el punto $(1,0)$. Con la de la primera,
+
+$$
+\begin{pmatrix}6&-3\\-3&6\end{pmatrix}
+$$
+
+no necesitas ni calcular los valores propios. Su producto es el determinante, 27, y su suma es la traza, 12. Los dos son positivos.
+
+## De cerca no se ve todo
+
+La hessiana habla solo de lo que tienes alrededor. Suelta canicas por el mapa entero y mira dónde acaban:
+
+<RollingBalls />
+
+Las dos últimas son de los apuntes, y rompen dos ideas que parecen de sentido común:
+
+- **Entre dos valles tiene que haber un puerto.** Con una variable, sí. Con dos, $(x^2-1)^2+(e^y-x^2)^2$ tiene dos mínimos y ningún otro punto crítico.
+- **Si solo hay un punto crítico y es un mínimo, será el mínimo de toda la función.** Tampoco: $x^3-3xe^y+e^{3y}$ tiene uno solo, y hacia la izquierda baja sin fin.
+
+## Lo que hay que llevarse
+
+- Primero, dónde el gradiente vale 0. Después, qué forma tiene la hessiana.
+- Los valores propios son la curvatura mayor y la menor. Con su signo basta.
+- Si alguno es 0, la hessiana no decide: hay que mirar la función.
+- Un extremo local es de los alrededores. Lo global se estudia aparte.
+
+## Pruébalo con tus datos
+
+- [Puntos críticos y extremos](/herramientas/puntos-criticos-y-extremos-de-varias-variables): los busca y los clasifica con su hessiana.
+- Si solo puedes moverte por una curva, eso son [los multiplicadores de Lagrange](/blog/multiplicadores-de-lagrange-curvas-que-se-tocan).
+- Las demostraciones están en [los apuntes del tema 4](/apuntes/71).

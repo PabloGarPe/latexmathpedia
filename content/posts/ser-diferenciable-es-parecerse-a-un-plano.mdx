@@ -1,0 +1,64 @@
+---
+title: "Ser diferenciable es parecerse a un plano"
+kind: idea
+question: "¿Qué queda de una superficie si te acercas mucho?"
+units: [69]
+date: "2026-12-23"
+description: "Pon una lupa sobre una superficie. Si acaba siendo un plano, es diferenciable. Por qué no basta con las parciales y qué te dice el gradiente al caminar."
+tags: ["Análisis I", "Diferenciabilidad", "Animaciones"]
+keywords: ["A1", "tema 3", "diferencial", "derivadas parciales", "derivada direccional", "plano tangente", "gradiente", "curvas de nivel", "función no diferenciable", "varias variables"]
+subject: "Análisis I"
+---
+
+La Tierra es redonda, pero el suelo de tu casa parece plano. Con las funciones de dos variables pasa lo mismo, salvo con algunas. ¿Con cuáles?
+
+## La lupa
+
+Acércate al punto negro y compara la superficie con el plano. Después prueba con las otras dos:
+
+<SurfaceZoom />
+
+La definición de los apuntes dice esto mismo. Para movimientos pequeños, la función es un plano más un error:
+
+$$
+f(x)=\underbrace{f(x_0)+L(x-x_0)}_{\text{un plano}}+\underbrace{\|x-x_0\|\cdot\varphi(x)}_{\text{lo que falla}}
+$$
+
+El número de la animación es el tamaño de $\varphi$. No basta con que el fallo sea pequeño, porque al acercarte todo se hace pequeño. Tiene que serlo **comparado con la distancia**. Si $\varphi$ se va a 0, la función es diferenciable, y $L$ es su diferencial.
+
+## Las parciales no bastan
+
+Un plano que pasa por el punto queda fijado por dos pendientes, y las derivadas parciales son justo eso: la pendiente hacia $x$ y la pendiente hacia $y$. Así que, si hay plano tangente, tiene que ser el de las parciales.
+
+La trampa está en el «si hay». Las parciales solo miran dos rectas. Gira el corte y mira las demás:
+
+<DirectionCut />
+
+- En la **diferenciable**, el plano acierta en todas las direcciones: $f_v(x_0)=L(v)$.
+- En **la que engaña**, cada corte tiene su pendiente, pero todas juntas no forman un plano.
+- En **la de los apuntes**, que vale 1 en los ejes y 0 fuera, las parciales existen y la función ni siquiera es continua.
+
+Los apuntes traen otra todavía más traicionera: $\frac{y}{x}(x+y)$, con un 0 donde $x=0$. En el origen tiene derivada en todas las direcciones y no es continua. Si te acercas por la curva $x=y^2$, en vez de por una recta, llegas a 1 y no a 0.
+
+¿Cómo sabes entonces que una función es diferenciable? Casi siempre con esto: si las parciales existen **y son continuas** cerca del punto, lo es.
+
+## El gradiente, para caminar
+
+Cuando hay plano, dos números resumen todas las pendientes. Puestos en una flecha son el **gradiente**, $\nabla f$. Arrastra el punto y elige hacia dónde caminas:
+
+<GradientCompass />
+
+La pendiente en cada dirección es lo que esa dirección aprovecha del gradiente. A favor, toda. En ángulo recto, nada. En contra, toda pero bajando.
+
+De ahí salen dos cosas que conviene ver, más que memorizar: el gradiente apunta a la **subida más dura** y es **perpendicular a la curva de nivel**.
+
+## Lo que hay que llevarse
+
+- Diferenciable quiere decir que, de cerca, la función es un plano y lo que falla no cuenta.
+- Las parciales te dicen qué plano sería, no si lo hay.
+- Con plano, el gradiente da la pendiente en cualquier dirección. Sin él, no te fíes.
+
+## Pruébalo con tus datos
+
+- [Gradiente, jacobiana, hessiana y Taylor](/herramientas/gradiente-jacobiana-hessiana-y-taylor): escribe tu función y mira su plano tangente.
+- Las demostraciones están en [los apuntes del tema 3](/apuntes/70).

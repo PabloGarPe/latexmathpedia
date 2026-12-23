@@ -4,6 +4,8 @@
 
 import { apply, bestLine, iteration, turn, turnStretchTurn, type Mat, type System } from "../animations/matrices.ts"
 import { newtonPath, runge, rungeFit, toyFloats, wave } from "../animations/numeric.ts"
+import { eigen, quadratic, ZOOMED, type Hessian } from "../animations/analysis1.ts"
+import { project } from "../animations/topology.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { sumLaw } from "../animations/probability.ts"
 import { fourierStep, radius } from "../animations/measure.ts"
@@ -625,6 +627,47 @@ function heapVector(): Cover {
   return { line: links, blue: discs + cells, bluefill: discs, orange: circle(160, 20, 9) + rect(69, 114, 26, 22, 2), orangefill: circle(160, 20, 9) + rect(69, 114, 26, 22, 2) }
 }
 
+// Una superficie sobre un disco, como una malla de círculos y radios.
+const disc = (f: (x: number, y: number) => number, tall: number, middle: number, size: number) => {
+  const at = (x: number, y: number): Point => { const [a, b] = project([x, y, f(x, y) * tall], 0.55, 0.48); return [160 + a * size, middle - b * size] }
+  const polar = (r: number, k: number, count: number) => at(r * Math.cos((2 * Math.PI * k) / count), r * Math.sin((2 * Math.PI * k) / count))
+  const ring = (r: number) => path(range(48).map((k) => polar(r, k, 48)), true)
+  const mesh = [0.25, 0.5, 0.75, 1].map(ring).join("") + range(12).map((k) => path(range(9).map((i) => polar(i / 8, k, 12)))).join("")
+  return { at, ring, mesh }
+}
+
+// La superficie lisa del artículo y su plano tangente.
+function tangentPlane(): Cover {
+  const [a, b] = ZOOMED.lisa.slope
+  const surface = disc(ZOOMED.lisa.f, 0.62, 75, 84)
+  const plane = disc((x, y) => a * x + b * y, 0.62, 75, 84)
+  return { blue: surface.mesh, bluefill: surface.ring(1), orange: plane.ring(1), orangefill: plane.ring(1), dots: circle(...plane.at(0, 0)) }
+}
+
+// Una silla con sus dos direcciones propias.
+function saddle(): Cover {
+  const form: Hessian = { a: 0.7, b: 0.25, c: -0.7 }
+  const surface = disc((x, y) => quadratic(form, x, y), 0.62, 76, 86)
+  const turn = (eigen(form).angle * Math.PI) / 180
+  const along = (angle: number) => path(range(21).map((i) => surface.at((i / 10 - 1) * Math.cos(angle), (i / 10 - 1) * Math.sin(angle))))
+  return { soft: surface.mesh, blue: along(turn), orange: along(turn + Math.PI / 2), dots: circle(...surface.at(0, 0)) }
+}
+
+// La circunferencia, una ventana que vale y otra que no.
+function windowOnCircle(): Cover {
+  const [cx, cy, r] = [150, 75, 56]
+  const arc = path(range(33).map((i): Point => { const x = 0.25 + (0.6 * i) / 32; return [cx + r * x, cy - r * Math.sqrt(1 - x * x)] }))
+  return {
+    line: line(40, cy, 280, cy) + line(cx, 8, cx, 142),
+    blue: circle(cx, cy, r),
+    bluefill: rect(cx + 0.25 * r, 12, 0.6 * r, 40, 3),
+    soft: rect(cx + 0.25 * r, 12, 0.6 * r, 40, 3),
+    orange: arc + rect(cx + r - 15, cy - 20, 30, 40, 3),
+    orangefill: rect(cx + r - 15, cy - 20, 30, 40, 3),
+    dots: circle(cx + 0.6 * r, cy - 0.8 * r) + circle(cx + r, cy),
+  }
+}
+
 // Cada cuadrado tiene el doble de lado que el anterior, y dentro lleva el de antes.
 function doubledSquares(): Cover {
   const sides = [13, 26, 52, 104]
@@ -662,6 +705,9 @@ export const COVERS: Record<string, Cover> = {
   "complejidad-que-pasa-con-el-doble-de-datos": doubledSquares(),
   "ordenar-cuatro-ideas-en-barras": sortedBars(),
   "la-misma-mochila-de-tres-maneras": packedSack(),
+  "ser-diferenciable-es-parecerse-a-un-plano": tangentPlane(),
+  "maximos-minimos-y-puntos-de-silla": saddle(),
+  "funcion-implicita-e-inversa-sin-despejar": windowOnCircle(),
   "automatas-finitos-maquinas-que-leen-letra-a-letra": machine(),
   "automatas-de-pila-contar-con-una-pila": stackMountain(),
   "grafos-dibujar-sin-levantar-el-lapiz": pencilHouse(),
