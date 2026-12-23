@@ -231,6 +231,18 @@ Las que hay se escriben sin parámetros:
 | `<EpsilonBand />` | Tres sucesiones de funciones y la banda ε alrededor del límite |
 | `<WaitingTimes />` | El N que necesita cada punto, y si hay uno para todos |
 | `<BernsteinFit />` | Una línea quebrada que se dibuja y su polinomio de Bernstein |
+| `<TokenReader />` | El AFD de los apuntes (acaba en 11): se le dan ceros y unos y la ficha salta |
+| `<ManyTokens />` | Un AFND con varias fichas a la vez y los grupos que forman |
+| `<TellApart />` | Dos fichas que leen lo mismo desde dos estados: ¿se distinguen? |
+| `<MergeStates />` | Minimización: los colores se separan y los estados iguales se funden |
+| `<FiniteForgets />` | Un autómata que solo lee aes acaba confundiendo dos cantidades |
+| `<StackCounter />` | aⁿbⁿ con una pila: sube, baja y por qué falla |
+| `<GrowingTree />` | La gramática S → ab / aSb: la pila y el árbol de derivación a la vez |
+| `<TwoTrees />` | Una expresión con dos árboles y dos resultados |
+| `<OnePencil />` | Los puentes de Königsberg y otras figuras, para dibujarlas de un trazo |
+| `<InAndOut />` | Cada pasada por un punto gasta dos líneas |
+| `<Untangle />` | Arrastrar vértices hasta quitar los cruces: cubo, octaedro, K₅ y K₃,₃ |
+| `<FewestColors />` | Colorear un grafo con los menos colores posibles |
 
 ## Vídeo con Manim
 

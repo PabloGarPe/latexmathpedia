@@ -565,7 +565,43 @@ function epsilonBand(): Cover {
   }
 }
 
+// El autómata que reconoce lo que acaba en 11, con la ficha en el estado de aceptación.
+function machine(): Cover {
+  const [y, r] = [88, 21]
+  const spots = [66, 160, 254]
+  const tip = (x: number, dy: number) => line(x - 9, y + dy - 6, x, y + dy) + line(x - 9, y + dy + 6, x, y + dy)
+  const loop = (x: number) => path(range(17).map((i): Point => [x - 13 * Math.cos((Math.PI * (i * 1.5 - 4)) / 16), y - r - 14 - 15 * Math.sin((Math.PI * (i * 1.5 - 4)) / 16)]))
+  return {
+    line: line(24, y, 42, y) + tip(43, 0) + loop(66) + path(range(25).map((i): Point => [240 - (160 * i) / 24, y + 17 + 26 * Math.sin((Math.PI * i) / 24)])),
+    blue: spots.map((x) => circle(x, y, r)).join("") + circle(254, y, r - 5),
+    orange: line(66 + r, y, 160 - r - 2, y) + tip(160 - r - 1, 0) + line(160 + r, y, 254 - r - 2, y) + tip(254 - r - 1, 0),
+    dots: circle(254, y, 7),
+  }
+}
+
+// La pila de aaabbb y la montaña de su altura.
+function stackMountain(): Cover {
+  const [sx, sy] = [(x: number) => 122 + x * 28, (y: number) => 126 - y * 32]
+  const boxes = range(3).map((k) => rect(42, 126 - (k + 1) * 32 + 3, 44, 27, 4)).join("")
+  return {
+    line: path([[36, 18], [36, 130], [92, 130], [92, 18]]) + range(4).map((k) => line(116, sy(k), 296, sy(k))).join(""),
+    orangefill: boxes,
+    orange: boxes + path([0, 1, 2, 3, 2, 1, 0].map((height, i): Point => [sx(i), sy(height)])),
+    dots: circle(sx(6), sy(0)),
+  }
+}
+
+// La casa que se dibuja de un trazo: lo que ya está hecho y lo que falta.
+function pencilHouse(): Cover {
+  const at: Point[] = [[118, 134], [202, 134], [202, 62], [118, 62], [160, 18]]
+  const join = (pairs: Point[]) => pairs.map(([a, b]) => line(...at[a], ...at[b])).join("")
+  return { line: join([[2, 4], [3, 4], [1, 3]]), orange: join([[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]]), blue: at.map(([x, y]) => circle(x, y, 7)).join(""), bluefill: at.map(([x, y]) => circle(x, y, 7)).join(""), dots: circle(202, 62, 6) }
+}
+
 export const COVERS: Record<string, Cover> = {
+  "automatas-finitos-maquinas-que-leen-letra-a-letra": machine(),
+  "automatas-de-pila-contar-con-una-pila": stackMountain(),
+  "grafos-dibujar-sin-levantar-el-lapiz": pencilHouse(),
   "multiplicadores-de-lagrange-curvas-que-se-tocan": touchingLines(),
   "series-numericas-sumas-infinitas": zigzag(),
   "teorema-fundamental-del-calculo-area-y-pendiente": squeezed(),

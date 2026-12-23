@@ -1,0 +1,78 @@
+---
+title: "Grafos: dibujar sin levantar el lápiz"
+kind: idea
+question: "¿Se puede dibujar esta figura sin levantar el lápiz?"
+units: [110]
+date: "2026-12-23"
+description: "Intenta cruzar los siete puentes, descubre por qué basta con contar líneas, desenreda grafos con el dedo y coloréalos con los menos colores posibles."
+tags: ["Autómatas y Matemáticas Discretas", "Grafos", "Animaciones"]
+keywords: ["AMD", "tema 3", "teoría de grafos", "puentes de Königsberg", "camino euleriano", "circuito euleriano", "grado de un vértice", "grafo plano", "fórmula de Euler", "K5", "K3,3", "número cromático", "coloreado de grafos", "cuatro colores", "grafo bipartito"]
+subject: "Autómatas y Matemáticas Discretas"
+---
+
+En la ciudad de Königsberg había siete puentes, y sus vecinos se preguntaban si se podía dar un paseo que los cruzara todos una sola vez. Prueba tú.
+
+## Los siete puentes
+
+<OnePencil />
+
+Los puentes no se pueden, por mucho que lo intentes. La casa sale, pero solo si empiezas abajo. La estrella sale empezando donde quieras, y siempre terminas en el mismo punto.
+
+Euler se dio cuenta de que el mapa da igual. Solo importa qué está unido con qué: puntos y líneas. Eso es un **grafo**, y con él empiezan [los apuntes del tema 3](/apuntes/122).
+
+## Basta con contar
+
+Ponte en un punto de la figura. Cada vez que pasas por él gastas dos líneas: una para entrar y otra para salir.
+
+<InAndOut />
+
+Un punto con un número **impar** de líneas tiene que ser el principio o el final del dibujo. Y principio y final solo hay dos. Por tanto, si la figura es de una pieza:
+
+- **Ningún punto impar:** se puede, y acabas donde empezaste.
+- **Dos puntos impares:** se puede, empezando en uno y acabando en el otro.
+- **Más de dos:** no se puede.
+
+En los puentes hay cuatro impares. No hacía falta probar.
+
+Lo bonito es que la condición no solo es necesaria, también es suficiente. Si te quedas atascado y sobran líneas, forman vueltas que se pueden enganchar al recorrido que ya tienes.
+
+Ojo con la pregunta parecida: pasar una vez por cada **punto**, en lugar de por cada línea. Eso es un camino hamiltoniano, y para él no se conoce ningún truco así de rápido.
+
+## El mismo grafo, otro dibujo
+
+Un grafo no es su dibujo. Puedes mover los puntos cuanto quieras:
+
+<Untangle />
+
+Si se puede dibujar sin que se crucen las líneas, el grafo es **plano**. Y entonces ocurre algo que no depende de cómo lo dibujes:
+
+$$
+C-A+V=2
+$$
+
+Regiones menos aristas más vértices, siempre que el grafo sea de una pieza. $K_5$ y $K_{3,3}$ no son planos, y son los culpables de todo: un grafo no es plano justo cuando lleva dentro uno de los dos, quizá con puntos de más a lo largo de sus líneas.
+
+## Colorear
+
+Última pregunta. Pinta los puntos de modo que dos unidos nunca tengan el mismo color, y gasta los menos posibles:
+
+<FewestColors />
+
+Ese mínimo es el **número cromático**. Con dos colores basta justo cuando no hay ningún corro impar. Y hay un tope fácil: pinta los puntos uno a uno, y a cada uno dale un color que no tengan sus vecinos. Si ninguno tiene más de $\Delta$ vecinos, con $\Delta+1$ colores siempre queda uno libre.
+
+¿Para qué sirve? Pon exámenes en los puntos y une dos si comparten alumnos. Los colores son los turnos.
+
+En los grafos planos, **cuatro colores** bastan siempre. Es fácil de decir y dificilísimo de probar: la primera demostración necesitó un ordenador.
+
+## Lo que hay que llevarse
+
+- Un grafo es quién está unido con quién. El dibujo es lo de menos.
+- Para recorrer todas las líneas basta con contar los puntos impares: 0 o 2.
+- Si el grafo es plano y de una pieza, $C-A+V=2$ en cualquier dibujo sin cruces.
+- Dos colores bastan si, y solo si, no hay ciclos impares.
+
+## Pruébalo con tus datos
+
+- [Recorridos eulerianos y hamiltonianos](/herramientas/grafos-eulerianos-hamiltonianos): escribe tu grafo y te da el recorrido, o la razón de que no lo haya.
+- [Grafos planos y fórmula de Euler](/herramientas/grafos-planos-y-formula-de-euler): te dice si se puede dibujar sin cruces.
+- [Coloreado y grafos bipartitos](/herramientas/grafos-coloreado-bipartito): el número cromático y una forma de pintarlo.
