@@ -279,6 +279,14 @@ Las que hay se escriben sin parámetros:
 | `<TwoGrowths />` | Prim y Kruskal a la vez en el mismo mapa |
 | `<SwapEdge />` | Añadir una arista a un árbol, cerrar un ciclo y quitar la más cara |
 | `<CheapestExit />` | La arista más barata que sale de una zona cualquiera (teorema 2.3) |
+| `<PushLine />` | La recta de nivel que se empuja hasta que se despega de la región por una esquina |
+| `<TurnLine />` | Se gira la dirección en la que se empuja y el óptimo salta de esquina en esquina |
+| `<EdgeWalk />` | El símplex por las aristas, con el valor de cada variable y la que entra y sale de la base |
+| `<OddCases />` | Empate en una arista, región sin fin y región vacía |
+| `<MixColumns />` | Mezclar a mano las columnas de A hasta formar b |
+| `<ReachB />` | b se arrastra por el espacio de requerimientos y la región factible cambia al lado |
+| `<CornerPairs />` | Las seis parejas de columnas y el cruce de paredes que es cada una |
+| `<LeftmostMix />` | Las columnas con su coste: el mínimo es el punto del cono más a la izquierda |
 
 ## Vídeo con Manim
 

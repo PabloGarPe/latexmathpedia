@@ -7,6 +7,7 @@ import { newtonPath, runge, rungeFit, toyFloats, wave } from "../animations/nume
 import { eigen, quadratic, ZOOMED, type Hessian } from "../animations/analysis1.ts"
 import { project } from "../animations/topology.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
+import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
 import { sumLaw } from "../animations/probability.ts"
 import { fourierStep, radius } from "../animations/measure.ts"
@@ -724,7 +725,26 @@ function townTree(): Cover {
   return { soft: draw(rest), blue: draw(KRUSKAL), dots: towns }
 }
 
+// La región de los apuntes con sus contornos, y el último, que solo toca una esquina.
+function pushedLine(): Cover {
+  const place = ([x, y]: Vec): Point => [70 + x * 26, 134 - y * 22]
+  const contour = (z: number) => [0, 8.5].map((x): Point => place([x, (-z - x) / 3]))
+  const region = path(regionOf(PUSHED.rows, [9, 9]).map(place), true)
+  const [bx, by] = place([4 / 3, 14 / 3])
+  return { line: line(30, 134, 306, 134) + line(70, 8, 70, 146), soft: [-4, -8, -12].map((z) => path(contour(z))).join(""), blue: region, bluefill: region, orange: path(contour(-46 / 3)), dots: circle(bx, by, 6.5) }
+}
+
+// El cono de las cuatro columnas y b dentro.
+function coneOfColumns(): Cover {
+  const place = ([x, y]: Vec): Point => [116 + x * 30, 104 - y * 30]
+  const ray = (v: Vec) => { const [x, y] = place(v); return line(116, 104, x, y) }
+  const [bx, by] = place([2.1, 2.2])
+  return { line: line(20, 104, 300, 104) + line(116, 8, 116, 144), bluefill: path([[116, 104], place([2.6, -1.3]), place([5.4, -1.3]), place([5.4, 3.2]), place([0, 3.2])], true), blue: COLUMNS.map((column) => ray(column)).join(""), orange: ray([2.1, 2.2]), dots: circle(bx, by, 6.5) }
+}
+
 export const COVERS: Record<string, Cover> = {
+  "programacion-lineal-empujar-una-recta": pushedLine(),
+  "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
   "arboles-avl-que-no-se-dejan-caer": balancedTrees(),
   "tablas-hash-encontrar-sin-buscar": hashTable(),
   "monticulos-un-arbol-que-es-un-vector": heapVector(),
