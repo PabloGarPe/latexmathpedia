@@ -7,6 +7,7 @@ import { newtonPath, runge, rungeFit, toyFloats, wave } from "../animations/nume
 import { eigen, quadratic, ZOOMED, type Hessian } from "../animations/analysis1.ts"
 import { project } from "../animations/topology.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
+import { KRUSKAL, TOWNS } from "../animations/networks.ts"
 import { sumLaw } from "../animations/probability.ts"
 import { fourierStep, radius } from "../animations/measure.ts"
 import { dyadicSquares } from "../tools/analysis/lebesgue.ts"
@@ -698,6 +699,31 @@ function packedSack(): Cover {
   return { line: path([[76, 18], [76, 130], [244, 130], [244, 18]]), orange: blocks, orangefill: blocks }
 }
 
+// La ola ha llegado a la mitad de la red.
+function waveFront(): Cover {
+  const at = [[42, 75], [122, 32], [122, 118], [206, 46], [214, 112], [284, 74]]
+  const link = (a: number, b: number) => line(at[a][0], at[a][1], at[b][0], at[b][1])
+  const arc = (r: number) => `M${n(42 + r * Math.cos(1))} ${n(75 - r * Math.sin(1))}a${r} ${r} 0 0 1 0 ${n(2 * r * Math.sin(1))}`
+  const [near, far] = [at.slice(0, 3), at.slice(3)].map((group) => group.map(([x, y]) => circle(x, y, 10)).join(""))
+  return { soft: link(1, 3) + link(2, 4) + link(3, 5) + link(4, 5) + link(2, 3), blue: link(0, 1) + link(0, 2) + near, bluefill: near, line: far, orange: arc(38) + arc(68) }
+}
+
+// Dos tubos llenos y uno por el que se devuelve.
+function pipes(): Cover {
+  const ends = circle(36, 104, 12) + circle(284, 104, 12)
+  const water = line(50, 98, 142, 98) + line(50, 110, 142, 110) + line(178, 98, 270, 98) + line(178, 110, 270, 110)
+  return { line: line(46, 90, 146, 40) + line(174, 40, 274, 90), blue: water + ends, bluefill: rect(50, 98, 92, 12, 0.1) + rect(178, 98, 92, 12, 0.1) + ends, orange: circle(160, 34, 12) + circle(160, 104, 12) + line(160, 50, 160, 88) + line(153, 80, 160, 88) + line(167, 80, 160, 88), orangefill: circle(160, 34, 12) + circle(160, 104, 12) }
+}
+
+// Los ocho pueblos con su árbol mínimo y una arista que sobra.
+function townTree(): Cover {
+  const place = ([x, y]: [number, number]) => [16 + x * 29, 142 - y * 23]
+  const draw = (edges: number[]) => edges.map((i) => { const [a, b] = [place(TOWNS.at[TOWNS.links[i].from]), place(TOWNS.at[TOWNS.links[i].to])]; return line(a[0], a[1], b[0], b[1]) }).join("")
+  const rest = TOWNS.links.map((_, i) => i).filter((i) => !KRUSKAL.includes(i))
+  const towns = TOWNS.at.map((at) => circle(place(at)[0], place(at)[1], 7)).join("")
+  return { soft: draw(rest), blue: draw(KRUSKAL), dots: towns }
+}
+
 export const COVERS: Record<string, Cover> = {
   "arboles-avl-que-no-se-dejan-caer": balancedTrees(),
   "tablas-hash-encontrar-sin-buscar": hashTable(),
@@ -705,6 +731,9 @@ export const COVERS: Record<string, Cover> = {
   "complejidad-que-pasa-con-el-doble-de-datos": doubledSquares(),
   "ordenar-cuatro-ideas-en-barras": sortedBars(),
   "la-misma-mochila-de-tres-maneras": packedSack(),
+  "camino-mas-corto-una-ola-que-avanza": waveFront(),
+  "flujo-maximo-mandar-agua-y-devolverla": pipes(),
+  "conectarlo-todo-gastando-lo-minimo": townTree(),
   "ser-diferenciable-es-parecerse-a-un-plano": tangentPlane(),
   "maximos-minimos-y-puntos-de-silla": saddle(),
   "funcion-implicita-e-inversa-sin-despejar": windowOnCircle(),

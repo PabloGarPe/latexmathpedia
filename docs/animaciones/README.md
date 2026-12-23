@@ -270,6 +270,15 @@ Las que hay se escriben sin parámetros:
 | `<CircleWindow />` | Un punto de la circunferencia con la ventana en la que y es función de x |
 | `<CrossOnce />` | F cambia de signo una sola vez al subir por la vertical |
 | `<FoldedGrid />` | Una cuadrícula que se dobla o se enrolla, con el jacobiano como cambio de área |
+| `<ShortestWave />` | Una ola que sale de la raíz y llega a cada vértice por su camino de menor valor, con la tabla d e I |
+| `<NegativeArc />` | La red de los apuntes con un arco de −4, por Dijkstra y por Ford-Moore-Bellman |
+| `<MoneyLoop />` | Un circuito que se recorre las veces que quieras y lo que vale el camino en cada vuelta |
+| `<SendBack />` | Un cuasicamino con un arco negativo: mandar más por él y ver cuánto llega |
+| `<PipeGame />` | Tuberías en las que se marca un cuasicamino y se envía su holgura, hasta el flujo máximo y su corte |
+| `<CutFinder />` | Un corte que se elige tocando vértices: lo que cabe y lo que pasa |
+| `<TwoGrowths />` | Prim y Kruskal a la vez en el mismo mapa |
+| `<SwapEdge />` | Añadir una arista a un árbol, cerrar un ciclo y quitar la más cara |
+| `<CheapestExit />` | La arista más barata que sale de una zona cualquiera (teorema 2.3) |
 
 ## Vídeo con Manim
 
