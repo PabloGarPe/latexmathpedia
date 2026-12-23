@@ -1,0 +1,63 @@
+---
+title: "Árboles AVL: árboles que no se dejan caer"
+kind: idea
+question: "¿Cuándo un árbol es tan lento como una lista?"
+units: [80]
+date: "2026-12-23"
+description: "Busca un número descartando la mitad cada vez, mira cómo un árbol se convierte en una lista y sigue una rotación AVL a cámara lenta, sin demostraciones."
+tags: ["Estructura de Datos", "Árboles", "Animaciones"]
+keywords: ["ED", "tema 3", "AVL", "ABB", "árbol binario de búsqueda", "BST", "rotación simple", "rotación doble", "factor de balance", "factor de equilibrio", "Adelson-Velskii y Landis", "árbol equilibrado"]
+subject: "Estructura de Datos"
+---
+
+Piensa un número del 1 al 15. ¿Cuántas preguntas de «¿es mayor o menor?» hacen falta para acertarlo?
+
+Un **árbol binario de búsqueda** es ese juego hecho estructura de datos. Vamos a ver por qué funciona, cómo se estropea y cómo se arregla. El código y las definiciones están en [los apuntes del tema 3](/apuntes/86).
+
+## Buscar es descartar
+
+<SearchTree />
+
+Lo rápido no es bajar por el árbol. Es todo lo que **no** se mira. Con 15 números bastan 4 comparaciones; con un millón, 20.
+
+Pero esa cuenta tiene letra pequeña: hemos supuesto que cada nodo deja la mitad a cada lado.
+
+## El árbol que se cae
+
+Nadie garantiza ese reparto. Depende del orden en que lleguen los datos:
+
+<TwoGrowingTrees />
+
+Lo malo es que recibir datos ya ordenados es muy normal: una lista de clase, unas fechas, unos números de pedido. Y justo ahí el árbol normal se queda en una fila, y buscar vuelve a ser ir de uno en uno.
+
+¿Y rehacer el árbol cada vez para que quede perfecto? Funciona, pero cuesta tanto como recorrerlo entero en cada cambio. El árbol **AVL** pide menos: que en cada nodo, los dos lados se diferencien **como mucho en un nivel**. Eso es fácil de mantener y casi igual de bueno.
+
+## Girar sin desordenar
+
+Cada nodo lleva apuntado su **factor de balance**: los niveles que cuelgan a su derecha menos los de su izquierda. Mientras sea −1, 0 o +1, no pasa nada. Al llegar a 2 en cualquiera de los dos sentidos, toca girar:
+
+<RotateTree />
+
+Mira las líneas de puntos. Cada número baja siempre a la misma columna, así que el recorrido de izquierda a derecha no cambia. Una rotación mueve nodos **arriba y abajo**, nunca de lado. Por eso se puede hacer sin miedo a romper la búsqueda.
+
+La doble no es otro truco. Cuando el desequilibrio hace codo, primero se pone recto y luego se gira como siempre.
+
+Y sale barata: solo se cambian unos pocos enlaces, tenga el árbol diez nodos o diez millones. Al añadir una clave basta con arreglar **un** nodo. Al borrar puede hacer falta seguir arreglando hasta la raíz.
+
+> Ojo con los nombres. A la rotación del 95, los apuntes la llaman «simple a la derecha», porque el peso está a la derecha. Muchos libros la llaman «a la izquierda», porque es hacia donde gira. Es la misma.
+
+## Cuánto se paga por no ser perfecto
+
+Un AVL puede estar algo torcido en muchos sitios a la vez. Aun así, no pasa de unas 1,44 veces la altura del árbol perfecto. Con un millón de claves, el perfecto tiene 20 niveles y el peor AVL, 28. El árbol normal, si hay mala suerte, un millón.
+
+## Lo que hay que llevarse
+
+- Buscar es rápido porque cada comparación descarta un lado entero.
+- Si los datos llegan ordenados, el árbol normal se convierte en una lista.
+- El AVL no busca la perfección: solo que ningún nodo se tuerza más de un nivel.
+- Una rotación cambia las alturas y respeta el orden.
+
+## Pruébalo con tus datos
+
+- [Árbol binario de búsqueda](/herramientas/arbol-binario-de-busqueda): inserta, borra y mira los recorridos.
+- [Árbol AVL](/herramientas/arbol-avl): las rotaciones, una a una, con tus claves.
