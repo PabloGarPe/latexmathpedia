@@ -4,6 +4,11 @@
 
 import { apply, bestLine, iteration, turn, turnStretchTurn, type Mat, type System } from "../animations/matrices.ts"
 import { newtonPath, runge, rungeFit, toyFloats, wave } from "../animations/numeric.ts"
+import { eigen, quadratic, ZOOMED, type Hessian } from "../animations/analysis1.ts"
+import { project } from "../animations/topology.ts"
+import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
+import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
+import { KRUSKAL, TOWNS } from "../animations/networks.ts"
 import { sumLaw } from "../animations/probability.ts"
 import { fourierStep, radius } from "../animations/measure.ts"
 import { dyadicSquares } from "../tools/analysis/lebesgue.ts"
@@ -528,7 +533,237 @@ function mirroredBells(): Cover {
   return { line: values.map((z) => line(sx(z), 55, sx(-z), 95)).join(""), blue: curve(1), orange: curve(-1), dots: values.map((z) => circle(sx(z), 55, 4) + circle(sx(-z), 95, 4)).join("") }
 }
 
+// La circunferencia, las rectas de nivel y la que solo la toca, con los dos gradientes.
+function touchingLines(): Cover {
+  const [sx, sy] = [(x: number) => 150 + x * 46, (y: number) => 84 - y * 46]
+  const level = (c: number) => line(sx(c / 2 - 1.15), sy(c / 2 + 1.15), sx(c / 2 + 1.15), sy(c / 2 - 1.15))
+  const [x, y] = [sx(Math.SQRT1_2), sy(Math.SQRT1_2)]
+  const arrow = (length: number) => line(x, y, x + length, y - length) + line(x + length, y - length, x + length - 9, y - length + 2) + line(x + length, y - length, x + length - 2, y - length + 9)
+  return { line: [-1.4, -0.7, 0, 0.7].map(level).join(""), blue: circle(sx(0), sy(0), 46), orange: level(Math.SQRT2) + arrow(30), dots: circle(x, y) }
+}
+
+// La armónica alternada, reordenada para que sume 1,3.
+function zigzag(): Cover {
+  const [sx, sy] = [(i: number) => 20 + i * 9.4, (value: number) => 132 - value * 78]
+  const sums: Point[] = [[sx(0), sy(0)], ...rearrange(1.3, 29).map(({ sum }, i): Point => [sx(i + 1), sy(sum)])]
+  return { line: line(16, 132, 304, 132), blue: range(16).map((i) => line(20 + i * 18, sy(1.3), 30 + i * 18, sy(1.3))).join(""), orange: path(sums), dots: circle(...sums[29], 4.5) }
+}
+
+// La parábola entre la suma inferior y la superior.
+function squeezed(): Cover {
+  const [sx, sy] = [(x: number) => 40 + x * 240, (y: number) => 132 - y * 114]
+  const { pieces } = darbouxSums("parabola", evenCuts(8))
+  const boxes = pieces.map(({ from, to, min, max }) => rect(sx(from) + 0.5, sy(max), sx(to) - sx(from) - 1, sy(min) - sy(max), 0.1)).join("")
+  return { line: line(24, 132, 296, 132), soft: pieces.slice(1).map(({ from, to, min }) => rect(sx(from) + 0.5, sy(min), sx(to) - sx(from) - 1, 132 - sy(min), 0.1)).join(""), orange: boxes, orangefill: boxes, blue: graph((x) => x * x, 0, 1, sx, sy) }
+}
+
+// xⁿ, la banda alrededor del 0 y el trozo que se escapa.
+function epsilonBand(): Cover {
+  const [sx, sy] = [(x: number) => 36 + x * 248, (y: number) => 106 - y * 86]
+  return {
+    line: [2, 4, 8].map((k) => graph((x) => x ** k, 0, 1, sx, sy)).join(""),
+    bluefill: rect(36, sy(0.3), 248, sy(-0.3) - sy(0.3), 0.1),
+    blue: line(36, sy(0), 284, sy(0)) + line(36, sy(0.3), 284, sy(0.3)) + line(36, sy(-0.3), 284, sy(-0.3)),
+    orange: graph((x) => x ** 18, 0, 1, sx, sy, 120),
+    dots: circle(sx(1), sy(1)),
+  }
+}
+
+// El autómata que reconoce lo que acaba en 11, con la ficha en el estado de aceptación.
+function machine(): Cover {
+  const [y, r] = [88, 21]
+  const spots = [66, 160, 254]
+  const tip = (x: number, dy: number) => line(x - 9, y + dy - 6, x, y + dy) + line(x - 9, y + dy + 6, x, y + dy)
+  const loop = (x: number) => path(range(17).map((i): Point => [x - 13 * Math.cos((Math.PI * (i * 1.5 - 4)) / 16), y - r - 14 - 15 * Math.sin((Math.PI * (i * 1.5 - 4)) / 16)]))
+  return {
+    line: line(24, y, 42, y) + tip(43, 0) + loop(66) + path(range(25).map((i): Point => [240 - (160 * i) / 24, y + 17 + 26 * Math.sin((Math.PI * i) / 24)])),
+    blue: spots.map((x) => circle(x, y, r)).join("") + circle(254, y, r - 5),
+    orange: line(66 + r, y, 160 - r - 2, y) + tip(160 - r - 1, 0) + line(160 + r, y, 254 - r - 2, y) + tip(254 - r - 1, 0),
+    dots: circle(254, y, 7),
+  }
+}
+
+// La pila de aaabbb y la montaña de su altura.
+function stackMountain(): Cover {
+  const [sx, sy] = [(x: number) => 122 + x * 28, (y: number) => 126 - y * 32]
+  const boxes = range(3).map((k) => rect(42, 126 - (k + 1) * 32 + 3, 44, 27, 4)).join("")
+  return {
+    line: path([[36, 18], [36, 130], [92, 130], [92, 18]]) + range(4).map((k) => line(116, sy(k), 296, sy(k))).join(""),
+    orangefill: boxes,
+    orange: boxes + path([0, 1, 2, 3, 2, 1, 0].map((height, i): Point => [sx(i), sy(height)])),
+    dots: circle(sx(6), sy(0)),
+  }
+}
+
+// La casa que se dibuja de un trazo: lo que ya está hecho y lo que falta.
+function pencilHouse(): Cover {
+  const at: Point[] = [[118, 134], [202, 134], [202, 62], [118, 62], [160, 18]]
+  const join = (pairs: Point[]) => pairs.map(([a, b]) => line(...at[a], ...at[b])).join("")
+  return { line: join([[2, 4], [3, 4], [1, 3]]), orange: join([[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]]), blue: at.map(([x, y]) => circle(x, y, 7)).join(""), bluefill: at.map(([x, y]) => circle(x, y, 7)).join(""), dots: circle(202, 62, 6) }
+}
+
+// El mismo reparto en un árbol torcido (gris) y en uno equilibrado.
+function balancedTrees(): Cover {
+  const fallen = range(5).map((i): Point => [36 + i * 21, 22 + i * 26])
+  const spots: Point[] = [[232, 34], [192, 76], [272, 76], [172, 118], [212, 118], [252, 118], [292, 118]]
+  const links = [1, 2, 3, 4, 5, 6].map((i) => line(...spots[(i - 1) >> 1], ...spots[i])).join("")
+  const discs = spots.map(([x, y]) => circle(x, y, 10)).join("")
+  return { line: path(fallen) + fallen.map(([x, y]) => circle(x, y, 8)).join(""), blue: links + discs, bluefill: discs, orangefill: circle(232, 34, 10), orange: circle(232, 34, 10) }
+}
+
+// Una tabla con sus casillas: dos claves quieren la misma y una salta.
+function hashTable(): Cover {
+  const x = (i: number) => 30 + i * 33
+  const cells = range(8).map((i) => rect(x(i), 92, 29, 29, 4)).join("")
+  const full = [1, 3, 4].map((i) => rect(x(i) + 3, 95, 23, 23, 3)).join("")
+  const hop = (from: number, to: number) => path(range(17).map((i): Point => [x(from) + 14 + ((x(to) - x(from)) * i) / 16, 86 - 26 * Math.sin((Math.PI * i) / 16)]))
+  return { line: cells, bluefill: full, blue: full, orange: line(x(3) + 14, 18, x(3) + 14, 80) + hop(3, 4) + hop(4, 5) + rect(x(5) + 3, 95, 23, 23, 3), orangefill: rect(x(5) + 3, 95, 23, 23, 3), dots: circle(x(3) + 14, 18, 6) }
+}
+
+// El montículo y su vector debajo, con el menor arriba.
+function heapVector(): Cover {
+  const spots: Point[] = [[160, 20], [106, 52], [214, 52], [79, 86], [133, 86], [187, 86], [241, 86]]
+  const links = [1, 2, 3, 4, 5, 6].map((i) => line(...spots[(i - 1) >> 1], ...spots[i])).join("")
+  const discs = spots.map(([x, y]) => circle(x, y, 9)).join("")
+  const cells = range(7).map((i) => rect(69 + i * 26, 114, 26, 22, 2)).join("")
+  return { line: links, blue: discs + cells, bluefill: discs, orange: circle(160, 20, 9) + rect(69, 114, 26, 22, 2), orangefill: circle(160, 20, 9) + rect(69, 114, 26, 22, 2) }
+}
+
+// Una superficie sobre un disco, como una malla de círculos y radios.
+const disc = (f: (x: number, y: number) => number, tall: number, middle: number, size: number) => {
+  const at = (x: number, y: number): Point => { const [a, b] = project([x, y, f(x, y) * tall], 0.55, 0.48); return [160 + a * size, middle - b * size] }
+  const polar = (r: number, k: number, count: number) => at(r * Math.cos((2 * Math.PI * k) / count), r * Math.sin((2 * Math.PI * k) / count))
+  const ring = (r: number) => path(range(48).map((k) => polar(r, k, 48)), true)
+  const mesh = [0.25, 0.5, 0.75, 1].map(ring).join("") + range(12).map((k) => path(range(9).map((i) => polar(i / 8, k, 12)))).join("")
+  return { at, ring, mesh }
+}
+
+// La superficie lisa del artículo y su plano tangente.
+function tangentPlane(): Cover {
+  const [a, b] = ZOOMED.lisa.slope
+  const surface = disc(ZOOMED.lisa.f, 0.62, 75, 84)
+  const plane = disc((x, y) => a * x + b * y, 0.62, 75, 84)
+  return { blue: surface.mesh, bluefill: surface.ring(1), orange: plane.ring(1), orangefill: plane.ring(1), dots: circle(...plane.at(0, 0)) }
+}
+
+// Una silla con sus dos direcciones propias.
+function saddle(): Cover {
+  const form: Hessian = { a: 0.7, b: 0.25, c: -0.7 }
+  const surface = disc((x, y) => quadratic(form, x, y), 0.62, 76, 86)
+  const turn = (eigen(form).angle * Math.PI) / 180
+  const along = (angle: number) => path(range(21).map((i) => surface.at((i / 10 - 1) * Math.cos(angle), (i / 10 - 1) * Math.sin(angle))))
+  return { soft: surface.mesh, blue: along(turn), orange: along(turn + Math.PI / 2), dots: circle(...surface.at(0, 0)) }
+}
+
+// La circunferencia, una ventana que vale y otra que no.
+function windowOnCircle(): Cover {
+  const [cx, cy, r] = [150, 75, 56]
+  const arc = path(range(33).map((i): Point => { const x = 0.25 + (0.6 * i) / 32; return [cx + r * x, cy - r * Math.sqrt(1 - x * x)] }))
+  return {
+    line: line(40, cy, 280, cy) + line(cx, 8, cx, 142),
+    blue: circle(cx, cy, r),
+    bluefill: rect(cx + 0.25 * r, 12, 0.6 * r, 40, 3),
+    soft: rect(cx + 0.25 * r, 12, 0.6 * r, 40, 3),
+    orange: arc + rect(cx + r - 15, cy - 20, 30, 40, 3),
+    orangefill: rect(cx + r - 15, cy - 20, 30, 40, 3),
+    dots: circle(cx + 0.6 * r, cy - 0.8 * r) + circle(cx + r, cy),
+  }
+}
+
+// Cada cuadrado tiene el doble de lado que el anterior, y dentro lleva el de antes.
+function doubledSquares(): Cover {
+  const sides = [13, 26, 52, 104]
+  const x = (i: number) => 30 + sides.slice(0, i).reduce((sum, side) => sum + side + 18, 0)
+  const box = (i: number, side: number) => rect(x(i), 128 - side, side, side, 2)
+  return { line: line(18, 129, 302, 129), orangefill: range(4).map((i) => box(i, sides[i])).join(""), orange: range(4).map((i) => box(i, sides[i])).join(""), bluefill: range(3).map((i) => box(i + 1, sides[i])).join(""), blue: range(3).map((i) => box(i + 1, sides[i])).join("") }
+}
+
+// Barras a medio ordenar, con dos que se van a cambiar.
+function sortedBars(): Cover {
+  const bar = (value: number, i: number) => rect(35 + i * 26, 130 - value * 11, 20, value * 11, 3)
+  const values = [1, 2, 3, 4, 9, 6, 7, 5, 10, 8]
+  const hot = (i: number) => i === 4 || i === 7
+  const rest = values.map((value, i) => (hot(i) ? "" : bar(value, i))).join("")
+  const pair = values.map((value, i) => (hot(i) ? bar(value, i) : "")).join("")
+  return { line: line(22, 131, 304, 131), blue: rest, bluefill: rest, orange: pair, orangefill: pair }
+}
+
+// La mochila de los apuntes, llena: ancho, los kilos; alto, lo que vale cada kilo.
+function packedSack(): Cover {
+  const items: [number, number][] = [[3, 22], [1, 20], [2, 15], [4, 12]]
+  let x = 80
+  const blocks = items.map(([weight, tall]) => {
+    const block = rect(x + 1, 126 - tall * 4.4, weight * 16 - 2, tall * 4.4, 3)
+    x += weight * 16
+    return block
+  }).join("")
+  return { line: path([[76, 18], [76, 130], [244, 130], [244, 18]]), orange: blocks, orangefill: blocks }
+}
+
+// La ola ha llegado a la mitad de la red.
+function waveFront(): Cover {
+  const at = [[42, 75], [122, 32], [122, 118], [206, 46], [214, 112], [284, 74]]
+  const link = (a: number, b: number) => line(at[a][0], at[a][1], at[b][0], at[b][1])
+  const arc = (r: number) => `M${n(42 + r * Math.cos(1))} ${n(75 - r * Math.sin(1))}a${r} ${r} 0 0 1 0 ${n(2 * r * Math.sin(1))}`
+  const [near, far] = [at.slice(0, 3), at.slice(3)].map((group) => group.map(([x, y]) => circle(x, y, 10)).join(""))
+  return { soft: link(1, 3) + link(2, 4) + link(3, 5) + link(4, 5) + link(2, 3), blue: link(0, 1) + link(0, 2) + near, bluefill: near, line: far, orange: arc(38) + arc(68) }
+}
+
+// Dos tubos llenos y uno por el que se devuelve.
+function pipes(): Cover {
+  const ends = circle(36, 104, 12) + circle(284, 104, 12)
+  const water = line(50, 98, 142, 98) + line(50, 110, 142, 110) + line(178, 98, 270, 98) + line(178, 110, 270, 110)
+  return { line: line(46, 90, 146, 40) + line(174, 40, 274, 90), blue: water + ends, bluefill: rect(50, 98, 92, 12, 0.1) + rect(178, 98, 92, 12, 0.1) + ends, orange: circle(160, 34, 12) + circle(160, 104, 12) + line(160, 50, 160, 88) + line(153, 80, 160, 88) + line(167, 80, 160, 88), orangefill: circle(160, 34, 12) + circle(160, 104, 12) }
+}
+
+// Los ocho pueblos con su árbol mínimo y una arista que sobra.
+function townTree(): Cover {
+  const place = ([x, y]: [number, number]) => [16 + x * 29, 142 - y * 23]
+  const draw = (edges: number[]) => edges.map((i) => { const [a, b] = [place(TOWNS.at[TOWNS.links[i].from]), place(TOWNS.at[TOWNS.links[i].to])]; return line(a[0], a[1], b[0], b[1]) }).join("")
+  const rest = TOWNS.links.map((_, i) => i).filter((i) => !KRUSKAL.includes(i))
+  const towns = TOWNS.at.map((at) => circle(place(at)[0], place(at)[1], 7)).join("")
+  return { soft: draw(rest), blue: draw(KRUSKAL), dots: towns }
+}
+
+// La región de los apuntes con sus contornos, y el último, que solo toca una esquina.
+function pushedLine(): Cover {
+  const place = ([x, y]: Vec): Point => [70 + x * 26, 134 - y * 22]
+  const contour = (z: number) => [0, 8.5].map((x): Point => place([x, (-z - x) / 3]))
+  const region = path(regionOf(PUSHED.rows, [9, 9]).map(place), true)
+  const [bx, by] = place([4 / 3, 14 / 3])
+  return { line: line(30, 134, 306, 134) + line(70, 8, 70, 146), soft: [-4, -8, -12].map((z) => path(contour(z))).join(""), blue: region, bluefill: region, orange: path(contour(-46 / 3)), dots: circle(bx, by, 6.5) }
+}
+
+// El cono de las cuatro columnas y b dentro.
+function coneOfColumns(): Cover {
+  const place = ([x, y]: Vec): Point => [116 + x * 30, 104 - y * 30]
+  const ray = (v: Vec) => { const [x, y] = place(v); return line(116, 104, x, y) }
+  const [bx, by] = place([2.1, 2.2])
+  return { line: line(20, 104, 300, 104) + line(116, 8, 116, 144), bluefill: path([[116, 104], place([2.6, -1.3]), place([5.4, -1.3]), place([5.4, 3.2]), place([0, 3.2])], true), blue: COLUMNS.map((column) => ray(column)).join(""), orange: ray([2.1, 2.2]), dots: circle(bx, by, 6.5) }
+}
+
 export const COVERS: Record<string, Cover> = {
+  "programacion-lineal-empujar-una-recta": pushedLine(),
+  "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
+  "arboles-avl-que-no-se-dejan-caer": balancedTrees(),
+  "tablas-hash-encontrar-sin-buscar": hashTable(),
+  "monticulos-un-arbol-que-es-un-vector": heapVector(),
+  "complejidad-que-pasa-con-el-doble-de-datos": doubledSquares(),
+  "ordenar-cuatro-ideas-en-barras": sortedBars(),
+  "la-misma-mochila-de-tres-maneras": packedSack(),
+  "camino-mas-corto-una-ola-que-avanza": waveFront(),
+  "flujo-maximo-mandar-agua-y-devolverla": pipes(),
+  "conectarlo-todo-gastando-lo-minimo": townTree(),
+  "ser-diferenciable-es-parecerse-a-un-plano": tangentPlane(),
+  "maximos-minimos-y-puntos-de-silla": saddle(),
+  "funcion-implicita-e-inversa-sin-despejar": windowOnCircle(),
+  "automatas-finitos-maquinas-que-leen-letra-a-letra": machine(),
+  "automatas-de-pila-contar-con-una-pila": stackMountain(),
+  "grafos-dibujar-sin-levantar-el-lapiz": pencilHouse(),
+  "multiplicadores-de-lagrange-curvas-que-se-tocan": touchingLines(),
+  "series-numericas-sumas-infinitas": zigzag(),
+  "teorema-fundamental-del-calculo-area-y-pendiente": squeezed(),
+  "convergencia-uniforme-la-banda-de-epsilon": epsilonBand(),
   "rnedo-tema-1-integracion-numerica": gauss(),
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
   "integrales-primeras-sistemas-planos": pendulum(),

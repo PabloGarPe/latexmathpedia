@@ -1,0 +1,76 @@
+---
+title: "Autómatas de pila y gramáticas: contar con una pila"
+kind: idea
+question: "¿Qué le falta a un autómata para saber contar?"
+units: [109]
+date: "2026-12-23"
+description: "Un autómata finito no sabe si hay tantas a como b. Con una pila sí. Mira cómo sube y baja, cómo crece el árbol y por qué hay gramáticas ambiguas."
+tags: ["Autómatas y Matemáticas Discretas", "Gramáticas", "Animaciones"]
+keywords: ["AMD", "tema 2", "GLC", "gramáticas libres de contexto", "autómata con pila", "autómata a pila", "árbol de derivación", "ambigüedad", "gramática ambigua", "lenguaje no regular", "lema de bombeo", "a^n b^n"]
+subject: "Autómatas y Matemáticas Discretas"
+---
+
+¿Están bien cerrados los paréntesis de `((()))`? Tú lo ves contando. Un [autómata finito](/blog/automatas-finitos-maquinas-que-leen-letra-a-letra) no puede hacerlo, por muchos estados que le pongas.
+
+Vamos a ver por qué, y con qué poco se arregla. Las definiciones están en [los apuntes del tema 2](/apuntes/121). En lugar de paréntesis usaremos `a` y `b`, y las palabras buenas serán $ab$, $aabb$, $aaabbb$…
+
+## Por qué se pierde
+
+Olvida las `b` por ahora y dale solo `a`:
+
+<FiniteForgets />
+
+Con un número finito de estados acaba repitiendo. Cuando dos cantidades de `a` caen en el mismo estado, la máquina ya no puede distinguirlas: lo que venga después lo contesta igual. Ponle más estados y solo tardará un poco más.
+
+Este argumento, contado con más detalle, es el **lema de bombeo**.
+
+## Una pila de fichas
+
+Lo que falta es un sitio donde apuntar sin límite. Basta con el más simple: una **pila**, donde solo se toca lo de arriba.
+
+<StackCounter />
+
+La palabra vale si la pila se vacía justo al terminar de leer. Fíjate en `abab`: hay tantas `a` como `b` y aun así dice que no, porque una vez que empieza a quitar ya no admite más `a`.
+
+## De dónde sale la pila
+
+El mismo lenguaje se puede describir con reglas para fabricar palabras. La **gramática** de los apuntes tiene dos:
+
+$$
+S\to ab\ \mid\ aSb
+$$
+
+Cada vuelta añade una `a` por delante y una `b` por detrás, así que nunca se descompensan. Y de la gramática sale una máquina casi sin pensar: la pila guarda **lo que falta por leer**.
+
+<GrowingTree />
+
+- Si arriba hay una variable, se cambia por el lado derecho de una de sus reglas.
+- Si arriba hay una letra, tiene que ser la que toca leer.
+
+El dibujo de la derecha es el **árbol de derivación**. Cuenta cómo está hecha la palabra, y no solo que es correcta.
+
+Un detalle: ¿cómo sabe la máquina cuál de las dos reglas usar? No lo sabe. Las prueba todas, como las fichas de antes. Aquí te enseñamos el camino que funciona. Con pila, además, dudar sí da más poder: hay lenguajes que un autómata de pila determinista no puede reconocer.
+
+## Cuando salen dos árboles
+
+El árbol importa porque de él sale el significado:
+
+<TwoTrees />
+
+Una gramática es **ambigua** si alguna palabra tiene más de un árbol. En un lenguaje de programación eso es un problema serio: el mismo código tendría dos resultados.
+
+La solución es repartir el trabajo en niveles. Una expresión es una suma de términos, un término es un producto de factores y un factor es un número o algo entre paréntesis. La precedencia que aprendiste en el colegio está escrita en la forma del árbol.
+
+No siempre se puede arreglar: hay lenguajes en los que todas las gramáticas son ambiguas.
+
+## Lo que hay que llevarse
+
+- Un autómata finito no cuenta: tarde o temprano confunde dos cantidades.
+- Una pila basta para emparejar cosas que se abren y se cierran.
+- La gramática fabrica las palabras y el autómata de pila las reconoce. Son equivalentes.
+- El árbol da el significado. Si hay dos árboles, hay dos significados.
+
+## Pruébalo con tus datos
+
+- [Autómata de pila](/herramientas/automata-de-pila): escribe las transiciones y sigue la pila con tu palabra.
+- [CYK y derivaciones](/herramientas/cyk-derivaciones-gramaticas): dale una gramática y una palabra, y te dice si la genera.

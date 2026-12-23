@@ -1,0 +1,65 @@
+---
+title: "Ordenar, visto: cuatro ideas sobre las mismas barras"
+kind: idea
+question: "¿Qué harías con dos números que están al revés?"
+date: "2026-12-23"
+description: "Inserción, burbuja, mezcla y rápida ordenan la misma lista paso a paso. Luego compiten con 32 números y buscamos el caso que le sienta mal a cada una."
+tags: ["Algoritmia", "Ordenación", "Animaciones"]
+keywords: ["algo", "bloque 1", "insertion sort", "bubble sort", "merge sort", "quicksort", "burbuja", "inserción", "pivote", "caso peor", "comparaciones"]
+subject: "Algoritmia"
+---
+
+Tienes en la mesa las cartas 5, 2, 9, 1, 5 y 6. Ordénalas, pero fíjate en **qué haces con las manos**.
+
+Casi seguro que no has comparado todas con todas. Has tenido una idea, aunque no la hayas pensado. Cada algoritmo de ordenación es eso: una idea distinta de qué hacer cuando dos números están mal colocados.
+
+## Cuatro ideas
+
+Es la lista de [los apuntes del bloque 1](/apuntes/13). Elige un algoritmo y míralo entero. Luego cambia a otro:
+
+<SortBars />
+
+Dicho en una frase cada uno:
+
+- **Inserción**: lo que tengo a la izquierda está en orden, así que busco dónde encaja el siguiente.
+- **Burbuja**: solo miro a mi vecino. Si estamos al revés, nos cambiamos.
+- **Mezcla**: si dos mitades ya están en orden, juntarlas es fácil.
+- **Rápida**: coloco a uno en su sitio definitivo y ya no hace falta comparar entre sí a los de lados distintos.
+
+Con seis números casi no hay diferencia: entre 9 y 15 comparaciones. La diferencia aparece al crecer.
+
+## La carrera
+
+Ahora son 32 números y en cada turno todos hacen una sola comparación. Prueba también con la lista ya ordenada:
+
+<SortRace />
+
+La inserción y la burbuja mueven los números **de vecino en vecino**. Uno que está en la otra punta tiene que pasar por delante de todos. Eso es n².
+
+La mezcla y la rápida los hacen viajar lejos de un salto, y eso es n log n.
+
+Pero mira la lista ya ordenada. La inserción termina en 31 comparaciones, antes que nadie. Por eso no hay un ganador siempre: con pocos datos, o casi en orden, la sencilla es la buena.
+
+## El mal día de la rápida
+
+La rápida depende de una elección: quién hace de **pivote**. Aquí cada fila es un nivel de llamadas y en naranja está el pivote, ya en su sitio. Empieza por el peor caso:
+
+<PivotLevels />
+
+Si la lista está ordenada y se elige el primero, el pivote es siempre el menor. A un lado no queda nadie y al otro quedan todos menos uno. Se hacen 496 comparaciones: las mismas que la burbuja.
+
+Lo curioso es que falla con una lista que ya estaba bien. Por eso los apuntes usan el pivote **central**. Elegirlo al azar también vale: puede tocar uno malo, pero es muy raro que toque malo todas las veces.
+
+La mezcla no tiene ese problema, porque siempre parte por la mitad. A cambio necesita **otra lista** donde ir dejando los números. Es la fila de abajo que has visto en la primera animación.
+
+## Lo que hay que llevarse
+
+- Mover de vecino en vecino cuesta n². Para bajar de ahí hay que mover lejos.
+- El caso importa tanto como el algoritmo: la inserción es la mejor si la lista ya está casi en orden.
+- La rápida vive de que el pivote parta por el medio. Un mal pivote la convierte en burbuja.
+
+## Pruébalo con tus datos
+
+- [Algoritmos de ordenación](/herramientas/algoritmos-de-ordenacion): tu lista, paso a paso, también con selección y montículo.
+
+Si te preguntas de dónde salen n² y n log n, está en [qué pasa cuando los datos son el doble](/blog/complejidad-que-pasa-con-el-doble-de-datos).

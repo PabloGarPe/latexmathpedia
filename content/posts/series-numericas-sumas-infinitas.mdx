@@ -1,0 +1,72 @@
+---
+title: "Series numéricas: sumas infinitas que llegan y que no"
+kind: idea
+question: "¿Cómo puede una suma infinita dar un número?"
+units: [73]
+date: "2026-12-23"
+description: "Pon en fila los sumandos de 1/2ⁿ, 1/n² y 1/n y mira cuál se para. Después reordena una serie para que sume lo que tú quieras. Con animaciones."
+tags: ["Análisis II", "Series numéricas", "Animaciones"]
+keywords: ["A2", "tema 2", "serie armónica", "serie geométrica", "criterio de condensación de Cauchy", "criterio de comparación", "convergencia absoluta", "convergencia condicional", "teorema de reordenación de Riemann", "serie alternada", "Leibniz"]
+subject: "Análisis II"
+---
+
+Si das un paso de medio metro, luego uno de un cuarto, luego uno de un octavo… darás infinitos pasos y nunca pasarás de un metro. ¿Vale siempre que los pasos se hagan pequeños?
+
+No. Tienen que hacerse pequeños **deprisa**. Las definiciones y los criterios están en [los apuntes del tema 2](/apuntes/74).
+
+## Tres sumas, y una no se para
+
+<ThreeSums />
+
+En las tres los sumandos van a 0. Las dos primeras se quedan pegadas a su raya. La tercera, la **serie armónica**, frena muchísimo pero no se para: para pasar de 10 necesita 12367 sumandos, y para pasar de 20, más de 272 millones.
+
+Con un ordenador sumando un rato parecería que converge. Por eso hace falta un argumento.
+
+## El truco de agrupar
+
+Haz grupos de 1, 2, 4, 8… sumandos, cada uno el doble de largo que el anterior:
+
+<DoublingGroups />
+
+En la armónica los sumandos se parten por la mitad cuando los grupos se doblan. Una cosa compensa a la otra, y cada grupo aporta siempre 1/2 o más.
+
+En $1/n^2$ los sumandos caen a la cuarta parte y los grupos solo se doblan. Cada grupo aporta como mucho la mitad que el anterior, y eso ya es la serie de los pasos.
+
+Este truco tiene nombre: es el **criterio de condensación de Cauchy**. Con él se ve que
+
+$$
+\sum_{n=1}^{\infty}\frac1{n^p}\ \text{ converge}\iff p>1
+$$
+
+La armónica está justo en la frontera, del lado que no converge.
+
+## Otra forma de llegar: con signos
+
+Si los sumandos cambian de signo, unos deshacen lo que hacen otros. Por eso la armónica alternada sí converge:
+
+$$
+1-\frac12+\frac13-\frac14+\cdots=\ln 2
+$$
+
+Pero esa suma es frágil. Los positivos solos suman infinito y los negativos solos también. Lo que da un número es **el orden** en el que se mezclan. Así que cámbialo:
+
+<ReorderToTarget />
+
+La receta es la de la demostración: positivos hasta pasarte, negativos hasta quedarte corto, y vuelta a empezar. Nunca se acaban, porque los dos montones son infinitos. Y te pasas cada vez por menos, porque los sumandos van a 0.
+
+En los apuntes hay un caso con los mismos sumandos desde $1/3$. En su orden, la suma es positiva, 0,193. Con un positivo por cada dos negativos es negativa, −0,153.
+
+## Cuándo no hay que preocuparse por el orden
+
+Cuando la serie converge **absolutamente**: si $\sum|a_n|$ es finita, los dos montones son finitos y da igual cómo los mezcles. En las que convergen pero no absolutamente, el orden es parte de la serie.
+
+## Lo que hay que llevarse
+
+- Que $a_n\to0$ hace falta, pero no basta.
+- Una serie converge porque sus términos se achican deprisa, o porque se cancelan.
+- Para saber si algo se achica deprisa, compáralo con $1/n^p$ o con una geométrica.
+- Una suma infinita no es una suma: es un límite, y los límites dependen del orden.
+
+## Pruébalo con tus datos
+
+- [Series numéricas y criterios de convergencia](/herramientas/series-numericas-y-criterios-de-convergencia): escribe el término general y mira qué dice cada criterio.

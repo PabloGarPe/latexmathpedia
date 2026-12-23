@@ -1,0 +1,55 @@
+---
+title: "Montículos: un árbol que es un vector"
+kind: idea
+question: "¿Cómo tener el menor siempre a mano sin ordenar nada?"
+units: [80]
+date: "2026-12-23"
+description: "Añade números a un montículo y saca el menor viendo a la vez el árbol y el vector. Una sola regla, pocos cambios y ninguna flecha que guardar."
+tags: ["Estructura de Datos", "Montículos", "Animaciones"]
+keywords: ["ED", "tema 3", "montículo binario", "heap", "cola de prioridad", "filtrado ascendente", "filtrado descendente", "heapsort", "montículo de mínimos"]
+subject: "Estructura de Datos"
+---
+
+En urgencias no se atiende por orden de llegada, sino por gravedad. Llega gente todo el rato y solo importa una pregunta: **¿quién es el siguiente?**
+
+Se podría tener la cola siempre ordenada, pero es trabajo de más. Nadie necesita saber quién va el decimoséptimo. Un **montículo** ordena justo lo necesario, y nada más. Está en la última parte de [los apuntes del tema 3](/apuntes/86).
+
+## Una sola regla
+
+Aquí el número más pequeño es el más urgente. Empieza añadiendo el 13, como en los apuntes, y luego saca el menor unas cuantas veces:
+
+<HeapBoth />
+
+La regla es que ningún padre sea mayor que sus hijos. De ahí sale todo:
+
+- **El menor está arriba.** Verlo no cuesta nada.
+- **Añadir es subir.** El nuevo entra al final y se cambia con su padre mientras sea menor.
+- **Sacar es bajar.** El último ocupa el hueco de arriba y baja hasta encontrar su sitio.
+
+En los dos casos se recorre **un solo camino** entre la raíz y una hoja. Con un millón de elementos son, como mucho, 19 cambios.
+
+El resto sigue desordenado, y ahí está la gracia. Si vas sacando el menor hasta vaciarlo, salen todos en orden: eso es el algoritmo de ordenación **heapsort**.
+
+## ¿Dónde están las flechas?
+
+Has visto dos dibujos, pero en la memoria solo está el de abajo. El árbol siempre está lleno por filas, de izquierda a derecha, así que basta con numerar las casillas. Mueve la posición o toca un nodo:
+
+<HeapLinks />
+
+Quién es el padre y quiénes son los hijos sale de una multiplicación o de una división. No hay que guardar enlaces, y tampoco hace falta reequilibrar nada como en [los AVL](/blog/arboles-avl-que-no-se-dejan-caer): al añadir y quitar siempre por el final, el árbol no puede torcerse.
+
+## Lo que no sabe hacer
+
+Pregúntale por el mayor o por un número cualquiera y tendrá que mirar un montón de casillas. El mayor, por ejemplo, es una hoja, y las hojas son la mitad del vector.
+
+No es un defecto. Cada estructura es rápida en lo que promete: el árbol de búsqueda encuentra cualquiera, la [tabla hash](/blog/tablas-hash-encontrar-sin-buscar) lo encuentra aún antes pero sin orden, y el montículo te da siempre el siguiente.
+
+## Lo que hay que llevarse
+
+- Un montículo no está ordenado: solo promete que el menor está arriba.
+- Añadir sube y sacar baja, siempre por un único camino.
+- El árbol es una forma de mirar el vector. Las posiciones hacen de flechas.
+
+## Pruébalo con tus datos
+
+- [Montículo binario](/herramientas/monticulo-binario): de mínimos o de máximos, con cada comparación y cada cambio.

@@ -1,0 +1,62 @@
+---
+title: "Flujo máximo: mandar agua y saber devolverla"
+kind: idea
+question: "¿Cómo puede llegar más agua si un tubo se vacía?"
+units: [30]
+date: "2026-12-23"
+description: "Llena una red de tuberías con tus propios caminos, descubre por qué hay que saber devolver agua y encuentra el cuello de botella que dice cuándo parar."
+tags: ["Modelos de Optimización de Redes", "Flujo máximo", "Animaciones"]
+keywords: ["mor", "tema 4", "ford-fulkerson", "edmonds-karp", "cuasicamino", "holgura", "arco saturado", "corte mínimo", "flujo máximo corte mínimo", "red residual"]
+subject: "Modelos de Optimización de Redes"
+---
+
+De la fuente **F** al sumidero **S** hay una red de tubos, y por cada uno cabe lo que cabe. Ahora mismo llegan 7. Los dos tubos que parecen importantes, el de F a 2 y el de 1 a S, van llenos.
+
+Y aun así pueden llegar 9. Mueve el deslizador:
+
+<SendBack />
+
+En cada tubo pone `flujo | capacidad`. El truco está en el morado: **se vacía, y por eso llega más**.
+
+El 1 necesita 4 para llenar su salida, y le da igual de dónde vengan. Si F le manda más, el 2 puede dejar de mandarle. Y el agua que el 2 se ahorra tiene sitio de sobra para ir directa a S.
+
+A ese recorrido los apuntes lo llaman **cuasicamino**: una ruta de F a S en la que algún tubo se recorre al revés. Ir al revés por un tubo no es mandar agua contra la corriente. Es **deshacer una decisión**.
+
+## Llénala tú
+
+Empieza con la red vacía. Marca un camino tocando vértices y envía todo lo que quepa. Prueba primero con `F → 1 → 2 → S` y luego intenta seguir:
+
+<PipeGame />
+
+Con ese primer camino el tubo de 1 a 2 se lleva agua que habría hecho falta en otro sitio. No pasa nada: el siguiente cuasicamino lo recorre al revés y la devuelve. Por eso no hace falta acertar a la primera.
+
+Eso es el algoritmo de **Ford-Fulkerson**: mientras haya un cuasicamino por el que quepa algo, manda lo que quepa.
+
+Ahora cambia a «Tubos de 1000» y pulsa varias veces «Busca uno por mí» y «Enviar». Elige a propósito el camino más largo, y todos pasan por el tubo de 1. Así hacen falta **2000 envíos**. Si marcas tú `F → 1 → S` y `F → 2 → S`, bastan dos.
+
+De ahí sale la regla que añaden los apuntes: entre todos los cuasicaminos, coge el que tenga **menos arcos**.
+
+## Cómo sabes que has terminado
+
+Al acabar, la red anterior se ha pintado de azul hasta donde se podía llegar. Los tubos verdes que salen de ahí van llenos. Esa frontera es un **corte**: separa F de S.
+
+Busca tú el corte más estrecho, con el flujo máximo ya puesto:
+
+<CutFinder />
+
+Lo que pasa por un corte es siempre 3, lo pongas donde lo pongas, porque el agua no se pierde por el camino. Lo que **cabe** sí cambia.
+
+Ahí está la clave: el flujo nunca puede ser mayor que lo que cabe por un corte, sea cual sea. Si encuentras un corte por el que cabe justo lo que pasa, no hay nada más que buscar. El flujo es máximo y el corte es mínimo, los dos a la vez.
+
+## Lo que hay que llevarse
+
+- Recorrer un arco al revés es devolver flujo. Es lo que permite corregir una mala elección.
+- La holgura es lo que cabe por el arco más justo: capacidad menos flujo si vas a favor, y el flujo si vas en contra.
+- El flujo máximo vale lo mismo que el corte mínimo. El corte es la prueba de que has terminado.
+
+## Pruébalo con tus datos
+
+- [Flujo máximo](/herramientas/flujo-maximo-ford-fulkerson): tu red, con cada cuasicamino y el corte final.
+- [Flujo de coste mínimo](/herramientas/flujo-coste-minimo-klein): cuando además cada tubo cobra por unidad, con el algoritmo de Klein.
+
+Las definiciones y las demostraciones están en [los apuntes del tema 4](/apuntes/32).

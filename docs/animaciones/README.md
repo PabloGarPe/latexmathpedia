@@ -218,6 +218,75 @@ Las que hay se escriben sin parámetros:
 | `<MirrorNormal />` | X y −X: la misma campana con los valores cambiados de lado |
 | `<OmegaSweep />` | Tres sucesiones sobre [0, 1] y cuál de las cuatro convergencias cumplen |
 | `<BandPaths />` | Sesenta medias y una banda ε: ley débil y ley fuerte |
+| `<CircleWalk />` | Un punto por la circunferencia: ∇f, ∇g y lo que empuja a lo largo de la curva |
+| `<TouchingLevel />` | Subir la curva de nivel hasta que solo toca la restricción |
+| `<FalseCandidate />` | Gradientes alineados con y sin extremo (y = x³, y = x²) |
+| `<ThreeSums />` | Los sumandos de 1/2ⁿ, 1/n² y 1/n en fila, con el mismo n |
+| `<DoublingGroups />` | Condensación: grupos de 1, 2, 4, 8… sumandos que se igualan |
+| `<ReorderToTarget />` | La armónica alternada reordenada para que sume lo que se elija |
+| `<DarbouxSqueeze />` | Sumas inferior y superior de una partición que se corta tocando; con Dirichlet no se cierran |
+| `<GapColumn />` | La diferencia entre las dos sumas de una función monótona, en una columna |
+| `<AreaRate />` | El área acumulada debajo y la tira nueva: su pendiente es f(x) |
+| `<AnyPrimitive />` | Regla de Barrow: subir o bajar la primitiva no cambia G(b) − G(a) |
+| `<EpsilonBand />` | Tres sucesiones de funciones y la banda ε alrededor del límite |
+| `<WaitingTimes />` | El N que necesita cada punto, y si hay uno para todos |
+| `<BernsteinFit />` | Una línea quebrada que se dibuja y su polinomio de Bernstein |
+| `<TokenReader />` | El AFD de los apuntes (acaba en 11): se le dan ceros y unos y la ficha salta |
+| `<ManyTokens />` | Un AFND con varias fichas a la vez y los grupos que forman |
+| `<TellApart />` | Dos fichas que leen lo mismo desde dos estados: ¿se distinguen? |
+| `<MergeStates />` | Minimización: los colores se separan y los estados iguales se funden |
+| `<FiniteForgets />` | Un autómata que solo lee aes acaba confundiendo dos cantidades |
+| `<StackCounter />` | aⁿbⁿ con una pila: sube, baja y por qué falla |
+| `<GrowingTree />` | La gramática S → ab / aSb: la pila y el árbol de derivación a la vez |
+| `<TwoTrees />` | Una expresión con dos árboles y dos resultados |
+| `<OnePencil />` | Los puentes de Königsberg y otras figuras, para dibujarlas de un trazo |
+| `<InAndOut />` | Cada pasada por un punto gasta dos líneas |
+| `<Untangle />` | Arrastrar vértices hasta quitar los cruces: cubo, octaedro, K₅ y K₃,₃ |
+| `<FewestColors />` | Colorear un grafo con los menos colores posibles |
+| `<SearchTree />` | Buscar del 1 al 15 en un árbol: cada comparación apaga la mitad |
+| `<TwoGrowingTrees />` | Las mismas claves en un árbol normal y en un AVL |
+| `<RotateTree />` | Rotación simple y doble de los apuntes, con el factor de balance y las columnas del orden |
+| `<LettersToSlot />` | De una palabra a su casilla: sumar letras o contar también el lugar |
+| `<ProbeRace />` | Los nueve elementos de los apuntes con listas y con las tres exploraciones |
+| `<CrowdedTable />` | Una tabla en círculo que se llena: atascos e intentos medios |
+| `<TableGrows />` | La redispersión de los apuntes, de 6 a 13 casillas |
+| `<HeapBoth />` | Montículo: añadir y sacar el menor, en el árbol y en el vector |
+| `<HeapLinks />` | Padre e hijos de una posición, con la cuenta |
+| `<WorkBoxes />` | Seis órdenes como casillas: lo que costaba la mitad y lo que se añade al doblar los datos |
+| `<FasterMachine />` | Hasta qué tamaño llega cada orden con un ordenador más rápido |
+| `<SplitTree />` | Divide y vencerás por niveles: gana la raíz, ganan las hojas o hay empate |
+| `<SortBars />` | Inserción, burbuja, mezcla y rápida sobre la lista de los apuntes |
+| `<SortRace />` | Los cuatro a la vez con 32 números, una comparación por turno |
+| `<PivotLevels />` | La rápida por niveles según quién hace de pivote |
+| `<GreedySack />` | La mochila de los apuntes con tres reglas voraces, con cortes o con minerales enteros |
+| `<SackTable />` | La tabla de la programación dinámica y el camino de vuelta |
+| `<SackTree />` | El árbol de decisiones de la vuelta atrás, con y sin poda |
+| `<SurfaceZoom />` | Una superficie lisa, un pliegue y un pico, cada vez más de cerca, contra un plano |
+| `<DirectionCut />` | Cortes en todas las direcciones: la pendiente de cada uno y la que diría el plano |
+| `<GradientCompass />` | El gradiente sobre las curvas de nivel y la pendiente hacia donde caminas |
+| `<QuadraticShape />` | La forma cuadrática con sus tres coeficientes: cuenco, cumbre, silla y canal |
+| `<CurvatureCompass />` | Un corte que gira por un punto crítico: las direcciones propias son las de mayor y menor curvatura |
+| `<RollingBalls />` | Canicas cuesta abajo en las dos funciones de los apuntes |
+| `<CircleWindow />` | Un punto de la circunferencia con la ventana en la que y es función de x |
+| `<CrossOnce />` | F cambia de signo una sola vez al subir por la vertical |
+| `<FoldedGrid />` | Una cuadrícula que se dobla o se enrolla, con el jacobiano como cambio de área |
+| `<ShortestWave />` | Una ola que sale de la raíz y llega a cada vértice por su camino de menor valor, con la tabla d e I |
+| `<NegativeArc />` | La red de los apuntes con un arco de −4, por Dijkstra y por Ford-Moore-Bellman |
+| `<MoneyLoop />` | Un circuito que se recorre las veces que quieras y lo que vale el camino en cada vuelta |
+| `<SendBack />` | Un cuasicamino con un arco negativo: mandar más por él y ver cuánto llega |
+| `<PipeGame />` | Tuberías en las que se marca un cuasicamino y se envía su holgura, hasta el flujo máximo y su corte |
+| `<CutFinder />` | Un corte que se elige tocando vértices: lo que cabe y lo que pasa |
+| `<TwoGrowths />` | Prim y Kruskal a la vez en el mismo mapa |
+| `<SwapEdge />` | Añadir una arista a un árbol, cerrar un ciclo y quitar la más cara |
+| `<CheapestExit />` | La arista más barata que sale de una zona cualquiera (teorema 2.3) |
+| `<PushLine />` | La recta de nivel que se empuja hasta que se despega de la región por una esquina |
+| `<TurnLine />` | Se gira la dirección en la que se empuja y el óptimo salta de esquina en esquina |
+| `<EdgeWalk />` | El símplex por las aristas, con el valor de cada variable y la que entra y sale de la base |
+| `<OddCases />` | Empate en una arista, región sin fin y región vacía |
+| `<MixColumns />` | Mezclar a mano las columnas de A hasta formar b |
+| `<ReachB />` | b se arrastra por el espacio de requerimientos y la región factible cambia al lado |
+| `<CornerPairs />` | Las seis parejas de columnas y el cruce de paredes que es cada una |
+| `<LeftmostMix />` | Las columnas con su coste: el mínimo es el punto del cono más a la izquierda |
 
 ## Vídeo con Manim
 

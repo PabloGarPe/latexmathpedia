@@ -1,0 +1,70 @@
+---
+title: "Autómatas finitos: máquinas que leen letra a letra"
+kind: idea
+question: "¿Cómo reconoce palabras una máquina casi sin memoria?"
+units: [108]
+date: "2026-12-23"
+description: "Dale ceros y unos a un autómata, sigue varias fichas a la vez y junta los estados que nadie puede distinguir. Lenguajes regulares con animaciones."
+tags: ["Autómatas y Matemáticas Discretas", "Autómatas", "Animaciones"]
+keywords: ["AMD", "tema 1", "AFD", "AFND", "autómata finito determinista", "autómata no determinista", "minimización", "lenguajes regulares", "expresiones regulares", "construcción de subconjuntos", "estados equivalentes"]
+subject: "Autómatas y Matemáticas Discretas"
+---
+
+Una máquina va leyendo una palabra. No puede volver atrás ni apuntar nada: al leer cada letra solo cambia de sitio. ¿Qué puede saber de la palabra cuando termina?
+
+Más de lo que parece. Estas máquinas son los **autómatas finitos**, y sus definiciones están en [los apuntes del tema 1](/apuntes/120).
+
+## Una ficha que salta
+
+Este es el autómata de los apuntes. Le toca decir sí a las palabras que acaban en `11`.
+
+<TokenReader />
+
+La ficha no guarda la palabra. Guarda **lo único que importa para lo que viene después**. Las palabras `0011` y `11011` son distintas, pero dejan la ficha en el mismo sitio, y a partir de ahí la máquina las trata igual.
+
+Eso es un estado: todo lo que la máquina recuerda. Diseñar un autómata es preguntarse qué hace falta recordar.
+
+## Varias fichas a la vez
+
+A veces es más fácil dibujar la máquina si se le permite dudar. «Con esta `a`, o sigo donde estoy, o ya ha empezado el final». Es un autómata **no determinista**, y se sigue con varias fichas:
+
+<ManyTokens />
+
+Basta con que **una** ficha acabe en el doble círculo.
+
+¿Puede hacer más cosas que el de una sola ficha? No. Fíjate en los grupos: hay un número finito, y el siguiente grupo depende solo del actual y de la letra. Así que ponle un nombre a cada grupo y ya tienes un autómata normal, con una ficha que salta de grupo en grupo.
+
+El precio es el tamaño. Con 4 estados han salido 8 grupos. Si pidieras «la décima por el final», con 11 estados saldrían 1024.
+
+## Dos estados que hacen lo mismo
+
+Esta máquina también dice sí a lo que acaba en `11`, pero tiene seis estados. ¿Hacen falta? Pon una ficha en cada uno de dos estados y dales lo mismo:
+
+<TellApart />
+
+Dos estados son distintos si hay una palabra que los delata. Con A y B no la hay: contestan siempre igual. Son **equivalentes**, y con uno basta.
+
+No hace falta probar todas las palabras. Se empieza con dos grupos, los que dicen sí y los que dicen no, y se separa a los que van a grupos distintos hasta que nada cambia:
+
+<MergeStates />
+
+Lo que queda es el autómata más pequeño posible para ese lenguaje. Y es único: si alguien llega por otro camino a uno de tres estados, es el mismo con otros nombres.
+
+## Y las expresiones regulares
+
+Una expresión como $(0+1)^*11$ describe las mismas palabras que la máquina del principio. No es casualidad: todo lo que se escribe con una expresión regular lo reconoce un autómata finito, y al revés. Son dos maneras de decir lo mismo, una para escribir y otra para ejecutar.
+
+## Lo que hay que llevarse
+
+- Un estado es lo que la máquina recuerda de todo lo leído.
+- El no determinista es más cómodo de dibujar, pero no reconoce nada nuevo.
+- Pasar a determinista es ponerle nombre a cada grupo de fichas.
+- Dos estados se pueden fundir si ninguna palabra los distingue.
+
+¿Y si lo que hay que recordar no cabe en un número fijo de estados? Entonces [hace falta una pila](/blog/automatas-de-pila-contar-con-una-pila).
+
+## Pruébalo con tus datos
+
+- [Simulador de autómatas finitos](/herramientas/simulador-automatas-finitos): escribe tu tabla y tu palabra, con el paso a determinista incluido.
+- [Minimización de un AFD](/herramientas/minimizacion-afd): las particiones, paso a paso.
+- [De expresión regular a autómata](/herramientas/expresion-regular-a-automata): escribe la expresión y mira la máquina que sale.
