@@ -1,0 +1,63 @@
+---
+title: "Función implícita e inversa: despejar aunque no se pueda"
+kind: idea
+question: "¿Se puede usar la y sin saber despejarla?"
+units: [71]
+date: "2026-12-23"
+description: "Una ventana que recorre la circunferencia, una vertical que cruza el cero una sola vez y una hoja que se pliega donde el jacobiano se anula."
+tags: ["Análisis I", "Función implícita", "Animaciones"]
+keywords: ["A1", "tema 5", "teorema de la función implícita", "teorema de la función inversa", "jacobiano", "derivación implícita", "difeomorfismo local", "despejar y", "inyectiva localmente"]
+subject: "Análisis I"
+---
+
+De $x^2+y^2=1$ se puede despejar la $y$, pero salen dos: una para la mitad de arriba y otra para la de abajo. De $y^5+y=x$ no hay quien la despeje. ¿En cuál de las dos es $y$ función de $x$?
+
+En la segunda, siempre. En la primera, depende de dónde mires.
+
+## Una ventana
+
+Ponte en un punto de la circunferencia y olvídate del resto. Si en una ventana a su alrededor cada $x$ tiene **una sola** $y$, ahí la curva es la gráfica de una función:
+
+<CircleWindow />
+
+La ventana se estrecha al acercarte a los lados y en $(\pm1,0)$ desaparece. Ahí la curva va en vertical.
+
+Eso es lo que mide $\frac{\partial F}{\partial y}$, con $F(x,y)=x^2+y^2-1$. En la circunferencia vale $2y$, y solo se anula en esos dos puntos.
+
+## Por qué basta con esa derivada
+
+El teorema no despeja nada. Se fija en el signo de $F$ al subir por una vertical:
+
+<CrossOnce />
+
+Si $\frac{\partial F}{\partial y}$ no es 0 en el punto, tampoco lo es cerca, y $F$ siempre crece (o siempre decrece) al subir. Empieza en un signo, acaba en el otro y pasa por 0 una sola vez. Esa altura es $f(x)$, la tengas escrita o no.
+
+Y como $F$ no cambia mientras te mueves por la curva, también sale su pendiente:
+
+$$
+f'(x)=-\frac{\partial F/\partial x}{\partial F/\partial y}
+$$
+
+En $y^5+y=x$ es $\frac{1}{5y^4+1}$. Conoces la derivada de una función que no sabes escribir.
+
+## La función inversa: deshacer un cambio
+
+Deshacer $F(x,y)=(u,v)$ es despejar dos incógnitas a la vez, así que es el mismo problema. Lo que antes hacía $\frac{\partial F}{\partial y}$ lo hace ahora el **jacobiano**, el determinante de las derivadas. Arrastra el cuadrado y míralo en la hoja deformada:
+
+<FoldedGrid />
+
+El jacobiano dice por cuánto se multiplica el área de un cuadrado pequeño. Si no es 0, el cuadrado se tuerce pero sigue teniendo área, y se puede volver atrás. Si es 0, se ha aplastado, y ya no sabes qué punto era cuál.
+
+Al enrollar no se anula nunca, y aun así hay puntos repetidos. Los dos teoremas son **locales**: aseguran lo que pasa cerca de cada punto y no dicen nada de la hoja entera.
+
+## Lo que hay que llevarse
+
+- Que $y$ sea función de $x$ no depende de que sepas despejarla.
+- La condición es que, al mover $y$, algo cambie: $\frac{\partial F}{\partial y}\neq 0$, o el jacobiano distinto de 0.
+- Si se anula, el teorema se calla. En $y^3=x$ se anula en el origen y aun así $y=\sqrt[3]{x}$, aunque ahí no es derivable.
+- Lo que prometen vale cerca del punto, no en todas partes.
+
+## Pruébalo con tus datos
+
+- [Función implícita e inversa](/herramientas/funcion-implicita-e-inversa): comprueba la condición en tu punto y calcula las derivadas.
+- Las demostraciones están en [los apuntes del tema 5](/apuntes/72).

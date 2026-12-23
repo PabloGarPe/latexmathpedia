@@ -261,6 +261,15 @@ Las que hay se escriben sin parámetros:
 | `<GreedySack />` | La mochila de los apuntes con tres reglas voraces, con cortes o con minerales enteros |
 | `<SackTable />` | La tabla de la programación dinámica y el camino de vuelta |
 | `<SackTree />` | El árbol de decisiones de la vuelta atrás, con y sin poda |
+| `<SurfaceZoom />` | Una superficie lisa, un pliegue y un pico, cada vez más de cerca, contra un plano |
+| `<DirectionCut />` | Cortes en todas las direcciones: la pendiente de cada uno y la que diría el plano |
+| `<GradientCompass />` | El gradiente sobre las curvas de nivel y la pendiente hacia donde caminas |
+| `<QuadraticShape />` | La forma cuadrática con sus tres coeficientes: cuenco, cumbre, silla y canal |
+| `<CurvatureCompass />` | Un corte que gira por un punto crítico: las direcciones propias son las de mayor y menor curvatura |
+| `<RollingBalls />` | Canicas cuesta abajo en las dos funciones de los apuntes |
+| `<CircleWindow />` | Un punto de la circunferencia con la ventana en la que y es función de x |
+| `<CrossOnce />` | F cambia de signo una sola vez al subir por la vertical |
+| `<FoldedGrid />` | Una cuadrícula que se dobla o se enrolla, con el jacobiano como cambio de área |
 
 ## Vídeo con Manim
 
