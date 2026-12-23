@@ -243,6 +243,15 @@ Las que hay se escriben sin parámetros:
 | `<InAndOut />` | Cada pasada por un punto gasta dos líneas |
 | `<Untangle />` | Arrastrar vértices hasta quitar los cruces: cubo, octaedro, K₅ y K₃,₃ |
 | `<FewestColors />` | Colorear un grafo con los menos colores posibles |
+| `<SearchTree />` | Buscar del 1 al 15 en un árbol: cada comparación apaga la mitad |
+| `<TwoGrowingTrees />` | Las mismas claves en un árbol normal y en un AVL |
+| `<RotateTree />` | Rotación simple y doble de los apuntes, con el factor de balance y las columnas del orden |
+| `<LettersToSlot />` | De una palabra a su casilla: sumar letras o contar también el lugar |
+| `<ProbeRace />` | Los nueve elementos de los apuntes con listas y con las tres exploraciones |
+| `<CrowdedTable />` | Una tabla en círculo que se llena: atascos e intentos medios |
+| `<TableGrows />` | La redispersión de los apuntes, de 6 a 13 casillas |
+| `<HeapBoth />` | Montículo: añadir y sacar el menor, en el árbol y en el vector |
+| `<HeapLinks />` | Padre e hijos de una posición, con la cuenta |
 
 ## Vídeo con Manim
 

@@ -598,7 +598,37 @@ function pencilHouse(): Cover {
   return { line: join([[2, 4], [3, 4], [1, 3]]), orange: join([[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]]), blue: at.map(([x, y]) => circle(x, y, 7)).join(""), bluefill: at.map(([x, y]) => circle(x, y, 7)).join(""), dots: circle(202, 62, 6) }
 }
 
+// El mismo reparto en un árbol torcido (gris) y en uno equilibrado.
+function balancedTrees(): Cover {
+  const fallen = range(5).map((i): Point => [36 + i * 21, 22 + i * 26])
+  const spots: Point[] = [[232, 34], [192, 76], [272, 76], [172, 118], [212, 118], [252, 118], [292, 118]]
+  const links = [1, 2, 3, 4, 5, 6].map((i) => line(...spots[(i - 1) >> 1], ...spots[i])).join("")
+  const discs = spots.map(([x, y]) => circle(x, y, 10)).join("")
+  return { line: path(fallen) + fallen.map(([x, y]) => circle(x, y, 8)).join(""), blue: links + discs, bluefill: discs, orangefill: circle(232, 34, 10), orange: circle(232, 34, 10) }
+}
+
+// Una tabla con sus casillas: dos claves quieren la misma y una salta.
+function hashTable(): Cover {
+  const x = (i: number) => 30 + i * 33
+  const cells = range(8).map((i) => rect(x(i), 92, 29, 29, 4)).join("")
+  const full = [1, 3, 4].map((i) => rect(x(i) + 3, 95, 23, 23, 3)).join("")
+  const hop = (from: number, to: number) => path(range(17).map((i): Point => [x(from) + 14 + ((x(to) - x(from)) * i) / 16, 86 - 26 * Math.sin((Math.PI * i) / 16)]))
+  return { line: cells, bluefill: full, blue: full, orange: line(x(3) + 14, 18, x(3) + 14, 80) + hop(3, 4) + hop(4, 5) + rect(x(5) + 3, 95, 23, 23, 3), orangefill: rect(x(5) + 3, 95, 23, 23, 3), dots: circle(x(3) + 14, 18, 6) }
+}
+
+// El montículo y su vector debajo, con el menor arriba.
+function heapVector(): Cover {
+  const spots: Point[] = [[160, 20], [106, 52], [214, 52], [79, 86], [133, 86], [187, 86], [241, 86]]
+  const links = [1, 2, 3, 4, 5, 6].map((i) => line(...spots[(i - 1) >> 1], ...spots[i])).join("")
+  const discs = spots.map(([x, y]) => circle(x, y, 9)).join("")
+  const cells = range(7).map((i) => rect(69 + i * 26, 114, 26, 22, 2)).join("")
+  return { line: links, blue: discs + cells, bluefill: discs, orange: circle(160, 20, 9) + rect(69, 114, 26, 22, 2), orangefill: circle(160, 20, 9) + rect(69, 114, 26, 22, 2) }
+}
+
 export const COVERS: Record<string, Cover> = {
+  "arboles-avl-que-no-se-dejan-caer": balancedTrees(),
+  "tablas-hash-encontrar-sin-buscar": hashTable(),
+  "monticulos-un-arbol-que-es-un-vector": heapVector(),
   "automatas-finitos-maquinas-que-leen-letra-a-letra": machine(),
   "automatas-de-pila-contar-con-una-pila": stackMountain(),
   "grafos-dibujar-sin-levantar-el-lapiz": pencilHouse(),

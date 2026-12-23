@@ -1,0 +1,71 @@
+---
+title: "Tablas hash: encontrar sin buscar"
+kind: idea
+question: "¿Cómo se encuentra algo sin buscarlo?"
+units: [81]
+date: "2026-12-23"
+description: "Convierte palabras en casillas, mira qué pasa cuando dos caen en la misma, compara las formas de buscar otro hueco y llena una tabla hasta atascarla."
+tags: ["Estructura de Datos", "Tablas hash", "Animaciones"]
+keywords: ["ED", "tema 4", "tabla hash", "función hash", "diccionario", "colisiones", "hashing abierto", "hashing cerrado", "exploración lineal", "exploración cuadrática", "exploración doble", "factor de carga", "redispersión", "rehashing"]
+subject: "Estructura de Datos"
+---
+
+En un ropero no buscan tu abrigo: te dieron un número y van directos a esa percha. ¿Se puede hacer lo mismo con los datos, sin repartir números?
+
+Sí. El número se saca **del propio dato**, con una cuenta. Eso es una **tabla hash**, y sus detalles están en [los apuntes del tema 4](/apuntes/87).
+
+## De una palabra a una casilla
+
+Cada letra tiene un código en el ordenador. Haz una cuenta con ellos, divide entre el número de casillas y quédate con el resto:
+
+<LettersToSlot />
+
+Para guardar la palabra se hace la cuenta y se va a la casilla. Para encontrarla, **la misma cuenta**. Da igual que haya cien palabras o cien millones.
+
+La cuenta se llama **función hash**, y una buena reparte bien: palabras parecidas deberían acabar lejos. Sumar letras es de las malas.
+
+## Cuando dos quieren el mismo sitio
+
+Por buena que sea la cuenta, tarde o temprano dos datos caen en la misma casilla. Es una **colisión**, y hay dos salidas: dejar que quepan varios, o buscar otro sitio.
+
+Aquí están los nueve elementos del ejemplo de los apuntes, siempre en el mismo orden:
+
+<ProbeRace />
+
+- Con **listas**, colocar es inmediato, pero luego hay que mirar la lista entera.
+- Con la **lineal**, los que chocan se amontonan, y el montón provoca más choques.
+- La **cuadrática** y la **doble** saltan más lejos y salen antes del montón.
+
+Para encontrar algo se repite el mismo recorrido de saltos hasta dar con ello. Y si se llega a una casilla vacía, no estaba: de haber estado, se habría quedado ahí.
+
+De ahí sale una regla que sorprende: en estas tablas no se puede borrar sin más. Dejar un hueco cortaría el camino de otros, así que la casilla se marca como «borrada» y las búsquedas pasan de largo.
+
+## Llenarla sale caro
+
+¿Cuánto cuesta colocar uno más? No depende de cuántos datos hay, sino de lo **llena** que está la tabla:
+
+<CrowdedTable />
+
+Es el **factor de carga**: elementos entre casillas. Hasta la mitad casi todo sale a la primera o a la segunda. Después, las filas de casillas ocupadas se juntan unas con otras y el coste se dispara.
+
+Las tablas hash cambian memoria por velocidad. Las casillas vacías no se desperdician: son las que hacen que vaya rápido.
+
+## Mudarse a tiempo
+
+Cuando la tabla se llena demasiado, se pasa a una de más o menos el doble. Los apuntes lo hacen con una tabla de listas de 6 casillas:
+
+<TableGrows />
+
+Es la **redispersión**. No vale con copiar cada cosa a su mismo número, porque al cambiar el tamaño cambia la cuenta. Es una operación cara que ocurre muy pocas veces.
+
+## Lo que hay que llevarse
+
+- La posición sale del propio dato, así que no hay que buscar.
+- Las colisiones no se evitan: se resuelven.
+- Lo que cuesta depende de lo llena que está la tabla, no de cuántos datos tiene.
+- A cambio se pierde el orden: para sacar el menor hay que mirarlo todo. Para eso está [el montículo](/blog/monticulos-un-arbol-que-es-un-vector).
+
+## Pruébalo con tus datos
+
+- [Tablas hash](/herramientas/tablas-hash): tus claves con listas y con las tres exploraciones, con borrado y redispersión.
+- [Funciones hash](/herramientas/funciones-hash-claves): las cuentas de los apuntes, para números y para palabras.
