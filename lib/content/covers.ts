@@ -625,10 +625,43 @@ function heapVector(): Cover {
   return { line: links, blue: discs + cells, bluefill: discs, orange: circle(160, 20, 9) + rect(69, 114, 26, 22, 2), orangefill: circle(160, 20, 9) + rect(69, 114, 26, 22, 2) }
 }
 
+// Cada cuadrado tiene el doble de lado que el anterior, y dentro lleva el de antes.
+function doubledSquares(): Cover {
+  const sides = [13, 26, 52, 104]
+  const x = (i: number) => 30 + sides.slice(0, i).reduce((sum, side) => sum + side + 18, 0)
+  const box = (i: number, side: number) => rect(x(i), 128 - side, side, side, 2)
+  return { line: line(18, 129, 302, 129), orangefill: range(4).map((i) => box(i, sides[i])).join(""), orange: range(4).map((i) => box(i, sides[i])).join(""), bluefill: range(3).map((i) => box(i + 1, sides[i])).join(""), blue: range(3).map((i) => box(i + 1, sides[i])).join("") }
+}
+
+// Barras a medio ordenar, con dos que se van a cambiar.
+function sortedBars(): Cover {
+  const bar = (value: number, i: number) => rect(35 + i * 26, 130 - value * 11, 20, value * 11, 3)
+  const values = [1, 2, 3, 4, 9, 6, 7, 5, 10, 8]
+  const hot = (i: number) => i === 4 || i === 7
+  const rest = values.map((value, i) => (hot(i) ? "" : bar(value, i))).join("")
+  const pair = values.map((value, i) => (hot(i) ? bar(value, i) : "")).join("")
+  return { line: line(22, 131, 304, 131), blue: rest, bluefill: rest, orange: pair, orangefill: pair }
+}
+
+// La mochila de los apuntes, llena: ancho, los kilos; alto, lo que vale cada kilo.
+function packedSack(): Cover {
+  const items: [number, number][] = [[3, 22], [1, 20], [2, 15], [4, 12]]
+  let x = 80
+  const blocks = items.map(([weight, tall]) => {
+    const block = rect(x + 1, 126 - tall * 4.4, weight * 16 - 2, tall * 4.4, 3)
+    x += weight * 16
+    return block
+  }).join("")
+  return { line: path([[76, 18], [76, 130], [244, 130], [244, 18]]), orange: blocks, orangefill: blocks }
+}
+
 export const COVERS: Record<string, Cover> = {
   "arboles-avl-que-no-se-dejan-caer": balancedTrees(),
   "tablas-hash-encontrar-sin-buscar": hashTable(),
   "monticulos-un-arbol-que-es-un-vector": heapVector(),
+  "complejidad-que-pasa-con-el-doble-de-datos": doubledSquares(),
+  "ordenar-cuatro-ideas-en-barras": sortedBars(),
+  "la-misma-mochila-de-tres-maneras": packedSack(),
   "automatas-finitos-maquinas-que-leen-letra-a-letra": machine(),
   "automatas-de-pila-contar-con-una-pila": stackMountain(),
   "grafos-dibujar-sin-levantar-el-lapiz": pencilHouse(),

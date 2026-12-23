@@ -252,6 +252,15 @@ Las que hay se escriben sin parámetros:
 | `<TableGrows />` | La redispersión de los apuntes, de 6 a 13 casillas |
 | `<HeapBoth />` | Montículo: añadir y sacar el menor, en el árbol y en el vector |
 | `<HeapLinks />` | Padre e hijos de una posición, con la cuenta |
+| `<WorkBoxes />` | Seis órdenes como casillas: lo que costaba la mitad y lo que se añade al doblar los datos |
+| `<FasterMachine />` | Hasta qué tamaño llega cada orden con un ordenador más rápido |
+| `<SplitTree />` | Divide y vencerás por niveles: gana la raíz, ganan las hojas o hay empate |
+| `<SortBars />` | Inserción, burbuja, mezcla y rápida sobre la lista de los apuntes |
+| `<SortRace />` | Los cuatro a la vez con 32 números, una comparación por turno |
+| `<PivotLevels />` | La rápida por niveles según quién hace de pivote |
+| `<GreedySack />` | La mochila de los apuntes con tres reglas voraces, con cortes o con minerales enteros |
+| `<SackTable />` | La tabla de la programación dinámica y el camino de vuelta |
+| `<SackTree />` | El árbol de decisiones de la vuelta atrás, con y sin poda |
 
 ## Vídeo con Manim
 

@@ -1,0 +1,75 @@
+---
+title: "La misma mochila de tres maneras: voraz, dinámica y vuelta atrás"
+kind: idea
+question: "Si no cabe todo, ¿qué metes en la mochila?"
+date: "2026-12-23"
+description: "Una mochila de 10 kg y cinco minerales. Una regla rápida que a veces falla, una tabla que lo recuerda todo y un árbol que se poda antes de crecer."
+tags: ["Algoritmia", "Mochila", "Animaciones"]
+keywords: ["algo", "bloque 2", "algoritmo voraz", "greedy", "heurístico", "programación dinámica", "principio de Bellman", "backtracking", "vuelta atrás", "poda", "problema de la mochila", "knapsack"]
+subject: "Algoritmia"
+---
+
+Has encontrado cinco minerales y tu mochila aguanta **10 kg**. Todos juntos pesan 15. ¿Cuáles te llevas?
+
+| Mineral | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- |
+| Peso | 1 kg | 2 kg | 3 kg | 4 kg | 5 kg |
+| Valor | 20 € | 30 € | 66 € | 40 € | 60 € |
+
+Es el ejemplo de los apuntes de Algoritmia, y sirve para ver tres maneras de pensar. Una decide y no mira atrás, otra guarda lo que ya sabe y la última lo prueba todo, pero con cabeza.
+
+## Voraz: decidir y seguir
+
+Un algoritmo **voraz** tiene una regla para elegir el siguiente y nunca se arrepiente. Cada bloque es tan ancho como sus kilos y tan alto como lo que vale cada kilo, así que **su área es su valor**. Prueba las tres reglas:
+
+<GreedySack />
+
+Si los minerales se pueden cortar, la regla buena es la del **valor por kilo**: 164 €. Se ve en el dibujo, porque llenas un hueco de ancho fijo con lo más alto que tienes.
+
+Ahora elige «Solo enteros» y baja la mochila a **8 kg**. La regla que no fallaba se queda en 116 € cuando se podían llevar 126. Ha dejado dos kilos vacíos y ya no puede deshacer lo hecho.
+
+Un voraz es rapidísimo, pero solo es de fiar si alguien ha demostrado que su regla acierta en ese problema.
+
+## Dinámica: no calcular nada dos veces
+
+Volvemos a los 10 kg, con minerales enteros. La **programación dinámica** se hace preguntas más pequeñas: ¿qué es lo mejor si solo tuviera los tres primeros minerales y cupieran 6 kg? Apunta cada respuesta en una tabla y se apoya en ella para la siguiente:
+
+<SackTable />
+
+En cada casilla hay solo dos opciones: **no meterlo** o **meterlo**. Las dos respuestas ya están en la fila de arriba. No hace falta volver a pensar nada.
+
+Lo que permite hacerlo es el **principio de Bellman**. Si la mejor mochila de 10 kg lleva el mineral 4, el resto tiene que ser la mejor mochila de 6 kg sin él. Si no lo fuera, la cambiarías por esa y ganarías.
+
+Al final, la última casilla dice cuánto: 156 €. Para saber **qué** hay dentro se deshace el camino.
+
+## Vuelta atrás: probarlo todo, con cabeza
+
+La tercera manera es la más directa: probar todas las mochilas. Cada nivel del árbol es una pregunta, ¿meto este mineral?, y se empieza por el más pesado. Cuando un camino se acaba, se **vuelve atrás** y se prueba el otro:
+
+<SackTree />
+
+Cambia el momento de parar y cuenta los nodos: **63, 55 y 17**. El resultado es siempre el mismo, 156 €.
+
+La poda buena es la última. Si ya tengo 156 € y por este camino no llego a eso ni metiendo todo lo que falta, no sigo. No hace falta ver lo que hay debajo para saber que no sirve.
+
+Fíjate en qué mochila ha encontrado: los minerales 5, 3 y 2. La tabla había elegido el 4, el 3, el 2 y el 1. Valen lo mismo, así que las dos son la mejor.
+
+## ¿Cuál uso?
+
+| | Qué hace | Qué paga |
+| --- | --- | --- |
+| **Voraz** | Elige lo que mejor pinta ahora | Puede equivocarse |
+| **Dinámica** | Guarda la respuesta de cada caso pequeño | Memoria: una casilla por mineral y kilo |
+| **Vuelta atrás** | Recorre las decisiones y poda | Tiempo: sin poda, cada mineral dobla el árbol |
+
+## Lo que hay que llevarse
+
+- Voraz no se arrepiente. Por eso es rápido y por eso puede fallar.
+- Dinámica sirve cuando las mismas preguntas pequeñas se repiten una y otra vez.
+- Vuelta atrás vale lo que vale su poda: cuanto antes sepas que un camino no gana, mejor.
+
+## Pruébalo con tus datos
+
+- [Algoritmos voraces](/herramientas/algoritmos-voraces-actividades-huffman-mochila): la mochila con fracciones, actividades y Huffman.
+- [Programación dinámica](/herramientas/programacion-dinamica-mochila-lcs-edicion): tu mochila con su tabla entera.
+- [Vuelta atrás](/herramientas/vuelta-atras-reinas-subconjuntos-coloreado): reinas, subconjuntos y colores, con y sin poda.

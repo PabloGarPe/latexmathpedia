@@ -1,0 +1,68 @@
+---
+title: "Complejidad: qué pasa cuando los datos son el doble"
+kind: idea
+question: "¿Cuánto más tarda un algoritmo si le doy el doble de datos?"
+date: "2026-12-23"
+description: "Dobla los datos y mira qué le pasa a cada algoritmo, compra un ordenador mil veces más rápido y descubre en qué piso se va el tiempo al dividir."
+tags: ["Algoritmia", "Complejidad", "Animaciones"]
+keywords: ["algo", "bloque 1", "notación O grande", "orden de complejidad", "divide y vencerás", "teorema maestro", "recurrencias", "coste temporal", "crecimiento", "eficiencia"]
+subject: "Algoritmia"
+---
+
+Tu programa tarda un segundo con mil datos. Mañana te dan dos mil. ¿Cuánto tardará?
+
+No basta con saber que hoy es un segundo. Pueden ser dos, pueden ser cuatro y puede que sigas esperando el año que viene. La **complejidad** contesta justo a eso: no dice cuánto tarda, sino **qué pasa cuando el problema crece**. Todo sale de la primera parte de [los apuntes del bloque 1](/apuntes/13).
+
+## Doblar los datos
+
+Cada casilla es un paso. En azul está lo que costaba la mitad de los datos y en naranja, lo que se añade. Haz crecer `n`:
+
+<WorkBoxes />
+
+Mira la **forma** de lo que se añade, más que los números:
+
+- **log n**: una casilla más. Es lo que hace la búsqueda binaria, que descarta la mitad en cada paso.
+- **n**: otro tanto. El doble de datos, el doble de tiempo.
+- **n log n**: el doble y un poco. Es lo normal en una buena ordenación.
+- **n²**: el cuádruple. Es lo que sale con un bucle dentro de otro.
+- **2ⁿ**: ya no se multiplica por un número fijo. El trabajo se eleva al cuadrado.
+
+Con esto puedes contestar a la pregunta del principio. Si el algoritmo es n, dos segundos. Si es n², cuatro. Y si uno de orden 2ⁿ tarda un segundo con 20 datos, con 40 tarda doce días.
+
+## ¿Y con un ordenador mejor?
+
+La tentación es pensar que ya lo arreglará la máquina. Todos estos algoritmos resolvían 20 datos en el mismo tiempo. Acelera el ordenador:
+
+<FasterMachine />
+
+El que crece despacio aprovecha todo lo que le des. El que crece deprisa se lo come enseguida. Por eso compensa más cambiar de algoritmo que de ordenador.
+
+Y por eso en los apuntes desaparecen las constantes: `3n` y `n` son el mismo orden. Un 3 es una máquina algo mejor o algo peor. Lo que no se arregla con dinero es la forma de crecer.
+
+## Partir el problema
+
+**Divide y vencerás** parte el problema en trozos iguales pero más pequeños, resuelve cada uno y junta los resultados. ¿Cuánto cuesta eso? Hay que sumar los pisos de un árbol. El ancho de cada bloque es lo que cuesta:
+
+<SplitTree />
+
+Hay dos fuerzas que tiran en sentido contrario. Al bajar hay **más trozos**, pero cada uno es **más pequeño**. Solo hay tres finales:
+
+- **Los trozos ganan** y el dibujo se ensancha hacia abajo. Mandan las hojas.
+- **Empatan** y todas las filas miden igual. Se paga lo mismo en cada nivel, y de ahí sale el `log n`.
+- **El tamaño gana** y el dibujo se estrecha. Manda la raíz.
+
+Esos son los tres casos de la fórmula de los apuntes, la que compara `a` con `bᵏ`. Aquí `a` es cuántos trozos se resuelven, `b` entre cuánto se divide el tamaño y `nᵏ` lo que cuesta partir y juntar.
+
+> **Dividir no es lo mismo que restar.** Si cada llamada hace otras dos y solo quita un dato, el árbol tiene `n` pisos en vez de `log n`, y cada uno es el doble que el anterior. Eso es 2ⁿ.
+
+## Lo que hay que llevarse
+
+- La complejidad dice cómo crece el trabajo, no cuánto tarda.
+- Una máquina mejor solo ayuda a los algoritmos que crecen despacio.
+- En divide y vencerás, mira la forma del árbol: o gana la raíz, o ganan las hojas, o hay empate.
+
+## Pruébalo con tus datos
+
+- [Recurrencias y teorema maestro](/herramientas/recurrencias-teorema-maestro): escribe `a`, `b` y `k`, y mira el árbol y el orden.
+
+La idea sigue en [ordenar con cuatro algoritmos distintos](/blog/ordenar-cuatro-ideas-en-barras), donde n² y n log n se ven correr a la vez.
