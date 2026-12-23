@@ -127,7 +127,8 @@ export function ReorderToTarget() {
       </Plot>
       <TimeControl clock={clock} play="Sumar" label={() => (n === 1 ? "1 sumando" : `${n} sumandos`)} />
       <p className="overflow-hidden text-sm text-ellipsis whitespace-nowrap tabular-nums">{steps.slice(0, 12).map((step, i) => written(step.n, i)).join("")} …</p>
-      <Readout items={[{ label: "Suma:", value: format(steps[n - 1].sum, 3), tone: "moving" }, { label: "Objetivo:", value: format(target), tone: "exact" }, { label: "Positivos usados:", value: positive }, { label: "Negativos:", value: n - positive }]} />
+      <Readout items={[{ label: "Suma:", value: format(steps[n - 1].sum, 3), tone: "moving" }, { label: "Objetivo:", value: format(target), tone: "exact" }]} />
+      <Readout items={[{ label: "Positivos usados:", value: positive }, { label: "Negativos:", value: n - positive }]} />
       <p className="text-sm text-muted-foreground">Arrastra el punto azul. En gris, los mismos sumandos en su orden de siempre, que van a ln 2 ≈ 0,693.</p>
     </AnimationFrame>
   )
