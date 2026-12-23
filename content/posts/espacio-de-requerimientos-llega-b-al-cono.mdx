@@ -1,0 +1,65 @@
+---
+title: "El espacio de requerimientos: ¿llega b al cono?"
+kind: idea
+question: "¿Puedes fabricar lo que te piden con lo que tienes?"
+units: [31, 33]
+date: "2026-12-23"
+description: "Mira un programa lineal al revés: en vez de buscar x, mezcla las columnas de A hasta formar b. Si b cae fuera del cono, no hay solución que valga."
+tags: ["Programación Matemática", "Programación lineal", "Animaciones"]
+keywords: ["programación matemática", "pm", "espacio de requerimientos", "cono generado", "columnas de la matriz", "solución básica factible", "base", "factibilidad", "punto extremo", "vector de requerimientos"]
+subject: "Programación Matemática"
+---
+
+Tienes cuatro ingredientes y un encargo. Cada ingrediente aporta algo de dos nutrientes, y el encargo dice cuánto quieren de cada uno. ¿Se puede preparar?
+
+Cada ingrediente es una flecha del dibujo, y el encargo es el punto **b**. Mezcla:
+
+<MixColumns />
+
+Esto es exactamente `Ax = b` con `x ≥ 0`, pero leído por **columnas**: `x₁` veces la primera, más `x₂` veces la segunda, y así hasta la cuarta.
+
+Como no puedes usar cantidades negativas, hay sitios a los que no llegas nunca. Los que sí alcanzas forman el **cono** que generan las columnas, la zona azul. El problema tiene solución si `b` está dentro, y si no, no la tiene.
+
+## Las dos figuras del mismo problema
+
+Lo habitual es dibujar la región factible en el plano de `x₁` y `x₂`. Los apuntes proponen otro dibujo, el **espacio de requerimientos**, donde lo que se ve son las columnas y `b`.
+
+Aquí están los dos a la vez. Arrastra `b`:
+
+<ReachB />
+
+En una figura, `b` cruza el borde del cono. En la otra, las paredes se cierran hasta que no queda nada. Ocurre en el mismo instante, porque son la misma pregunta.
+
+## Dos columnas bastan
+
+Con cuatro ingredientes hay infinitas mezclas. Con dos, solo una, si es que llega. Vuelve al sistema 1 y prueba parejas:
+
+<CornerPairs />
+
+Una pareja que encierra a `b` es una **solución básica factible**. Las otras dos variables valen 0, y en el otro dibujo eso es estar en un vértice.
+
+Así que las esquinas de la región y las parejas que encierran a `b` son lo mismo. Cuando el símplex cambia de esquina, cambia una columna de la pareja por otra.
+
+## ¿Y el coste?
+
+Falta decir cuál es la mejor mezcla. El truco es pegarle a cada columna su coste delante y mirar solo la altura que piden:
+
+<LeftmostMix />
+
+El problema es minimizar `z = −2x₁ − 3x₂`. La posición horizontal es lo que cuesta, así que el mínimo es el punto del cono que queda **más a la izquierda** a esa altura.
+
+Con `≤` hay un borde y ahí está la solución. Con `≥` el cono se abre por ese lado y no hay tope: el problema es no acotado.
+
+## Lo que hay que llevarse
+
+- Un sistema `Ax = b`, `x ≥ 0` tiene solución si `b` está en el cono de las columnas de A.
+- Cada pareja de columnas que encierra a `b` es una solución básica factible, y es un vértice de la región.
+- Con el coste añadido a las columnas, minimizar es buscar el extremo del cono a la altura de `b`.
+
+## Pruébalo con tus datos
+
+- [Soluciones básicas y puntos extremos](/herramientas/soluciones-basicas-y-puntos-extremos): todas las bases de tu problema, factibles o no.
+- [Método gráfico](/herramientas/metodo-grafico-programacion-lineal): el otro dibujo, con tus restricciones.
+- [Método símplex](/herramientas/metodo-simplex): cómo se pasa de una base a la siguiente.
+
+La teoría está en los apuntes del [tema 1](/apuntes/33) y del [tema 3](/apuntes/35).

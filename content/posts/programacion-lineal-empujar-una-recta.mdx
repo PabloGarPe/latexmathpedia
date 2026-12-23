@@ -1,0 +1,75 @@
+---
+title: "Programación lineal: empujar una recta hasta la esquina"
+kind: idea
+question: "¿Por qué la mejor solución acaba en una esquina?"
+units: [31, 33]
+date: "2026-12-23"
+description: "Empuja la recta de nivel hasta que se despegue, gírala para que el óptimo salte de esquina y camina por las aristas como hace el método símplex."
+tags: ["Programación Matemática", "Programación lineal", "Animaciones"]
+keywords: ["programación matemática", "pm", "método gráfico", "símplex", "simplex", "contornos objetivos", "punto extremo", "región factible", "coste reducido", "variable de entrada", "variable de salida", "solución no acotada"]
+subject: "Programación Matemática"
+---
+
+Quieres que `z = −x₁ − 3x₂` sea lo más pequeño posible, pero solo puedes elegir puntos de la zona azul. Hay infinitos. ¿Tienes que probarlos todos?
+
+No. Empuja la recta:
+
+<PushLine />
+
+Todos los puntos de una misma recta dan el mismo valor de z. Los apuntes la llaman **contorno objetivo**. Al empujarla en paralelo vas cambiando de valor, y la flecha dice hacia dónde mejora: es la dirección `−c = (1, 3)`.
+
+Mientras la recta pise la región por el medio, puedes empujar un poco más. Solo se acaba el sitio cuando toca la región por un borde, y lo último que toca es una **esquina**.
+
+## Si cambias de dirección, el óptimo salta
+
+Cambiar los costes es girar la flecha. Gírala despacio y fíjate en el punto verde:
+
+<TurnLine />
+
+La esquina ganadora aguanta mucho giro sin inmutarse, y de golpe salta a la siguiente. Eso pasa justo cuando la flecha queda de frente contra una pared.
+
+Por eso un problema con infinitos puntos se convierte en una lista corta: **basta con mirar las esquinas**.
+
+## No hace falta mirarlas todas
+
+Con dos variables se ven a simple vista. Con cincuenta, las esquinas son demasiadas para una lista. El **método símplex** solo mira las vecinas.
+
+La idea es darle nombre a cada pared. Las restricciones se escriben con igualdad, añadiendo lo que falta para llenarlas:
+
+`x₁ + x₂ + x₃ = 6`
+
+`−x₁ + 2x₂ + x₄ = 8`
+
+Así cada pared es una variable que vale 0. Desde el origen, suelta una de las dos:
+
+<EdgeWalk />
+
+Lo que baja o sube z por cada unidad es el **coste reducido**. Si alguno es negativo, por esa arista se mejora. Si no queda ninguno, has llegado.
+
+La variable que sueltas **entra** en la base. La primera que llega a 0 **sale**. Eso es todo lo que hace un pivote de la tabla del símplex: pasar a la esquina de al lado.
+
+## Cuando no hay una ganadora
+
+La recta no siempre acaba en una esquina sola. Mueve el deslizador en cada caso:
+
+<OddCases />
+
+En el **empate** ganan todos los puntos de una arista, pero las esquinas también. Seguir mirando solo esquinas no te hace perder nada.
+
+En el caso **sin fin**, ojo: que la región no se acabe no basta. Si empujaras hacia el origen, esa misma región tendría un mínimo normal y corriente. Hace falta que la región se abra **hacia donde mejora z**.
+
+Y si es **vacía**, no hay nada que empujar. Conviene descubrirlo antes de empezar.
+
+## Lo que hay que llevarse
+
+- Los puntos que cuestan lo mismo forman una recta. Optimizar es empujarla en paralelo hasta que se despega.
+- Si hay óptimo, alguna esquina lo alcanza. Puede haber más, pero siempre hay una esquina entre ellos.
+- El símplex camina por las aristas: suelta una variable que baja z, para cuando otra llega a 0 y termina cuando ninguna mejora.
+
+## Pruébalo con tus datos
+
+- [Método gráfico](/herramientas/metodo-grafico-programacion-lineal): tu problema de dos variables, con la región y los contornos.
+- [Método símplex](/herramientas/metodo-simplex): las tablas paso a paso, con más variables.
+- [Análisis de sensibilidad](/herramientas/analisis-de-sensibilidad-programacion-lineal): cuánto puedes cambiar un coste antes de que el óptimo salte.
+
+La teoría está en los apuntes del [tema 1](/apuntes/33) y del [tema 3](/apuntes/35).
