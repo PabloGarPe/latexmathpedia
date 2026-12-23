@@ -218,6 +218,19 @@ Las que hay se escriben sin parámetros:
 | `<MirrorNormal />` | X y −X: la misma campana con los valores cambiados de lado |
 | `<OmegaSweep />` | Tres sucesiones sobre [0, 1] y cuál de las cuatro convergencias cumplen |
 | `<BandPaths />` | Sesenta medias y una banda ε: ley débil y ley fuerte |
+| `<CircleWalk />` | Un punto por la circunferencia: ∇f, ∇g y lo que empuja a lo largo de la curva |
+| `<TouchingLevel />` | Subir la curva de nivel hasta que solo toca la restricción |
+| `<FalseCandidate />` | Gradientes alineados con y sin extremo (y = x³, y = x²) |
+| `<ThreeSums />` | Los sumandos de 1/2ⁿ, 1/n² y 1/n en fila, con el mismo n |
+| `<DoublingGroups />` | Condensación: grupos de 1, 2, 4, 8… sumandos que se igualan |
+| `<ReorderToTarget />` | La armónica alternada reordenada para que sume lo que se elija |
+| `<DarbouxSqueeze />` | Sumas inferior y superior de una partición que se corta tocando; con Dirichlet no se cierran |
+| `<GapColumn />` | La diferencia entre las dos sumas de una función monótona, en una columna |
+| `<AreaRate />` | El área acumulada debajo y la tira nueva: su pendiente es f(x) |
+| `<AnyPrimitive />` | Regla de Barrow: subir o bajar la primitiva no cambia G(b) − G(a) |
+| `<EpsilonBand />` | Tres sucesiones de funciones y la banda ε alrededor del límite |
+| `<WaitingTimes />` | El N que necesita cada punto, y si hay uno para todos |
+| `<BernsteinFit />` | Una línea quebrada que se dibuja y su polinomio de Bernstein |
 
 ## Vídeo con Manim
 

@@ -1,0 +1,73 @@
+---
+title: "Convergencia puntual y uniforme: la banda de ε"
+kind: idea
+question: "¿Qué quiere decir que una función se acerca a otra?"
+units: [75]
+date: "2026-12-23"
+description: "Pon una banda alrededor del límite y mira si la gráfica entra entera. Así se distingue la convergencia uniforme de la puntual, con animaciones."
+tags: ["Análisis II", "Convergencia uniforme", "Animaciones"]
+keywords: ["A2", "tema 4", "convergencia puntual", "sucesiones de funciones", "norma del supremo", "norma infinito", "polinomios de Bernstein", "teorema de aproximación de Weierstrass", "x elevado a n"]
+subject: "Análisis II"
+---
+
+Que un número se acerque a otro está claro. Que una **función** se acerque a otra, no tanto, porque tiene infinitos puntos. ¿Basta con que se acerque cada uno, o tienen que hacerlo todos a la vez?
+
+Son dos cosas distintas: convergencia **puntual** y convergencia **uniforme**. Las definiciones están en [los apuntes del tema 4](/apuntes/76).
+
+## Una banda alrededor del límite
+
+Elige un ancho $\varepsilon$ y pinta una banda alrededor de la función límite. La convergencia es uniforme si, desde algún $n$, **la gráfica entera** se queda dentro, sea cual sea $\varepsilon$.
+
+<EpsilonBand />
+
+Con $x^n$ en $[0,1]$ siempre queda un trozo fuera, pegado al 1. En cuanto te quedas en $[0,h]$ con $h<1$, entra entera. La sucesión es la misma: lo que cambia es dónde la miras.
+
+Para comprobarlo basta con un número, lo más que se separan las dos gráficas:
+
+$$
+\|f_n-f\|_\infty=\sup_{x\in A}|f_n(x)-f(x)|
+$$
+
+Uniforme es que ese número vaya a 0. Fíjate en el pico que se estrecha: en cada punto acaba valiendo 0, y ese número es $n$.
+
+## Lo que espera cada punto
+
+La otra manera de verlo es preguntar a cada $x$ cuánto tarda en entrar:
+
+<WaitingTimes />
+
+En las dos definiciones aparecen las mismas palabras, en otro orden:
+
+- **Puntual:** para cada $x$ hay un $N$. Puede ser distinto en cada punto.
+- **Uniforme:** hay un $N$ que vale para todos los $x$.
+
+Si las esperas no tienen un máximo, no hay $N$ para todos.
+
+## Para qué sirve pedir más
+
+Porque lo bueno de las $f_n$ solo pasa al límite si la convergencia es uniforme:
+
+- **Continuidad.** Las $x^n$ son continuas y su límite da un salto en el 1. Con convergencia uniforme, eso no puede ocurrir.
+- **Integral.** El pico que se estrecha tiene siempre área 1, y su límite es 0. Uniformemente, el límite de las integrales es la integral del límite. Hay otra condición que también sirve, y la cuenta [esta entrada](/blog/limite-dentro-de-la-integral).
+- **Derivada.** Aquí ni siquiera basta. $\sqrt{x^2+1/n}$ converge uniformemente a $|x|$, que tiene un pico. Hay que pedir que converjan uniformemente **las derivadas**.
+
+## Un polinomio para cada dibujo
+
+El teorema de Weierstrass dice que cualquier función continua en $[a,b]$ tiene un polinomio tan cerca como quieras, en todo el intervalo a la vez. Los de Bernstein lo consiguen con una receta fija:
+
+<BernsteinFit />
+
+El valor en $x$ es una media de los valores $f(k/n)$, en la que pesan más los $k/n$ que están cerca de $x$. Al subir $n$, el peso se concentra todavía más, por lo mismo que [la media de muchas tiradas se calma](/blog/por-que-aparece-siempre-la-campana).
+
+Va despacio, sobre todo en los picos, pero no falla nunca. Pasar un polinomio *por* los puntos parece mejor idea, y [a veces sale fatal](/blog/fenomeno-de-runge-mas-puntos).
+
+## Lo que hay que llevarse
+
+- Puntual es punto a punto. Uniforme es la gráfica entera dentro de la banda.
+- Para decidir, calcula $\sup|f_n-f|$ y mira si va a 0.
+- Depende del conjunto: $x^n$ converge uniformemente en $[0,h]$ y no en $[0,1]$.
+- Si las $f_n$ son continuas y el límite no, la convergencia no era uniforme.
+
+## Pruébalo con tus datos
+
+- [Convergencia uniforme y polinomios de Bernstein](/herramientas/convergencia-uniforme-y-bernstein): tu sucesión, la norma del supremo para cada $n$ y el veredicto.

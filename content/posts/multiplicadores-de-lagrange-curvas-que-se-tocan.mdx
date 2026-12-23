@@ -1,0 +1,75 @@
+---
+title: "Multiplicadores de Lagrange: cuando las curvas se tocan"
+kind: idea
+question: "¿Dónde está el máximo si no puedes salirte de una curva?"
+units: [72]
+date: "2026-12-23"
+description: "Pasea un punto por la circunferencia y mira los dos gradientes: se alinean justo donde ya no puedes mejorar. Eso es el método de Lagrange, con animaciones."
+tags: ["Análisis II", "Multiplicadores de Lagrange", "Animaciones"]
+keywords: ["A2", "tema 1", "extremos condicionados", "extremos ligados", "función de Lagrange", "lagrangiana", "curvas de nivel", "gradiente", "espacio tangente", "variedad diferenciable"]
+subject: "Análisis II"
+---
+
+Quieres subir lo más alto posible de una montaña, pero no puedes salirte del camino. El punto más alto del camino no suele ser la cima. ¿Cómo sabes que has llegado?
+
+Cuando el camino deja de subir. Esa es toda la idea, y las ecuaciones de Lagrange solo la escriben. El teorema está en [los apuntes del tema 1](/apuntes/73).
+
+## Pasea y mira qué te empuja
+
+El ejemplo con el que empiezan los apuntes: hacer grande $f(x,y)=x+y$ sin salir de la circunferencia unidad.
+
+<CircleWalk />
+
+El gradiente $\nabla f$ (naranja) apunta hacia donde $f$ crece más deprisa. Casi siempre te pide que te salgas de la curva, y eso no se puede. Pero una parte de la flecha va **a lo largo** de la curva: es la verde, y esa sí la puedes seguir.
+
+Mientras haya flecha verde, puedes mejorar. En un máximo o un mínimo no la hay.
+
+¿Y el gradiente $\nabla g$ (azul)? Siempre es perpendicular a la curva $g=0$. Así que «no hay flecha verde» es lo mismo que «$\nabla f$ va en la dirección de $\nabla g$»:
+
+$$
+\nabla f(P)=\lambda\,\nabla g(P)
+$$
+
+El multiplicador $\lambda$ es solo cuántas veces cabe una flecha en la otra. Puede ser negativo, si apuntan al revés.
+
+## Lo mismo, visto con curvas de nivel
+
+Ahora, en vez de mover el punto, mueve la altura:
+
+<TouchingLevel />
+
+Si la curva de nivel **cruza** la restricción, al otro lado del cruce hay puntos mejores. La última altura que se alcanza es la que solo la **toca**. Y dos curvas que se tocan sin cruzarse tienen la misma tangente, es decir, la misma perpendicular. Otra vez los dos gradientes alineados.
+
+El segundo problema es el de los apuntes: $f(x,y)=x^2-y^2$ en la recta $2x-y=3$. El máximo está en $(2,1)$, con $\lambda=2$. Fíjate en que $x^2-y^2$ no tiene máximo en el plano; sobre la recta, sí.
+
+## Alineados no quiere decir extremo
+
+<FalseCandidate />
+
+Con $y=x^3$ los gradientes se alinean en el origen y allí no hay ni máximo ni mínimo. Es como $f'(x)=0$ con una sola variable: **encuentra candidatos**.
+
+Para decidir hay dos caminos:
+
+- Si la restricción es **compacta**, como la circunferencia, el máximo y el mínimo existen. Basta con comparar el valor de $f$ en los candidatos.
+- Si no lo es, se mira la segunda derivada de $L=f-\lambda g$, pero solo en las direcciones de la curva. Las que se salen no cuentan.
+
+## Con más de una restricción
+
+En $\mathbb R^3$ con dos ecuaciones te mueves por una curva, y hay dos gradientes que se salen de ella, $\nabla g_1$ y $\nabla g_2$. La condición es que $\nabla f$ se pueda hacer con los dos:
+
+$$
+\nabla f(P)=\lambda_1\nabla g_1(P)+\lambda_2\nabla g_2(P)
+$$
+
+La lectura no cambia: a $\nabla f$ no le queda nada a lo largo de la curva.
+
+## Lo que hay que llevarse
+
+- En un extremo condicionado, $\nabla f$ no tiene por qué ser 0. Lo que es 0 es su parte a lo largo de la restricción.
+- Que los gradientes se alineen y que las curvas se toquen son la misma cosa.
+- Lagrange da candidatos. Después hay que decidir, por compacidad o con la segunda derivada.
+- Hay un multiplicador por cada restricción.
+
+## Pruébalo con tus datos
+
+- [Extremos condicionados con Lagrange](/herramientas/extremos-condicionados-lagrange): escribe $f$ y $g$, y te da los candidatos ya clasificados.
