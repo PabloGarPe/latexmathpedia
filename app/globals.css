@@ -115,6 +115,13 @@
   --sidebar-ring: oklch(0.552 0.016 285.938);
 }
 
+/* El agua de las tuberías de las animaciones: el guion avanza lo que mide su dibujo. */
+@keyframes water {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

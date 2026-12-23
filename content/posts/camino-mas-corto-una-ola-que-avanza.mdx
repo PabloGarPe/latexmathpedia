@@ -1,0 +1,62 @@
+---
+title: "El camino más corto es una ola que avanza"
+kind: idea
+question: "¿Por qué Dijkstra nunca vuelve sobre un vértice?"
+units: [29, 79]
+date: "2026-12-23"
+description: "Dijkstra es una ola que llega a cada vértice por su camino de menor valor. Mira qué pasa con un arco negativo y por qué un circuito puede dejarte sin mínimo."
+tags: ["Modelos de Optimización de Redes", "Caminos de menor valor", "Animaciones"]
+keywords: ["mor", "tema 3", "dijkstra", "ford-moore-bellman", "bellman-ford", "camino mínimo", "camino de menor valor", "arco negativo", "circuito negativo", "estructura de datos", "grafos"]
+subject: "Modelos de Optimización de Redes"
+---
+
+Imagina que los arcos de una red son canales secos y que abres el grifo en la raíz. El agua corre igual de rápido por todos, así que un arco que vale 5 tarda 5 en llenarse.
+
+¿Por dónde llega el agua a cada vértice? **Por el camino de menor valor**, porque los demás tardan más. No hay que calcular nada: el agua lo encuentra sola.
+
+## Suelta la ola
+
+Pulsa «Soltar la ola» o arrastra el deslizador. Fíjate en el vértice `b`, que primero parece que vale 7:
+
+<ShortestWave />
+
+En azul están los vértices a los que ya ha llegado el agua. En naranja, los que tienen una estimación: el mejor camino **visto hasta ahora**. Es la tabla de los apuntes, con su `d(i)` y su `I(i)`.
+
+Esa estimación puede bajar mientras el agua va de camino. Pero cuando llega, se acabó: cualquier otra ruta tendría que pasar por un sitio donde el agua todavía no ha llegado, y ya iría más tarde.
+
+Dijkstra es esto mismo, a saltos. En vez de esperar, mira cuál es el siguiente vértice al que va a llegar la ola: **el de menor `d` entre los que faltan**. Lo cierra y no vuelve sobre él.
+
+Al final, si sigues las `I` hacia atrás desde un vértice, tienes su camino.
+
+## Un arco que descuenta
+
+Todo eso se apoya en una cosa: avanzar nunca abarata. ¿Y si un arco vale −4? Es la red de los apuntes, y el camino bueno hasta el 2 es 1 → 3 → 4 → 2, que vale 1:
+
+<NegativeArc />
+
+Dijkstra cierra el 2 demasiado pronto. El descuento estaba escondido detrás de un camino que al principio parecía peor.
+
+Pasa ahora a **Ford-Moore-Bellman** y busca la diferencia. Es una sola: si mejora un vértice que ya había salido, lo vuelve a meter en la lista. No se fía de lo cerrado, y por eso acierta con pesos negativos. A cambio, puede trabajar bastante más.
+
+## Cuando no hay camino mínimo
+
+Queda un caso en el que no acierta nadie. Da unas cuantas vueltas al circuito y mira cuánto vale llegar a `s`:
+
+<MoneyLoop />
+
+Si la vuelta completa vale menos que cero, otra vuelta siempre sale mejor. No es que el algoritmo falle: **el mínimo no existe**. Con pesos negativos sueltos no hay problema; lo malo es un circuito que sume menos que cero.
+
+Por eso los apuntes lo ponen como condición. Y por eso, si no hay circuitos así, basta con mirar caminos que no repiten vértices.
+
+## Lo que hay que llevarse
+
+- Dijkstra cierra los vértices en el orden en que llega la ola. Con pesos no negativos, lo que se cierra ya no puede mejorar.
+- Un arco negativo rompe ese argumento. Ford-Moore-Bellman lo arregla dejando que un vértice vuelva a entrar.
+- Hay camino mínimo a todos los vértices justo cuando no hay circuitos de valor negativo.
+
+## Pruébalo con tus datos
+
+- [Caminos mínimos](/herramientas/caminos-minimos-dijkstra-floyd): tu red con Dijkstra, Bellman-Ford o Floyd, paso a paso.
+- [Ford-Moore-Bellman](/herramientas/ford-moore-bellman-ciclos-negativos): encuentra el circuito negativo, si lo hay.
+
+Las demostraciones y el algoritmo de Floyd-Warshall están en [los apuntes del tema 3](/apuntes/31).

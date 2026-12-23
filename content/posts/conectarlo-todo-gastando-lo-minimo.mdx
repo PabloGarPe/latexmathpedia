@@ -1,0 +1,68 @@
+---
+title: "Conectarlo todo gastando lo mínimo"
+kind: idea
+question: "¿Cómo unes ocho pueblos gastando lo mínimo?"
+units: [28]
+date: "2026-12-23"
+description: "Prim y Kruskal construyen a la vez la misma red y acaban gastando igual. Cambia unas aristas por otras y verás que no es casualidad que ser voraz funcione."
+tags: ["Modelos de Optimización de Redes", "Árboles", "Animaciones"]
+keywords: ["mor", "tema 2", "prim", "kruskal", "árbol de unión de valor mínimo", "auvm", "árbol de expansión mínimo", "minimum spanning tree", "mst", "voraz"]
+subject: "Modelos de Optimización de Redes"
+---
+
+Hay ocho pueblos y quieres llevar fibra a todos. Sabes lo que cuesta cada zanja posible. Da igual que entre dos pueblos haya que dar un rodeo: solo importa que **todos queden unidos** y gastar lo menos posible.
+
+Una cosa se ve enseguida: no va a haber ciclos. Si los hubiera, podrías quitar una zanja del ciclo y todos seguirían unidos. Lo que buscas es un árbol, con siete zanjas para ocho pueblos.
+
+## Dos maneras de construirlo
+
+Hay dos ideas muy naturales. Dale a construir y compáralas:
+
+<TwoGrowths />
+
+- **Prim** empieza en un pueblo y va ampliando. En cada turno coge la zanja más barata que sale de lo que ya tiene.
+- **Kruskal** no mira dónde está. Coge la más barata de todas, y luego la siguiente, saltándose las que cerrarían un ciclo.
+
+A mitad de camino no se parecen en nada. Al acabar, las zanjas son las mismas. Los apuntes solo traen Prim, pero compensa ver los dos juntos.
+
+Y hay algo raro. Los dos son **voraces**: cogen lo que mejor pinta ahora y no se arrepienten nunca. Con otros problemas eso sale mal. ¿Por qué aquí funciona?
+
+## El truco del cambio
+
+Aquí hay una red que une a todos, pero la ha hecho alguien sin mirar los precios. Arréglala tocando líneas finas:
+
+<SwapEdge />
+
+Meter una zanja en un árbol cierra **exactamente un ciclo**. De ese ciclo puedes quitar la que quieras. Si había una más cara que la nueva, ganas dinero.
+
+Llega un momento en que ningún cambio mejora. Lo sorprendente es que ahí ya estás en el mínimo, no en un sitio solo «bastante bueno». Da igual en qué orden hayas hecho los cambios.
+
+## Por qué la más barata nunca es un error
+
+Pinta una zona cualquiera y mira la zanja más barata que sale de ella:
+
+<CheapestExit />
+
+Siempre está en el árbol mínimo, y el motivo es el cambio de antes. Supón que alguien no la pone. Su árbol tiene que cruzar la frontera por algún otro lado, y por ahí le cuesta más. Mete la barata, quita la cara y sale ganando.
+
+Es el **teorema 2.3** de los apuntes. Y con él se entienden los dos algoritmos a la vez:
+
+- Para Prim, la zona es todo lo que lleva construido.
+- Para Kruskal, la zona es uno de los trozos que va a unir.
+
+En ambos casos eligen la salida más barata de una zona, así que nunca tienen que arrepentirse.
+
+En este mapa no hay dos zanjas con el mismo precio, y por eso el árbol mínimo es único. Si hubiera empates podría haber varios, todos con el mismo coste.
+
+## Lo que hay que llevarse
+
+- Unir todo sin gastar de más da siempre un árbol: `n − 1` aristas y ningún ciclo.
+- Meter una arista cierra un ciclo, y de él se quita la más cara. Si ningún cambio mejora, el árbol es mínimo.
+- La arista más barata que sale de una zona siempre se puede poner. Por eso ser voraz funciona aquí.
+
+## Pruébalo con tus datos
+
+- [Prim y Kruskal](/herramientas/arbol-expansion-minimo-prim-kruskal): tu grafo, paso a paso con los dos.
+- [Arborescencia de coste mínimo](/herramientas/arborescencia-coste-minimo): lo mismo cuando las conexiones tienen sentido, y donde ser voraz ya no basta.
+
+La demostración del teorema está en [los apuntes del tema 2](/apuntes/30).
