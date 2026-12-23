@@ -1,0 +1,81 @@
+---
+title: "De los rectángulos al teorema fundamental del cálculo"
+kind: idea
+question: "¿Por qué el área se calcula con una primitiva?"
+units: [74]
+date: "2026-12-23"
+description: "Encierra un área entre dos sumas de rectángulos, mira a qué ritmo crece al mover x y descubre por qué basta con restar dos valores de una primitiva."
+tags: ["Análisis II", "Integral de Riemann", "Animaciones"]
+keywords: ["A2", "tema 3", "teorema fundamental del cálculo", "regla de Barrow", "sumas de Darboux", "suma superior", "suma inferior", "función de Dirichlet", "integral definida", "antiderivada", "función monótona integrable"]
+subject: "Análisis II"
+---
+
+Un área es una suma de muchos trocitos. Una primitiva es derivar al revés. ¿Qué hace lo uno en el cálculo de lo otro?
+
+Vamos a verlo en tres pasos: qué es el área, a qué ritmo crece y qué se puede hacer con ese ritmo. Las pruebas están en [los apuntes del tema 3](/apuntes/75).
+
+## El área, encerrada
+
+Los rectángulos de dentro se quedan cortos y los de fuera se pasan. La integral está entre las dos sumas:
+
+<DarbouxSqueeze />
+
+Una función es **integrable** cuando lo naranja se puede hacer tan pequeño como quieras. No hace falta que sea continua: la de los infinitos escalones también lo cumple. La de Dirichlet no, por mucho que cortes. Para esa hizo falta [la integral de Lebesgue](/blog/riemann-lebesgue-idea).
+
+## Por qué los escalones no molestan
+
+Si la función solo sube, lo naranja se puede juntar todo en un sitio:
+
+<GapColumn />
+
+Da igual cuántos saltos tenga. La columna mide de alto lo que sube la función en total, y de ancho, un trozo. Por eso **toda función monótona es integrable**.
+
+## A qué ritmo crece el área
+
+Ahora deja quieto el principio y mueve el final. Llama $F(x)$ al área que llevas hasta $x$:
+
+$$
+F(x)=\int_a^x f
+$$
+
+<AreaRate />
+
+Al avanzar un poco, el área nueva es una tira de base $h$ y altura casi $f(x)$. Así que crece $f(x)$ por cada unidad que avanzas. Eso es el **primer teorema fundamental**:
+
+$$
+F'(x)=f(x)\quad\text{donde } f \text{ es continua}
+$$
+
+La altura de arriba es la pendiente de abajo. En el salto las dos alturas no se ponen de acuerdo, y $F$ hace un pico.
+
+## Y entonces basta con restar
+
+Ya sabemos una primitiva de $f$: su área acumulada. Las demás son esa misma, subida o bajada, porque dos funciones con la misma derivada en todo un intervalo se diferencian en una constante.
+
+<AnyPrimitive />
+
+Al subir la primitiva, sus dos extremos suben igual, y la resta no se entera. Esa es la **regla de Barrow**:
+
+$$
+\int_a^b f=G(b)-G(a),\qquad G'=f
+$$
+
+No hay que sumar nada. Basta con encontrar una función que crezca al ritmo $f$ y mirar cuánto ha cambiado.
+
+## Integrable y con primitiva no es lo mismo
+
+- La función que vale $-1$ antes del 0 y $1$ desde el 0 es integrable y no tiene primitiva. Una derivada [no puede dar saltos](/blog/teorema-darboux).
+- La derivada de $x^2\sin(1/x^2)$ (con un 0 en $x=0$) tiene primitiva, y no es integrable en $[-1,1]$: no está acotada cerca del 0.
+
+Barrow necesita las dos cosas.
+
+## Lo que hay que llevarse
+
+- La integral se define atrapándola entre dos sumas. Si no se cierran, no hay integral.
+- El área acumulada crece al ritmo que marca la altura de $f$.
+- Integrar suaviza: si $f$ tiene un salto, $F$ solo tiene un pico.
+- Barrow funciona con cualquier primitiva porque la constante se va al restar.
+
+## Pruébalo con tus datos
+
+- [Sumas de Darboux y de Riemann](/herramientas/sumas-de-darboux-y-riemann): tu función, tu partición y las dos sumas al refinar.

@@ -4,6 +4,7 @@
 
 import { apply, bestLine, iteration, turn, turnStretchTurn, type Mat, type System } from "../animations/matrices.ts"
 import { newtonPath, runge, rungeFit, toyFloats, wave } from "../animations/numeric.ts"
+import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { sumLaw } from "../animations/probability.ts"
 import { fourierStep, radius } from "../animations/measure.ts"
 import { dyadicSquares } from "../tools/analysis/lebesgue.ts"
@@ -528,7 +529,47 @@ function mirroredBells(): Cover {
   return { line: values.map((z) => line(sx(z), 55, sx(-z), 95)).join(""), blue: curve(1), orange: curve(-1), dots: values.map((z) => circle(sx(z), 55, 4) + circle(sx(-z), 95, 4)).join("") }
 }
 
+// La circunferencia, las rectas de nivel y la que solo la toca, con los dos gradientes.
+function touchingLines(): Cover {
+  const [sx, sy] = [(x: number) => 150 + x * 46, (y: number) => 84 - y * 46]
+  const level = (c: number) => line(sx(c / 2 - 1.15), sy(c / 2 + 1.15), sx(c / 2 + 1.15), sy(c / 2 - 1.15))
+  const [x, y] = [sx(Math.SQRT1_2), sy(Math.SQRT1_2)]
+  const arrow = (length: number) => line(x, y, x + length, y - length) + line(x + length, y - length, x + length - 9, y - length + 2) + line(x + length, y - length, x + length - 2, y - length + 9)
+  return { line: [-1.4, -0.7, 0, 0.7].map(level).join(""), blue: circle(sx(0), sy(0), 46), orange: level(Math.SQRT2) + arrow(30), dots: circle(x, y) }
+}
+
+// La armónica alternada, reordenada para que sume 1,3.
+function zigzag(): Cover {
+  const [sx, sy] = [(i: number) => 20 + i * 9.4, (value: number) => 132 - value * 78]
+  const sums: Point[] = [[sx(0), sy(0)], ...rearrange(1.3, 29).map(({ sum }, i): Point => [sx(i + 1), sy(sum)])]
+  return { line: line(16, 132, 304, 132), blue: range(16).map((i) => line(20 + i * 18, sy(1.3), 30 + i * 18, sy(1.3))).join(""), orange: path(sums), dots: circle(...sums[29], 4.5) }
+}
+
+// La parábola entre la suma inferior y la superior.
+function squeezed(): Cover {
+  const [sx, sy] = [(x: number) => 40 + x * 240, (y: number) => 132 - y * 114]
+  const { pieces } = darbouxSums("parabola", evenCuts(8))
+  const boxes = pieces.map(({ from, to, min, max }) => rect(sx(from) + 0.5, sy(max), sx(to) - sx(from) - 1, sy(min) - sy(max), 0.1)).join("")
+  return { line: line(24, 132, 296, 132), soft: pieces.slice(1).map(({ from, to, min }) => rect(sx(from) + 0.5, sy(min), sx(to) - sx(from) - 1, 132 - sy(min), 0.1)).join(""), orange: boxes, orangefill: boxes, blue: graph((x) => x * x, 0, 1, sx, sy) }
+}
+
+// xⁿ, la banda alrededor del 0 y el trozo que se escapa.
+function epsilonBand(): Cover {
+  const [sx, sy] = [(x: number) => 36 + x * 248, (y: number) => 106 - y * 86]
+  return {
+    line: [2, 4, 8].map((k) => graph((x) => x ** k, 0, 1, sx, sy)).join(""),
+    bluefill: rect(36, sy(0.3), 248, sy(-0.3) - sy(0.3), 0.1),
+    blue: line(36, sy(0), 284, sy(0)) + line(36, sy(0.3), 284, sy(0.3)) + line(36, sy(-0.3), 284, sy(-0.3)),
+    orange: graph((x) => x ** 18, 0, 1, sx, sy, 120),
+    dots: circle(sx(1), sy(1)),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
+  "multiplicadores-de-lagrange-curvas-que-se-tocan": touchingLines(),
+  "series-numericas-sumas-infinitas": zigzag(),
+  "teorema-fundamental-del-calculo-area-y-pendiente": squeezed(),
+  "convergencia-uniforme-la-banda-de-epsilon": epsilonBand(),
   "rnedo-tema-1-integracion-numerica": gauss(),
   "rnedo-tema-2-problema-de-valor-inicial": directionField(),
   "integrales-primeras-sistemas-planos": pendulum(),
