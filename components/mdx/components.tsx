@@ -67,6 +67,15 @@ import {
   ColourShrink,
   BlindHill,
   LineLearns,
+  DragCountry,
+  CircleMaps,
+  RoundTriangle,
+  PairOff,
+  FractionSnake,
+  DiagonalTrick,
+  MapOnMap,
+  SameKey,
+  CurveByCurve,
 } from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
@@ -365,5 +374,14 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   ColourShrink,
   BlindHill,
   LineLearns,
+  DragCountry,
+  CircleMaps,
+  RoundTriangle,
+  PairOff,
+  FractionSnake,
+  DiagonalTrick,
+  MapOnMap,
+  SameKey,
+  CurveByCurve,
   AnimationVideo,
 })

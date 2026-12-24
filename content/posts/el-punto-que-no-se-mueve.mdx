@@ -1,0 +1,62 @@
+---
+title: "El punto que no se mueve: una idea que sirve para casi todo"
+kind: idea
+theme: cruce
+question: "¿Qué pasa si pulsas la misma tecla mil veces?"
+date: "2026-12-24"
+description: "Un mapa encima de otro, una calculadora y una ecuación diferencial tienen algo en común: si cada paso acerca, se acaba en un punto que ya no se mueve."
+tags: ["Curiosidades", "Punto fijo", "Animaciones"]
+keywords: ["punto fijo", "teorema del punto fijo de Banach", "aplicación contractiva", "Brouwer", "coseno", "iteración", "Picard", "telaraña", "ecuaciones diferenciales", "recursión"]
+---
+
+Coge una calculadora en radianes, escribe un número cualquiera y pulsa la tecla del coseno. Otra vez. Otra vez. Al cabo de unas cuantas sale 0,739085… y de ahí no se mueve, empieces donde empieces.
+
+Detrás de eso hay una de las ideas que más se repiten en la carrera, disfrazada cada vez de una cosa.
+
+## Un mapa en el suelo
+
+Deja caer un mapa de España dentro de España. Hay un punto del mapa que está **justo encima del sitio que representa**. Siempre, lo dejes como lo dejes.
+
+<MapOnMap />
+
+El motivo es que el mapa encoge. Si aplicas «busca este sitio en el mapa pequeño» una y otra vez, cada vuelta deja todo más junto, y lo que queda al final es un solo punto.
+
+## Una tecla de la calculadora
+
+Con números pasa lo mismo si la tecla *acerca*: si coge dos números y los devuelve más juntos de lo que estaban.
+
+<SameKey />
+
+En las dos primeras teclas la curva cruza la diagonal con poca pendiente, y cada pulsación deja menos distancia. En la tercera cruza con pendiente $-1$: ni acerca ni aleja, y se queda dando vueltas.
+
+Esto es una forma de **resolver ecuaciones**. El 0,739 es la solución de $x=\cos x$, que no se puede despejar de ninguna manera. Se pulsa una tecla y ya está.
+
+## Ahora, con curvas
+
+Lo que entra y sale de la máquina no tiene por qué ser un número. Puede ser una curva entera.
+
+<CurveByCurve />
+
+Así se demuestra que muchas ecuaciones diferenciales tienen solución, y solo una. No se busca la fórmula, que casi nunca existe. Se enseña que hay una máquina que acerca, y el punto que no se mueve es la solución.
+
+## Dónde te lo vas a encontrar
+
+| En… | lo que se repite | lo que se queda quieto |
+|---|---|---|
+| Métodos Numéricos | un paso de cálculo | [la raíz de una ecuación](/blog/cuatro-maneras-de-buscar-una-raiz) |
+| Análisis Numérico Matricial | corregir cada incógnita | [la solución de un sistema](/blog/metodos-iterativos-a-base-de-acercarse) |
+| Ecuaciones Diferenciales | integrar una curva | [la solución](/blog/hasta-donde-llega-una-solucion) |
+| Paradigmas de la Programación | llamar a una función | [una función recursiva sin nombre](/blog/recursion-sin-nombre-combinador-y) |
+| Un buscador | repartir la importancia | [el orden de las páginas](/blog/que-pagina-va-primero-pagerank) |
+
+## Lo que hay que llevarse
+
+- Si algo acerca siempre, repetirlo lleva a un punto que no se mueve, y solo hay uno.
+- Da igual dónde empieces. Los errores del camino se corrigen solos.
+- Si no acerca, puede dar vueltas o irse lejos: eso es lo que hay que comprobar antes.
+- El punto puede ser un número, un sitio, una curva o una función.
+
+## Pruébalo con tus datos
+
+- [Búsqueda de raíces](/herramientas/raices-de-ecuaciones): el punto fijo con tu ecuación, paso a paso.
+- [Iterantes de Picard](/herramientas/iterantes-de-picard): las curvas, con tu ecuación diferencial.
