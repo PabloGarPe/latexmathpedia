@@ -905,6 +905,18 @@ function freeThread(): Cover {
   }
 }
 
+// Cajas dentro de cajas: cada copia lleva dentro la siguiente.
+function nestedCopies(): Cover {
+  const box = (i: number) => rect(40 + i * 30, 14 + i * 13, 240 - i * 60, 122 - i * 26, 7)
+  return {
+    blue: range(3).map(box).join(""),
+    bluefill: range(3).map(box).join(""),
+    orange: box(3),
+    orangefill: box(3),
+    dots: range(3).map((i) => circle(55 + i * 30, 75, 5)).join(""),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "programacion-lineal-empujar-una-recta": pushedLine(),
   "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
@@ -1061,4 +1073,5 @@ export const COVERS: Record<string, Cover> = {
   "evaluacion-perezosa-pedir-de-uno-en-uno": lazyColumns(),
   "repartir-trabajo-entre-hilos": masterLanes(),
   "async-await-esperar-sin-quedarse-parado": freeThread(),
+  "recursion-sin-nombre-combinador-y": nestedCopies(),
 }

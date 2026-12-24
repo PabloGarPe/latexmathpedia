@@ -1,0 +1,80 @@
+---
+title: "El combinador Y: recursión sin nombres"
+kind: idea
+question: "¿Cómo se llama a sí misma una función que no tiene nombre?"
+units: [64]
+date: "2026-12-24"
+description: "En el cálculo lambda las funciones no tienen nombre, así que no pueden llamarse. El combinador Y lo arregla con una fábrica de copias que trabaja bajo demanda."
+tags: ["Paradigma funcional", "Cálculo lambda", "Recursividad", "Animaciones"]
+keywords: ["tpp", "combinador y", "y combinator", "punto fijo", "combinador de punto fijo", "fix", "recursividad", "recursión", "factorial", "cálculo lambda", "omega", "autoaplicación", "reducción beta", "función anónima"]
+subject: "Tecnología y Paradigmas de la Programación"
+---
+
+El factorial se define con el propio factorial: $n! = n\cdot(n-1)!$. En casi cualquier lenguaje basta con escribir su nombre dentro de la función.
+
+En el cálculo lambda no hay nombres. Una función es solo $\lambda n.\,\dots$, y cuando llega el momento de llamarse otra vez no tiene qué escribir. ¿Entonces no hay recursión?
+
+El truco empieza por dejar un hueco. Donde iría el nombre se pone $f$, y que lo rellene quien use la función:
+
+$$
+\texttt{fact} \equiv \lambda f.\,\lambda n.\ \text{if } n\le 1 \text{ then } 1 \text{ else } n * f\,(n-1)
+$$
+
+¿Y qué se pone en el hueco? Pues otra copia de `fact`, que a su vez tiene un hueco:
+
+<FillTheHole />
+
+Con $k$ copias se llega hasta $k$. Lo que necesitamos es una cadena de copias **sin final**. Escribirla entera es imposible, pero no hace falta: basta con algo que dé una copia más cada vez que se le pida.
+
+## Una fábrica de copias
+
+En el cálculo lambda una función puede recibir cualquier cosa. También a sí misma. Mira qué ocurre:
+
+<SelfCopy />
+
+Con $\lambda x.\,x\,x$ sale el bucle infinito más corto que existe. No sirve para nada, pero enseña que se puede dar vueltas sin nombres.
+
+Al poner una $f$ delante, cada vuelta deja algo. Eso es el **combinador Y**, el que viene en los apuntes:
+
+$$
+\texttt{fix} \equiv \lambda f.\,(\lambda x.\,f\,(x\,x))\,(\lambda x.\,f\,(x\,x))
+$$
+
+Ya no hace falta recordarlo de memoria. Son dos mitades iguales: una es la función y la otra, su argumento. Y lo que hace se dice en una línea:
+
+$$
+\texttt{fix}\ f \longrightarrow f\,(\texttt{fix}\ f)
+$$
+
+Por eso se llama **de punto fijo**: a `fix f` le aplicas $f$ y sigue valiendo lo mismo.
+
+## Solo las copias que hacen falta
+
+Se mete `fact` en la fábrica y se le da un número:
+
+<FixFactorial />
+
+La cadena de copias es infinita, y no pasa nada, porque solo se construye el trozo que se usa. Quien la corta es el $\text{if}$: al llegar a 1, no toca el hueco.
+
+Pero el orden importa. Un lenguaje que calcula los argumentos **antes** de llamar, como C#, se queda fabricando copias para siempre. Se arregla retrasando la copia con un `n =>`, para que no se haga hasta que llegue el número:
+
+```csharp
+Func<int, int> Fix(Func<Func<int, int>, Func<int, int>> f) =>
+  n => f(Fix(f))(n);
+```
+
+Es la misma idea que en [la evaluación perezosa](/blog/evaluacion-perezosa-pedir-de-uno-en-uno): lo infinito no molesta si solo se hace lo que se pide. Aquí `Fix` sí usa su propio nombre. El combinador Y tal cual no se deja escribir de forma directa en C#, porque a `x x` no se le puede poner un tipo sencillo.
+
+## Lo que hay que llevarse
+
+- Para quitar el nombre, se deja un hueco: la función recibe como argumento a quién llamar.
+- Con un número fijo de copias se llega hasta un número fijo.
+- Una función que se recibe a sí misma puede dar vueltas sin nombres.
+- El combinador Y es eso más una $f$ que se queda fuera en cada vuelta.
+- Acaba porque el caso base no pide más copias, y porque las copias se hacen al usarlas.
+
+## Pruébalo con tus datos
+
+- [Cálculo lambda paso a paso](/herramientas/calculo-lambda-paso-a-paso): reduce tú el combinador Y, y compara el orden normal con el aplicativo.
+
+La teoría está en los [apuntes del tema 3](/apuntes/65).

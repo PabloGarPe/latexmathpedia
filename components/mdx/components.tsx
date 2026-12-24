@@ -31,6 +31,7 @@ import {
   JunctionForms, BarrierHill, DiodeCurve, DiodeFamily, CmosGate, MirrorNets, SwitchingCharge,
   ClosureBackpack, LoopTrap, CurryStages, LazyPipeline, YieldPause, SkipTake,
   MasterWorker, MergeParts, ThreadsCurve, FrozenWindow, ThreeDownloads,
+  FillTheHole, SelfCopy, FixFactorial,
   EntityLifecycle, ExponentialGrid, ExtendSolution, FSimulation, FixedEnds, FlowBlob, ForcedSpring,
   FundamentalFunnel, GrowingParallelogram, InheritanceTables, IntegralSteps, InverseTransform, LagrangeConstant,
   LazyLoading, LeavingCompacts, LikelihoodDrag, LikelihoodPeak, LipschitzCone, NetworkCut, NeymanPearson,
@@ -287,5 +288,8 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   ThreadsCurve,
   FrozenWindow,
   ThreeDownloads,
+  FillTheHole,
+  SelfCopy,
+  FixFactorial,
   AnimationVideo,
 })
