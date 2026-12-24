@@ -1,0 +1,62 @@
+---
+title: "De cerca, todo es recto: la idea que está en media carrera"
+kind: idea
+theme: cruce
+question: "¿Por qué todo se cambia por una recta?"
+date: "2026-12-24"
+description: "Acerca la lupa a una curva, a una hoja deformada o a un péndulo y verás que se enderezan. Esa es la idea detrás de derivadas, jacobianas y Newton."
+tags: ["Curiosidades", "Análisis", "Animaciones"]
+keywords: ["derivada", "recta tangente", "linealizar", "jacobiana", "Newton", "estabilidad", "diferenciable", "aproximación lineal"]
+---
+
+La Tierra es una bola y tu calle es llana. No hay contradicción: **tu calle es muy pequeña**.
+
+Medio primero, medio segundo y buena parte de tercero consisten en aprovechar eso.
+
+## Una curva
+
+<ZoomCurve />
+
+La inclinación de la recta en que se convierte es la *derivada*. Y tener derivada es exactamente eso: que al acercarse se vea una recta.
+
+## Una hoja entera
+
+Con dos variables pasa lo mismo, pero en lugar de una inclinación hay cuatro números.
+
+<ZoomGrid />
+
+## Algo que se mueve
+
+Y con lo que cambia en el tiempo, igual. La ecuación de un péndulo no se puede resolver con las funciones de siempre. La de su versión recta, sí.
+
+<ZoomArrows />
+
+## Dónde aparece
+
+| Lo difícil | Lo que se mira de cerca | Para qué |
+| --- | --- | --- |
+| Una función | Su recta tangente | Saber si crece y cuánto |
+| Una ecuación, $f(x)=0$ | La recta en el punto donde estás | Ir a donde la recta corta: el método de Newton |
+| Una deformación | Su jacobiana | Saber cuánto se estira cada trozo al integrar |
+| Un equilibrio | El sistema lineal al lado | Saber si vuelve o se escapa |
+| Una red neuronal | La cuesta donde estás | Dar el siguiente paso |
+
+En todos se hace lo mismo: mirar de cerca, resolver lo fácil y volver. Si no basta, se da otro paso y se mira otra vez.
+
+## Cuándo falla
+
+- **Con picos,** como ya has visto.
+- **Si te alejas.** La recta vale cerca, y «cerca» depende de cuánto se curve.
+- **Cuando de cerca sale plano del todo.** Entonces la recta no dice nada y hay que mirar el siguiente detalle, que es la curvatura. En un equilibrio, si la versión recta da vueltas sin acercarse ni alejarse, tampoco decide.
+
+## Lo que hay que llevarse
+
+- Derivar es mirar de cerca.
+- Las rectas se saben resolver y casi todo lo demás no, así que se cambia una cosa por la otra.
+- Siempre hay que preguntarse hasta dónde vale.
+
+## Sigue por aquí
+
+- [Ser diferenciable es parecerse a un plano](/blog/ser-diferenciable-es-parecerse-a-un-plano), en Análisis I.
+- [Cuatro maneras de buscar una raíz](/blog/cuatro-maneras-de-buscar-una-raiz), en Métodos Numéricos.
+- [Enderezar el flujo](/blog/enderezar-el-flujo-conjugacion), en Ecuaciones Diferenciales.

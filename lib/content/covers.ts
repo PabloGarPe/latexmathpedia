@@ -19,6 +19,8 @@ import { treeOf } from "../animations/words.ts"
 import { stairs as interestSteps, wave as sirWave } from "../animations/society.ts"
 import { snowflake } from "../animations/pictures.ts"
 import { bitsOf, printOf, typeOn } from "../animations/locks.ts"
+import { FILMS } from "../animations/taste.ts"
+import { SIGNAL, waveOf } from "../animations/tones.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
@@ -415,6 +417,48 @@ function blameNetwork(): Cover {
   const wires = layers.slice(1).flatMap((layer, k) => layer.flatMap(([x, y]) => layers[k].map(([a, b]) => line(a, b, x, y)))).join("")
   const back = path([[268, 75], [210, 105], [140, 75], [70, 45]])
   return { line: wires, blue: layers.flat().map(([x, y]) => circle(x, y, 9)).join(""), bluefill: layers.flat().map(([x, y]) => circle(x, y, 9)).join(""), orange: back, dots: circle(268, 75, 5) }
+}
+
+// Personas y películas en el mismo plano: la que está en tu dirección.
+function tastePlane(): Cover {
+  const at = ({ x, y }: { x: number; y: number }): Point => [160 + x * 105, 75 - y * 56]
+  const films = FILMS.map(at)
+  const [bx, by] = films[1]
+  return { line: line(30, 75, 290, 75) + line(160, 8, 160, 142), blue: films.map(([x, y]) => circle(x, y, 9)).join(""), bluefill: films.map(([x, y]) => circle(x, y, 9)).join(""), orange: line(160, 75, 160 + (bx - 160) * 0.72, 75 + (by - 75) * 0.72), dots: circle(160 + (bx - 160) * 0.72, 75 + (by - 75) * 0.72) }
+}
+
+// Una onda enredada arriba y sus tonos en barras abajo.
+function toneBars(): Cover {
+  const mixed = path(range(241).map((k): Point => [30 + (k * 260) / 240, 42 - 14 * waveOf(SIGNAL, k / 240)]))
+  const bars = SIGNAL.map((amount, i) => rect(32 + i * 22, 136 - Math.max(amount * 46, 3), 16, Math.max(amount * 46, 3), 2))
+  const loud = bars.filter((_, i) => SIGNAL[i] > 0).join("")
+  return { orange: mixed, line: bars.filter((_, i) => SIGNAL[i] === 0).join(""), blue: loud, bluefill: loud }
+}
+
+// Una curva y, en la lupa, la recta en que se convierte.
+function closeUp(): Cover {
+  const f = (x: number) => 112 - 78 * Math.sin((x - 20) / 62) * Math.exp(-(x - 20) / 420)
+  const [x, y] = [92, f(92)]
+  return { blue: path(range(100).map((k): Point => [20 + k * 1.65, f(20 + k * 1.65)])), line: line(x + 4, y - 12, 224, 25) + line(x + 4, y + 12, 224, 125) + circle(x, y, 12), soft: circle(240, 75, 52), orange: line(191, 91, 289, 59), dots: circle(240, 75) }
+}
+
+function droppedShadow(): Cover {
+  const foot: Point = [178, 83]
+  const top: Point = [147, 20]
+  const u: Point = [0.9, -0.44]
+  const v: Point = [-0.44, -0.9]
+  const corner = path([[foot[0] + 12 * u[0], foot[1] + 12 * u[1]], [foot[0] + 12 * (u[0] + v[0]), foot[1] + 12 * (u[1] + v[1])], [foot[0] + 12 * v[0], foot[1] + 12 * v[1]]])
+  return { blue: line(40, 150.5, 300, 23.4), line: line(top[0], top[1], 100, 121.2) + line(top[0], top[1], 250, 47.8) + corner, orange: line(top[0], top[1], foot[0], foot[1]), dots: circle(top[0], top[1], 5) + circle(foot[0], foot[1], 5) }
+}
+
+// Dos tablas con la misma diagonal.
+function twoDiagonals(): Cover {
+  const cell = (left: number, i: number, j: number) => rect(left + j * 17, 12 + i * 17, 13, 13, 2)
+  const both = [38, 184]
+  const all = both.map((left) => range(6).map((i) => range(6).map((j) => (i === j ? "" : cell(left, i, j))).join("")).join("")).join("")
+  const diagonal = both.map((left) => range(6).map((i) => cell(left, i, i)).join("")).join("")
+  const made = both.map((left) => range(6).map((j) => rect(left + j * 17, 122, 13, 13, 2)).join("")).join("")
+  return { line: all, blue: diagonal, bluefill: diagonal, orange: made, orangefill: made }
 }
 
 function pythagoras(): Cover {
@@ -1492,4 +1536,9 @@ export const COVERS: Record<string, Cover> = {
   "nadie-deberia-saber-tu-contrasena": changedPrint(),
   "enigma-la-maquina-que-casi-no-se-rompe": enigmaCurrent(),
   "de-quien-es-la-culpa-del-error": blameNetwork(),
+  "como-adivina-que-pelicula-te-va-a-gustar": tastePlane(),
+  "de-una-cancion-a-sus-notas": toneBars(),
+  "de-cerca-todo-es-recto": closeUp(),
+  "la-sombra-mas-corta": droppedShadow(),
+  "el-mismo-truco-de-la-diagonal": twoDiagonals(),
 }
