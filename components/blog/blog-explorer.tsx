@@ -8,14 +8,14 @@ import {
   blogMenu,
   blogSearch,
   ideaSections,
-  shortSubject,
+  placeLabel,
   subjectKey,
   subjectSections,
+  type BlogTab,
   type CatalogPost,
   type MenuItem,
   type PostSection,
 } from "@/lib/content/blog-catalog"
-import type { PostKind } from "@/lib/content/post-fields"
 import { formatMinutes } from "@/lib/reading-time"
 import { getSubjectTheme } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
@@ -26,14 +26,14 @@ const SECTION_PREVIEW = 6
 const LATEST = 3
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
-const NOUNS: Record<PostKind, [string, string]> = { idea: ["idea", "ideas"], apuntes: ["texto", "textos"], ejercicios: ["entrega", "entregas"] }
+const NOUNS: Record<BlogTab, [string, string]> = { idea: ["idea", "ideas"], curiosidad: ["artículo", "artículos"], apuntes: ["texto", "textos"], ejercicios: ["entrega", "entregas"] }
 
-const subjectText = (subjectId?: number) => (subjectId != null ? getSubjectTheme(subjectId).text : "text-muted-foreground")
+const toneText = (tone?: number) => (tone != null ? getSubjectTheme(tone).text : "text-muted-foreground")
 const setHash = (key: string | null) => window.history.replaceState(null, "", key ? `#${key}` : window.location.pathname + window.location.search)
 
 // Listado de una pestaña del blog (#696): asignaturas a un lado (en móvil, un desplegable) y al otro solo la elegida.
 // El servidor pinta todas las entradas de la pestaña; `covers` son las portadas, ya pintadas, por slug.
-export function BlogExplorer({ kind, posts, covers }: { kind: PostKind; posts: CatalogPost[]; covers?: Record<string, React.ReactNode> }) {
+export function BlogExplorer({ tab, posts, covers }: { tab: BlogTab; posts: CatalogPost[]; covers?: Record<string, React.ReactNode> }) {
   const [query, setQuery] = useState("")
   const [selected, setSelected] = useState<string | null>(null)
   const [onlyAnimated, setOnlyAnimated] = useState(false)
@@ -44,7 +44,10 @@ export function BlogExplorer({ kind, posts, covers }: { kind: PostKind; posts: C
   const { posts: matching, approximate } = useMemo(() => search?.(query) ?? { posts, approximate: false }, [search, query, posts])
   const visible = useMemo(() => (onlyAnimated ? matching.filter((post) => post.animations > 0) : matching), [matching, onlyAnimated])
   const menu = useMemo(() => blogMenu(posts, visible), [posts, visible])
-  const sections = kind === "idea" ? ideaSections(visible, selected) : subjectSections(visible, selected)
+  // Las que se enseñan con portada; apuntes y ejercicios van en filas.
+  const withCards = tab === "idea" || tab === "curiosidad"
+  const places = tab === "curiosidad" ? "Series" : "Asignaturas"
+  const sections = tab === "idea" ? ideaSections(visible, selected) : subjectSections(visible, selected)
   const hasAnimated = posts.some((post) => post.animations > 0)
 
   useEffect(() => {
@@ -62,7 +65,7 @@ export function BlogExplorer({ kind, posts, covers }: { kind: PostKind; posts: C
     setHash(key)
   }
 
-  const [one, many] = NOUNS[kind]
+  const [one, many] = NOUNS[tab]
   const cards = (section: PostSection, noSubject: boolean) => {
     const cut = !selected && !searching && !onlyAnimated && !expanded.includes(section.key) && section.posts.length >= SECTION_LIMIT
     return (
@@ -76,7 +79,7 @@ export function BlogExplorer({ kind, posts, covers }: { kind: PostKind; posts: C
         </ul>
         {cut && (
           <button type="button" onClick={() => setExpanded([...expanded, section.key])} className="min-h-10 w-full cursor-pointer rounded-lg border bg-card text-sm font-medium transition-colors hover:bg-muted/60">
-            Ver las {section.posts.length} ideas de {section.label}
+            Ver las {section.posts.length} {many} de {section.label}
           </button>
         )}
       </>
@@ -87,7 +90,7 @@ export function BlogExplorer({ kind, posts, covers }: { kind: PostKind; posts: C
     <div className="@container/blog">
       <div className="@4xl/blog:grid @4xl/blog:grid-cols-[236px_minmax(0,1fr)] @4xl/blog:items-start @4xl/blog:gap-8">
         <nav
-          aria-label="Asignaturas"
+          aria-label={places}
           className="hidden space-y-4 @4xl/blog:sticky @4xl/blog:top-[calc(var(--header-height)+1rem)] @4xl/blog:block @4xl/blog:max-h-[calc(100svh-var(--header-height)-2rem)] @4xl/blog:overflow-y-auto"
         >
           <MenuButton item={{ key: "", label: "Todas", count: visible.length }} current={selected === null} onPick={() => pick(null)} all />
@@ -114,21 +117,21 @@ export function BlogExplorer({ kind, posts, covers }: { kind: PostKind; posts: C
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => event.key === "Escape" && setQuery("")}
-                placeholder={kind === "idea" ? "Busca un concepto: Gauss, réplicas, métrica…" : "Busca un tema o una asignatura…"}
+                placeholder={tab === "idea" ? "Busca un concepto: Gauss, réplicas, métrica…" : tab === "curiosidad" ? "Busca: QR, contraseñas, Monty Hall…" : "Busca un tema o una asignatura…"}
                 aria-label="Buscar en el blog"
                 autoComplete="off"
                 className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
               />
             </label>
-            <div className="flex gap-2.5">
+            <div className={cn("flex gap-2.5", !hasAnimated && "@4xl/blog:hidden")}>
               <span className="relative min-w-0 flex-1 @4xl/blog:hidden">
                 <select
-                  aria-label="Asignatura"
+                  aria-label={tab === "curiosidad" ? "Serie" : "Asignatura"}
                   value={selected ?? ""}
                   onChange={(event) => pick(event.target.value || null)}
                   className="h-11 w-full cursor-pointer appearance-none rounded-xl border bg-card pr-9 pl-3.5 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <option value="">Asignaturas</option>
+                  <option value="">{places}</option>
                   {menu.map(({ block, items }) =>
                     block === "general" ? (
                       items.map((item) => (
@@ -177,21 +180,21 @@ export function BlogExplorer({ kind, posts, covers }: { kind: PostKind; posts: C
           )}
           {selected && visible.length > 0 && sections.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              En esta asignatura no hay nada así.{" "}
+              {tab === "curiosidad" ? "En esta serie" : "En esta asignatura"} no hay nada así.{" "}
               <button type="button" onClick={() => pick(null)} className="cursor-pointer font-medium text-foreground underline underline-offset-4">
                 Verlo en todas
               </button>
             </p>
           )}
 
-          {kind === "idea" && !selected && !searching && !onlyAnimated && <Latest posts={posts.slice(0, LATEST)} covers={covers} />}
+          {withCards && !selected && !searching && !onlyAnimated && <Latest posts={posts.slice(0, LATEST)} covers={covers} />}
 
           {sections.map((section) => (
             <section key={section.key} aria-labelledby={`seccion-${section.key}`} className="space-y-3.5">
               <h2 id={`seccion-${section.key}`} className="text-lg font-semibold">
                 {section.label} <span className="ml-1.5 text-[13.5px] font-normal text-muted-foreground">{plural(section.posts.length, one, many)}</span>
               </h2>
-              {kind === "idea" ? cards(section, selected !== null) : <PostRows posts={section.posts} />}
+              {withCards ? cards(section, selected !== null || tab === "curiosidad") : <PostRows posts={section.posts} />}
             </section>
           ))}
         </div>
@@ -211,7 +214,7 @@ function MenuButton({ item, current, onPick, all }: { item: MenuItem; current: b
         current && "bg-muted font-semibold",
       )}
     >
-      <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-[3px]", all ? "bg-foreground" : item.subjectId != null ? getSubjectTheme(item.subjectId).accent : "bg-muted-foreground")} />
+      <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-[3px]", all ? "bg-foreground" : item.tone != null ? getSubjectTheme(item.tone).accent : "bg-muted-foreground")} />
       <span className="min-w-0 flex-1 leading-snug">{item.label}</span>
       <span className="text-[13px] font-normal text-muted-foreground tabular-nums">{item.count}</span>
     </button>
@@ -233,7 +236,7 @@ function Meta({ post }: { post: CatalogPost }) {
 }
 
 // «Tema 1» no se parte al cambiar de línea.
-const whereOf = (post: CatalogPost, noSubject?: boolean) => [!noSubject && shortSubject(post.subject), post.where?.replace(/^(\S+) /, "$1\u00a0")].filter(Boolean).join(" · ")
+const whereOf = (post: CatalogPost, noSubject?: boolean) => [!noSubject && placeLabel(post), post.where?.replace(/^(\S+) /, "$1\u00a0")].filter(Boolean).join(" · ")
 
 // Una idea: su portada y la pregunta que responde. En estrecho, la portada va a la izquierda.
 function IdeaCard({ post, cover, noSubject }: { post: CatalogPost; cover: React.ReactNode; noSubject: boolean }) {
@@ -245,7 +248,7 @@ function IdeaCard({ post, cover, noSubject }: { post: CatalogPost; cover: React.
     >
       <span className="w-28 shrink-0 @md/list:h-[130px] @md/list:w-auto">{cover}</span>
       <span className="flex min-w-0 flex-1 flex-col gap-1.5 p-3.5 @md/list:p-4">
-        {where && <span className={cn("text-[12.5px] leading-snug font-semibold", subjectText(post.subjectId))}>{where}</span>}
+        {where && <span className={cn("text-[12.5px] leading-snug font-semibold", toneText(post.tone))}>{where}</span>}
         <span className="text-base leading-snug font-semibold text-balance">{post.heading}</span>
         <span className="hidden text-[13px] leading-snug text-muted-foreground @md/list:block">
           <span className="line-clamp-2">{post.title}</span>
@@ -263,7 +266,7 @@ function Latest({ posts, covers }: { posts: CatalogPost[]; covers?: Record<strin
   if (!first) return null
   const text = (post: CatalogPost, big?: boolean) => (
     <>
-      <span className={cn("text-[12.5px] font-semibold", subjectText(post.subjectId))}>{whereOf(post)}</span>
+      <span className={cn("text-[12.5px] font-semibold", toneText(post.tone))}>{whereOf(post)}</span>
       <span className={cn("text-balance", big ? "text-[22px] leading-tight font-bold tracking-tight" : "text-[17px] leading-snug font-semibold")}>{post.heading}</span>
       <span className={cn("text-muted-foreground", big ? "text-sm leading-normal" : "text-[13px] leading-snug")}>{post.title}</span>
       <Meta post={post} />
@@ -303,7 +306,7 @@ function PostRows({ posts }: { posts: CatalogPost[] }) {
             className="flex min-h-[50px] items-center gap-3 px-3.5 py-2.5 transition-colors outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
             {post.where && (
-              <span className={cn("w-[62px] shrink-0 rounded-md py-0.5 text-center text-[12.5px] font-semibold", post.subjectId != null ? getSubjectTheme(post.subjectId).chip : "bg-muted text-muted-foreground")}>
+              <span className={cn("w-[62px] shrink-0 rounded-md py-0.5 text-center text-[12.5px] font-semibold", post.tone != null ? getSubjectTheme(post.tone).chip : "bg-muted text-muted-foreground")}>
                 {post.where}
               </span>
             )}

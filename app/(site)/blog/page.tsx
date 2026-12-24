@@ -13,5 +13,5 @@ export const metadata: Metadata = pageMetadata({
 export const dynamic = "force-dynamic"
 
 export default function Page() {
-  return <BlogListing kind="idea" />
+  return <BlogListing tab="idea" />
 }

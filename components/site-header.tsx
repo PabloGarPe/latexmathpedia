@@ -67,6 +67,7 @@ const SEGMENT_LABELS: Record<string, string> = {
 // Etiquetas que dependen de dónde cuelga el segmento.
 const PATH_LABELS: Record<string, string> = {
   "/perfil/asignaturas": "Mis asignaturas",
+  "/blog/curiosidades": "Curiosidades",
   "/blog/apuntes": "Apuntes en web",
   "/blog/ejercicios": "Ejercicios resueltos",
 }

@@ -185,7 +185,7 @@ export function blogItems(posts: BlogPostMeta[], subjects: PublicSubject[], limi
     slug: post.slug,
     title: post.question ?? post.title,
     description: post.question ? post.title : post.description,
-    subject: post.subject,
+    subject: post.subject ?? (post.theme && "Curiosidades"),
     subjectId: post.subject ? (idByName.get(post.subject) ?? undefined) : undefined,
   }));
 }

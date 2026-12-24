@@ -14,7 +14,7 @@ test("todas las entradas dicen qué son", () => {
 })
 
 test("ninguna entrada ocupa la ruta de una pestaña", () => {
-  for (const { slug } of posts) assert.ok(!["apuntes", "ejercicios"].includes(slug), slug)
+  for (const { slug } of posts) assert.ok(!["apuntes", "curiosidades", "ejercicios"].includes(slug), slug)
 })
 
 test("fallos del frontmatter", () => {
@@ -27,6 +27,10 @@ test("fallos del frontmatter", () => {
   assert.equal(count({ kind: "idea", question: "¿Qué?", topic: "Grafos" }), 1)
   assert.equal(count({ kind: "idea", question: "¿".padEnd(71, "a") }), 1)
   assert.equal(count({ kind: "ejercicios" }), 1)
+  assert.equal(count({ kind: "idea", question: "¿Qué?", theme: "azar" }), 0)
+  assert.equal(count({ kind: "idea", question: "¿Qué?", theme: "otra" }), 1)
+  assert.equal(count({ kind: "idea", question: "¿Qué?", theme: "azar", subject: "Análisis III" }), 1)
+  assert.equal(count({ ...notes, subject: undefined, theme: "azar" }), 1)
   assert.equal(count({ ...notes, question: "¿Qué?" }), 1)
   assert.equal(count({ ...notes, subject: undefined, units: [1] }), 1)
   assert.equal(count({ ...notes, units: [] }), 1)
@@ -35,6 +39,8 @@ test("fallos del frontmatter", () => {
 
 test("campos con valores que no valen", () => {
   assert.deepEqual(postFields({ kind: "ejercicios", units: [1, "2", 3.5] }), { kind: "ejercicios", units: [1] })
+  assert.deepEqual(postFields({ kind: "idea", theme: "azar" }), { kind: "idea", theme: "azar", units: [] })
+  assert.deepEqual(postFields({ kind: "idea", theme: "toString" }), { kind: "idea", units: [] })
   assert.deepEqual(postFields({}), { kind: "idea", units: [] })
 })
 

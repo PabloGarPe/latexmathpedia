@@ -2,6 +2,7 @@ import "server-only"
 
 import { getPublicSubjects, getSubjectUnits } from "@/lib/api/server"
 import { unitsLabel, type CatalogPost } from "@/lib/content/blog-catalog"
+import { themeTone } from "@/lib/content/post-fields"
 import type { BlogPostMeta } from "@/lib/content/posts"
 import { sameSubjectName } from "@/lib/content/related"
 
@@ -41,6 +42,8 @@ export function toCatalogPost(post: BlogPostMeta, place: PostPlace | undefined):
     heading: post.question ?? post.topic ?? post.title,
     title: post.title,
     subject: post.subject,
+    theme: post.theme,
+    tone: place?.subjectId ?? themeTone(post.theme),
     subjectId: place?.subjectId,
     where: part ?? unitsLabel(place?.units.map((unit) => unit.name) ?? []),
     order: (post.kind === "ejercicios" ? post.series?.part : place?.units[0]?.position) ?? Number.MAX_SAFE_INTEGER,
