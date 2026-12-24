@@ -1,0 +1,78 @@
+---
+title: "JOIN, fila a fila: quién encuentra pareja y quién se queda solo"
+kind: idea
+question: "¿Por qué un JOIN pierde filas, o las repite?"
+units: [77]
+date: "2026-12-24"
+description: "Un JOIN empareja filas y se queda con las que encajan. Mira cómo se juntan una a una, de dónde salen los NULL y por qué a veces se repite una fila."
+tags: ["Bases de Datos", "SQL", "JOIN", "Animaciones"]
+keywords: ["bases de datos", "bd", "sql", "join", "inner join", "left join", "right join", "full join", "producto cartesiano", "null", "filas repetidas", "álgebra relacional"]
+subject: "Bases de Datos"
+---
+
+Tienes una tabla de vendedores y otra de compradores. Hay tres filas en cada una. ¿Cuántas filas puede tener el resultado de juntarlas?
+
+Depende de la condición. Cámbiala, y pulsa una pareja para verla de cerca:
+
+<PairGrid />
+
+Sin condición salen las nueve parejas: es el **producto cartesiano**, `vendedores × compradores`. Con condición, el JOIN apaga las que no la cumplen. Así lo definen los apuntes:
+
+$$
+r \bowtie_{\theta} s = \sigma_{\theta}(r \times s)
+$$
+
+Primero todas las parejas y luego una selección. La condición puede ser cualquiera, aunque casi siempre será una igualdad entre identificadores.
+
+Fíjate en la fila de Pedro cuando la condición es `v.id = c.id`: no tiene ninguna casilla encendida. Tampoco la columna de `2B`. Son los que se quedan solos.
+
+## ¿Qué pasa con los que se quedan solos?
+
+Eso es lo único que cambia entre un tipo de JOIN y otro. Avanza hasta el final y luego cambia de tipo:
+
+<JoinRows />
+
+- **INNER**: solo las parejas. Pedro y `2B` desaparecen.
+- **LEFT**: las parejas y los solitarios de la izquierda. Sale Pedro.
+- **RIGHT**: las parejas y los solitarios de la derecha. Sale `2B`.
+- **FULL**: las parejas y todos los solitarios.
+
+El hueco se rellena con `NULL`, que no es un cero ni un texto vacío: significa que ahí no hay dato.
+
+La base de datos no suele comparar todo con todo, porque tiene índices y atajos. Pero el resultado es siempre el mismo que si lo hiciera.
+
+## ¿Por qué salen filas repetidas?
+
+Hasta ahora cada fila encontraba una pareja como mucho. Si encuentra tres, sale tres veces:
+
+<FanOut />
+
+Luis obtiene 1000, pero al sumar aparece 3000. El JOIN ha hecho lo que se le pedía, una fila por pareja. Lo que falla es sumar una columna que viene repetida.
+
+Antes de sumar o contar después de un JOIN, pregúntate **cuántas parejas puede tener cada fila**. Si pueden ser varias, suma solo columnas de la tabla que aporta las varias, o agrupa esa tabla antes de juntarla.
+
+## ¿El filtro va en el ON o en el WHERE?
+
+Con INNER JOIN da lo mismo. Con LEFT JOIN, no:
+
+<FilterPlace />
+
+El `ON` decide quién encaja con quién, y después se rellena con `NULL`. El `WHERE` llega cuando la tabla ya está montada y borra filas.
+
+Comparar algo con `NULL` nunca da verdadero, así que un `WHERE` sobre la tabla de la derecha tira a los solitarios que el LEFT JOIN había salvado. Sin querer, lo has convertido en un INNER JOIN.
+
+La excepción útil es `WHERE c.id IS NULL`, que se queda justo con ellos: los vendedores que **no** han comprado nada.
+
+## Lo que hay que llevarse
+
+- Un JOIN son todas las parejas posibles, menos las que no cumplen la condición.
+- INNER, LEFT, RIGHT y FULL solo se diferencian en qué hacen con las filas que se quedan solas.
+- Una fila sale tantas veces como parejas encuentra. Cuidado al sumar después.
+- En un LEFT JOIN, las condiciones sobre la tabla de la derecha van en el `ON`.
+
+## Pruébalo con tus datos
+
+- [Zona de pruebas SQL](/herramientas/zona-de-pruebas-sql): escribe tus JOIN sobre una base de ejemplo.
+- [Álgebra relacional](/herramientas/algebra-relacional): el producto, la selección y el JOIN, con el resultado de cada operador.
+
+La teoría está en los apuntes del [tema 2](/apuntes/80) y en los de [laboratorio](/apuntes/78).
