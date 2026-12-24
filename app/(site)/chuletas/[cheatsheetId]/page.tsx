@@ -1,31 +1,29 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { CheatsheetAccess } from "@/components/cheatsheets/cheatsheet-access"
+import { CheatsheetAccess, CheatsheetBreadcrumb, HiddenCheatsheet } from "@/components/cheatsheets/cheatsheet-access"
 import { CheatsheetLanding } from "@/components/cheatsheets/cheatsheet-landing"
 import { CheatsheetView } from "@/components/cheatsheets/cheatsheet-view"
-import { BreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
-import { subjectHref } from "@/lib/routes"
+import { ContentUnavailable } from "@/components/content-unavailable"
 import { JsonLd } from "@/components/seo/json-ld"
 import { getCheatsheet, getCheatsheetContent, parseId } from "@/lib/api/server"
 import { cheatsheetHref, normalizeSections } from "@/lib/cheatsheet"
-import { pageMetadata, truncateDescription } from "@/lib/seo"
+import { NO_INDEX_METADATA, pageMetadata, truncateDescription } from "@/lib/seo"
 import { breadcrumbJsonLd, learningResourceJsonLd } from "@/lib/seo/json-ld"
 
 type Props = { params: Promise<{ cheatsheetId: string }> }
 
 async function load(raw: string) {
   const id = parseId(raw)
-  if (id == null) return null
-  const cheatsheet = await getCheatsheet(id)
-  return cheatsheet ? { id, cheatsheet } : null
+  if (id == null) notFound()
+  return { id, cheatsheet: await getCheatsheet(id) }
 }
 
-// 404 real si no existe o está oculta. El título lleva el nombre de la asignatura: las chuletas se llaman
+// Si el servidor no la encuentra (no existe o está oculta) no se da un 404 real: no ve la sesión y el admin sí abre las
+// ocultas, así que la página sale con `noindex` y, para los demás, con el aviso de «no disponible». El título lleva el nombre de la asignatura: las chuletas se llaman
 // «Tema 3» o «Fórmulas» y se repetirían.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const found = await load((await params).cheatsheetId)
-  if (!found) notFound()
-  const { id, cheatsheet } = found
+  const { id, cheatsheet } = await load((await params).cheatsheetId)
+  if (!cheatsheet) return { ...NO_INDEX_METADATA, title: "Chuleta no disponible" }
   const subjectName = cheatsheet.subject?.name
   const title = `Chuleta: ${cheatsheet.title}${subjectName ? ` - ${subjectName}` : ""}`
   const index = cheatsheet.index ?? []
@@ -38,9 +36,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  const found = await load((await params).cheatsheetId)
-  if (!found) notFound()
-  const { id, cheatsheet } = found
+  const { id, cheatsheet } = await load((await params).cheatsheetId)
+  if (!cheatsheet) {
+    return (
+      <HiddenCheatsheet
+        id={id}
+        unavailable={<ContentUnavailable title="Esta chuleta no está disponible" backHref="/asignaturas" backLabel="Ver asignaturas" />}
+      />
+    )
+  }
   const subject = cheatsheet.subject
   const isPublic = cheatsheet.accessLevel === "PUBLIC"
   // Una chuleta PUBLIC va entera en el HTML (también para el buscador); el resto, la ficha y, con sesión, el contenido.
@@ -69,15 +73,7 @@ export default async function Page({ params }: Props) {
           }),
         ]}
       />
-      <BreadcrumbLabel
-        label={cheatsheet.title ?? "Chuleta"}
-        parents={[
-          ...(subject?.id != null && subject.name ? [{ label: subject.name, href: subjectHref(subject.id) }] : []),
-          ...(subject?.id != null && cheatsheet.subjectUnit?.id != null && cheatsheet.subjectUnit.name
-            ? [{ label: cheatsheet.subjectUnit.name, href: subjectHref(subject.id, cheatsheet.subjectUnit.id) }]
-            : []),
-        ]}
-      />
+      <CheatsheetBreadcrumb cheatsheet={cheatsheet} />
       <CheatsheetAccess
         cheatsheet={cheatsheet}
         publicView={<CheatsheetLanding cheatsheet={cheatsheet} />}

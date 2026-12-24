@@ -169,7 +169,7 @@
 /* Imprimir una chuleta (#379): solo la página, sin menú lateral, cabecera, pie ni el chat. El marcador
    `.cheatsheet-print` lo lleva la chuleta; el resto de páginas se imprimen como siempre. */
 @media print {
-  body:has(.cheatsheet-print) :is(header, footer, [data-slot="sidebar"], [data-slot="sidebar-container"], [data-slot="sidebar-gap"], [data-chat-widget]) {
+  body:has(.cheatsheet-print) :is(header:not(.cheatsheet-print header), footer, [data-slot="sidebar"], [data-slot="sidebar-container"], [data-slot="sidebar-gap"], [data-chat-widget]) {
     display: none !important;
   }
   body:has(.cheatsheet-print) [data-slot="sidebar-inset"] {
@@ -178,6 +178,24 @@
   body:has(.cheatsheet-print) .cheatsheet-print {
     max-width: none;
     padding: 0;
+  }
+  /* En papel todas las secciones van en un solo flujo de columnas, con la letra más pequeña: si cada una repartiera
+     sus columnas, quedarían huecos al final de cada hoja. */
+  .cheatsheet-print *:has(> .cheatsheet-sections),
+  .cheatsheet-print .cheatsheet-sections {
+    container-type: normal;
+  }
+  .cheatsheet-print .cheatsheet-sections {
+    zoom: 0.72;
+    columns: 3;
+    column-gap: 1rem;
+  }
+  .cheatsheet-print .cheatsheet-blocks {
+    columns: auto;
+  }
+  .cheatsheet-print .cheatsheet-sections h2 {
+    break-inside: avoid;
+    break-after: avoid;
   }
   @page {
     margin: 12mm;
