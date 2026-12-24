@@ -343,6 +343,14 @@ Las que hay se escriben sin parámetros:
 | `<StackAndQueue />` | Las mismas letras en una pila y en una cola |
 | `<ExceptionClimb />` | Una excepción que sube por la pila de llamadas, con sus `catch` y sus `finally` |
 | `<CatchNets />` | Varios `catch` seguidos: el primero que encaja, y los que sobran si se ponen al revés |
+| `<CascadeKnockout />` | Un enlace y sus reglas de CSS, que caen por origen, por especificidad y por orden |
+| `<SpecificityDuel />` | La especificidad como tres contadores que se comparan de izquierda a derecha |
+| `<InheritanceTree />` | Qué propiedades de `body` heredan los de dentro |
+| `<BoxModel />` | Contenido, relleno, borde y margen: lo que se ve y lo que ocupa una caja |
+| `<TwoHalves />` | Dos columnas al 50 % que dejan de caber al darles relleno |
+| `<ResponsiveFrame />` | Una pantalla que se estrecha: ancho fijo, `@media` y rejilla |
+| `<PageReload />` | «Ver más» recargando la página o pidiendo solo los datos |
+| `<CallQueue />` | En qué orden ejecuta JavaScript lo encargado: lo que está en marcha, lo de fuera y la cola |
 
 ## Vídeo con Manim
 

@@ -1,0 +1,77 @@
+---
+title: "AJAX, fetch y promesas: pedir datos sin recargar"
+kind: idea
+question: "¿Por qué el resultado de fetch no está en la línea siguiente?"
+units: [46, 47]
+date: "2026-12-24"
+description: "JavaScript hace una sola cosa cada vez. Lo que tarda se encarga fuera y se recoge después: así funcionan AJAX, las promesas y un temporizador puesto a cero."
+tags: ["JavaScript", "AJAX", "Promesas", "Animaciones"]
+keywords: ["sew", "javascript", "ajax", "fetch", "promesa", "promise", "then", "catch", "async", "await", "settimeout", "asíncrono", "asincronía", "xmlhttprequest", "bucle de eventos", "event loop", "cola", "json", "recargar"]
+subject: "Software y Estándares para la Web"
+---
+
+Estás escribiendo un comentario y pulsas «Ver más» para leer los de los demás. ¿Qué debería pasar con lo que llevabas escrito?
+
+<PageReload />
+
+Lo primero es como se navegaba siempre: pedir algo nuevo es pedir **otra página**. Lo segundo es **AJAX**: JavaScript pide solo los datos y cambia solo el trozo que toca. El nombre lleva una X de XML, aunque hoy casi todo viaja en JSON.
+
+## Quién habla con quién
+
+Con `fetch` se pide y se sigue. Este es el ejemplo de los apuntes, mensaje a mensaje:
+
+<MessageFlow title="Cargar datos con fetch" nodes="Tu código | Navegador | Servidor">
+
+```
+Tu código -> Navegador: fetch(url) // Tu código no habla con el servidor. Se lo encarga al navegador.
+Navegador -> Tu código: toma una promesa // Vuelve al momento. Es un vale: la respuesta todavía no está.
+Navegador -> Servidor: GET /datosFutbol // La petición viaja por su cuenta.
+Tu código -> Tu código: sigue con lo suyo // La página responde: se puede escribir, bajar y pulsar.
+Servidor -> Navegador: 200 OK, en JSON // Un rato después llega la respuesta.
+Navegador -> Tu código: promesa cumplida // Se ejecuta lo que habías dejado en then, o lo de después del await.
+Tu código -> Navegador: respuesta.json() // Falta terminar de leerla y convertirla en objetos. También tarda, así que da otra promesa.
+Navegador -> Tu código: los datos // Ahora sí se pueden pintar en la página.
+```
+
+</MessageFlow>
+
+Una **promesa** es ese vale. Está *pendiente* hasta que se *cumple* o se *rechaza*. Con `then` dices qué hacer si se cumple, y con `catch`, qué hacer si algo falla.
+
+Con una trampa: para `fetch`, un error 404 **no es un fallo**. El servidor ha contestado, aunque sea para decir que no. Solo se rechaza si no hay respuesta, así que lo demás hay que mirarlo a mano con `respuesta.ok`.
+
+## Una cosa cada vez
+
+Queda la pregunta del título. JavaScript solo tiene un par de manos, y no suelta lo que está haciendo a la mitad:
+
+<CallQueue />
+
+Todo sale de dos reglas:
+
+- Lo que tarda se **encarga** al navegador, y el programa sigue.
+- Lo que ya está listo **espera** a que no haya nada en marcha.
+
+Por eso el resultado no puede estar en la línea siguiente: a esa línea se llega antes que a la respuesta. Lo que dependa de los datos va **dentro** del `then`, o después de un `await`:
+
+```js
+const respuesta = await fetch(url);
+const datos = await respuesta.json();
+pintar(datos);
+```
+
+`await` no congela la página. Deja tu función a medias, suelta las manos y vuelve cuando la promesa se cumple. Es la misma idea que en [C#](/blog/async-await-esperar-sin-quedarse-parado).
+
+Lo que sí la congela es el último programa de la animación. Un cálculo largo no se encarga a nadie: lo haces tú, y mientras tanto no se atiende ni un clic.
+
+## Lo que hay que llevarse
+
+- AJAX es pedir datos y cambiar un trozo, en lugar de pedir otra página.
+- `fetch` no devuelve los datos: devuelve la promesa de que llegarán.
+- JavaScript hace una cosa cada vez y no se interrumpe.
+- Un temporizador a 0 quiere decir «en cuanto puedas», no «ahora».
+- Las promesas van delante de los temporizadores.
+
+## Sigue por aquí
+
+- [async y await: esperar sin quedarse parado](/blog/async-await-esperar-sin-quedarse-parado): la misma espera, vista desde una ventana de C#.
+
+La teoría está en los apuntes del [tema 10](/apuntes/48) y del [tema 11](/apuntes/49).

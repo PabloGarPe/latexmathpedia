@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 // Piezas de las animaciones de Paradigmas: código en C# con la línea que se ejecuta marcada y la «mochila» de una clausura.
 
-const WORDS = /(\/\/.*$|"[^"]*"|\b(?:int|void|var|new|return|yield|break|while|true|if|for|foreach|in|await|async|null|instanceof|try|catch|finally|throw)\b)/
+const WORDS = /(\/\/.*$|"[^"]*"|\b(?:int|void|var|new|return|yield|break|while|true|if|for|foreach|in|await|async|null|instanceof|try|catch|finally|throw|let|const|function)\b)/
 
 export function CSharp({ children }: { children: string }) {
   return (

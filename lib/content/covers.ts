@@ -954,6 +954,42 @@ function climbingError(): Cover {
   }
 }
 
+// Cinco reglas: cuatro tachadas y la que gana.
+function crossedRules(): Cover {
+  const [widths, wins] = [[150, 118, 176, 132, 160], 3]
+  const bar = (i: number) => rect(62, 14 + i * 25, widths[i], 17, 4)
+  const lost = range(5).filter((i) => i !== wins)
+  return {
+    blue: lost.map(bar).join(""),
+    bluefill: lost.map(bar).join(""),
+    line: lost.map((i) => line(52, 22.5 + i * 25, 72 + widths[i], 22.5 + i * 25)).join(""),
+    orange: bar(wins) + path([[232, 97], [240, 106], [258, 84]]),
+    orangefill: bar(wins),
+  }
+}
+
+// Las capas de una caja y, al lado, los mismos bloques en columna.
+function stretchingBoxes(): Cover {
+  return {
+    soft: rect(30, 16, 150, 118, 6),
+    blue: rect(46, 32, 118, 86, 5) + [14, 58, 102].map((y) => rect(230, y, 56, 34, 4)).join(""),
+    bluefill: [14, 58, 102].map((y) => rect(230, y, 56, 34, 4)).join(""),
+    orange: rect(66, 52, 78, 46, 4) + path([[188, 75], [218, 75]]) + path([[210, 69], [219, 75], [210, 81]]),
+    orangefill: rect(66, 52, 78, 46, 4),
+  }
+}
+
+// La línea del programa sigue recta; el encargo sale, tarda y vuelve más tarde.
+function errandAndBack(): Cover {
+  return {
+    line: line(40, 34, 280, 34) + line(96, 108, 224, 108),
+    blue: [40, 88, 136].map((x) => rect(x, 22, 38, 24, 4)).join(""),
+    bluefill: [40, 88, 136].map((x) => rect(x, 22, 38, 24, 4)).join(""),
+    orange: path([[107, 46], [107, 96], [196, 96]]) + rect(196, 84, 40, 24, 4) + path([[236, 96], [253, 96], [253, 54]]) + path([[247, 62], [253, 53], [259, 62]]) + rect(234, 22, 38, 24, 4),
+    orangefill: rect(234, 22, 38, 24, 4) + rect(196, 84, 40, 24, 4),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "programacion-lineal-empujar-una-recta": pushedLine(),
   "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
@@ -1114,4 +1150,7 @@ export const COVERS: Record<string, Cover> = {
   "tipo-estatico-y-dinamico-que-metodo-se-ejecuta": classLadder(),
   "arraylist-contra-linkedlist": twoLists(),
   "excepciones-que-suben-por-la-pila": climbingError(),
+  "cascada-css-que-regla-gana": crossedRules(),
+  "modelo-de-caja-y-diseno-adaptable": stretchingBoxes(),
+  "pedir-datos-sin-recargar-la-pagina": errandAndBack(),
 }

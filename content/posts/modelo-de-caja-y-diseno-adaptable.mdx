@@ -1,0 +1,69 @@
+---
+title: "Cajas que se estiran: del modelo de caja al diseño adaptable"
+kind: idea
+question: "¿Por qué una caja de 200 píxeles mide más de 200?"
+units: [40]
+date: "2026-12-24"
+description: "En una página todo son cajas. Mira lo que ocupa cada una con su relleno, borde y margen, por qué dos mitades no caben y cómo se recolocan en un móvil."
+tags: ["CSS", "Diseño adaptable", "Animaciones"]
+keywords: ["sew", "css", "modelo de caja", "box model", "margin", "padding", "border", "margen", "relleno", "borde", "box-sizing", "border-box", "content-box", "responsive", "diseño adaptable", "media query", "viewport", "grid", "auto-fit"]
+subject: "Software y Estándares para la Web"
+---
+
+Un título es una caja. Un párrafo, también. Y una foto, un menú o una palabra en negrita. Para el navegador, colocar una página es colocar rectángulos.
+
+Así que lo primero es saber cuánto mide uno. Pides 200 píxeles de ancho y le pones algo de aire:
+
+<BoxModel />
+
+Cada caja tiene cuatro capas, de dentro afuera: **contenido**, **relleno**, **borde** y **margen**. El relleno y el borde son de la caja, y llevan su fondo. El margen es el hueco que la separa de las demás.
+
+Lo raro es que `width`, si no dices otra cosa, mide **solo el contenido**. El resto se suma por fuera.
+
+## Dos mitades que no caben
+
+Parece un detalle sin importancia hasta que quieres dos columnas:
+
+<TwoHalves />
+
+Con `border-box` el ancho llega hasta el borde, que es lo que uno espera al medir una caja. Por eso muchas páginas empiezan con esta línea:
+
+```css
+* { box-sizing: border-box; }
+```
+
+## Cuando cambia la pantalla
+
+Ya sabes cuánto mide cada caja. Pero la pantalla puede ser la de un móvil o la de un televisor. Una página es **adaptable** si decide sola cómo colocar las cajas en cada una:
+
+<ResponsiveFrame />
+
+Hay dos formas de pensarlo:
+
+- **Preguntar por la pantalla.** Una regla `@media` solo se aplica si se cumple su condición. Es la del ejemplo de los apuntes: 600 píxeles o menos.
+- **Decir qué necesita cada caja.** Con una rejilla pones un mínimo por columna, y el navegador mete las que quepan.
+
+Se pueden usar juntas. La segunda te ahorra adivinar pantallas que aún no existen.
+
+Las dos necesitan una línea en el HTML. Sin ella, muchos móviles fingen ser una pantalla de unos 980 píxeles y luego encogen el resultado, así que tu regla de 600 no se entera:
+
+```html
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+```
+
+Las fotos son la caja que más se sale. Con `max-width: 100%` y `height: auto` nunca pasan de su hueco ni se deforman.
+
+## Lo que hay que llevarse
+
+- Todo son cajas: contenido, relleno, borde y margen.
+- Por defecto, `width` mide solo el contenido. Con `border-box` llega hasta el borde.
+- El margen separa, pero no forma parte de la caja.
+- Adaptarse es recolocar cajas, no encoger la página.
+- Una `@media` pregunta por la pantalla; una rejilla, por lo que cabe.
+
+## Sigue por aquí
+
+- [La cascada de CSS](/blog/cascada-css-que-regla-gana): qué pasa cuando dos reglas quieren tamaños distintos para la misma caja.
+
+La teoría está en los [apuntes del tema 4](/apuntes/42) y en los del [seminario de adaptabilidad](/apuntes/37).
