@@ -1,0 +1,53 @@
+---
+title: "El problema de Monty Hall: por qué hay que cambiar de puerta"
+kind: idea
+theme: azar
+question: "Tres puertas y un premio: ¿cambias?"
+date: "2026-12-24"
+description: "Juega al concurso de las tres puertas, mil veces si quieres. Cambiar gana dos de cada tres, y con cien puertas se ve por qué sin hacer ninguna cuenta."
+tags: ["Curiosidades", "Probabilidad", "Animaciones"]
+keywords: ["Monty Hall", "tres puertas", "cambiar de puerta", "paradoja", "probabilidad condicionada", "concurso", "cabra y coche", "Bayes", "Marilyn vos Savant"]
+---
+
+Estás en un concurso. Hay tres puertas y un premio. Eliges una. Quien presenta, que sabe lo que hay detrás de cada una, abre otra y enseña una cabra. Y te pregunta: *¿quieres cambiar?*
+
+Quedan dos puertas cerradas, así que parece que da lo mismo. No da lo mismo.
+
+<MontyPlay />
+
+## Mil veces
+
+Con unas pocas partidas puede salir cualquier cosa. Con muchas, no:
+
+<MontyMany />
+
+Quien se queda acierta una de cada tres. Quien cambia, dos de cada tres: **el doble**.
+
+En 1990, una columnista de la revista *Parade*, Marilyn vos Savant, dio esta misma respuesta. Recibió miles de cartas diciéndole que estaba equivocada, unas cuantas firmadas por gente con un doctorado en matemáticas. Tenía razón.
+
+## Con cien se ve
+
+<HundredDoors />
+
+Con tres puertas pasa lo mismo, solo que menos exagerado. Al elegir tienes un tercio de posibilidades, y eso no cambia porque te enseñen una cabra: ya sabías que en alguna de las otras dos había una. Los otros dos tercios estaban repartidos entre dos puertas, y ahora están enteros en la que queda.
+
+Dicho de otra manera: **si al principio fallas, cambiando ganas siempre**. Y al principio fallas dos de cada tres veces.
+
+## El detalle que lo cambia todo
+
+Vuelve a la gráfica de las mil partidas y elige «Abre al azar». Ahora da igual cambiar.
+
+Lo que ves es idéntico: una puerta abierta y una cabra. La diferencia está en *por qué* se ha abierto esa. Quien sabe dónde está el premio te está contando algo cada vez que lo esquiva. Quien abre a ciegas, no.
+
+Es la lección que vale fuera de los concursos: no basta con mirar un dato. También hay que preguntarse cómo ha llegado hasta ti.
+
+## Lo que hay que llevarse
+
+- Cambiar gana dos de cada tres veces.
+- Tu primera elección no mejora porque te enseñen una cabra que ya sabías que estaba.
+- Todo depende de que quien abre la puerta sepa dónde está el premio.
+
+## Pruébalo con tus datos
+
+- [Probabilidad total y Bayes](/herramientas/probabilidad-total-y-bayes): con las tres puertas como casos sale la misma cuenta.
+- [Probabilidad condicionada con áreas](/blog/probabilidad-condicionada-bayes-con-areas): lo que cambia al saber algo, dibujado.

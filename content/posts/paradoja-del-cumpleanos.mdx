@@ -1,0 +1,52 @@
+---
+title: "La paradoja del cumpleaños: con 23 personas ya es probable"
+kind: idea
+theme: azar
+question: "¿Cuánta gente hace falta para compartir cumpleaños?"
+date: "2026-12-24"
+description: "En una clase de 23 personas, lo más probable es que dos cumplan años el mismo día. No cuentan las personas, sino las parejas. Llena la sala y compruébalo."
+tags: ["Curiosidades", "Probabilidad", "Animaciones"]
+keywords: ["paradoja del cumpleaños", "cumpleaños", "23 personas", "coincidencias", "combinatoria", "parejas", "ataque del cumpleaños", "colisión", "hash"]
+---
+
+Piensa en una clase de instituto, con unas treinta personas. ¿Apostarías a que dos cumplen años el mismo día? Hay 365 días para repartirse, así que parece una mala apuesta.
+
+Es buenísima: ganarías siete de cada diez veces.
+
+## Cuenta parejas
+
+<RoomPairs />
+
+Con 23 personas hay **253 parejas**, y cada una es una oportunidad de coincidir. La intuición cuenta personas, y por eso falla.
+
+La cuenta sale sola: la primera persona se une a las otras 22, la segunda a las 21 que quedan, y así hasta el final. En general son $n(n-1)/2$, así que con el doble de gente hay más o menos **el cuádruple** de parejas.
+
+## Dónde está la mitad
+
+<BirthdayCurve />
+
+La confusión viene de mezclar dos preguntas. «¿Alguien cumple años el mismo día que yo?» solo mira las parejas en las que estás tú, y necesita 253 personas para llegar a la mitad. «¿Hay dos que coincidan?» las mira todas.
+
+Fíjate en que el 253 sale en los dos sitios. No es casualidad: hacen falta unas 253 oportunidades, y da igual si son 253 personas comparadas contigo o las 253 parejas que forman 23.
+
+> La cuenta supone que todos los días son igual de probables y no cuenta el 29 de febrero. En la realidad hay épocas con más nacimientos, y eso hace que las coincidencias sean un poco **más** fáciles.
+
+## Por qué le importa a la informática
+
+Un programa resume un fichero en una *huella*, un número que lo identifica. Si dos ficheros distintos tienen la misma huella, hay un problema: se podría cambiar uno por otro.
+
+Con una huella de 64 bits hay unos 18 trillones de valores. Parece imposible coincidir, pero quien ataca no busca una huella concreta, sino **dos cualesquiera iguales**. Y para eso no hacen falta trillones de intentos, sino del orden de la raíz cuadrada: unos pocos miles de millones, que un ordenador hace en nada.
+
+Por eso las huellas de verdad tienen 256 bits. Son el doble de largas de lo que uno pensaría, y la culpa es de los cumpleaños.
+
+## Lo que hay que llevarse
+
+- No cuentan las personas, cuentan las parejas, y crecen mucho más deprisa.
+- Con 23 personas, la probabilidad ya pasa de la mitad. Con 70, es del 99,9 %.
+- «Que coincida alguien» y «que coincida alguien conmigo» son preguntas muy distintas.
+- Una coincidencia sorprende menos si piensas en cuántas podrían haber pasado.
+
+## Pruébalo con tus datos
+
+- [Calculadora de combinatoria](/herramientas/calculadora-combinatoria): cuántas parejas, tríos o grupos salen.
+- [Funciones resumen](/herramientas/funciones-resumen-hash-hmac): la huella de un texto, y el ataque del cumpleaños.

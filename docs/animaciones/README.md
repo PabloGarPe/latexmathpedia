@@ -371,6 +371,16 @@ No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entr
 | `<StairsSum />` | 1 + 2 + … + n como medio rectángulo |
 | `<BallBoard />` | Bolas que caen por clavos y dibujan la campana |
 | `<BellOnBars />` | La binomial, la normal encima y el error que se comete |
+| `<StickeredQr />` | Pegatinas sobre un QR de verdad hasta que un lector de verdad no puede |
+| `<QrAnatomy />` | Para qué sirve cada casilla de un QR |
+| `<SpareLine />` | Seis puntos de una recta: los que se borran y los que mienten |
+| `<PaintSecret />` | Acordar un color mezclando pintura delante de todos |
+| `<PowerCloud />` | Potencias en un reloj: ir es fácil y volver es probar |
+| `<MontyPlay />` | Las tres puertas, para jugar |
+| `<MontyMany />` | Mil partidas con cada estrategia, y si se abre al azar |
+| `<HundredDoors />` | Lo mismo con cien puertas |
+| `<RoomPairs />` | Una raya por cada pareja de una sala, y las que coinciden |
+| `<BirthdayCurve />` | Que coincidan dos cualesquiera o que alguien coincida contigo |
 
 ## Vídeo con Manim
 

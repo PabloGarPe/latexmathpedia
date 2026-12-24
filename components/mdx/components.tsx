@@ -50,6 +50,16 @@ import {
   StairsSum,
   BallBoard,
   BellOnBars,
+  StickeredQr,
+  QrAnatomy,
+  SpareLine,
+  PaintSecret,
+  PowerCloud,
+  MontyPlay,
+  MontyMany,
+  HundredDoors,
+  RoomPairs,
+  BirthdayCurve,
 } from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
@@ -331,5 +341,15 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   StairsSum,
   BallBoard,
   BellOnBars,
+  StickeredQr,
+  QrAnatomy,
+  SpareLine,
+  PaintSecret,
+  PowerCloud,
+  MontyPlay,
+  MontyMany,
+  HundredDoors,
+  RoomPairs,
+  BirthdayCurve,
   AnimationVideo,
 })
