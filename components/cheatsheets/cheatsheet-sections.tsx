@@ -34,11 +34,11 @@ export function ChuletaBlock({ block }: { block: SectionDto["blocks"][number] })
 // Sin hooks: sirve en el servidor (chuletas PUBLIC en el HTML) y en el cliente.
 export function ChuletaSections({ sections }: { sections: readonly SectionDto[] }) {
   return (
-    <div className="@container space-y-7">
+    <div className="cheatsheet-sections @container space-y-7">
       {sections.map((section, index) => (
         <section key={index} id={sectionAnchor(index)} className="scroll-mt-20">
           <h2 className="mb-3 border-b pb-1.5 text-lg font-semibold tracking-tight">{section.title}</h2>
-          <div className="gap-4 @2xl:columns-2 @5xl:columns-3">
+          <div className="cheatsheet-blocks gap-4 @2xl:columns-2 @5xl:columns-3">
             {section.blocks.map((block, blockIndex) => (
               <ChuletaBlock key={blockIndex} block={block} />
             ))}
