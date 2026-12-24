@@ -1,0 +1,50 @@
+---
+title: "De los intereses al número e: cobrar más a menudo tiene un tope"
+kind: idea
+theme: vida
+question: "¿De dónde sale el número e?"
+date: "2026-12-24"
+description: "Un euro al 100 % da dos euros. Si te pagan cada mes, da más; cada día, algo más. Pero hay un tope, 2,718…, y es el número e. Pruébalo, y mira una hipoteca."
+tags: ["Curiosidades", "Análisis", "Animaciones"]
+keywords: ["número e", "interés compuesto", "Bernoulli", "hipoteca", "límite", "exponencial", "TAE", "intereses", "sucesión"]
+---
+
+El número π sale de los círculos. El número *e*, que está en la mitad de las fórmulas de la carrera, salió **del dinero**.
+
+## Un banco muy generoso
+
+<SplitYear />
+
+Jakob Bernoulli se hizo esta pregunta en 1683. Cobrar más a menudo siempre da algo más, así que podría parecer que el dinero crece sin fin. Y no: cada vez te dan un trozo más pequeño, y las dos cosas se frenan una a la otra.
+
+En fórmula, para quien la quiera: con $n$ cobros al año quedan $\left(1+\frac1n\right)^n$ euros, y ese número se acerca a
+
+$$
+e = 2{,}718281828\ldots
+$$
+
+## Por qué sale en todas partes
+
+Lo de cobrar «en cada instante» es la manera de crecer de muchas cosas que no son dinero: cada momento aumenta un poco *lo que ya hay*. Las bacterias, una cadena de contagios, y al revés, un café que se enfría o un medicamento que se va eliminando. En todas aparece *e*.
+
+## Y ahora, al contrario
+
+Cuando quien presta es el banco, la misma cuenta juega en contra.
+
+<MortgageYears />
+
+Muchos se sorprenden al ver que después de años pagando deben casi lo mismo. No hay truco: los intereses de cada mes se calculan sobre **lo que queda por devolver**, y al principio queda casi todo.
+
+Por eso adelantar dinero ahorra mucho más al principio que al final. Y por eso existe la TAE, que traduce cada oferta a lo que costaría pagándolo todo una vez al año, para que se puedan comparar.
+
+## Lo que hay que llevarse
+
+- Los intereses dan intereses. Cobrarlos antes hace crecer más.
+- Pero hay un tope, y ese tope es *e*.
+- En un préstamo, lo que cuenta es cuánto debes y durante cuánto tiempo.
+
+## Pruébalo con tus datos
+
+- [Límite de una sucesión](/herramientas/sucesiones-limite-y-epsilon-n): escribe `(1+1/n)^n` y mira cuándo se pega al límite.
+- [Series numéricas](/blog/series-numericas-sumas-infinitas): otra manera de llegar a un número sumando sin parar.
+- [¿Por qué hay tantos números que empiezan por 1?](/blog/ley-de-benford-empiezan-por-uno): otra cosa que hace crecer multiplicando.

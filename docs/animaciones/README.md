@@ -421,6 +421,14 @@ No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entr
 | `<NextWord />` | Un chatbot de juguete: elegir la siguiente palabra |
 | `<Temperature />` | Las mismas probabilidades, más frías o más calientes |
 | `<HowFarBack />` | Lo que cambia al mirar una, dos o tres palabras atrás |
+| `<ThreeCounts />` | Las mismas papeletas contadas de tres maneras |
+| `<VoteCycle />` | Tres opciones que se ganan en círculo: el orden decide |
+| `<SeatBySeat />` | D’Hondt, escaño a escaño, sobre la tabla de cocientes |
+| `<BigOrSmall />` | Los mismos votos en zonas grandes o pequeñas |
+| `<SplitYear />` | Un euro al 100 % cobrando los intereses cada vez más a menudo |
+| `<MortgageYears />` | Qué parte de cada cuota de una hipoteca son intereses |
+| `<Outbreak />` | Gente que se mueve por una caja y se contagia |
+| `<FlattenCurve />` | La curva de una epidemia al cambiar los contactos |
 
 ## Vídeo con Manim
 

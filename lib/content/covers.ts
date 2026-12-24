@@ -16,6 +16,7 @@ import { KEYS, press } from "../animations/fixed-points.ts"
 import { FIRST_LIST, missing } from "../animations/infinity.ts"
 import { GROUPS } from "../animations/neurons.ts"
 import { treeOf } from "../animations/words.ts"
+import { stairs as interestSteps, wave as sirWave } from "../animations/society.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
@@ -317,6 +318,36 @@ function nextWordBars(): Cover {
   const typed = [[40, 34], [82, 52], [142, 26]].map(([x, width]) => rect(x, 20, width, 14, 4)).join("")
   const bars = [92, 58, 36, 16].map((width, i) => rect(176, 48 + i * 23, width, 14, 4))
   return { line: typed + line(174, 42, 174, 136), blue: bars.slice(1).join(""), bluefill: bars.slice(1).join(""), orange: bars[0] + rect(176, 20, 40, 14, 4), orangefill: bars[0] }
+}
+
+// Tres papeletas con las mismas opciones en distinto orden.
+function threeBallots(): Cover {
+  const card = (k: number) => rect(66 + k * 68, 18, 52, 114, 6)
+  const slot = (k: number, place: number) => rect(74 + k * 68, 28 + place * 34, 36, 24, 4)
+  const orders = [[0, 1, 2], [2, 1, 0], [1, 2, 0]]
+  const at = (option: number) => orders.map((order, k) => slot(k, order.indexOf(option))).join("")
+  return { line: range(3).map(card).join("") + at(2), blue: at(1), bluefill: at(1), orange: at(0), orangefill: at(0) }
+}
+
+// Un hemiciclo de cuatro filas, con un bando a cada lado.
+function hemicycle(): Cover {
+  const seats = range(4).flatMap((row) => { const count = 7 + row * 3; return range(count).map((i) => { const angle = Math.PI * (1 - i / (count - 1)); return { x: 160 + (44 + row * 21) * Math.cos(angle), y: 126 - (44 + row * 21) * Math.sin(angle), share: i / (count - 1) } }) })
+  const part = (from: number, to: number) => seats.filter(({ share }) => share >= from && share < to).map(({ x, y }) => circle(x, y, 6)).join("")
+  return { line: part(0.42, 0.7), blue: part(0, 0.42), bluefill: part(0, 0.42), orange: part(0.7, 2), orangefill: part(0.7, 2) }
+}
+
+// Los escalones de los intereses bajo la curva a la que se acercan.
+function interestStairs(): Cover {
+  const [sx, sy] = [(x: number) => 60 + x * 200, (y: number) => 176 - y * 56]
+  const list = interestSteps(6)
+  return { line: line(50, sy(Math.E), 270, sy(Math.E)) + line(50, 128, 270, 128), blue: graph(Math.exp, 0, 1, sx, sy), orange: path(list.flatMap((y, k): Point[] => (k ? [[sx(k / 6), sy(list[k - 1])], [sx(k / 6), sy(y)]] : [[sx(0), sy(y)]]))) }
+}
+
+// La ola de una epidemia, y la misma aplanada.
+function epidemicWave(): Cover {
+  const curve = (reach: number) => sirWave(reach).filter((_, i) => i % 12 === 0).map(({ t, ill }): Point => [40 + t * 1.5, 128 - ill * 300])
+  const tall = path(curve(3.4))
+  return { line: line(30, 128, 290, 128), blue: path(curve(1.8)), orange: tall, orangefill: tall }
 }
 
 function pythagoras(): Cover {
@@ -1382,4 +1413,8 @@ export const COVERS: Record<string, Cover> = {
   "de-donde-saca-el-hueco-un-zip": huffmanTree(),
   "una-neurona-es-una-raya": oneLine(),
   "un-chatbot-elige-la-siguiente-palabra": nextWordBars(),
+  "votar-lo-mismo-y-que-gane-otro": threeBallots(),
+  "como-se-reparten-los-escanos-ley-dhondt": hemicycle(),
+  "de-los-intereses-al-numero-e": interestStairs(),
+  "por-que-una-epidemia-baja-sola": epidemicWave(),
 }
