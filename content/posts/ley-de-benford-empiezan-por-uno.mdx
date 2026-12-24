@@ -1,0 +1,52 @@
+---
+title: "La ley de Benford: los números de verdad empiezan por 1"
+kind: idea
+theme: azar
+question: "¿Por qué hay tantos números que empiezan por 1?"
+date: "2026-12-24"
+description: "Uno de cada tres países tiene una superficie que empieza por 1. Pasa con ríos, facturas y potencias de 2, y sirve para sospechar de datos inventados."
+tags: ["Curiosidades", "Probabilidad", "Animaciones"]
+keywords: ["ley de Benford", "primera cifra", "primer dígito", "fraude", "logaritmos", "crecimiento exponencial", "auditoría", "Newcomb", "potencias de dos"]
+---
+
+Hay nueve cifras por las que puede empezar un número. Lo lógico sería que cada una saliera una de cada nueve veces, un 11 %.
+
+Mira lo que pasa con el tamaño de los países.
+
+## Tres listas de números
+
+<FirstDigits />
+
+En 1881 un astrónomo, Simon Newcomb, se fijó en que los libros de tablas de logaritmos estaban mucho más gastados por las primeras páginas que por las últimas. La gente buscaba más números que empezaban por 1. Frank Benford lo midió en 1938 con miles de datos: ríos, ciudades, facturas… y la ley se quedó con su nombre.
+
+## Por qué el 1 dura tanto
+
+Imagina unos ahorros, o una ciudad, que crece siempre al mismo ritmo.
+
+<GrowingDigit />
+
+De 1 a 2 hay que **doblarse**. De 9 a 10 basta con un empujoncito. Así que, mires cuando mires, lo más probable es pillarlo con un 1 delante. En la regla de arriba cada paso *multiplica*, y ahí el tramo del 1 ocupa un 30 %.
+
+Con euros o con dólares, en kilómetros o en millas, sale lo mismo: cambiar de unidad es multiplicar, y eso solo desliza la regla.
+
+La lista tiene que ir de números muy pequeños a muy grandes. Con la estatura de la gente en centímetros no funciona, porque casi toda empieza por 1, y con los números de la lotería tampoco, porque no crecen de nada.
+
+## Sirve para sospechar
+
+Quien se inventa números los reparte «al azar», y eso casi nunca se parece a la realidad. Prueba con los tuyos:
+
+<YourDigits />
+
+Los auditores la usan para elegir **dónde mirar**: si en un montón de facturas sobran las que empiezan por 4, por ejemplo, porque a partir de 500 hacía falta un permiso, ahí hay algo que preguntar. No demuestra un fraude. Hay listas honradas que no la cumplen, y tramposos que la conocen.
+
+## Lo que hay que llevarse
+
+- En datos que van de lo pequeño a lo enorme, un 30 % empieza por 1 y menos de un 5 % por 9.
+- El motivo es que crecer es multiplicar, y doblarse cuesta más que pasar de 9 a 10.
+- Es una alarma, no una prueba.
+
+## Sigue por aquí
+
+- [Contraste de bondad de ajuste](/herramientas/contraste-bondad-de-ajuste): decidir si una lista se aparta demasiado de lo que tocaba.
+- [Contrastes, errores y p-valor](/blog/contrastes-errores-potencia-p-valor): por qué una alarma no es una condena.
+- [Estadística descriptiva](/herramientas/estadistica-descriptiva): la media, los cuartiles y el histograma de tus datos.

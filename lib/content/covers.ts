@@ -256,6 +256,37 @@ function brokenDiagonal(): Cover {
   return { line: rows.flatMap((r) => range(8).filter((c) => c !== r).map((c) => cell(r, c))).join(""), blue: diagonal, bluefill: diagonal, orange: fresh, orangefill: fresh }
 }
 
+// Simpson: cada tramo de A es más empinado, y su suma, menos. Con las diferencias exageradas para que se vean.
+function simpsonArrows(): Cover {
+  const at = ([x, y]: Point): Point => [65 + x, 132 - y]
+  const [a, b]: Point[][] = [[[0, 0], [40, 50], [190, 80]], [[0, 0], [150, 108], [190, 114]]].map((route) => route.map((one) => at(one as Point)))
+  return { line: path([a[0], a[2]]) + path([b[0], b[2]]), blue: path(a), orange: path(b), dots: [...a.slice(1), ...b.slice(1)].map(([x, y]) => circle(x, y)).join("") }
+}
+
+// Una línea de tiempo con los autobuses mal repartidos y el hueco en el que se cae.
+function unevenBuses(): Cover {
+  const stops = [40, 58, 72, 164, 178, 190, 268, 282]
+  const wait = rect(104, 62, 60, 42, 2)
+  return { line: line(20, 104, 300, 104), blue: stops.map((x) => rect(x - 4, 66, 8, 38, 2)).join(""), bluefill: stops.map((x) => rect(x - 4, 66, 8, 38, 2)).join(""), orange: wait, orangefill: wait, dots: circle(104, 104) }
+}
+
+function benfordBars(): Cover {
+  const bars = range(9).map((i) => { const height = 330 * Math.log10(1 + 1 / (i + 1)); return rect(62 + i * 22, 128 - height, 16, height, 2) })
+  return { line: line(50, 128, 270, 128), blue: bars.slice(1).join(""), bluefill: bars.slice(1).join(""), orange: bars[0], orangefill: bars[0] }
+}
+
+// Los tres círculos del código de Hamming, con el cruce de los tres.
+function threeCircles(): Cover {
+  const centers: Point[] = [[136, 58], [184, 58], [160, 98]]
+  return { soft: centers.map(([x, y]) => circle(x, y, 42)).join(""), blue: centers.map(([x, y]) => circle(x, y, 42)).join(""), orange: circle(160, 72, 9), orangefill: circle(160, 72, 9), dots: ([[160, 42], [130, 82], [190, 82], [108, 46], [212, 46], [160, 122]] as Point[]).map(([x, y]) => circle(x, y)).join("") }
+}
+
+// Un carnet inventado, con la casilla de la letra aparte.
+function idCard(): Cover {
+  const cells = range(8).map((i) => rect(120 + i * 15, 98, 11, 17, 2)).join("")
+  return { line: rect(52, 22, 216, 108, 10) + line(120, 46, 220, 46) + line(120, 60, 196, 60), blue: cells + circle(84, 52, 11) + rect(66, 70, 36, 45, 8), bluefill: cells, orange: rect(241, 96, 14, 21, 2), orangefill: rect(241, 96, 14, 21, 2) }
+}
+
 function pythagoras(): Cover {
   const [a, b] = [44, 70]
   const side = a + b
@@ -1310,4 +1341,9 @@ export const COVERS: Record<string, Cover> = {
   "todos-los-mapas-mienten": shrinkingGreenland(),
   "el-punto-que-no-se-mueve": cosineWeb(),
   "hay-infinitos-mas-grandes-que-otros": brokenDiagonal(),
+  "paradoja-de-simpson": simpsonArrows(),
+  "por-que-el-autobus-tarda-mas-que-la-media": unevenBuses(),
+  "ley-de-benford-empiezan-por-uno": benfordBars(),
+  "corregir-un-error-sin-saber-donde": threeCircles(),
+  "para-que-sirve-la-letra-del-dni": idCard(),
 }

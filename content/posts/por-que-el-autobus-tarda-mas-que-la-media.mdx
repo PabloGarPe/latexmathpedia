@@ -1,0 +1,50 @@
+---
+title: "Por qué tu autobús siempre tarda más que la media"
+kind: idea
+theme: azar
+question: "¿Por qué tu autobús siempre tarda más?"
+date: "2026-12-24"
+description: "Pasa un autobús cada diez minutos de media y tú esperas casi diez, no cinco. No es mala suerte: es más fácil llegar en un hueco largo que en uno corto."
+tags: ["Curiosidades", "Probabilidad", "Animaciones"]
+keywords: ["paradoja del autobús", "paradoja de la inspección", "tiempo de espera", "distribución exponencial", "proceso de Poisson", "sesgo por tamaño", "paradoja de la amistad", "probabilidad"]
+---
+
+El cartel dice que pasa uno cada diez minutos. Llegas sin mirar la hora, así que esperarás cinco: a veces acaba de irse, a veces está llegando.
+
+Lo apuntas durante un mes, y te salen casi diez. La empresa enseña sus datos, y **tampoco miente**.
+
+## Vete a la parada
+
+<BusStop />
+
+Las dos líneas tienen los mismos autobuses por hora. Lo único que cambia es lo bien repartidos que van. Si se juntan, detrás queda un hueco enorme, y ahí es donde estás tú.
+
+## El truco está en qué se cuenta
+
+Quita el azar y deja solo dos tipos de hueco, cortos y largos, mitad y mitad.
+
+<GapShare />
+
+La empresa hace la media **por huecos**: uno corto y uno largo cuentan igual. Tú la haces **por minutos**, porque llegas en un minuto cualquiera, y casi todos los minutos están dentro de los huecos largos.
+
+Con autobuses que van completamente a su aire, sin acordarse de cuándo pasó el anterior, la cuenta sale redonda: se espera justo el doble que con los puntuales. Los de verdad están en medio, y por eso exageran un poco menos.
+
+## Está en todas partes
+
+- **Las clases.** La universidad dice que sus grupos son de 30 de media. Preguntas a los alumnos y sale más, porque en un grupo de 100 hay 100 personas para contarlo.
+- **Tus amigos tienen más amigos que tú.** De media, casi todo el mundo puede decirlo. Quien tiene muchos amigos sale en muchas listas.
+- **El tren va siempre lleno.** Los que van vacíos no los ve casi nadie.
+
+En todos se mide lo mismo de dos maneras: preguntando a las cosas o preguntando a quien está dentro.
+
+## Lo que hay que llevarse
+
+- La media depende de a quién le preguntas. La de los huecos y la de los pasajeros son distintas.
+- Lo grande sale más veces, solo por ser grande.
+- A igualdad de autobuses, ir bien repartidos reduce la espera. Por eso a veces uno se queda parado en una parada sin motivo aparente.
+
+## Pruébalo con tus datos
+
+- [Distribución exponencial](/herramientas/distribucion-exponencial): los huecos de los autobuses que van a su aire.
+- [Distribución de Poisson](/herramientas/distribucion-poisson): cuántos pasan en una hora.
+- [¿Por qué aparece siempre la campana?](/blog/por-que-aparece-siempre-la-campana): otra cosa que hace el azar cuando hay mucho.

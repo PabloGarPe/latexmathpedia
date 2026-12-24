@@ -397,6 +397,18 @@ No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entr
 | `<MapOnMap />` | Un mapa encima del mismo mapa y el punto que no se mueve |
 | `<SameKey />` | Pulsar la misma tecla muchas veces, con la telaraña |
 | `<CurveByCurve />` | Picard: una curva cualquiera que acaba en la solución |
+| `<SimpsonMix />` | Dos tratamientos con el reparto de casos difíciles a mano (datos de Charig y otros, 1986) |
+| `<SimpsonArrows />` | Los mismos datos como flechas que se suman |
+| `<BusStop />` | Llegar a la parada a cualquier hora y apuntar la espera |
+| `<GapShare />` | Los huecos largos: la mitad de la lista y casi todo el tiempo |
+| `<FirstDigits />` | Primera cifra de tres listas de números frente a la ley de Benford |
+| `<YourDigits />` | La primera cifra de los números que se invente quien lee |
+| `<GrowingDigit />` | Una cantidad que crece multiplicándose y la cifra que lleva delante |
+| `<LetterCheck />` | Un DNI inventado: estropear cifras y ver si la letra cuadra |
+| `<OtherDivisor />` | Qué despistes se cuelan al dividir entre otro número |
+| `<ThreeCircles />` | Hamming (7, 4) con tres círculos que señalan el bit estropeado |
+| `<FourQuestions />` | Quince casillas y cuatro preguntas de sí o no |
+| `<ExtraCost />` | Lo que añade repetir y lo que añade Hamming |
 
 ## Vídeo con Manim
 
