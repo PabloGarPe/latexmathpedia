@@ -9,6 +9,7 @@ import { project } from "../animations/topology.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
+import { masterRun, pipeline, type PipeEvent } from "../animations/paradigms.ts"
 import { sumLaw } from "../animations/probability.ts"
 import { fourierStep, radius } from "../animations/measure.ts"
 import { dyadicSquares } from "../tools/analysis/lebesgue.ts"
@@ -854,6 +855,56 @@ function twoSwitches(): Cover {
   }
 }
 
+// Dos funciones y la caja que se lleva cada una.
+function backpacks(): Cover {
+  const at = [94, 226]
+  return {
+    line: at.map((x) => rect(x - 50, 22, 100, 44, 8)).join("") + at.map((x) => line(x - 30, 38, x + 14, 38) + line(x - 30, 50, x + 30, 50)).join(""),
+    blue: at.map((x) => line(x, 66, x, 88) + rect(x - 34, 88, 68, 40, 6)).join(""),
+    bluefill: at.map((x) => rect(x - 34, 88, 68, 40, 6)).join(""),
+    dots: [-14, 0, 14].map((dx) => circle(at[0] + dx, 108, 5)).join("") + circle(at[1], 108, 5),
+  }
+}
+
+// La tubería perezosa: solo se ha trabajado en las columnas que hacían falta.
+function lazyColumns(): Cover {
+  const cell = ({ n: value, stage }: PipeEvent) => rect(30 + (value - 1) * 26.4, 20 + ["fuente", "where", "select", "take"].indexOf(stage) * 29, 21, 22, 4)
+  const events = pipeline(true, true)
+  const all = range(10).flatMap((i) => (["fuente", "where", "select", "take"] as const).map((stage) => cell({ stage, n: i + 1, ok: true }))).join("")
+  return {
+    soft: all,
+    blue: events.filter((event) => event.ok && event.stage !== "take").map(cell).join(""),
+    bluefill: events.filter((event) => event.ok && event.stage !== "take").map(cell).join(""),
+    orange: events.filter((event) => event.stage === "take").map(cell).join(""),
+    orangefill: events.filter((event) => event.stage === "take").map(cell).join(""),
+  }
+}
+
+// El maestro reparte entre cuatro hilos y espera al último.
+function masterLanes(): Cover {
+  const { threads, joined } = masterRun(4, true)
+  const sx = (t: number) => 28 + t * 42
+  return {
+    bluefill: threads.map((thread, i) => rect(sx(thread.start), 46 + i * 23, sx(thread.end) - sx(thread.start), 15, 4)).join(""),
+    blue: threads.map((thread, i) => rect(sx(thread.start), 46 + i * 23, sx(thread.end) - sx(thread.start), 15, 4)).join(""),
+    line: line(sx(0), 26, sx(2), 26),
+    soft: line(sx(2), 26, sx(joined), 26) + line(sx(joined), 26, sx(joined), 138),
+    orange: line(sx(joined), 26, 296, 26) + path([[288, 19], [296, 26], [288, 33]]),
+    dots: threads.map((thread) => circle(sx(thread.start), 26, 4.5)).join(""),
+  }
+}
+
+// El hilo sale de la línea de espera, hace otras cosas y vuelve cuando llega la respuesta.
+function freeThread(): Cover {
+  return {
+    soft: line(92, 112, 228, 112),
+    blue: line(24, 112, 92, 112) + line(228, 112, 296, 112),
+    orange: graph((x) => 112 - 64 * Math.min(1, Math.sin(((x - 92) / 136) * Math.PI) * 1.35), 92, 228, (x) => x, (y) => y) + path([[213, 101], [228, 112], [231, 94]]),
+    orangefill: [136, 160, 184].map((x) => rect(x - 9, 30, 18, 18, 4)).join(""),
+    dots: circle(92, 112, 6) + circle(228, 112, 6),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "programacion-lineal-empujar-una-recta": pushedLine(),
   "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
@@ -1006,4 +1057,8 @@ export const COVERS: Record<string, Cover> = {
   "que-hace-la-cpu-con-una-instruccion": singleBus(),
   "el-diodo-una-puerta-de-un-solo-sentido": junctionHill(),
   "cmos-dos-equipos-de-interruptores": twoSwitches(),
+  "clausuras-funciones-con-mochila": backpacks(),
+  "evaluacion-perezosa-pedir-de-uno-en-uno": lazyColumns(),
+  "repartir-trabajo-entre-hilos": masterLanes(),
+  "async-await-esperar-sin-quedarse-parado": freeThread(),
 }

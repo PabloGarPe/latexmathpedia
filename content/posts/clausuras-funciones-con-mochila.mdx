@@ -1,0 +1,59 @@
+---
+title: "Clausuras: funciones que se llevan cosas consigo"
+kind: idea
+question: "¿Dónde vive una variable cuando su función ya ha acabado?"
+units: [64]
+date: "2026-12-24"
+description: "Una clausura es una función con mochila: se lleva las variables que necesita. De ahí salen los contadores, la currificación y un error clásico en los bucles."
+tags: ["Paradigma funcional", "C#", "Clausuras", "Animaciones"]
+keywords: ["tpp", "clausura", "closure", "variable libre", "captura de variables", "contador", "currificación", "curry", "aplicación parcial", "lambda", "func", "delegado", "función de orden superior", "indexoutofrange", "bucle for"]
+subject: "Tecnología y Paradigmas de la Programación"
+---
+
+Llamas a una función, crea una variable, termina, y la variable desaparece. Eso es lo normal. Pero mira esta, que es la de los apuntes: devuelve **otra función**, y esa otra función usa la variable.
+
+Cuando la llames, `CrearContador` habrá terminado hace rato. ¿Qué va a sumar?
+
+<ClosureBackpack />
+
+La función se ha llevado la variable. Una función junto con las variables de fuera que necesita es una **clausura**. Piensa en una función con mochila.
+
+Prueba a sacar la variable fuera de `CrearContador`. El resto del código es el mismo, pero ahora todas las mochilas apuntan al mismo sitio.
+
+## No se lleva el valor, se lleva la variable
+
+Es el detalle que más errores provoca. Si la función guardara una copia del número, daría igual lo que pasara después. Pero guarda la variable, y las variables cambian.
+
+Aquí se crean tres funciones dentro de un bucle y se usan al salir. Antes de darle al siguiente paso, piensa qué devolverá la primera:
+
+<LoopTrap />
+
+La solución es una línea que parece no hacer nada: `int index = i`. Lo que hace es estrenar una variable en cada vuelta.
+
+## Rellenar una función a medias
+
+En el cálculo lambda todas las funciones reciben **un solo** argumento. Para sumar dos números hace falta un rodeo: una función que recibe el primero y devuelve otra que espera el segundo.
+
+$$
+\lambda x.\,\lambda y.\; x + y
+$$
+
+Escribir así una función de varios argumentos se llama **currificar**. Y funciona porque la segunda función se lleva la $x$ en la mochila:
+
+<CurryStages />
+
+Quedarse en el paso del medio se llama **aplicación parcial**. Es una forma barata de fabricar funciones a medida: de «sumar» sale «sumar 5», y de «escribir a alguien» sale «escribir a Juan».
+
+## Lo que hay que llevarse
+
+- Una clausura es una función más las variables de fuera que usa.
+- Esas variables siguen vivas mientras viva la función, aunque quien las creó haya terminado.
+- Se captura la variable, no el valor que tenía en ese momento.
+- En un bucle, si quieres el valor de cada vuelta, cópialo a una variable nueva.
+- Currificar es dar los argumentos de uno en uno, y cada paso es una clausura.
+
+## Pruébalo con tus datos
+
+- [Cálculo lambda paso a paso](/herramientas/calculo-lambda-paso-a-paso): escribe una expresión y mira cómo se sustituyen los argumentos, uno por uno.
+
+La teoría está en los [apuntes del tema 3](/apuntes/65).

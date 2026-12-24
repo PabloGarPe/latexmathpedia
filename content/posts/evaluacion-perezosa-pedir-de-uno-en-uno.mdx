@@ -1,0 +1,61 @@
+---
+title: "Evaluación perezosa: pedir de uno en uno"
+kind: idea
+question: "¿Cómo se trabaja con una lista que no se acaba nunca?"
+units: [64]
+date: "2026-12-24"
+description: "Con yield, una función se para a medias y sigue cuando alguien le pide más. Así se puede filtrar una lista infinita y quedarse solo con los tres primeros."
+tags: ["Paradigma funcional", "C#", "Generadores", "Animaciones"]
+keywords: ["tpp", "evaluación perezosa", "lazy", "eager", "ansiosa", "generador", "yield return", "yield break", "linq", "where", "select", "take", "skip", "ienumerable", "lista infinita", "iterador", "thunk"]
+subject: "Tecnología y Paradigmas de la Programación"
+---
+
+Quieres los tres primeros números pares, multiplicados por dos. En C# se escribe casi como se dice:
+
+```csharp
+GenerarNaturales().Where(n => n % 2 == 0).Select(n => n * 2).Take(3)
+```
+
+El problema es que `GenerarNaturales` no acaba nunca. Tiene un `while (true)` dentro. ¿No debería quedarse colgado?
+
+Depende del orden en que se hagan las cosas. Recorre las dos maneras:
+
+<LazyPipeline />
+
+La evaluación **ansiosa** (*eager*) hace cada paso entero antes de empezar el siguiente. La **perezosa** (*lazy*) no hace nada hasta que alguien lo pide, y entonces hace lo justo para dar **uno**.
+
+El resultado es el mismo. Lo que cambia es el trabajo, y con una lista sin fin, que se acabe o no.
+
+## Una función que se para a medias
+
+Para pedir de uno en uno hace falta una función rara: que entregue un valor, se quede quieta, y siga donde estaba la próxima vez. Eso es un **generador**, y en C# se hace con `yield`:
+
+<YieldPause />
+
+Un `return` termina la función y se olvida de todo. Un `yield return` solo la pausa: guarda la línea por la que iba y sus variables.
+
+Por eso el `while (true)` no molesta. Nunca se ejecutan dos vueltas seguidas si nadie ha pedido la segunda.
+
+## Saltar no es gratis
+
+Con `Skip` y `Take` se elige qué trozo de la lista se quiere, aunque la lista no tenga final:
+
+<SkipTake />
+
+Para llegar al número 10 hay que pasar por los nueve de antes. Se crean y se tiran, y en memoria solo hay uno cada vez.
+
+Ojo con otra cosa: si recorres el mismo generador dos veces, el trabajo se hace **dos veces**. No hay ninguna lista guardada. Si vas a usar los datos varias veces, guárdalos con `ToList()`, y ahí vuelves a ser ansioso.
+
+## Lo que hay que llevarse
+
+- Perezoso quiere decir que nada se calcula hasta que alguien lo pide.
+- Los datos pasan por toda la tubería de uno en uno, no etapa a etapa.
+- `yield return` entrega un valor y pausa la función, con sus variables dentro.
+- Se puede escribir una lista infinita, siempre que alguien ponga el final: `Take`, un `break`…
+- Lo perezoso no se guarda: si lo recorres otra vez, se calcula otra vez.
+
+## Pruébalo con tus datos
+
+- [Cálculo lambda paso a paso](/herramientas/calculo-lambda-paso-a-paso): compara el orden normal, que no toca un argumento hasta que hace falta, con el aplicativo, que los calcula primero.
+
+La teoría está en los [apuntes del tema 3](/apuntes/65).
