@@ -832,6 +832,28 @@ function singleBus(): Cover {
   }
 }
 
+// La cuesta de la unión: abajo, los electrones de la zona N, y dos que tienen energía para llegar arriba.
+function junctionHill(): Cover {
+  const ground: Point[] = [[24, 62], [132, 62], [188, 122], [296, 122]]
+  const low: Point[] = [[204, 112], [222, 98], [238, 112], [254, 104], [270, 112], [286, 94], [214, 82]]
+  return {
+    blue: path(ground),
+    bluefill: path([...ground, [296, 138], [24, 138]], true),
+    dots: low.map(([x, y]) => circle(x, y, 5)).join("") + circle(246, 44, 6) + circle(120, 36, 6),
+    orange: path([[232, 43], [140, 37]]) + path([[150, 30], [140, 37], [149, 45]]),
+  }
+}
+
+// Un inversor: el interruptor de arriba, cerrado, une la salida a la alimentación; el de abajo está abierto.
+function twoSwitches(): Cover {
+  return {
+    orange: line(126, 16, 194, 16) + line(160, 16, 160, 75) + line(160, 75, 262, 75),
+    blue: line(126, 136, 194, 136) + line(160, 118, 160, 136),
+    line: line(160, 75, 160, 90) + line(160, 118, 178, 94) + line(70, 46, 136, 46) + line(70, 106, 146, 106) + line(70, 46, 70, 106) + line(40, 75, 70, 75) + line(148, 34, 148, 58) + line(148, 94, 148, 118) + circle(142, 46, 5),
+    dots: circle(160, 75, 5) + circle(262, 75, 7),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "programacion-lineal-empujar-una-recta": pushedLine(),
   "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
@@ -982,4 +1004,6 @@ export const COVERS: Record<string, Cover> = {
   "el-viaje-de-un-mensaje-por-la-red": nestedEnvelopes(),
   "de-unas-puertas-a-una-maquina-que-suma-y-recuerda": crossedGates(),
   "que-hace-la-cpu-con-una-instruccion": singleBus(),
+  "el-diodo-una-puerta-de-un-solo-sentido": junctionHill(),
+  "cmos-dos-equipos-de-interruptores": twoSwitches(),
 }
