@@ -1,0 +1,54 @@
+---
+title: "Por qué un QR roto se sigue leyendo"
+kind: idea
+theme: errores
+question: "¿Por qué un QR roto se sigue leyendo?"
+date: "2026-12-24"
+description: "Pégale pegatinas a un QR hasta que deje de leerse. Más de la mitad del dibujo puede ser de repuesto, y todo se basa en que dos puntos deciden una recta."
+tags: ["Curiosidades", "Códigos correctores", "Animaciones"]
+keywords: ["código QR", "QR roto", "corrección de errores", "Reed-Solomon", "QR con logotipo", "nivel de corrección", "redundancia", "polinomios"]
+---
+
+El QR de la carta de un bar está rayado, manchado de aceite y con una esquina levantada. Y el móvil lo lee. Muchos llevan incluso un logotipo encima, tapando el dibujo a propósito.
+
+No es que la cámara sea muy lista. Es que el QR lleva repuestos.
+
+## Rómpelo
+
+<StickeredQr />
+
+Cuantos más repuestos lleva, más aguanta. Pero la suerte cuenta: unas pegatinas caen en sitios que duelen más que otros.
+
+## Qué es cada cuadradito
+
+Un QR no es una imagen, es un texto escrito con cuadraditos. Y una buena parte ni siquiera es el texto:
+
+<QrAnatomy />
+
+Quien hace el QR elige cuántos repuestos quiere. Hay cuatro niveles, y la norma dice que se recupera más o menos un 7 %, un 15 %, un 25 % o un 30 % del código estropeado. Para poner un logotipo en medio se usa el más alto.
+
+¿Por qué con un 64 % de repuestos solo se arregla un 30 %? Porque el lector no sabe qué trozos están mal. Ahora lo verás.
+
+Es un cambio: con más repuestos cabe menos texto en el mismo dibujo.
+
+## Cómo se arregla algo que no está
+
+Repetir el mensaje dos veces no basta: si se pierden las dos copias de la misma letra, se acabó. La idea buena es otra, y cabe en una recta.
+
+<SpareLine />
+
+Los repuestos no son copias de nada. Son **otros puntos de la misma recta**, y por eso cualquiera de ellos sirve para arreglar cualquier hueco.
+
+Un QR hace esto con mensajes más largos. En vez de una recta usa curvas que quedan decididas por más puntos: por tres pasa una sola parábola, y así todas las que hagan falta. Las cuentas se hacen con números que dan la vuelta, como en un reloj, para que todo quepa en ocho cuadraditos. Se llama **código de Reed-Solomon**, es de 1960, y también está en los CD y en las sondas Voyager.
+
+## Lo que hay que llevarse
+
+- Un QR lleva datos de más, calculados a partir del mensaje.
+- Dos puntos deciden una recta: con cuatro de repuesto se pueden perder cuatro, los que sean.
+- Si los datos no se pierden sino que cambian, cuesta el doble, porque primero hay que saber cuáles son.
+- Las tres esquinas no llevan mensaje, pero sin ellas no se encuentra el código.
+
+## Pruébalo con tus datos
+
+- [Códigos BCH y de Reed-Solomon](/herramientas/codigos-bch-y-reed-solomon): estropea un mensaje y mira cómo se arregla, paso a paso.
+- [Detección y corrección de errores](/herramientas/deteccion-y-correccion-de-errores): paridad, CRC y Hamming.

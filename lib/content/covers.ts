@@ -6,6 +6,7 @@ import { apply, bestLine, iteration, turn, turnStretchTurn, type Mat, type Syste
 import { newtonPath, runge, rungeFit, toyFloats, wave } from "../animations/numeric.ts"
 import { eigen, quadratic, ZOOMED, type Hessian } from "../animations/analysis1.ts"
 import { project } from "../animations/topology.ts"
+import { inCorner, qrMatrix, QR_SIZE, stickerCells } from "../animations/secrets.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
@@ -130,6 +131,61 @@ function cornerlessBoard(): Cover {
   const at = (i: number) => rect(x + (i % 8) * cell, y + Math.floor(i / 8) * cell, cell, cell, 0)
   const dominoes = rect(x + 2 * cell + 2, y + 2 * cell + 2, 2 * cell - 4, cell - 4, 3) + rect(x + 5 * cell + 2, y + 4 * cell + 2, cell - 4, 2 * cell - 4, 3)
   return { line: cells.map(at).join(""), soft: cells.filter((i) => (Math.floor(i / 8) + (i % 8)) % 2 === 0).map(at).join(""), orange: dominoes, orangefill: dominoes }
+}
+
+// El QR del artículo, con dos pegatinas.
+function stickeredQr(): Cover {
+  const cell = 4
+  const [x, y] = [160 - (QR_SIZE * cell) / 2, 75 - (QR_SIZE * cell) / 2]
+  const hidden = new Set([18 * QR_SIZE + 19, 12 * QR_SIZE + 12].flatMap(stickerCells))
+  const dark = qrMatrix("high").flatMap((row, r) => row.flatMap((on, c) => (on && !inCorner(r, c) && !hidden.has(r * QR_SIZE + c) ? [[r, c]] : [])))
+  const block = (r: number, c: number, size: number) => rect(x + c * cell, y + r * cell, size * cell, size * cell, 2)
+  const corners = [[0, 0], [0, 26], [26, 0]]
+  const stickers = block(10, 10, 5) + block(16, 17, 5)
+  return {
+    blue: dark.map(([r, c]) => line(x + c * cell + 1, y + r * cell + 2, x + c * cell + 3, y + r * cell + 2)).join("") + corners.map(([r, c]) => block(r + 0.5, c + 0.5, 6)).join(""),
+    bluefill: corners.map(([r, c]) => block(r + 2, c + 2, 3)).join(""),
+    orange: stickers,
+    orangefill: stickers,
+  }
+}
+
+// Dos secretos que no se cruzan y lo que viaja en medio.
+function twoSecrets(): Cover {
+  const pot = (cx: number, cy: number, w = 40, h = 34) => path([[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2 - 6, cy + h / 2], [cx - w / 2 + 6, cy + h / 2]], true)
+  return {
+    line: line(112, 14, 112, 136) + line(208, 14, 208, 136),
+    blue: pot(62, 38) + pot(258, 38) + line(90, 62, 222, 96) + line(230, 62, 98, 96),
+    bluefill: pot(62, 38) + pot(258, 38),
+    orange: pot(62, 112) + pot(258, 112),
+    orangefill: pot(62, 112) + pot(258, 112),
+    dots: circle(136, 74) + circle(184, 74),
+  }
+}
+
+// Tres puertas: la elegida, la abierta y la otra.
+function threeDoors(): Cover {
+  const door = (x: number) => rect(x, 26, 58, 104, 6)
+  return {
+    line: line(30, 130, 290, 130) + door(131),
+    soft: path([[131, 26], [160, 40], [160, 130], [131, 130]], true),
+    blue: door(217),
+    bluefill: door(217),
+    orange: door(45),
+    orangefill: door(45),
+    dots: circle(92, 80, 3.5) + circle(264, 80, 3.5),
+  }
+}
+
+// Doce personas en corro, todas sus parejas y la que coincide.
+function everyPair(): Cover {
+  const at = (i: number): Point => [160 + 62 * Math.sin((Math.PI * i) / 6), 75 - 62 * Math.cos((Math.PI * i) / 6)]
+  const chord = (i: number, j: number) => line(...at(i), ...at(j))
+  return {
+    line: range(12).flatMap((i) => range(i).map((j) => chord(i, j))).join(""),
+    orange: chord(2, 7),
+    dots: range(12).map((i) => circle(...at(i), 5)).join(""),
+  }
 }
 
 function pythagoras(): Cover {
@@ -1176,4 +1232,8 @@ export const COVERS: Record<string, Cover> = {
   "modelo-de-caja-y-diseno-adaptable": stretchingBoxes(),
   "pedir-datos-sin-recargar-la-pagina": errandAndBack(),
   "fitts-hick-y-memoria-midete": nearAndBig(),
+  "por-que-un-qr-roto-se-lee": stickeredQr(),
+  "acordar-un-secreto-a-gritos": twoSecrets(),
+  "monty-hall-cambiar-de-puerta": threeDoors(),
+  "paradoja-del-cumpleanos": everyPair(),
 }
