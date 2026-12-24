@@ -1,0 +1,56 @@
+---
+title: "Cómo aprende una IA: bajar una cuesta a ciegas"
+kind: idea
+theme: ia
+question: "¿Cómo aprende una IA?"
+date: "2026-12-24"
+description: "Aprender es medir cuánto te equivocas y dar un paso hacia donde te equivocas menos. Baja la cuesta, elige el tamaño del paso y mira cómo aprende una recta."
+tags: ["Curiosidades", "Inteligencia artificial", "Animaciones"]
+keywords: ["descenso del gradiente", "inteligencia artificial", "red neuronal", "entrenar un modelo", "tasa de aprendizaje", "learning rate", "función de pérdida", "gradiente", "mínimo local", "machine learning"]
+---
+
+Se dice que una IA «aprende» de los datos. Suena a que lee, entiende y recuerda. Lo que hace es más sencillo y más raro: tiene un montón de números, y los va moviendo un poquito hasta que falla menos.
+
+La pregunta es hacia dónde moverlos.
+
+## Una montaña con los ojos cerrados
+
+Estás en una montaña, no ves nada y quieres llegar al fondo del valle. Lo único que notas es cómo está inclinado el suelo que pisas. Pues das un paso hacia donde baja, y vuelves a notar.
+
+<BlindHill />
+
+El paisaje es el **error**: arriba se falla mucho, abajo poco. Dar pasos cuesta abajo se llama *descenso del gradiente*, y el gradiente no es más que esa inclinación.
+
+El tamaño del paso lo elige una persona, y no hay una respuesta buena para siempre. Corto, no se llega nunca. Largo, se pasa de largo. Quien entrena estos modelos se pasa mucho rato con ese número.
+
+## Aprender una recta
+
+Ahora con algo que sí hay que aprender. Hay unos puntos y buscamos la recta que pase lo más cerca posible. Una recta son dos números, su altura y su inclinación:
+
+<LineLearns />
+
+Para una recta existe una fórmula que da la respuesta a la primera, y aquí no haría falta todo esto. Pero la fórmula solo vale para casos así de sencillos. Bajar la cuesta vale para casi cualquier cosa.
+
+## De dos números a miles de millones
+
+Un modelo de los que contestan preguntas es lo mismo con muchísimos más números. El error es, más o menos, *cuánto se ha sorprendido al ver la palabra que venía después*. Se le enseña un trozo de texto, se mide el error, se calcula la inclinación en **cada uno** de sus números y se mueven todos un poco. Y así millones de veces.
+
+No hay manera de dibujar una montaña con miles de millones de direcciones, pero la cuenta es la misma en cada una.
+
+Dos cosas cambian al crecer:
+
+- No se miran todos los datos en cada paso, sino un puñado al azar. La cuesta se nota peor, pero se dan muchos más pasos.
+- Los valles pequeños preocupan menos de lo que parece. Con tantas direcciones, casi siempre queda alguna por la que seguir bajando.
+
+## Lo que hay que llevarse
+
+- Aprender es hacer pequeño un número: cuánto te equivocas.
+- La inclinación dice hacia dónde moverse, sin ver el paisaje entero.
+- El tamaño del paso importa tanto como la dirección.
+- Que el error baje no quiere decir que entienda. Quiere decir que falla menos **en lo que se le ha enseñado**.
+
+## Sigue por aquí
+
+- [Máximos, mínimos y puntos de silla](/blog/maximos-minimos-y-puntos-de-silla): qué hay donde el suelo es plano.
+- [Mínimos cuadrados es una sombra](/blog/minimos-cuadrados-es-una-sombra): la recta de antes, de un solo golpe.
+- [Mínimos cuadrados](/herramientas/minimos-cuadrados), con tus puntos.

@@ -7,6 +7,9 @@ import { newtonPath, runge, rungeFit, toyFloats, wave } from "../animations/nume
 import { eigen, quadratic, ZOOMED, type Hessian } from "../animations/analysis1.ts"
 import { project } from "../animations/topology.ts"
 import { inCorner, qrMatrix, QR_SIZE, stickerCells } from "../animations/secrets.ts"
+import { PLACES, ranks, WEB } from "../animations/surfer.ts"
+import { blockAt, firstWaves, fromWaves, photo, toWaves } from "../animations/jpeg.ts"
+import { BEST_LINE, CURVE, learn } from "../animations/learning.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
@@ -186,6 +189,38 @@ function everyPair(): Cover {
     orange: chord(2, 7),
     dots: range(12).map((i) => circle(...at(i), 5)).join(""),
   }
+}
+
+// La red de seis páginas, cada una del tamaño que le toca.
+function rankedPages(): Cover {
+  const shares = ranks(WEB)
+  const at = (i: number): Point => [160 + (PLACES[i][0] - 5) * 30, 75 - (PLACES[i][1] - 3.1) * 22]
+  const radius = (i: number) => 5 + 34 * Math.sqrt(shares[i] - 0.02)
+  const disc = (i: number) => circle(...at(i), Number(radius(i).toFixed(1)))
+  const link = ([from, to]: [number, number]) => {
+    const [[x1, y1], [x2, y2]] = [at(from), at(to)]
+    const d = Math.hypot(x2 - x1, y2 - y1)
+    const [ux, uy] = [(x2 - x1) / d, (y2 - y1) / d]
+    const [ex, ey] = [x2 - ux * (radius(to) + 4), y2 - uy * (radius(to) + 4)]
+    return line(x1 + ux * (radius(from) + 2), y1 + uy * (radius(from) + 2), ex, ey) + path([[ex - ux * 6 - uy * 4, ey - uy * 6 + ux * 4], [ex, ey], [ex - ux * 6 + uy * 4, ey - uy * 6 - ux * 4]])
+  }
+  return { line: WEB.map(link).join(""), blue: range(6).filter((i) => i !== 0).map(disc).join(""), bluefill: range(6).filter((i) => i !== 0).map(disc).join(""), orange: disc(0), orangefill: disc(0) }
+}
+
+// Un bloque de la foto y el mismo con unas pocas ondas. El tamaño de cada cuadro es lo oscuro que es.
+function fewWaves(): Cover {
+  const block = blockAt(photo()[0], 3, 8)
+  const near = fromWaves(firstWaves(toWaves(block), 10))
+  const grid = (values: number[], x: number) => values.map((value, i) => { const size = Math.min(Math.max(2 + (255 - value) / 15, 2), 13); return rect(x + (i % 8) * 14 + 7 - size / 2, 19 + Math.floor(i / 8) * 14 + 7 - size / 2, size, size, 1) }).join("")
+  return { blue: grid(block, 32), orangefill: grid(near, 176), orange: grid(near, 176) }
+}
+
+// Las curvas de nivel del error y el camino de la recta que aprende.
+function downTheValley(): Cover {
+  const at = ([a, b]: number[]): Point => [205 + (a - BEST_LINE[0]) * 62, 72 - (b - BEST_LINE[1]) * 32]
+  const ring = (level: number) => path(range(49).map((i): Point => at([BEST_LINE[0] + Math.sqrt(level) * Math.cos((Math.PI * i) / 24), BEST_LINE[1] + Math.sqrt(level / CURVE) * Math.sin((Math.PI * i) / 24)])))
+  const steps = learn(0.1, 14).map(at)
+  return { line: [0.12, 0.5, 1.2, 2.2].map(ring).join(""), orange: path(steps), dots: steps.map(([x, y]) => circle(x, y, 4)).join("") }
 }
 
 function pythagoras(): Cover {
@@ -1236,4 +1271,7 @@ export const COVERS: Record<string, Cover> = {
   "acordar-un-secreto-a-gritos": twoSecrets(),
   "monty-hall-cambiar-de-puerta": threeDoors(),
   "paradoja-del-cumpleanos": everyPair(),
+  "que-pagina-va-primero-pagerank": rankedPages(),
+  "que-tira-un-jpg": fewWaves(),
+  "como-aprende-una-ia-descenso-del-gradiente": downTheValley(),
 }

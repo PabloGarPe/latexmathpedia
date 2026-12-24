@@ -60,6 +60,13 @@ import {
   HundredDoors,
   RoomPairs,
   BirthdayCurve,
+  RandomSurfer,
+  LinkEditor,
+  BlockWaves,
+  QualityDial,
+  ColourShrink,
+  BlindHill,
+  LineLearns,
 } from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
@@ -351,5 +358,12 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   HundredDoors,
   RoomPairs,
   BirthdayCurve,
+  RandomSurfer,
+  LinkEditor,
+  BlockWaves,
+  QualityDial,
+  ColourShrink,
+  BlindHill,
+  LineLearns,
   AnimationVideo,
 })
