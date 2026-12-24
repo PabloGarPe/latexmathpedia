@@ -1,132 +1,64 @@
 ---
-title: "Distribución Normal y Binomial: Relación y Aproximaciones"
+title: "De la binomial a la normal: la campana que sale contando"
 kind: idea
 question: "¿Por qué la binomial acaba pareciendo una campana?"
 units: [101]
 date: "2025-09-19"
-description: "Explicación detallada de las distribuciones binomial y normal, sus propiedades y su conexión a través del Teorema Central del Límite."
-tags: ["Probabilidad", "Estadística", "Distribución normal", "Distribución binomial"]
+updated: "2026-12-24"
+description: "Suelta cientos de bolas por un tablero de clavos y mira aparecer la campana. Después, comprueba cuándo se puede usar la normal en lugar de la binomial."
+tags: ["Probabilidad y Estadística", "Distribución binomial", "Animaciones"]
+keywords: ["PyE", "tema 3", "binomial", "normal", "aproximación normal", "corrección por continuidad", "tablero de Galton", "máquina de Galton", "np mayor que 5", "De Moivre", "Laplace", "campana de Gauss"]
 subject: "Probabilidad y Estadística"
 ---
 
-## Distribución Binomial
+Una binomial cuenta aciertos: cuántas caras salen en doce monedas, cuántas respuestas aciertas si contestas al azar. Son números enteros y sus probabilidades son barras. ¿Qué pinta ahí una curva suave como la campana?
 
-La **distribución binomial** modela la cantidad de éxitos en $ n $ ensayos independientes, donde cada ensayo tiene solo dos resultados posibles: **éxito** (con probabilidad $ p $) o **fracaso** (con probabilidad $ 1 - p $).
+## Contar caminos
 
-Se denota como:
+Cada bola se encuentra doce clavos, y en cada uno va a la izquierda o a la derecha. Es una binomial con $n=12$: la casilla donde cae es el número de veces que ha ido a la derecha.
 
-$$
-X \sim \text{Bin}(n, p)
-$$
+<BallBoard />
 
-La función de probabilidad es:
+Para acabar en la casilla 12 hay que ir siempre a la derecha: **un camino**. Para acabar en la 6 basta con ir a la derecha seis veces, en el orden que sea: **924 caminos**. Las bolas no saben nada de campanas. Caen por el centro porque hay más formas de llegar.
 
-$$
-P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \quad k = 0, 1, \dots, n
-$$
-
-Propiedades:
-
-- **Media:** $ \mu = np $
-- **Varianza:** $ \sigma^2 = np(1 - p) $
-
-
-## Distribución Normal
-
-La **distribución normal** (o **distribución gaussiana**) es una distribución continua que tiene forma de campana simétrica. Se denota como:
+Eso es lo que cuenta el número combinatorio de la fórmula:
 
 $$
-X \sim \mathcal{N}(\mu, \sigma^2)
+P(X=k)=\binom nk\,p^k(1-p)^{n-k}
 $$
 
-Su función de densidad es:
+## Cambiar las barras por la curva
 
-$$
-f(x) = \frac{1}{\sqrt{2\pi\sigma^2}} \, e^{-\frac{(x - \mu)^2}{2\sigma^2}}, \quad x \in \mathbb{R}
-$$
+Con $n$ grande, sumar barras es pesado. Lo cómodo es usar la normal que tiene la misma media y la misma anchura, $\mu=np$ y $\sigma=\sqrt{np(1-p)}$. Pero no siempre se puede:
 
-Propiedades:
+<BellOnBars />
 
-- Simétrica alrededor de la media $ \mu $
-- La probabilidad se concentra en torno a $ \mu $
-- Es la base de muchos modelos estadísticos
+La regla de siempre pide $np\geq5$ y $n(1-p)\geq5$. Dicho de otra forma: que se esperen al menos cinco aciertos y cinco fallos. Con menos, la campana se sale por un lado, donde ya no hay barras.
 
+## La media barra que se olvida
 
-## Relación entre Binomial y Normal
+La barra del 45 va de 44,5 a 45,5. Si quieres $P(X\leq45)$ y cortas la curva en 45, te dejas media barra fuera. Por eso se corta en **45,5**. Es la *corrección por continuidad*, y ya has visto lo que cambia.
 
-### Teorema Central del Límite (TCL)
+Con $n=100$ y $p=0{,}4$ sale $\mu=40$ y $\sigma\approx4{,}9$:
 
-El **Teorema Central del Límite** establece que si sumamos muchas variables aleatorias independientes e idénticamente distribuidas (i.i.d.) con media y varianza finitas, su distribución tiende a ser **normal**, sin importar la distribución original.
+| Cómo | $P(X\leq45)$ |
+|---|---|
+| Sumando las 46 barras | 0,869 |
+| Con la normal, cortando en 45,5 | 0,869 |
+| Con la normal, cortando en 45 | 0,846 |
 
-En el caso de la binomial:
+## Lo que hay que llevarse
 
-> Si $ X \sim \text{Bin}(n, p) $ y $ n $ es suficientemente grande, entonces:
->
-> $$
-> \frac{X - np}{\sqrt{np(1 - p)}} \to \mathcal{N}(0, 1)
-> $$
+- La campana sale de contar: al centro se llega por muchos caminos.
+- La normal que se usa es la que tiene la misma media y la misma varianza.
+- Hacen falta al menos cinco aciertos y cinco fallos esperados.
+- Una barra ocupa medio punto a cada lado. No te la dejes a medias.
 
-Es decir, **una binomial puede aproximarse por una normal** cuando $ n $ es grande.
+Una binomial es una suma de ceros y unos. Lo mismo pasa sumando cualquier otra cosa, y está en [por qué aparece siempre la campana](/blog/por-que-aparece-siempre-la-campana).
 
+## Pruébalo con tus datos
 
-### Aproximación normal a la binomial
+- [Aproximaciones de la binomial](/herramientas/aproximaciones-binomial): por la normal y por la Poisson, con el error de cada una.
+- [Distribución binomial](/herramientas/distribucion-binomial): las barras exactas.
 
-Si se cumplen las condiciones:
-
-- $ n $ es grande
-- $ p $ no es demasiado cercano a 0 o 1  
-  (una regla práctica: $ np \geq 5 $ y $ n(1 - p) \geq 5 $)
-
-Entonces:
-
-$$
-X \sim \text{Bin}(n, p) \approx \mathcal{N}(np, np(1 - p))
-$$
-
-#### ⚠️ Corrección por continuidad
-
-Dado que la binomial es discreta y la normal es continua, se suele aplicar una **corrección por continuidad** al usar la normal para aproximar la binomial.
-
-Por ejemplo, para aproximar $ P(X \leq k) $:
-
-$$
-P(X \leq k) \approx P\left(Y \leq k + 0.5\right)
-$$
-
-donde $ Y \sim \mathcal{N}(np, np(1 - p)) $
-
-
-## Ejemplo
-
-Supón que $ X \sim \text{Bin}(n = 100, p = 0.4) $.  
-Entonces:
-
-- $ \mu = np = 40 $
-- $ \sigma = \sqrt{np(1 - p)} = \sqrt{24} \approx 4.9 $
-
-Podemos aproximar $ P(X \leq 45) $ con:
-
-$$
-P\left(Y \leq 45.5\right), \quad Y \sim \mathcal{N}(40, 24)
-$$
-
-Calculamos el valor estandarizado:
-
-$$
-Z = \frac{45.5 - 40}{\sqrt{24}} \approx \frac{5.5}{4.9} \approx 1.12
-$$
-
-Buscando en la tabla de la normal estándar:
-
-$$
-P(Z \leq 1.12) \approx 0.8686
-$$
-
-
-## Conclusión
-
-- La **binomial** describe conteos discretos de éxitos.
-- La **normal** describe variables continuas con comportamiento simétrico.
-- A través del **Teorema Central del Límite**, la binomial se aproxima a la normal cuando $ n $ es grande.
-- La **aproximación normal** es útil para calcular probabilidades cuando usar la fórmula binomial directamente es computacionalmente costoso.
-
+La teoría está en [los apuntes del tema 3](/apuntes/110).

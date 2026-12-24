@@ -356,6 +356,22 @@ Las que hay se escriben sin parámetros:
 | `<MemoryTest />` | Hasta cuántas letras sueltas o siglas recuerdas |
 | `<MenuCost />` | Lo que cuesta un menú: decidir (Hick) y llegar (Fitts) |
 
+### Curiosidades y entradas antiguas rehechas
+
+No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entradas que ya estaban (#752).
+
+| Componente | Qué enseña |
+|---|---|
+| `<PythagorasSlide />` | Cuatro triángulos que resbalan: el hueco c² se parte en a² y b² |
+| `<AngleSquares />` | Los cuadrados sobre los lados al abrir y cerrar el ángulo |
+| `<RisingLine />` | Una recta que sube hasta rozar la curva: el punto con esa pendiente |
+| `<RestlessSlope />` | La derivada de x²·sen(1/x) con tres aumentos |
+| `<DominoBoard />` | El tablero sin dos esquinas y sus fichas de dominó |
+| `<FourCards />` | La prueba de las cuatro cartas, con letras y en un bar |
+| `<StairsSum />` | 1 + 2 + … + n como medio rectángulo |
+| `<BallBoard />` | Bolas que caen por clavos y dibujan la campana |
+| `<BellOnBars />` | La binomial, la normal encima y el error que se comete |
+
 ## Vídeo con Manim
 
 Hacen falta LaTeX, `ffmpeg`, y las librerías `cairo` y `pango`. Manim va en un entorno aparte, fuera del repo:

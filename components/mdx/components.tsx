@@ -41,6 +41,15 @@ import {
   NoisyWeights, PValueArea, PendulumPhase, QuadratureNodes, ReplicaLag, SecantTangent, ShardedDocuments,
   SnapshotIsolation, SolutionBranches, SpringRoots, StraightenFlow, SturmZeros, TraceDeterminantMap,
   TransactionAnomalies, TwoBells, TwoRails, YourInterval,
+  PythagorasSlide,
+  AngleSquares,
+  RisingLine,
+  RestlessSlope,
+  DominoBoard,
+  FourCards,
+  StairsSum,
+  BallBoard,
+  BellOnBars,
 } from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
@@ -313,5 +322,14 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   ChoiceTest,
   MemoryTest,
   MenuCost,
+  PythagorasSlide,
+  AngleSquares,
+  RisingLine,
+  RestlessSlope,
+  DominoBoard,
+  FourCards,
+  StairsSum,
+  BallBoard,
+  BellOnBars,
   AnimationVideo,
 })
