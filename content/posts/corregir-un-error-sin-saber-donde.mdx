@@ -1,0 +1,52 @@
+---
+title: "Corregir un error sin saber dónde está: el código de Hamming"
+kind: idea
+theme: errores
+question: "¿Cómo se arregla un error sin saber dónde está?"
+date: "2026-12-24"
+description: "Estropea un bit y tres círculos lo señalan. Así corrige errores la memoria de un servidor: con unas pocas preguntas de sí o no, sin repetir el mensaje."
+tags: ["Curiosidades", "Códigos", "Animaciones"]
+keywords: ["código de Hamming", "corrección de errores", "paridad", "memoria ECC", "Richard Hamming", "bit", "detección de errores", "síndrome"]
+---
+
+Un mensaje viaja en ceros y unos, y por el camino uno se da la vuelta. Quien lo recibe ve ceros y unos, como siempre. ¿Cómo va a saber cuál está mal?
+
+Si lo supiera, arreglarlo sería inmediato: donde hay un 0 va un 1. **Todo el problema es encontrarlo.**
+
+## Tres círculos
+
+<ThreeCircles />
+
+Nadie ha apuntado qué bit se ha roto. Lo cuentan los tres círculos entre todos, cada uno diciendo solo «aquí cuadra» o «aquí no». Y también funciona si se rompe uno de los de repuesto, que no son especiales.
+
+## Como en «¿Quién es quién?»
+
+En ese juego una buena pregunta descarta a la mitad. Aquí se hace igual: cada pregunta mira media rejilla.
+
+<FourQuestions />
+
+La gracia está en cómo se reparten. La primera pregunta mira las casillas impares; la segunda, las que tienen un 2 dentro al escribirlas como suma de 1, 2, 4 y 8; y así. Lo que falla **se suma, y sale el número de la casilla**.
+
+Los que saben binario ya lo han visto: las respuestas son el número de la casilla escrito en binario.
+
+## Sale barato
+
+La forma obvia de protegerse es mandarlo todo tres veces y quedarse con lo que diga la mayoría.
+
+<ExtraCost />
+
+Richard Hamming lo inventó en los años cuarenta porque se hartó. Dejaba cálculos funcionando el fin de semana, y si la máquina detectaba un error, abandonaba el trabajo. Pensó que, si sabía que había un error, también podría averiguar dónde.
+
+La memoria de los servidores hace algo muy parecido: guarda ocho bits de repuesto por cada 64 y arregla sola los que se dan la vuelta. Con uno más que el Hamming justo, además, se entera de cuándo han fallado dos en vez de señalar a un inocente.
+
+## Lo que hay que llevarse
+
+- Con ceros y unos, encontrar el error es arreglarlo.
+- Cada comprobación responde sí o no, y con cuatro se distinguen dieciséis casos.
+- Hay un límite: si fallan dos, el código básico señala mal. Para más errores hacen falta códigos más fuertes, como el de un QR.
+
+## Pruébalo con tus datos
+
+- [Detección y corrección de errores](/herramientas/deteccion-y-correccion-de-errores): paridad, CRC y Hamming con tu mensaje.
+- [Códigos de Hamming](/herramientas/codigos-de-hamming-sobre-cuerpos-finitos): los mismos, con más símbolos que 0 y 1.
+- [¿Por qué un QR roto se sigue leyendo?](/blog/por-que-un-qr-roto-se-lee): cuando se estropean muchos a la vez.

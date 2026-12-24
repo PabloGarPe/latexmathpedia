@@ -1,0 +1,54 @@
+---
+title: "La letra del DNI no está de adorno: sale de una división"
+kind: idea
+theme: errores
+question: "¿Para qué sirve la letra del DNI?"
+date: "2026-12-24"
+description: "La letra del DNI es el resto de dividir entre 23. Cambia una cifra y dejará de cuadrar: así se pillan los despistes al teclear, y por eso se eligió ese 23."
+tags: ["Curiosidades", "Códigos", "Animaciones"]
+keywords: ["letra del DNI", "dígito de control", "resto", "módulo 23", "NIF", "IBAN", "ISBN", "código de barras", "números primos", "aritmética modular"]
+---
+
+La letra del DNI no la elige nadie ni es de tu familia. Se saca de los números, y cualquiera puede calcularla.
+
+Entonces, ¿para qué ponerla, si no añade nada? Precisamente para eso.
+
+## Teclea mal
+
+Este DNI es inventado, el 12345678. Estropéalo.
+
+<LetterCheck />
+
+Se divide el número entre 23 y se mira lo que sobra, que va de 0 a 22. A cada resto le toca una letra. Cuando una página te dice que tu DNI está mal *antes de enviarlo*, no ha consultado ninguna lista: ha hecho esa división.
+
+Faltan la I, la Ñ, la O y la U: las tres primeras se confunden con otras cosas al leerlas. Quedan 23.
+
+## ¿Por qué justo 23?
+
+Los despistes típicos al copiar un número son dos: teclear mal una cifra o cambiar de orden dos vecinas. Prueba con otros divisores.
+
+<OtherDivisor />
+
+El 23 es **primo**, y por eso se entera de todos. Cambiar una cifra es sumar algo como 300 o 70 000, y cambiar dos vecinas, algo como 27 000. Para que no se notara, eso tendría que ser múltiplo de 23, y no puede serlo: en un número así no hay ningún 23 dentro.
+
+Con el 10, en cambio, solo se vigila la última cifra. Y con el 9 da igual el orden, que es la vieja *prueba del nueve* que se hacía al multiplicar.
+
+## Hay muchos más
+
+- El **IBAN** de tu banco: los dos números de detrás de «ES» salen de dividir entre 97, que también es primo.
+- El **código de barras** del súper: la última cifra. Trabaja con el 10, así que se le escapan algunos cambios de orden.
+- Los **libros** de antes de 2007 usaban el 11, y por eso algunos acababan en X: era el 10, que no cabe en una cifra.
+
+Ninguno protege de alguien que quiera engañar, porque la cuenta es pública. Sirven contra los despistes.
+
+## Lo que hay que llevarse
+
+- La letra repite información que ya está en el número. Lo que sobra es lo que permite darse cuenta de un error.
+- Con un primo mayor que 10 se pillan siempre una cifra mal o dos vecinas cambiadas.
+- Avisa, pero no arregla. Para arreglar hay que añadir más.
+
+## Sigue por aquí
+
+- [¿Cómo se arregla un error sin saber dónde está?](/blog/corregir-un-error-sin-saber-donde): el paso siguiente, encontrarlo.
+- [Distancia entre palabras e ISBN](/herramientas/distancia-de-hamming-codigos-bloque-isbn): comprueba el de un libro tuyo.
+- [Máximo común divisor e inverso modular](/herramientas/mcd-extendido-inverso-modular): más cuentas con restos.

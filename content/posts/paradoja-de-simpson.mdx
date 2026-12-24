@@ -1,0 +1,56 @@
+---
+title: "La paradoja de Simpson: mejor en cada grupo y peor en total"
+kind: idea
+theme: azar
+question: "¿Se puede ganar en todo y perder en total?"
+date: "2026-12-24"
+description: "Un tratamiento cura más en los casos fáciles y también en los difíciles, pero en total cura menos. Mueve el reparto y mira cómo se da la vuelta."
+tags: ["Curiosidades", "Estadística", "Animaciones"]
+keywords: ["paradoja de Simpson", "estadística", "media ponderada", "variable de confusión", "correlación y causalidad", "ensayo clínico", "porcentajes", "datos engañosos"]
+---
+
+En 1986 un grupo de médicos comparó dos maneras de quitar piedras del riñón, con 350 pacientes cada una. La primera curó al 78 %. La segunda, al 83 %. Parece fácil elegir.
+
+Pero si separas a los pacientes según el tamaño de la piedra, **la primera gana con las pequeñas y también con las grandes**.
+
+## Los números, tal cual
+
+<SimpsonMix />
+
+No hay ningún error en las cuentas. La primera, A, era una operación abierta, y los médicos la elegían para los casos feos. La segunda, B, se usaba sobre todo con piedras pequeñas, que se curan bien con cualquier cosa.
+
+Así que el total no comparaba dos tratamientos. Comparaba un tratamiento con casos difíciles y otro con casos fáciles.
+
+## Con flechas se ve mejor
+
+Dibuja cada grupo como una flecha: tantos pasos a la derecha como pacientes, y tantos hacia arriba como curados. Cuanto más empinada, mejor tratamiento.
+
+<SimpsonArrows />
+
+Las dos flechas azules son más empinadas que sus parejas naranjas, y aun así la suma sale menos empinada. Lo que decide la suma no es solo la pendiente, también **lo larga que es cada una**.
+
+## ¿Y a cuál le hago caso?
+
+Aquí, a los grupos: el tamaño de la piedra ya estaba antes de elegir el tratamiento, y afecta a las dos cosas. Si me toca a mí, quiero A.
+
+No siempre es así. Si los grupos se forman *después* y por culpa del tratamiento, separar puede engañar más que juntar. Por eso no hay una regla que se aplique sin pensar: hay que saber **de dónde salen los datos**.
+
+La mejor defensa es no dejar que nadie elija. En un ensayo clínico se sortea quién recibe cada cosa, y así los casos difíciles se reparten por igual.
+
+## Dónde se esconde
+
+- Un hospital con peores cifras que otro puede ser el mejor, si le mandan a los más graves.
+- La nota media de una carrera puede subir mientras baja en cada asignatura, si cambia cuánta gente cursa cada una.
+- Un jugador puede tener mejor porcentaje que otro cada temporada y peor en el conjunto.
+
+## Lo que hay que llevarse
+
+- Un total mezcla dos cosas: lo bien que se hace y cuántos casos hay de cada tipo.
+- Si los repartos son distintos, el total puede decir lo contrario que todos los grupos.
+- Antes de comparar dos porcentajes, pregunta a quién se midió en cada uno.
+
+## Sigue por aquí
+
+- [Probabilidad condicionada con áreas](/blog/probabilidad-condicionada-bayes-con-areas): lo mismo que pasa aquí, con rectángulos.
+- [Probabilidad total y Bayes](/herramientas/probabilidad-total-y-bayes): la cuenta que junta los grupos.
+- [Regresión lineal](/herramientas/regresion-lineal): con una recta pasa igual, y puede cambiar de signo al separar los grupos.
