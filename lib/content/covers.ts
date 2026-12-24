@@ -742,6 +742,22 @@ function coneOfColumns(): Cover {
   return { line: line(20, 104, 300, 104) + line(116, 8, 116, 144), bluefill: path([[116, 104], place([2.6, -1.3]), place([5.4, -1.3]), place([5.4, 3.2]), place([0, 3.2])], true), blue: COLUMNS.map((column) => ray(column)).join(""), orange: ray([2.1, 2.2]), dots: circle(bx, by, 6.5) }
 }
 
+// Dos tablas y las parejas que encajan; el último de la izquierda se queda solo.
+function matchedRows(): Cover {
+  const y = (i: number) => 24 + i * 40
+  const rows = (x: number, which: number[]) => which.map((i) => rect(x, y(i), 84, 24)).join("")
+  const link = (i: number, j: number) => line(118, y(i) + 12, 202, y(j) + 12)
+  return { soft: rows(34, [2]) + rows(202, [1]), blue: rows(34, [0, 1]) + rows(202, [0, 2]), bluefill: rows(34, [0, 1]) + rows(202, [0, 2]), orange: link(0, 2) + link(1, 0), dots: [y(0), y(1)].map((top) => circle(118, top + 12)).join("") + [y(2), y(0)].map((top) => circle(202, top + 12)).join("") }
+}
+
+// Filas sueltas, sus dos montones y una fila por montón.
+function rowsToGroups(): Cover {
+  const pile = (x: number, y: number, count: number) => range(count).map((i) => rect(x, y + i * 14, 62, 10, 3)).join("")
+  const arrow = (x: number, y: number) => line(x, y, x + 24, y) + line(x + 17, y - 6, x + 24, y) + line(x + 17, y + 6, x + 24, y)
+  const piles = pile(130, 20, 4) + pile(130, 90, 3)
+  return { soft: pile(24, 24, 7), blue: piles, bluefill: piles, line: arrow(97, 74) + arrow(203, 46) + arrow(203, 109), orange: rect(238, 34, 62, 24) + rect(238, 97, 62, 24), orangefill: rect(238, 34, 62, 24) + rect(238, 97, 62, 24) }
+}
+
 export const COVERS: Record<string, Cover> = {
   "programacion-lineal-empujar-una-recta": pushedLine(),
   "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
@@ -884,4 +900,6 @@ export const COVERS: Record<string, Cover> = {
   "por-que-aparece-siempre-la-campana": bellBars(),
   "vectores-aleatorios-una-montana-de-probabilidad": tiltedRings(),
   "convergencia-de-variables-aleatorias-cuatro-formas": mirroredBells(),
+  "join-fila-a-fila": matchedRows(),
+  "una-consulta-sql-por-dentro": rowsToGroups(),
 }

@@ -287,6 +287,14 @@ Las que hay se escriben sin parámetros:
 | `<ReachB />` | b se arrastra por el espacio de requerimientos y la región factible cambia al lado |
 | `<CornerPairs />` | Las seis parejas de columnas y el cruce de paredes que es cada una |
 | `<LeftmostMix />` | Las columnas con su coste: el mínimo es el punto del cono más a la izquierda |
+| `<PairGrid />` | Todas las parejas de dos tablas en una cuadrícula y las que enciende la condición del JOIN |
+| `<JoinRows />` | Un JOIN fila a fila (INNER, LEFT, RIGHT, FULL): las filas viajan a juntarse y las solas salen con NULL |
+| `<FanOut />` | Varias filas que casan con la misma: filas repetidas y una suma que se infla |
+| `<FilterPlace />` | El mismo filtro en el ON y en el WHERE de un LEFT JOIN |
+| `<QueryPipeline />` | Una consulta y su tabla, paso a paso en el orden en que se ejecuta |
+| `<GroupSquash />` | Las filas se amontonan por grupo y cada montón se reduce a una |
+| `<WhereOrHaving />` | Una condición en WHERE o en HAVING: cuándo vale y qué error da |
+| `<ExistsScan />` | Una subconsulta con EXISTS, ciudad a ciudad y persona a persona |
 
 ## Vídeo con Manim
 
