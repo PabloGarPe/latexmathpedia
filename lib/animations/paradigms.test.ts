@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { amdahlSpeedup } from "../tools/programming/parallel-speedup.ts"
-import { bestThreads, CONSUMER, countCalls, downloads, fateOf, generatedBy, GENERATOR, loopFrames, masterRun, mergeParts, NUMBERS, pipeline, PIPE, split, threadTasks, threadTime, TIMES, WINDOW_TIME, yieldFrames } from "./paradigms.ts"
+import { abs, app, key, reduce, v, type Term } from "../tools/lambda/lambda.ts"
+import { bestThreads, CONSUMER, copyFrames, countCalls, downloads, factStep, fateOf, generatedBy, GENERATOR, loopFrames, masterRun, mergeParts, NUMBERS, pipeline, PIPE, split, threadTasks, threadTime, TIMES, unfoldFrames, WINDOW_TIME, withCopies, yieldFrames } from "./paradigms.ts"
 
 // Las mismas ideas escritas con las clausuras y los generadores de JavaScript, que se portan como los de C#.
 function crearContador() {
@@ -135,4 +136,42 @@ test("tres descargas: la suma, la mayor o la menor", () => {
   assert.equal(downloads([3, 5, 2], "todas").total, 5)
   assert.equal(downloads([3, 5, 2], "primera").total, 2)
   assert.deepEqual(downloads([3, 5, 2], "seguidas").bars[2], { from: 8, to: 10 })
+})
+
+// El combinador Y con la `n =>` que hace falta en un lenguaje ansioso.
+type Self = (x: Self) => (n: number) => number
+const fix = (f: (g: (n: number) => number) => (n: number) => number) => ((x: Self) => f((n) => x(x)(n)))((x: Self) => f((n) => x(x)(n)))
+
+test("factorial sin nombres: k copias llegan hasta k, y fix llega a todos", () => {
+  const factorial = (n: number): number => (n <= 1 ? 1 : n * factorial(n - 1))
+  for (let n = 0; n <= 8; n++) {
+    assert.equal(fix(factStep)(n), factorial(n))
+    for (let k = 1; k <= 8; k++) {
+      assert.equal(withCopies(k, n), n <= k ? factorial(n) : null)
+      // Lo mismo con las copias de verdad y un hueco que se queja.
+      let f = (_: number): number => { throw new Error("hueco") }
+      for (let i = 0; i < k; i++) f = factStep(f)
+      if (n <= k) assert.equal(f(n), factorial(n))
+      else assert.throws(() => f(n))
+    }
+  }
+})
+
+test("copiarse a sí misma: lo que hace la reducción β de la herramienta", () => {
+  const omega = abs("x", app(v("x"), v("x")))
+  assert.equal(reduce(app(omega, omega), "normal", 5).status, "loop")
+  const half = abs("x", app(v("f"), app(v("x"), v("x"))))
+  const pair = app(half, half)
+  const wrap = (term: Term, times: number): Term => (times === 0 ? term : app(v("f"), wrap(term, times - 1)))
+  const { steps } = reduce(pair, "normal", 4)
+  steps.forEach((step, i) => assert.equal(key(step.term), key(wrap(pair, i))))
+  assert.equal(copyFrames(4).filter((frame) => !frame.copying).at(-1)!.turns, steps.length - 1)
+})
+
+test("fix fact 5: baja hasta el 1 y vuelve con 120", () => {
+  const frames = unfoldFrames(5)
+  assert.equal(frames.length, 10)
+  assert.deepEqual(frames.at(-1)!.rows.map((row) => row.value), [120, 24, 6, 2, 1])
+  assert.deepEqual(unfoldFrames(0).at(-1)!.rows, [{ n: 0, value: 1 }])
+  assert.equal(unfoldFrames(1).length, 2)
 })

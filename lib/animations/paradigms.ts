@@ -177,3 +177,29 @@ export function downloads(lengths: number[], mode: Together) {
   const total = mode === "primera" ? Math.min(...lengths) : Math.max(...bars.map((bar) => bar.to))
   return { bars, total }
 }
+
+// Recursión sin nombres: `fact` recibe en el hueco `f` la función con la que seguir.
+type IntFunction = (n: number) => number
+export const factStep = (f: IntFunction): IntFunction => (n) => (n === 0 || n === 1 ? 1 : n * f(n - 1))
+// Con `copies` copias de `fact` metidas una dentro de otra y nada en el último hueco. `null` si se llega a ese hueco.
+export function withCopies(copies: number, n: number): number | null {
+  if (copies === 0) return null
+  if (n === 0 || n === 1) return 1
+  const rest = withCopies(copies - 1, n - 1)
+  return rest === null ? null : n * rest
+}
+
+// `(λx. … x x) (λx. … x x)`: cada vuelta copia el argumento en los dos huecos y deja la misma pareja. Con `f`
+// delante, cada vuelta deja además una `f` fuera.
+export type CopyFrame = { turns: number; copying: boolean }
+export const copyFrames = (turns: number): CopyFrame[] => [...range(turns).flatMap((i) => [{ turns: i, copying: false }, { turns: i, copying: true }]), { turns, copying: false }]
+
+// `fix fact n`: baja pidiendo copias hasta el caso base y vuelve multiplicando.
+export type UnfoldFrame = { rows: { n: number; value: number | null }[]; going: "baja" | "sube" }
+export function unfoldFrames(n: number): UnfoldFrame[] {
+  const ns = n === 0 ? [0] : range(n).map((i) => n - i)
+  const down = ns.map((_, i): UnfoldFrame => ({ rows: ns.slice(0, i + 1).map((value) => ({ n: value, value: null })), going: "baja" }))
+  const values = ns.map((value) => withCopies(value + 1, value)!)
+  const up = ns.map((_, i): UnfoldFrame => ({ rows: ns.map((value, k) => ({ n: value, value: k >= ns.length - 1 - i ? values[k] : null })), going: "sube" }))
+  return [...down, ...up]
+}

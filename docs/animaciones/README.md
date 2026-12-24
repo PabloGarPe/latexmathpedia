@@ -333,6 +333,9 @@ Las que hay se escriben sin parámetros:
 | `<ThreadsCurve />` | El tiempo según el número de hilos, con lo que cuesta crearlos y turnarse |
 | `<FrozenWindow />` | Pulsar un botón mientras se descarga algo, con el hilo parado y con `await` |
 | `<ThreeDownloads />` | Tres descargas seguidas, con `WhenAll` y con `WhenAny` |
+| `<FillTheHole />` | El factorial con un hueco: con k copias dentro unas de otras se llega hasta k |
+| `<SelfCopy />` | Una función que se recibe a sí misma: el bucle infinito y el combinador Y |
+| `<FixFactorial />` | `fix fact n` baja pidiendo copias y vuelve multiplicando; si se copia antes, no acaba |
 
 ## Vídeo con Manim
 
