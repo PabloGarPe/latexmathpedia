@@ -1,0 +1,54 @@
+---
+title: "De una canción a sus notas: separar lo que está mezclado"
+kind: idea
+theme: media
+question: "¿Cómo se saca una nota de una canción?"
+date: "2026-12-24"
+description: "Al micrófono solo le llega una onda enredada, y dentro están todas las notas. Mézclalas, pregunta por cada tono y quita un pitido sin tocar el resto."
+tags: ["Curiosidades", "Sonido", "Animaciones"]
+keywords: ["Fourier", "sonido", "frecuencia", "espectro", "transformada de Fourier", "Shazam", "ecualizador", "ruido"]
+---
+
+Suenan un piano, una voz y el frigorífico. Al oído le llega **una sola cosa**: el aire que empuja, a veces más y a veces menos. Y tú oyes tres.
+
+## Mézclalas
+
+<MixTones />
+
+Sumar es fácil. Lo que parece imposible es ir al revés: dada la onda enredada, saber qué notas la formaban. Es como si te dan un 15 y te preguntan qué números se sumaron.
+
+Pero con las ondas sí se puede, y el truco cabe en un dibujo.
+
+## Pregunta por un tono
+
+<TryTone />
+
+Es una pregunta por cada tono: *¿te pareces a este?* Si la onda lo lleva dentro, suben y bajan juntos y el producto casi siempre sale positivo. Si no, se anulan.
+
+Hacer todas las preguntas a la vez es lo que se llama *transformada de Fourier*. Y hay una manera muy lista de no repetir cuentas, la *FFT*, con la que un móvil lo hace muchas veces por segundo sin despeinarse.
+
+## Y ahora, quita lo que sobra
+
+<PullApart />
+
+## Dónde lo tienes
+
+- **En el oído.** Dentro hay un caracol con zonas que vibran con lo grave y otras con lo agudo. Hace algo muy parecido sin saber matemáticas.
+- **En un ecualizador:** subir los graves es hacer más altas las barras de la izquierda.
+- **En las aplicaciones que reconocen canciones:** apuntan qué tonos destacan en cada momento y buscan esa constelación en una lista enorme. El ruido del bar apenas cambia los puntos más fuertes.
+- **En el MP3,** que guarda peor los tonos que no ibas a oír, tapados por otros. Es el primo sonoro del [JPG](/blog/que-tira-un-jpg).
+
+## Lo que hemos simplificado
+
+Aquí cada tono da un número entero de vueltas, y por eso las respuestas salen tan limpias. En un sonido real las barras se ensanchan un poco. Además, una nota de piano no es un tono solo: lleva otros más agudos encima, y por eso no suena como la misma nota en un violín. Y una canción cambia, así que se analiza en trocitos.
+
+## Lo que hay que llevarse
+
+- Un sonido es una sola onda, aunque dentro haya muchas.
+- Para saber si lleva un tono se multiplican los dos y se mira si se anulan.
+- Lo que está enredado en la onda está separado en las barras.
+
+## Pruébalo con tus datos
+
+- [Series de Fourier](/herramientas/series-de-fourier): escribe una función y mira sus ondas.
+- [Fourier con círculos](/blog/series-de-fourier-circulos): lo mismo, dando vueltas.

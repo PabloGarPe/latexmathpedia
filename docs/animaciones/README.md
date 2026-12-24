@@ -447,6 +447,19 @@ No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entr
 | `<SlideTheGuess />` | Deslizar una palabra sospechada y tachar sitios |
 | `<BlameBack />` | La culpa del error hacia atrás en una red de tres números |
 | `<FadingBlame />` | La culpa que se apaga o se dispara con muchas capas |
+| `<FillGaps />` | Una tabla de notas con huecos que se rellenan |
+| `<YourTaste />` | Tus notas te mueven por el plano de los gustos |
+| `<MixTones />` | Notas que se suman en una onda (suena al pulsar) |
+| `<TryTone />` | Preguntar a una onda si lleva un tono dentro |
+| `<PullApart />` | Una onda separada en barras, y quitar un pitido |
+| `<ZoomCurve />` | La lupa sobre una curva suave, un pico y una arrugada |
+| `<ZoomGrid />` | Una cuadrícula deformada que de cerca es recta |
+| `<ZoomArrows />` | El campo de un péndulo cerca de su reposo |
+| `<DropShadow />` | El punto de una recta que queda más cerca |
+| `<MeanShadow />` | La media como el número que menos se equivoca |
+| `<WaveByWave />` | Copiar una forma onda a onda |
+| `<SameTrick />` | La diagonal en una tabla de números y en otra de programas |
+| `<Barber />` | El barbero que no puede existir |
 
 ## Vídeo con Manim
 

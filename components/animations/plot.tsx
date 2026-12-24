@@ -69,10 +69,12 @@ export function Plot({
   const axisY = Math.min(Math.max(py(0), 0), height)
   const axisX = Math.min(Math.max(px(0), 0), width)
   return (
-    <div ref={ref} className="min-w-0 overflow-hidden rounded-lg border bg-background">
+    <div ref={ref} className="@container min-w-0 overflow-hidden rounded-lg border bg-background">
       <svg
         width={width}
         height={height}
+        // El alto sale también por CSS para que el HTML del servidor ya lo tenga y no salte al medir el ancho.
+        style={{ height: `clamp(${min}px, calc(${ratio} * (100cqi + 2px)), ${max}px)` }}
         role={onTap ? undefined : "img"}
         aria-label={label}
         className={`block touch-pan-y select-none ${onTap ? "cursor-crosshair" : ""}`}

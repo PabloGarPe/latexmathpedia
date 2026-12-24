@@ -1,0 +1,52 @@
+---
+title: "El mismo truco de la diagonal: números, programas y un barbero"
+kind: idea
+theme: cruce
+question: "¿Qué une a Cantor, a Turing y a un barbero?"
+date: "2026-12-24"
+description: "Una lista que dice contenerlo todo se rompe cambiando su diagonal. El mismo dibujo vale para los decimales, para los programas y para un barbero."
+tags: ["Curiosidades", "Lógica", "Animaciones"]
+keywords: ["argumento diagonal", "Cantor", "Turing", "problema de la parada", "paradoja de Russell", "barbero", "infinito", "computabilidad"]
+---
+
+Alguien llega con una lista y dice: «aquí están todos». Hay una manera de contestar que sirve casi siempre, y **ni siquiera hace falta leer la lista**.
+
+## Dos listas, una jugada
+
+<SameTrick />
+
+A la izquierda, lo que hizo Cantor en 1891. Cualquier lista de decimales se deja alguno, así que [hay más decimales que números para contar](/blog/hay-infinitos-mas-grandes-que-otros).
+
+A la derecha, la idea de Turing en 1936. Si existiera un programa capaz de rellenar esa tabla, es decir, de saber si otro se va a parar, sería fácil escribir el naranja: mira su casilla y hace lo contrario. Pero el naranja también es un programa y tendría que estar en la lista. Así que el que rellena la tabla [no puede existir](/blog/el-programa-que-no-puede-existir).
+
+## La tercera es de peluquería
+
+En un pueblo, el barbero afeita a todos los que no se afeitan solos, y solo a esos.
+
+<Barber />
+
+Aquí la tabla tiene personas en las filas y en las columnas, y cada casilla dice si una afeita a la otra. La fila del barbero es la contraria de la diagonal, y al llegar a **su propia casilla** tendría que ser contraria a sí misma.
+
+El cuento lo contaba Bertrand Russell para explicar un problema serio. Cambia «afeita a» por «contiene a» y sale el conjunto de los conjuntos que no se contienen a sí mismos, que en 1901 dejó temblando los cimientos de las matemáticas.
+
+## Qué hace falta para que funcione
+
+1. Una tabla con **lo mismo en las filas y en las columnas**, o al menos tantas unas como otras.
+2. Algo que cambiar en cada casilla: otra cifra, un sí por un no.
+3. Que lo que se fabrica tenga derecho a estar en la lista.
+
+Si falla la tercera, no hay contradicción. Por ejemplo, con las fracciones el truco no vale: el número que sale de la diagonal no tiene por qué ser una fracción.
+
+Con esta receta hay más. El teorema de Gödel usa una frase que habla de sí misma, y en Computabilidad sirve para enseñar que hay problemas más difíciles que otros.
+
+## Lo que hay que llevarse
+
+- Cambiar la diagonal da algo distinto de cada fila, sea cual sea la lista.
+- Con números dice que faltan; con programas, que algo no se puede calcular.
+- Todo empieza cuando algo puede hablar de sí mismo.
+
+## Sigue por aquí
+
+- [El programa que no puede existir](/blog/el-programa-que-no-puede-existir), en Computabilidad.
+- [Codificar programas con números](/herramientas/codificacion-de-programas-pares-de-cantor): por qué se pueden poner en una lista.
+- [Un hotel infinito](/blog/el-hotel-infinito-de-hilbert): lo que sí cabe.
