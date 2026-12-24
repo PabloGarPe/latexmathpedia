@@ -336,6 +336,13 @@ Las que hay se escriben sin parámetros:
 | `<FillTheHole />` | El factorial con un hueco: con k copias dentro unas de otras se llega hasta k |
 | `<SelfCopy />` | Una función que se recibe a sí misma: el bucle infinito y el combinador Y |
 | `<FixFactorial />` | `fix fact n` baja pidiendo copias y vuelve multiplicando; si se copia antes, no acaba |
+| `<MethodLookup />` | Qué método se ejecuta: el compilador sube desde el tipo de la variable y la ejecución, desde el objeto |
+| `<CastGlasses />` | Up-cast y down-cast como gafas: el objeto no cambia, lo que se le puede pedir sí |
+| `<ListRace />` | Insertar, borrar o leer a la vez en un `ArrayList` y en una `LinkedList` |
+| `<PositionCost />` | Mover contra caminar según la posición, con 1000 elementos |
+| `<StackAndQueue />` | Las mismas letras en una pila y en una cola |
+| `<ExceptionClimb />` | Una excepción que sube por la pila de llamadas, con sus `catch` y sus `finally` |
+| `<CatchNets />` | Varios `catch` seguidos: el primero que encaja, y los que sobran si se ponen al revés |
 
 ## Vídeo con Manim
 

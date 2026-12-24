@@ -1,0 +1,55 @@
+---
+title: "Excepciones: un error que sube hasta que alguien lo coge"
+kind: idea
+question: "¿Dónde acaba una excepción que nadie captura?"
+date: "2026-12-24"
+description: "Lanzar una excepción es abandonar métodos hacia arriba hasta que un catch encaja. Mira cómo sube por la pila de llamadas y qué hacen los finally por el camino."
+tags: ["Java", "Excepciones", "Animaciones"]
+keywords: ["mp", "excepción", "excepciones", "try", "catch", "finally", "throw", "throws", "pila de llamadas", "stack trace", "runtimeexception", "ioexception", "nullpointerexception", "comprobada", "no comprobada", "checked", "java"]
+subject: "Metodología de la Programación"
+---
+
+Un método necesita un número y no se lo han dado. ¿Qué devuelve? ¿Un −1? ¿Y si −1 fuera una respuesta válida?
+
+Una excepción es la forma de decir «no puedo terminar» sin tener que devolver nada. El método se abandona ahí mismo y el problema pasa a quien lo llamó. Y si tampoco sabe qué hacer, al siguiente:
+
+<ExceptionClimb />
+
+Lanzar es **abandonar métodos hacia arriba** hasta que un `catch` encaja. Fíjate en tres cosas:
+
+- Lo que quedaba por hacer en los métodos abandonados **no se hace**. Tras el `catch` se sigue desde allí, no se vuelve al punto del error.
+- Los `finally` se ejecutan **siempre**: si todo va bien, si se captura y si la excepción pasa de largo.
+- Si sale de `main`, el programa se cae. Ese texto rojo tan largo que imprime Java es la lista de métodos por los que ha pasado.
+
+Por eso el error se detecta en un sitio y se resuelve en otro. `pedirNumero` sabe que algo ha ido mal, pero solo quien está más arriba sabe si hay que repetir la pregunta o cerrar el programa.
+
+## A cuál de todos
+
+Un `try` puede llevar varios `catch`. Una excepción es un objeto, con su clase y su herencia, así que «encajar» quiere decir **ser de ese tipo o heredar de él**:
+
+<CatchNets />
+
+Se miran en orden y se para en el primero. Lo concreto va arriba y lo general, abajo.
+
+Y un consejo: que exista `catch (Exception e)` no significa que convenga. Se lo queda todo, también los errores que no esperabas y que te habría gustado ver.
+
+## Las que Java te obliga a mirar
+
+Hay dos familias, y el árbol las separa:
+
+- Las que heredan de `RuntimeException` son **no comprobadas**. Suelen ser fallos del programa, como usar un `null`. Java no te pide nada.
+- El resto de las `Exception`, como `IOException`, son **comprobadas**. Un fichero puede faltar aunque tu código sea perfecto, así que Java no compila hasta que la captures o avises con `throws`.
+
+## Lo que hay que llevarse
+
+- Lanzar es salir del método sin devolver nada, y seguir saliendo hasta que alguien la capture.
+- Un `catch` coge las de su tipo y las que heredan de él.
+- Solo se ejecuta el primero que encaja: de lo concreto a lo general.
+- `finally` se ejecuta pase lo que pase. Es el sitio para cerrar cosas.
+- Captura donde sepas qué hacer, no donde primero puedas.
+
+## Pruébalo con tus datos
+
+- [Subtipos, casts y excepciones en Java](/herramientas/subtipos-casts-y-excepciones-en-java): escribe una excepción y tus `catch`, y mira cuál la coge y cuáles sobran.
+
+La teoría está en los [apuntes de la asignatura](/apuntes/123), en el tema 6.

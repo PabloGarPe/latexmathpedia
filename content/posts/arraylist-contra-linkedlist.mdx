@@ -1,0 +1,68 @@
+---
+title: "ArrayList contra LinkedList: mover o caminar"
+kind: idea
+question: "ArrayList o LinkedList: ¿cuál es más rápida?"
+date: "2026-12-24"
+description: "ArrayList tiene que mover los elementos y LinkedList tiene que caminar hasta el sitio. Por eso cada una gana en un extremo de la lista, y no siempre donde parece."
+tags: ["Java", "Colecciones", "Estructuras de datos", "Animaciones"]
+keywords: ["mp", "arraylist", "linkedlist", "lista enlazada", "array dinámico", "nodo", "head", "next", "insertar", "borrar", "pila", "cola", "stack", "queue", "lifo", "fifo", "push", "pop", "enqueue", "dequeue", "java"]
+subject: "Metodología de la Programación"
+---
+
+Las dos son listas y las dos hacen lo mismo. Si cambias una por otra, el programa sigue funcionando. Lo que cambia es cuánto trabaja.
+
+Una `ArrayList` guarda todo **junto**, en casillas numeradas. Una `LinkedList` lo guarda **suelto**, y cada elemento solo sabe quién va después. Haz la misma operación en las dos:
+
+<ListRace />
+
+En el array, lo caro es **mover**. En la enlazada, cambiar las flechas no cuesta nada: lo caro es **caminar** hasta donde están.
+
+## Depende de dónde
+
+Con seis elementos da igual. Con mil, se ve quién gana y dónde:
+
+<PositionCost />
+
+Se suele decir que en una lista enlazada insertar y borrar es inmediato. Lo es **si ya estás allí**. Si le das una posición, primero hay que llegar, y eso crece con la lista igual que mover.
+
+Queda así:
+
+- **Leer por posición**: siempre `ArrayList`.
+- **Tocar el principio**: `LinkedList`.
+- **Tocar el final**: `ArrayList`. Alguna vez se llena y hay que copiarlo todo a un array el doble de grande, pero pasa muy de vez en cuando.
+- **Tocar el medio**: ninguna sale gratis.
+
+Y cuidado con este bucle, que parece inocente:
+
+```java
+for (int i = 0; i < list.size(); i++)
+  print(list.get(i));
+```
+
+Con una lista enlazada de 1000 elementos da 499 500 saltos, porque cada `get(i)` vuelve a empezar por `head`. Con `for (Object o : list)` se recorre una sola vez.
+
+La `LinkedList` que trae Java tiene flechas en los dos sentidos y también sabe cuál es el último nodo. Así el final le sale tan barato como el principio, pero el medio le sigue costando.
+
+## Una lista con las puertas cerradas
+
+¿Y si solo te dejaran tocar los extremos? Parece un castigo, pero es justo donde las listas enlazadas van bien. Además tiene nombre:
+
+<StackAndQueue />
+
+Una **pila** es el montón de platos: coges el último que pusiste. Es lo que usa «deshacer». Una **cola** es la de la panadería: sale quien llegó primero.
+
+Por dentro son la misma lista, y la diferencia está en una línea. La pila mete en la posición 0 y la cola mete al final. Las dos sacan de la posición 0.
+
+## Lo que hay que llevarse
+
+- `ArrayList` mueve elementos; `LinkedList` camina hasta el sitio.
+- Leer por posición es inmediato en una y un paseo en la otra.
+- Cambiar las flechas es barato. Llegar hasta ellas, no.
+- Recorrer una lista enlazada con `get(i)` es empezar de cero en cada vuelta.
+- Pilas y colas son listas a las que solo se les tocan los extremos.
+
+## Sigue por aquí
+
+- [Tablas hash: encontrar sin buscar](/blog/tablas-hash-encontrar-sin-buscar): ¿y si no hiciera falta ni mover ni caminar?
+
+La teoría está en los [apuntes de la asignatura](/apuntes/123), en el tema 5.

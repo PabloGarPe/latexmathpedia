@@ -917,6 +917,43 @@ function nestedCopies(): Cover {
   }
 }
 
+// Object, Item, Cd y Dvd: la búsqueda empieza en el objeto y sube.
+function classLadder(): Cover {
+  const box = (x: number, y: number) => rect(x - 38, y, 76, 26, 5)
+  return {
+    line: line(160, 40, 160, 62) + line(160, 88, 96, 110) + line(160, 88, 224, 110),
+    blue: box(160, 14) + box(160, 62) + box(224, 110),
+    bluefill: box(160, 62),
+    orange: box(96, 110) + path([[50, 123], [34, 123], [34, 75], [112, 75]]) + path([[104, 69], [113, 75], [104, 81]]),
+    orangefill: box(96, 110),
+  }
+}
+
+// Arriba, casillas seguidas con una que entra; abajo, nodos sueltos unidos por flechas.
+function twoLists(): Cover {
+  const cells = range(7).map((i) => rect(34 + i * 36, 24, 32, 32, 4))
+  const nodes = [40, 118, 196].map((x) => rect(x, 88, 32, 32, 6))
+  return {
+    line: line(72, 104, 118, 104) + line(150, 104, 196, 104) + line(228, 104, 270, 104) + line(270, 94, 270, 114),
+    blue: cells.filter((_, i) => i !== 2).join("") + nodes.join(""),
+    bluefill: cells.filter((_, i) => i > 2).join("") + nodes.join(""),
+    orange: cells[2] + path([[128, 66], [280, 66]]) + path([[272, 60], [281, 66], [272, 72]]),
+    orangefill: cells[2],
+  }
+}
+
+// Cuatro llamadas, una dentro de otra, y la excepción que las abandona hacia arriba.
+function climbingError(): Cover {
+  const call = (i: number) => rect(40 + i * 22, 14 + i * 32, 174, 24, 5)
+  return {
+    line: call(3) + call(2),
+    blue: call(1) + call(0),
+    bluefill: call(1),
+    orange: path([[280, 122], [280, 58], [246, 58]]) + path([[254, 52], [245, 58], [254, 64]]),
+    dots: circle(280, 122, 6),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "programacion-lineal-empujar-una-recta": pushedLine(),
   "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
@@ -1074,4 +1111,7 @@ export const COVERS: Record<string, Cover> = {
   "repartir-trabajo-entre-hilos": masterLanes(),
   "async-await-esperar-sin-quedarse-parado": freeThread(),
   "recursion-sin-nombre-combinador-y": nestedCopies(),
+  "tipo-estatico-y-dinamico-que-metodo-se-ejecuta": classLadder(),
+  "arraylist-contra-linkedlist": twoLists(),
+  "excepciones-que-suben-por-la-pila": climbingError(),
 }
