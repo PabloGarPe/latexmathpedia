@@ -251,6 +251,7 @@ export function ChatWidget() {
 
     return (
         <div
+            data-chat-widget
             className={cn(
                 "pointer-events-none fixed bottom-4 right-4 z-50 flex max-h-[80vh] w-[90%] max-w-sm justify-end md:w-full [&>*]:pointer-events-auto",
                 !open && inQuizAttempt && "max-md:hidden",
