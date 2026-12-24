@@ -1,0 +1,54 @@
+---
+title: "Un chatbot elige la siguiente palabra, y otra, y otra"
+kind: idea
+theme: ia
+question: "¿Cómo escribe un chatbot?"
+date: "2026-12-24"
+description: "Un chatbot reparte probabilidades entre las palabras que pueden venir y sortea una. Escribe con uno de juguete que solo ha leído veinticuatro frases."
+tags: ["Curiosidades", "IA", "Animaciones"]
+keywords: ["chatbot", "modelo de lenguaje", "LLM", "temperatura", "probabilidad condicionada", "cadena de Markov", "token", "inteligencia artificial", "siguiente palabra"]
+---
+
+Le preguntas algo a un chatbot y contesta palabra a palabra, como si lo fuera pensando. No es un efecto para que quede bonito. **Lo hace de verdad así**: elige una, la añade, y vuelve a empezar mirando también la que acaba de escribir.
+
+## Escribe tú con uno
+
+El de aquí es de juguete. Ha leído veinticuatro frases sobre gatos, perros y ratones.
+
+<NextWord />
+
+Los de verdad reparten las probabilidades del mismo modo, pero entre decenas de miles de trozos de palabra, y las barras no salen de contar. Las calcula una red neuronal con miles de millones de números ajustados leyendo una cantidad enorme de texto.
+
+## Atreverse más o menos
+
+Se podría coger siempre la barra más larga. Sale correcto, y muy soso. Por eso se sortea, y hay un mando para decidir cuánto.
+
+<Temperature />
+
+De ahí que preguntando dos veces lo mismo salgan respuestas distintas. No ha cambiado de opinión: ha vuelto a tirar el dado.
+
+## Recordar
+
+El de juguete mira un par de palabras hacia atrás. ¿Mejor si mira más?
+
+<HowFarBack />
+
+Contar no llega muy lejos: casi cualquier frase de ocho palabras que digas hoy no la ha escrito nadie antes, así que no hay nada que contar. Lo que hace una red es **parecerse**: si ha leído mucho sobre gatos y algo sobre linces, lo que sabe de unos le sirve para los otros. Y mira miles de palabras hacia atrás, decidiendo en cuáles fijarse.
+
+## Entonces, ¿sabe lo que dice?
+
+Para acertar la palabra que sigue en «la capital de Francia es…» viene muy bien saber geografía, así que algo de geografía aprende. Pero lo que se le ha pedido durante el entrenamiento es **que suene probable**, y algo puede sonar muy bien y ser falso. Por eso a veces se inventa un libro, con su autor y todo.
+
+Después del entrenamiento con textos se les enseña también a conversar, a ser útiles y a decir que no saben. Ayuda, pero no lo arregla del todo. Comprueba lo importante.
+
+## Lo que hay que llevarse
+
+- Escribe palabra a palabra, y cada una es un sorteo con las barras trucadas.
+- La temperatura decide cuánto pesan las barras cortas.
+- Probable y verdadero se parecen mucho, pero no son lo mismo.
+
+## Sigue por aquí
+
+- [Probabilidad condicionada con áreas](/blog/probabilidad-condicionada-bayes-con-areas): «qué viene, *sabiendo* lo que ha venido».
+- [¿Qué hace una neurona artificial?](/blog/una-neurona-es-una-raya): las piezas con las que se calculan las barras de verdad.
+- [¿Cómo aprende una IA?](/blog/como-aprende-una-ia-descenso-del-gradiente): cómo se ajustan todos esos números.

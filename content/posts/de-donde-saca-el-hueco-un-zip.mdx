@@ -1,0 +1,52 @@
+---
+title: "Un zip no pierde nada: ¿de dónde saca el hueco?"
+kind: idea
+theme: media
+question: "¿De dónde saca el hueco un zip?"
+date: "2026-12-24"
+description: "Un zip ocupa menos y devuelve el fichero letra por letra. Copia lo que ya ha salido y escribe corto lo que se repite, y por eso comprimir dos veces no sirve."
+tags: ["Curiosidades", "Algoritmos", "Animaciones"]
+keywords: ["zip", "compresión sin pérdida", "Huffman", "LZ77", "DEFLATE", "entropía", "PNG", "árbol binario", "código prefijo"]
+---
+
+Un JPG pesa poco porque tira cosas. Un zip no puede tirar nada: si falta una letra de tu trabajo, está roto. Y aun así ocupa la mitad.
+
+El hueco sale de que casi todo lo que escribimos **se repite**.
+
+## Primer truco: no lo escribas dos veces
+
+<LookBack />
+
+Un programa repite las mismas palabras cientos de veces, y una página web también. Por eso encogen tanto. Un poema encoge menos.
+
+## Segundo truco: lo frecuente, corto
+
+En un ordenador cada letra ocupa normalmente ocho ceros y unos, sea una *a* o una *k*. Es un derroche, porque la *a* sale muchísimo más. En morse ya se hizo: la *e* es un solo punto.
+
+El problema es saber dónde acaba cada letra sin poner separadores. David Huffman encontró en 1951 la mejor manera de hacerlo siendo estudiante, en un trabajo que el profesor les dejó elegir en lugar del examen.
+
+<HuffmanGrows />
+
+Con *murciélago* no hay letra que mande, y todos los códigos salen casi iguales. Aun así se gana, porque diez letras distintas no necesitan ocho cifras cada una.
+
+Un zip hace las dos cosas, una detrás de otra. El árbol también hay que guardarlo, para poder deshacerlo.
+
+## ¿Y si comprimo el zip?
+
+<ZipAgain />
+
+No puede existir un programa que encoja *cualquier* fichero. Se ve contando. Si todos los ficheros de mil letras se quedaran en menos, habría más originales que comprimidos posibles, y dos distintos acabarían en el mismo. Al descomprimir, ¿cuál de los dos te devuelve?
+
+Así que cada compresor elige: gana con lo que se parece a lo que escribe la gente y pierde un poco con lo demás.
+
+## Lo que hay que llevarse
+
+- Sin perder nada solo se puede quitar lo que se repite.
+- Primero se copia lo que ya ha salido y luego se escribe corto lo frecuente.
+- Lo ya comprimido y lo aleatorio no encogen. Por eso meter fotos o vídeos en un zip casi no ahorra.
+
+## Pruébalo con tus datos
+
+- [Algoritmos voraces](/herramientas/algoritmos-voraces-actividades-huffman-mochila): el código de Huffman de tu texto, paso a paso.
+- [¿Qué tira un JPG para pesar tan poco?](/blog/que-tira-un-jpg): cuando sí se puede perder algo. Al final usa también Huffman.
+- [Códigos de caracteres](/herramientas/codigos-de-caracteres-unicode-utf8): por qué una letra ocupa ocho, y una eñe, dieciséis.

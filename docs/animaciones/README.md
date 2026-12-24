@@ -409,6 +409,18 @@ No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entr
 | `<ThreeCircles />` | Hamming (7, 4) con tres círculos que señalan el bit estropeado |
 | `<FourQuestions />` | Quince casillas y cuatro preguntas de sí o no |
 | `<ExtraCost />` | Lo que añade repetir y lo que añade Hamming |
+| `<WordMorph />` | De una palabra a otra con el mínimo de cambios |
+| `<EditTable />` | La tabla de la distancia de edición, rellenándose |
+| `<Suggest />` | Un corrector con un diccionario pequeño |
+| `<LookBack />` | Lo repetido de un texto, como copias de lo que ya ha salido |
+| `<HuffmanGrows />` | El árbol de Huffman de una palabra, unión a unión |
+| `<ZipAgain />` | Tres ficheros comprimidos varias veces (tamaños de zlib) |
+| `<OneNeuron />` | Una raya que separa puntos de dos colores, o no puede |
+| `<ManyNeurons />` | Varias rayas que rodean una mancha |
+| `<CurveFromRamps />` | Una curva hecha sumando rampas |
+| `<NextWord />` | Un chatbot de juguete: elegir la siguiente palabra |
+| `<Temperature />` | Las mismas probabilidades, más frías o más calientes |
+| `<HowFarBack />` | Lo que cambia al mirar una, dos o tres palabras atrás |
 
 ## Vídeo con Manim
 
