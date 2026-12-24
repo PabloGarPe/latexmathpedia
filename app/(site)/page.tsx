@@ -116,7 +116,7 @@ export default async function HomePage() {
           total={TOOLS.length}
           subjectNameById={subjectNameById}
         />
-        <BlogSection items={blogItems(ideas, subjects, HOME_BLOG_LIMIT)} total={ideas.length} />
+        <BlogSection items={blogItems(ideas, subjects, HOME_BLOG_LIMIT)} total={ideas.filter((post) => !post.theme).length} />
         <CatalogLinks counts={counts} />
       </div>
     </>

@@ -129,7 +129,7 @@ export default async function Page({ params }: Props) {
   // sus trazos no viajan en el JavaScript.
   const { placed, loose } = placePosts(posts, units, allPosts.filter((post) => !posts.includes(post)))
   const covers = Object.fromEntries(
-    placed.filter((post) => post.kind === "idea").map((post) => [post.slug, <BlogCover key={post.slug} slug={post.slug} subject={subject.name} subjectId={id} />]),
+    placed.filter((post) => post.kind === "idea").map((post) => [post.slug, <BlogCover key={post.slug} slug={post.slug} subject={subject.name} tone={id} />]),
   )
 
   const state = await prefetchQueries([

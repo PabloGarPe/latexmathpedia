@@ -12,8 +12,9 @@ import { mdxComponents } from "@/components/mdx/components"
 import { JsonLd } from "@/components/seo/json-ld"
 import { BreadcrumbLabel } from "@/contexts/breadcrumb-label-context"
 import { getSeriesParts } from "@/lib/content/blog"
-import { BLOG_TABS, shortSubject, unitsLabel } from "@/lib/content/blog-catalog"
+import { BLOG_TABS, placeLabel, shortSubject, subjectKey, tabOf, unitsLabel } from "@/lib/content/blog-catalog"
 import { outlineOf } from "@/lib/content/headings"
+import { themeTone } from "@/lib/content/post-fields"
 import { postNext } from "@/lib/content/post-next"
 import { getPostPlaces } from "@/lib/content/post-places"
 import { getAllBlogPosts } from "@/lib/content/posts"
@@ -65,8 +66,8 @@ export default async function BlogPost({ params }: Props) {
   const parts = post.series ? getSeriesParts(getAllBlogPosts(), post.series.id) : []
   const seriesNav = post.series && <BlogSeriesNav title={post.series.title} parts={parts} slug={slug} />
 
-  const tab = BLOG_TABS.find((item) => item.kind === post.kind)!
-  const parents = post.kind === "idea" ? [] : [{ label: tab.label, href: tab.href }]
+  const tab = BLOG_TABS.find((item) => item.tab === tabOf(post))!
+  const parents = tab.tab === "idea" ? [] : [{ label: tab.label, href: tab.href }]
   const unitLabel = unitsLabel(place.units.map((unit) => unit.name))
   // «el tema 1», «los temas 2 y 3»; un tema con otro nombre, tal cual.
   const theUnit = unitLabel?.replace(/^Tema (?=\d)/, "el tema ").replace(/^Temas (?=\d)/, "los temas ")
@@ -101,6 +102,16 @@ export default async function BlogPost({ params }: Props) {
             <Link href={tab.href} className="font-medium text-muted-foreground hover:text-foreground">
               {tab.label}
             </Link>
+            {post.theme && (
+              <>
+                <span aria-hidden="true" className="text-muted-foreground">
+                  /
+                </span>
+                <Link href={`${tab.href}#${subjectKey(post)}`} className={cn("font-semibold hover:underline", getSubjectTheme(themeTone(post.theme)).text)}>
+                  {placeLabel(post)}
+                </Link>
+              </>
+            )}
             {post.subject && (
               <>
                 <span aria-hidden="true" className="text-muted-foreground">
@@ -129,9 +140,9 @@ export default async function BlogPost({ params }: Props) {
           <MDXContent source={content} components={mdxComponents({ source: slug })} outline={outline} />
           {seriesNav}
           <PostNextSteps
-            title={theUnit ? (post.kind === "idea" ? `Ya tienes la idea. Ahora, ${theUnit}` : `Sigue con ${theUnit}`) : "Para seguir"}
+            title={theUnit ? (post.kind === "idea" ? `Ya tienes la idea. Ahora, ${theUnit}` : `Sigue con ${theUnit}`) : post.theme ? "Si quieres la teoría" : "Para seguir"}
             steps={steps}
-            subjectId={place.subjectId}
+            tone={place.subjectId ?? themeTone(post.theme)}
           />
           {idea && <NextIdea from={post} idea={idea} place={ideaPlace} />}
         </article>

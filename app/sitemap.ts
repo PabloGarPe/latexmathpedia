@@ -25,6 +25,7 @@ const STATIC_PATHS: { path: string; priority: number }[] = [
   { path: "/herramientas", priority: 0.8 },
   { path: "/cuestionarios", priority: 0.8 },
   { path: "/blog", priority: 0.8 },
+  { path: "/blog/curiosidades", priority: 0.7 },
   { path: "/blog/apuntes", priority: 0.7 },
   { path: "/blog/ejercicios", priority: 0.7 },
   { path: "/preguntas-frecuentes", priority: 0.5 },
