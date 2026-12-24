@@ -305,6 +305,16 @@ Las que hay se escriben sin parámetros:
 | `<RuleWhy />` | Por qué lo que queda de una resolución es consecuencia, valga p lo que valga |
 | `<UnifyPieces />` | La unificación como dos piezas con huecos |
 | `<PredicateTree />` | La refutación de los apuntes con predicados, piso a piso |
+| `<NestedEnvelopes />` | La petición que gana una cabecera en cada capa al bajar y la pierde al subir |
+| `<HopByHop />` | Un paquete de enrutador en enrutador: cambian las MAC y las IP no |
+| `<LostSegment />` | Una ventana deslizante con un segmento que se pierde |
+| `<HalfAdder />` | Una XOR y una AND que suman dos bits |
+| `<RippleAdder />` | Suma de cuatro bits con el acarreo de columna en columna, leída con y sin signo |
+| `<NorLatch />` | Dos puertas NOR que se alimentan una a otra y recuerdan |
+| `<ClockEdge />` | Un biestable D: Q solo copia D en los flancos del reloj |
+| `<FetchLoop />` | Un programa en memoria y el bucle de traer, entender y hacer |
+| `<CpuBus />` | El camino de datos del Computador Teórico, ciclo a ciclo, con una resta, una lectura y una escritura |
+| `<PollOrInterrupt />` | La misma CPU preguntando al teclado o esperando a que la interrumpa |
 
 ## Vídeo con Manim
 

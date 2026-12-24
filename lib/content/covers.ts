@@ -794,6 +794,44 @@ function clausesToNothing(): Cover {
   }
 }
 
+// Un sobre dentro de otro, y las flechas del viaje.
+function nestedEnvelopes(): Cover {
+  return {
+    orange: rect(62, 22, 196, 106, 10),
+    orangefill: rect(62, 22, 196, 106, 10),
+    line: rect(84, 40, 152, 70, 8) + line(14, 75, 46, 75) + line(46, 75, 37, 68) + line(46, 75, 37, 82) + line(274, 75, 306, 75) + line(306, 75, 297, 68) + line(306, 75, 297, 82),
+    blue: rect(108, 56, 104, 38, 5) + line(108, 58, 160, 80) + line(160, 80, 212, 58),
+    bluefill: rect(108, 56, 104, 38, 5),
+  }
+}
+
+// El lazo de dos puertas: la salida de cada una vuelve a la otra.
+function crossedGates(): Cover {
+  const gate = (y: number) => `M134 ${y - 22}h28a22 22 0 0 1 0 44h-28Z`
+  return {
+    blue: gate(42) + gate(108) + circle(190, 42, 5) + circle(190, 108, 5),
+    bluefill: gate(42) + gate(108),
+    line: line(50, 32, 134, 32) + line(50, 118, 134, 118) + line(196, 108, 270, 108) + path([[222, 108], [222, 86], [108, 66], [108, 52], [134, 52]]),
+    orange: line(196, 42, 270, 42) + path([[222, 42], [222, 64], [108, 84], [108, 98], [134, 98]]),
+    dots: circle(222, 42, 5) + circle(270, 42, 6),
+  }
+}
+
+// Registros colgados de un solo bus, y el dato que lo cruza.
+function singleBus(): Cover {
+  const left = range(3).map((i) => rect(48, 20 + i * 42, 72, 26)).join("")
+  const right = range(3).map((i) => rect(200, 20 + i * 42, 72, 26)).join("")
+  return {
+    soft: rect(155, 10, 10, 130, 4),
+    line: left + right + range(3).map((i) => line(120, 33 + i * 42, 155, 33 + i * 42) + line(165, 33 + i * 42, 200, 33 + i * 42)).join(""),
+    blue: rect(200, 20, 72, 26),
+    bluefill: rect(200, 20, 72, 26),
+    orange: path([[200, 33], [160, 33], [160, 117], [122, 117]]) + line(122, 117, 131, 110) + line(122, 117, 131, 124),
+    orangefill: rect(48, 104, 72, 26),
+    dots: circle(160, 75, 6),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "programacion-lineal-empujar-una-recta": pushedLine(),
   "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
@@ -941,4 +979,7 @@ export const COVERS: Record<string, Cover> = {
   "maquina-de-turing-por-dentro": tapeHead(),
   "el-programa-que-no-puede-existir": contraryRow(),
   "demostrar-buscando-una-contradiccion": clausesToNothing(),
+  "el-viaje-de-un-mensaje-por-la-red": nestedEnvelopes(),
+  "de-unas-puertas-a-una-maquina-que-suma-y-recuerda": crossedGates(),
+  "que-hace-la-cpu-con-una-instruccion": singleBus(),
 }
