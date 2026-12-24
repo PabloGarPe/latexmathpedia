@@ -315,6 +315,13 @@ Las que hay se escriben sin parámetros:
 | `<FetchLoop />` | Un programa en memoria y el bucle de traer, entender y hacer |
 | `<CpuBus />` | El camino de datos del Computador Teórico, ciclo a ciclo, con una resta, una lectura y una escritura |
 | `<PollOrInterrupt />` | La misma CPU preguntando al teclado o esperando a que la interrumpa |
+| `<JunctionForms />` | Dos trozos de silicio, P y N, que se juntan y dejan una barrera de impurezas cargadas |
+| `<BarrierHill />` | La barrera como una cuesta que baja con la tensión, y los electrones que pueden saltarla |
+| `<DiodeCurve />` | La curva real de un diodo con sus tres modelos simplificados encima |
+| `<DiodeFamily />` | Un LED que brilla según la corriente y un Zener que deja plana una tensión que tiembla |
+| `<CmosGate />` | Inversor, NAND y NOR con los transistores como interruptores |
+| `<MirrorNets />` | La red de arriba reflejada o copiada: con la copia hay cortos o salidas sueltas |
+| `<SwitchingCharge />` | La energía que gasta un inversor, que solo sube cuando la salida cambia |
 
 ## Vídeo con Manim
 
