@@ -322,6 +322,17 @@ Las que hay se escriben sin parámetros:
 | `<CmosGate />` | Inversor, NAND y NOR con los transistores como interruptores |
 | `<MirrorNets />` | La red de arriba reflejada o copiada: con la copia hay cortos o salidas sueltas |
 | `<SwitchingCharge />` | La energía que gasta un inversor, que solo sube cuando la salida cambia |
+| `<ClosureBackpack />` | Los contadores de los apuntes: cada función se lleva su variable, o comparten una |
+| `<LoopTrap />` | Tres funciones creadas en un bucle que capturan `i` o una copia |
+| `<CurryStages />` | Currificación: dar los argumentos de uno en uno y usar la función a medias |
+| `<LazyPipeline />` | Where, Select y Take en versión ansiosa (por filas) y perezosa (por columnas) |
+| `<YieldPause />` | Un generador que se pausa en `yield return`, línea a línea |
+| `<SkipTake />` | `Skip` y `Take` sobre una lista sin fin: los saltados también se generan |
+| `<MasterWorker />` | El maestro reparte una suma, espera con `Join` y junta; sin `Join` sale mal |
+| `<MergeParts />` | Qué operaciones se pueden partir y juntar, con la trampa de la media de medias |
+| `<ThreadsCurve />` | El tiempo según el número de hilos, con lo que cuesta crearlos y turnarse |
+| `<FrozenWindow />` | Pulsar un botón mientras se descarga algo, con el hilo parado y con `await` |
+| `<ThreeDownloads />` | Tres descargas seguidas, con `WhenAll` y con `WhenAny` |
 
 ## Vídeo con Manim
 
