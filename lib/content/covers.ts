@@ -461,6 +461,19 @@ function twoDiagonals(): Cover {
   return { line: all, blue: diagonal, bluefill: diagonal, orange: made, orangefill: made }
 }
 
+// Los pasos de una demostración y lo que se apoya en cada uno.
+function proofSteps(): Cover {
+  const row = (i: number) => rect(110, 14 + i * 32, 170, 22, 4)
+  const given = [[38, 14], [38, 46], [38, 78]].map(([x, y]) => rect(x, y, 30, 22, 4)).join("")
+  return { line: row(0) + row(1) + row(3), blue: given + line(68, 25, 110, 25) + line(68, 57, 110, 57) + line(195, 36, 195, 46) + line(195, 68, 195, 78) + line(195, 100, 195, 110), bluefill: given, orange: row(2) + line(68, 89, 110, 89), orangefill: row(2) }
+}
+
+// El código a un lado y la fórmula al otro.
+function codeToFormula(): Cover {
+  const code = [[0, 60], [14, 44], [14, 66], [0, 38]].map(([x, wide], i) => rect(36 + x, 34 + i * 24, wide, 9, 3)).join("")
+  return { line: rect(22, 16, 118, 118, 6) + rect(180, 16, 118, 118, 6), blue: code, bluefill: code, orange: line(210, 76, 268, 76) + path([[222, 58], [230, 46], [238, 58]]) + circle(250, 52, 6) + rect(229, 90, 20, 20, 3), dots: circle(152, 75, 3) + circle(160, 75, 3) + circle(168, 75, 3) }
+}
+
 function pythagoras(): Cover {
   const [a, b] = [44, 70]
   const side = a + b
@@ -1541,4 +1554,6 @@ export const COVERS: Record<string, Cover> = {
   "de-cerca-todo-es-recto": closeUp(),
   "la-sombra-mas-corta": droppedShadow(),
   "el-mismo-truco-de-la-diagonal": twoDiagonals(),
+  "como-leer-una-demostracion": proofSteps(),
+  "latex-desde-cero": codeToFormula(),
 }
