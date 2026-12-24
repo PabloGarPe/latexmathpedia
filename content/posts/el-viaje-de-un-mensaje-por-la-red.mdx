@@ -1,0 +1,80 @@
+---
+title: "El viaje de un mensaje por la red: capas, enrutadores y TCP"
+kind: idea
+question: "¿Cómo llega un mensaje a la otra punta del mundo?"
+units: [89, 90, 91]
+date: "2026-12-24"
+description: "Cada capa mete el mensaje en un sobre y solo mira el suyo. Síguelo de enrutador en enrutador, y mira qué pasa cuando un trozo se pierde por el camino."
+tags: ["Redes", "TCP/IP", "Enrutadores", "Animaciones"]
+keywords: ["redes", "fcr", "tcp/ip", "tcp", "ip", "capas", "encapsulación", "encapsulamiento", "trama", "datagrama", "segmento", "mac", "arp", "dns", "http", "router", "enrutador", "ttl", "ventana deslizante", "acuse de recibo"]
+subject: "Fundamentos de Computadores y Redes"
+---
+
+Pides una página web que está en otro país. Tu ordenador solo tiene un cable, o una antena, que llega hasta el aparato del pasillo. No conoce el camino y nadie se lo va a contar. Y aun así, la página aparece.
+
+El truco es repartir el trabajo. Cada **capa** hace una sola cosa: mete lo que le dan en un sobre, escribe en él lo que necesita y se lo pasa a la de abajo.
+
+<NestedEnvelopes />
+
+Fíjate en la simetría: el sobre que cierra una capa en tu ordenador lo abre **la misma capa** en el servidor. El programa que pide la página cree que habla con el otro programa, y no se entera de nada de lo que hay debajo.
+
+Por eso puedes cambiar el cable por wifi sin tocar el navegador. Solo cambia el sobre de fuera.
+
+## Nadie conoce el camino entero
+
+Entre tu casa y el servidor hay muchos **enrutadores**. Cada uno sabe solo a quién pasárselo después. Mira qué dirección cambia en cada tramo y cuál no:
+
+<HopByHop />
+
+La dirección **MAC** dice a quién se lo doy ahora. La dirección **IP** dice adónde va de verdad. Es como un viaje con transbordos: en cada tren llevas un billete distinto, pero la maleta tiene siempre la misma etiqueta.
+
+El **tiempo de vida** es un seguro. Si dos enrutadores se equivocan y se pasan el paquete el uno al otro, baja hasta 0 y el paquete se tira, en lugar de dar vueltas para siempre.
+
+Una excepción: el enrutador de casa suele cambiar tu IP privada por la suya antes de salir a Internet. Se llama **NAT**.
+
+## Antes de pedir nada, hay que preguntar
+
+Has escrito un nombre, no una dirección. Y tampoco sabes la MAC del enrutador. Así que antes de la petición van unas cuantas preguntas:
+
+<MessageFlow title="Todo lo que pasa antes de ver la página" nodes="Tú | Enrutador | DNS | Servidor">
+
+```
+Tú -> Enrutador: ¿quién tiene esta IP? // ARP. La pregunta va a todos los de tu red, porque aún no sabes a quién dirigirla.
+Enrutador -> Tú: yo, y mi MAC es B // Solo contesta el dueño de la IP. La respuesta se apunta para la próxima vez.
+Tú -> DNS: ¿IP de ejemplo.es? // Ya puedes salir de tu red. El DNS es la agenda: das un nombre y devuelve una dirección.
+DNS -> Tú: 192.0.2.80
+Tú -> Servidor: SYN, empiezo en 2000 // TCP. Antes de enviar datos, los dos se ponen de acuerdo en cómo numerarlos.
+Servidor -> Tú: SYN y ACK 2001 // Te ha oído, y te dice cuál es su primer número.
+Tú -> Servidor: ACK // Tres mensajes, y los dos saben que el otro escucha.
+Tú -> Servidor: GET /apuntes // HTTP. Por fin, lo que querías pedir. Es texto normal.
+Servidor -> Tú: 200 OK y la página
+```
+
+</MessageFlow>
+
+## ¿Y si algo se pierde?
+
+Se pierden cosas a menudo: un enrutador saturado tira paquetes sin avisar a nadie. IP no promete nada. Quien lo arregla es **TCP**, y solo en los dos extremos: numera los bytes y espera a que le confirmen que han llegado.
+
+<LostSegment />
+
+El número que se devuelve es **el siguiente byte que se espera**. Por eso, cuando falta uno, la respuesta se queda clavada en él aunque lleguen más.
+
+Prueba la ventana de 10 bytes y después la de 40. Con la pequeña casi todo el tiempo es esperar. Con la grande se envía más seguido, pero al perderse uno hay más que repetir.
+
+Muchos TCP de hoy se guardan lo que llega desordenado y repiten solo el que falta. Aquí va la versión sencilla, la de los apuntes.
+
+## Lo que hay que llevarse
+
+- Cada capa mete el mensaje en su sobre, y solo abre el suyo.
+- La MAC cambia en cada tramo. La IP, no.
+- Los enrutadores no conocen el camino, solo el siguiente paso.
+- La red puede perder cosas. TCP las numera, espera la confirmación y las repite.
+
+## Pruébalo con tus datos
+
+- [Datagrama IPv4 y fragmentación](/herramientas/datagrama-ipv4-y-fragmentacion): la cabecera byte a byte, y qué pasa si no cabe.
+- [Conexión TCP y ventana deslizante](/herramientas/tcp-conexion-y-ventana-deslizante): elige los números, el tamaño y lo que se pierde.
+- [Calculadora de subredes](/herramientas/calculadora-de-subredes): así decide tu ordenador si una IP está en tu red o hay que salir por el enrutador.
+
+La teoría está en los apuntes de los temas [8](/apuntes/96), [9](/apuntes/97) y [10](/apuntes/98).

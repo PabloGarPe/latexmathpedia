@@ -1,0 +1,69 @@
+---
+title: "CMOS: dos equipos de interruptores"
+kind: idea
+question: "¿Cómo puede un chip estar encendido y casi no gastar?"
+units: [61]
+date: "2026-12-24"
+description: "Dentro de cada puerta lógica hay dos redes de interruptores: una sube la salida a 1 y la otra la baja a 0. Nunca conducen a la vez, y ahí está el truco."
+tags: ["Electrónica", "CMOS", "Puertas lógicas", "Animaciones"]
+keywords: ["tec", "cmos", "nmos", "pmos", "transistor", "mosfet", "inversor", "nand", "nor", "pun", "pdn", "pull-up", "pull-down", "red dual", "serie y paralelo", "de morgan", "potencia dinámica", "potencia estática", "consumo", "ttl", "capacidad", "frecuencia"]
+subject: "Tecnología Electrónica de Computadores"
+---
+
+Un procesador tiene miles de millones de transistores, todos conectados a la alimentación. Si cada uno dejara pasar un hilo de corriente, la batería del móvil no llegaría al mediodía. ¿Por qué llega?
+
+Un transistor, aquí, es un interruptor que se maneja con un cable. Hay de dos tipos, y hacen lo contrario:
+
+- El **NMOS** conduce cuando le llega un 1.
+- El **PMOS** conduce cuando le llega un 0. En el dibujo lleva una bolita.
+
+Con uno de cada ya se hace una puerta. Pulsa las entradas:
+
+<CmosGate />
+
+El naranja es lo que está unido a la alimentación, y el azul, lo que está unido a tierra. La salida no «calcula» nada: solo está conectada a un sitio o al otro.
+
+Hay un equipo arriba, la red **PUN**, que sabe subir la salida a 1. Y otro abajo, la **PDN**, que sabe bajarla a 0.
+
+## Uno sí y el otro no
+
+Con dos entradas ya se ve un patrón. En la NAND, abajo van en serie y arriba en paralelo. En la NOR es justo al revés. No es casualidad, y se nota al intentar otra cosa:
+
+<MirrorNets />
+
+En **serie** hacen falta todos; en **paralelo** basta con uno. Lo contrario de «conducen todos» es «alguno no conduce», y por eso al pasar de una red a la otra se cambia serie por paralelo. Son las leyes de De Morgan, hechas con cables.
+
+De ahí sale también que estas puertas siempre niegan. Un 1 en la entrada enciende a los de abajo, y los de abajo ponen un 0. Una AND se hace con una NAND y un inversor detrás: seis transistores, dos más que la NAND.
+
+## Entonces, ¿en qué se gasta?
+
+Si nunca conducen los dos equipos a la vez, no hay camino de la alimentación a tierra. Una puerta quieta no gasta casi nada: solo una fuga minúscula.
+
+Pero a la salida cuelgan cables y otras puertas, y todo eso se comporta como un depósito pequeño. Para poner un 1 hay que llenarlo, y para poner un 0 hay que vaciarlo:
+
+<SwitchingCharge />
+
+Cada vez que se llena se pagan $C\,V_{DD}^2$. Si eso pasa $f$ veces por segundo, sale la fórmula de los apuntes:
+
+$$
+P_D = C\,V_{DD}^2\,f
+$$
+
+- El doble de **frecuencia** es el doble de gasto. Por eso el móvil baja el reloj cuando no haces nada.
+- La mitad de **tensión** es la cuarta parte de gasto. Por eso los chips han ido pasando de 5 V a alrededor de 1 V.
+
+El dibujo exagera el tiempo que tarda en llenarse. Y se deja fuera un detalle: justo mientras la entrada cambia, los dos equipos conducen un poco a la vez, y eso también gasta.
+
+## Lo que hay que llevarse
+
+- Un equipo une la salida a la alimentación y el otro la une a tierra.
+- Conduce uno y solo uno. Si conducen los dos hay un corto; si no conduce ninguno, la salida queda suelta.
+- Lo que en una red va en serie, en la otra va en paralelo.
+- Quieta casi no gasta. Se paga cada vez que cambia.
+- Bajar la tensión ahorra más que bajar la frecuencia.
+
+## Pruébalo con tus datos
+
+- [Puertas CMOS, PUN y PDN](/herramientas/puertas-cmos-pun-pdn): escribe una función y mira sus dos redes, su consumo y su retardo.
+
+La teoría está en los [apuntes del tema 4](/apuntes/62).

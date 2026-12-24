@@ -1,0 +1,72 @@
+---
+title: "El diodo: una puerta de un solo sentido"
+kind: idea
+question: "¿Por qué la corriente pasa por un diodo solo en un sentido?"
+units: [59]
+date: "2026-12-24"
+description: "Junta dos trozos de silicio y en medio aparece una barrera. La tensión la baja o la sube, y de ahí salen el diodo, el LED y el Zener. Muévela y míralo."
+tags: ["Electrónica", "Semiconductores", "Diodo", "Animaciones"]
+keywords: ["tec", "diodo", "unión pn", "material p", "material n", "hueco", "electrón", "dopado", "semiconductor", "silicio", "zona de deplexión", "barrera de potencial", "polarización directa", "polarización inversa", "shockley", "curva del diodo", "modelo ideal", "led", "zener", "fotodiodo", "regulador"]
+subject: "Tecnología Electrónica de Computadores"
+---
+
+Un diodo es un trozo de silicio con dos patas. No tiene piezas que se muevan. Si lo conectas en un sentido pasa la corriente, y si le das la vuelta no pasa. ¿Cómo sabe hacia dónde está puesto?
+
+Porque los dos lados no son iguales. A uno se le han añadido átomos con un electrón de más (material **N**) y al otro, átomos con uno de menos (material **P**), que deja un hueco. Lo interesante pasa cuando se tocan:
+
+<JunctionForms />
+
+Nadie ha puesto la barrera. Sale sola, y en cuanto es lo bastante fuerte para parar a los siguientes, deja de crecer. Esa franja del centro sin cargas libres es la **zona de deplexión**.
+
+## La tensión mueve la barrera
+
+Para un electrón que está en la N, la barrera es una cuesta. Todos se mueven sin parar, pero unos tienen más energía que otros, y solo llegan arriba los que tienen de sobra. Una pila cambia la altura de la cuesta:
+
+<BarrierHill />
+
+Las energías están dibujadas mucho más grandes de lo que son, para que se distingan. Los huecos hacen lo mismo en sentido contrario, y las dos corrientes se suman.
+
+Aquí está la puerta de un solo sentido:
+
+- Con el + en la P, la cuesta baja y cruzan muchos. Es la polarización **directa**.
+- Con el + en la N, la cuesta sube y no cruza casi nadie. Es la polarización **inversa**.
+
+## La curva que sale de ahí
+
+Al bajar la barrera un poco no se suman unos pocos electrones más: se suman muchos más. Por eso la corriente no crece en línea recta, sino como una exponencial. Es la **ecuación de Shockley**:
+
+$$
+I_D = I_S\left(e^{\frac{q V_D}{n k T}} - 1\right)
+$$
+
+En este diodo, cada 60 mV más multiplican la corriente por diez. A 0,5 V casi no se nota, y a 0,7 V ya pasan más de 90 mA:
+
+<DiodeCurve />
+
+Nadie quiere resolver un circuito con una exponencial dentro si puede evitarlo. Como la curva sube casi en vertical, se cambia por dos rectas.
+
+¿Cuál usar? Depende de la fuente. Con 10 V, el ideal se equivoca en 0,7 V y casi da igual. Con 1 V dice que a la salida llega 1 V, y en realidad llegan 0,38 V.
+
+## La misma unión, con otros oficios
+
+Un electrón que cruza acaba cayendo en un hueco, y al caer suelta energía. En el silicio se va en calor. Con otros materiales sale como luz, y eso es un **LED**.
+
+En inversa, si aprietas lo bastante, la barrera acaba cediendo y la corriente pasa de golpe. En un diodo normal eso es una avería. Un **Zener** está hecho para ceder a una tensión exacta y sin romperse:
+
+<DiodeFamily />
+
+El **fotodiodo** es el LED al revés: la luz que le llega arranca electrones, y cuanta más luz, más corriente.
+
+## Lo que hay que llevarse
+
+- Al juntar P y N aparece una barrera en medio, y sale sola.
+- En directa la tensión la baja; en inversa la sube.
+- La corriente crece como una exponencial, y por eso parece que se abre de golpe hacia los 0,7 V.
+- El modelo de 0,7 V basta casi siempre. El ideal solo vale si la fuente es mucho mayor.
+- El LED trabaja en directa y el Zener, en inversa.
+
+## Pruébalo con tus datos
+
+- [Diodo, Zener y LED](/herramientas/diodo-zener-y-led): resuelve el circuito con cada modelo, y calcula la resistencia de un LED o de un regulador.
+
+La teoría está en los [apuntes del tema 2](/apuntes/61).

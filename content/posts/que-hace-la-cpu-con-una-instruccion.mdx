@@ -1,0 +1,63 @@
+---
+title: "Qué hace la CPU con una instrucción, ciclo a ciclo"
+kind: idea
+question: "¿Qué hace la CPU todo el rato?"
+units: [84, 86, 88]
+date: "2026-12-24"
+description: "Un programa son números en la memoria, y la CPU repite siempre lo mismo: traer, entender y hacer. Mira los datos cruzar el bus del Computador Teórico."
+tags: ["CPU", "Computador Teórico", "Interrupciones", "Animaciones"]
+keywords: ["fcr", "cpu", "computador teórico", "ct", "von neumann", "bus", "registro", "contador de programa", "pc", "ir", "mar", "mdr", "señales de control", "ciclo de instrucción", "ensamblador", "interrupción", "interrupciones", "sondeo", "polling", "teclado", "entrada y salida"]
+subject: "Fundamentos de Computadores y Redes"
+---
+
+La CPU no sabe que estás escribiendo un correo ni que ha empezado una película. Solo sabe hacer una cosa, y la repite sin parar: **traer** un número de la memoria, **entender** qué orden es y **hacerla**.
+
+Aquí hay un programa de cinco instrucciones. A la izquierda, lo que hay de verdad en la memoria: números.
+
+<FetchLoop />
+
+No hay nada más. Los bucles salen solos: un salto es una instrucción que cambia el **PC**, y la CPU, que solo mira el PC, se va para allá sin preguntarse si ya había pasado.
+
+También se ve la idea de Von Neumann: el programa está en la misma memoria que los datos. Un número es una instrucción solo porque el PC pasa por él.
+
+## Por dentro
+
+«Hacer» se descompone en pasos más pequeños. En el **Computador Teórico** de los apuntes todos los registros cuelgan del mismo cable, el bus interno, y por él solo cabe **un dato en cada ciclo**:
+
+<CpuBus />
+
+Los tres primeros ciclos son iguales para todas las instrucciones: traer. Los otros tres dependen de cuál sea. Compara:
+
+- La **resta** necesita dos datos y el bus solo lleva uno, así que el primero se aparta en TMPE. No toca la memoria.
+- La **lectura** pierde un ciclo entero esperando. La memoria es más lenta que la CPU.
+- La **escritura** usa dos viajes, uno para la dirección y otro para el dato, y después también espera.
+
+Las etiquetas de debajo son las **señales de control**: `R1-IB` abre la salida de r1 al bus, e `IB-MAR` hace que el MAR copie lo que hay en él. Ejecutar una instrucción es encender esas señales en el orden correcto. De eso se encarga la unidad de control.
+
+## ¿Y el teclado?
+
+El teclado es lentísimo para la CPU: entre dos teclas caben millones de instrucciones. ¿Cómo se entera de que has pulsado una? Hay dos maneras:
+
+<PollOrInterrupt />
+
+**Preguntar** es fácil de programar, un bucle que lee el estado del teclado una y otra vez, pero la CPU no hace otra cosa. Es como mirar el buzón cada minuto por si ha llegado una carta.
+
+Con **interrupciones** es el cartero quien llama al timbre. Al terminar cada instrucción, la CPU mira si alguien ha llamado. Si es así, guarda en la pila por dónde iba, ejecuta la rutina del teclado y vuelve.
+
+Pulsa dos teclas seguidas y verás que la segunda no se pierde: espera en el teclado a que acabe la rutina de la primera.
+
+El dibujo exagera. La rutina de verdad ocupa una parte minúscula del tiempo, así que la diferencia es todavía mayor.
+
+## Lo que hay que llevarse
+
+- Un programa son números en la memoria. El PC dice cuál toca.
+- Traer, entender, hacer, y vuelta a empezar. Un salto solo cambia el PC.
+- Por el bus pasa un dato en cada ciclo. Por eso una resta son varios pasos.
+- La memoria hace esperar a la CPU.
+- Mejor que te avisen que estar preguntando.
+
+## Pruébalo con tus datos
+
+- [Simulador del Computador Teórico](/herramientas/simulador-del-computador-teorico): escribe tu programa y ejecútalo instrucción a instrucción, con las señales de cada una, el teclado y la pantalla.
+
+La teoría está en los apuntes de los temas [3](/apuntes/91), [5](/apuntes/93) y [7](/apuntes/95). Si quieres ver de qué están hechos la ALU y los registros, mira [cómo suman y recuerdan unas puertas](/blog/de-unas-puertas-a-una-maquina-que-suma-y-recuerda).

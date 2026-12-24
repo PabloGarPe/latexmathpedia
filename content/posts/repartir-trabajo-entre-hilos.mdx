@@ -1,0 +1,57 @@
+---
+title: "Repartir trabajo entre hilos"
+kind: idea
+question: "¿Cuatro hilos tardan cuatro veces menos?"
+units: [65]
+date: "2026-12-24"
+description: "Partir un trabajo entre varios hilos es lo fácil. Lo difícil es esperar a todos, juntar bien los trozos y no crear más hilos de los que el ordenador aguanta."
+tags: ["Concurrencia", "C#", "Hilos", "Animaciones"]
+keywords: ["tpp", "hilo", "thread", "join", "master-worker", "maestro trabajador", "paralelizar", "paralelismo de datos", "map reduce", "núcleos", "context switching", "cambio de contexto", "thread pool", "thrashing", "amdahl"]
+subject: "Tecnología y Paradigmas de la Programación"
+---
+
+Hay que sumar un array y tu ordenador tiene cuatro núcleos. Lo partes en cuatro, un trozo para cada hilo, y listo: cuatro veces más rápido.
+
+Casi. Es el ejemplo de los apuntes, con un **maestro** que reparte y unos **trabajadores** que suman. Dale a reproducir y fíjate en lo que hace el maestro:
+
+<MasterWorker />
+
+Mientras los demás trabajan, el maestro está parado en `Join`. Parece tiempo perdido, pero quítalo y mira qué suma sale. El programa no falla ni avisa: da un número que está mal, y no siempre el mismo.
+
+El reparto tampoco es perfecto. Diez números entre cuatro son tres trozos de tres y uno de uno, y además hay que esperar **al más lento**.
+
+## Partir es fácil; juntar, no siempre
+
+Cada trabajador entrega un resultado a medias, y con eso hay que construir el bueno. Con la suma sale solo. Con otras cosas, no:
+
+<MergeParts />
+
+La media es la trampa más bonita, porque a veces sale bien. La solución no es dejar de repartir, sino pedirle a cada hilo **lo que hace falta para juntar**: la suma y cuántos números eran. Es la misma idea que hay detrás de Map-Reduce.
+
+## ¿Y si pongo cien hilos?
+
+Un núcleo solo puede hacer una cosa a la vez. Con más hilos que núcleos, los que sobran no ayudan: se turnan.
+
+<ThreadsCurve />
+
+Los números del dibujo son inventados, pero la forma es real. Crear un hilo cuesta, y cambiar de uno a otro, el **cambio de contexto**, también. Con muchos hilos se puede ir más tiempo en turnarse que en trabajar.
+
+Por eso casi nunca se crean a mano. El ***thread pool*** tiene unos cuantos hechos, más o menos uno por núcleo, y los va reutilizando.
+
+Y queda el otro freno: lo que no se puede repartir. Está en [la ley de Amdahl](/blog/ley-de-amdahl-acelerar-lo-que-no-importa).
+
+## Lo que hay que llevarse
+
+- El maestro reparte, espera y junta. Sin la espera, junta resultados que aún no están.
+- Se tarda lo que tarde el último, no la media.
+- Solo se puede partir si juntar los trozos da lo mismo que hacerlo de una vez.
+- Más hilos que núcleos no es más rápido: a partir de ahí, empeora.
+- Si hay poco trabajo, lo mejor es un solo hilo.
+
+Aquí nadie escribe donde escribe otro. Cuando eso pasa hay más problemas, y los tienes en [exclusión mutua](/blog/exclusion-mutua-interbloqueo-dos-personas-y-un-bano).
+
+## Pruébalo con tus datos
+
+- [Aceleración paralela](/herramientas/aceleracion-paralela-amdahl-gustafson): cuánto se gana según los núcleos y la parte que se puede repartir.
+
+La teoría está en los [apuntes del tema 4](/apuntes/66).

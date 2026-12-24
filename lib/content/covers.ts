@@ -9,6 +9,7 @@ import { project } from "../animations/topology.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
+import { masterRun, pipeline, type PipeEvent } from "../animations/paradigms.ts"
 import { sumLaw } from "../animations/probability.ts"
 import { fourierStep, radius } from "../animations/measure.ts"
 import { dyadicSquares } from "../tools/analysis/lebesgue.ts"
@@ -742,6 +743,264 @@ function coneOfColumns(): Cover {
   return { line: line(20, 104, 300, 104) + line(116, 8, 116, 144), bluefill: path([[116, 104], place([2.6, -1.3]), place([5.4, -1.3]), place([5.4, 3.2]), place([0, 3.2])], true), blue: COLUMNS.map((column) => ray(column)).join(""), orange: ray([2.1, 2.2]), dots: circle(bx, by, 6.5) }
 }
 
+// Dos tablas y las parejas que encajan; el último de la izquierda se queda solo.
+function matchedRows(): Cover {
+  const y = (i: number) => 24 + i * 40
+  const rows = (x: number, which: number[]) => which.map((i) => rect(x, y(i), 84, 24)).join("")
+  const link = (i: number, j: number) => line(118, y(i) + 12, 202, y(j) + 12)
+  return { soft: rows(34, [2]) + rows(202, [1]), blue: rows(34, [0, 1]) + rows(202, [0, 2]), bluefill: rows(34, [0, 1]) + rows(202, [0, 2]), orange: link(0, 2) + link(1, 0), dots: [y(0), y(1)].map((top) => circle(118, top + 12)).join("") + [y(2), y(0)].map((top) => circle(202, top + 12)).join("") }
+}
+
+// Filas sueltas, sus dos montones y una fila por montón.
+function rowsToGroups(): Cover {
+  const pile = (x: number, y: number, count: number) => range(count).map((i) => rect(x, y + i * 14, 62, 10, 3)).join("")
+  const arrow = (x: number, y: number) => line(x, y, x + 24, y) + line(x + 17, y - 6, x + 24, y) + line(x + 17, y + 6, x + 24, y)
+  const piles = pile(130, 20, 4) + pile(130, 90, 3)
+  return { soft: pile(24, 24, 7), blue: piles, bluefill: piles, line: arrow(97, 74) + arrow(203, 46) + arrow(203, 109), orange: rect(238, 34, 62, 24) + rect(238, 97, 62, 24), orangefill: rect(238, 34, 62, 24) + rect(238, 97, 62, 24) }
+}
+
+// La cinta con sus unos y la cabeza parada en una casilla.
+function tapeHead(): Cover {
+  const cells = range(8)
+  const ones = [1, 2, 4, 5, 6]
+  const x = (i: number) => 24 + i * 34
+  return {
+    line: cells.map((i) => rect(x(i), 40, 34, 38, 2)).join(""),
+    bluefill: ones.map((i) => rect(x(i), 40, 34, 38, 2)).join(""),
+    blue: ones.map((i) => line(x(i) + 17, 50, x(i) + 17, 68)).join(""),
+    orange: rect(x(4), 40, 34, 38, 2) + line(x(4) + 17, 86, x(4) + 17, 104) + rect(x(4) - 7, 104, 48, 26, 6),
+    orangefill: rect(x(4), 40, 34, 38, 2) + rect(x(4) - 7, 104, 48, 26, 6),
+  }
+}
+
+// La tabla de programas, su diagonal y la fila que le lleva la contraria.
+function contraryRow(): Cover {
+  const square = (i: number, j: number) => rect(82 + j * 32, 10 + i * 24, 26, 18, 3)
+  const cells = range(5).flatMap((i) => range(5).map((j) => ({ i, j })))
+  const diagonal = range(5).map((i) => square(i, i)).join("")
+  const row = range(5).map((j) => square(5, j)).join("")
+  return { line: cells.filter(({ i, j }) => i !== j).map(({ i, j }) => square(i, j)).join(""), orange: diagonal, orangefill: diagonal, blue: row, bluefill: row }
+}
+
+// Cláusulas que se juntan de dos en dos hasta que no queda nada.
+function clausesToNothing(): Cover {
+  const cards = [rect(26, 14, 70, 24, 6), rect(112, 14, 70, 24, 6), rect(198, 14, 44, 24, 6), rect(258, 14, 36, 24, 6)].join("")
+  const made = rect(74, 62, 60, 24, 6) + rect(150, 88, 40, 24, 6)
+  return {
+    line: cards + line(61, 38, 96, 62) + line(147, 38, 112, 62) + line(104, 86, 152, 98) + line(220, 38, 178, 88) + line(170, 112, 208, 124) + line(276, 38, 230, 112),
+    blue: made,
+    bluefill: made,
+    orange: rect(208, 112, 26, 26, 3),
+    orangefill: rect(208, 112, 26, 26, 3),
+  }
+}
+
+// Un sobre dentro de otro, y las flechas del viaje.
+function nestedEnvelopes(): Cover {
+  return {
+    orange: rect(62, 22, 196, 106, 10),
+    orangefill: rect(62, 22, 196, 106, 10),
+    line: rect(84, 40, 152, 70, 8) + line(14, 75, 46, 75) + line(46, 75, 37, 68) + line(46, 75, 37, 82) + line(274, 75, 306, 75) + line(306, 75, 297, 68) + line(306, 75, 297, 82),
+    blue: rect(108, 56, 104, 38, 5) + line(108, 58, 160, 80) + line(160, 80, 212, 58),
+    bluefill: rect(108, 56, 104, 38, 5),
+  }
+}
+
+// El lazo de dos puertas: la salida de cada una vuelve a la otra.
+function crossedGates(): Cover {
+  const gate = (y: number) => `M134 ${y - 22}h28a22 22 0 0 1 0 44h-28Z`
+  return {
+    blue: gate(42) + gate(108) + circle(190, 42, 5) + circle(190, 108, 5),
+    bluefill: gate(42) + gate(108),
+    line: line(50, 32, 134, 32) + line(50, 118, 134, 118) + line(196, 108, 270, 108) + path([[222, 108], [222, 86], [108, 66], [108, 52], [134, 52]]),
+    orange: line(196, 42, 270, 42) + path([[222, 42], [222, 64], [108, 84], [108, 98], [134, 98]]),
+    dots: circle(222, 42, 5) + circle(270, 42, 6),
+  }
+}
+
+// Registros colgados de un solo bus, y el dato que lo cruza.
+function singleBus(): Cover {
+  const left = range(3).map((i) => rect(48, 20 + i * 42, 72, 26)).join("")
+  const right = range(3).map((i) => rect(200, 20 + i * 42, 72, 26)).join("")
+  return {
+    soft: rect(155, 10, 10, 130, 4),
+    line: left + right + range(3).map((i) => line(120, 33 + i * 42, 155, 33 + i * 42) + line(165, 33 + i * 42, 200, 33 + i * 42)).join(""),
+    blue: rect(200, 20, 72, 26),
+    bluefill: rect(200, 20, 72, 26),
+    orange: path([[200, 33], [160, 33], [160, 117], [122, 117]]) + line(122, 117, 131, 110) + line(122, 117, 131, 124),
+    orangefill: rect(48, 104, 72, 26),
+    dots: circle(160, 75, 6),
+  }
+}
+
+// La cuesta de la unión: abajo, los electrones de la zona N, y dos que tienen energía para llegar arriba.
+function junctionHill(): Cover {
+  const ground: Point[] = [[24, 62], [132, 62], [188, 122], [296, 122]]
+  const low: Point[] = [[204, 112], [222, 98], [238, 112], [254, 104], [270, 112], [286, 94], [214, 82]]
+  return {
+    blue: path(ground),
+    bluefill: path([...ground, [296, 138], [24, 138]], true),
+    dots: low.map(([x, y]) => circle(x, y, 5)).join("") + circle(246, 44, 6) + circle(120, 36, 6),
+    orange: path([[232, 43], [140, 37]]) + path([[150, 30], [140, 37], [149, 45]]),
+  }
+}
+
+// Un inversor: el interruptor de arriba, cerrado, une la salida a la alimentación; el de abajo está abierto.
+function twoSwitches(): Cover {
+  return {
+    orange: line(126, 16, 194, 16) + line(160, 16, 160, 75) + line(160, 75, 262, 75),
+    blue: line(126, 136, 194, 136) + line(160, 118, 160, 136),
+    line: line(160, 75, 160, 90) + line(160, 118, 178, 94) + line(70, 46, 136, 46) + line(70, 106, 146, 106) + line(70, 46, 70, 106) + line(40, 75, 70, 75) + line(148, 34, 148, 58) + line(148, 94, 148, 118) + circle(142, 46, 5),
+    dots: circle(160, 75, 5) + circle(262, 75, 7),
+  }
+}
+
+// Dos funciones y la caja que se lleva cada una.
+function backpacks(): Cover {
+  const at = [94, 226]
+  return {
+    line: at.map((x) => rect(x - 50, 22, 100, 44, 8)).join("") + at.map((x) => line(x - 30, 38, x + 14, 38) + line(x - 30, 50, x + 30, 50)).join(""),
+    blue: at.map((x) => line(x, 66, x, 88) + rect(x - 34, 88, 68, 40, 6)).join(""),
+    bluefill: at.map((x) => rect(x - 34, 88, 68, 40, 6)).join(""),
+    dots: [-14, 0, 14].map((dx) => circle(at[0] + dx, 108, 5)).join("") + circle(at[1], 108, 5),
+  }
+}
+
+// La tubería perezosa: solo se ha trabajado en las columnas que hacían falta.
+function lazyColumns(): Cover {
+  const cell = ({ n: value, stage }: PipeEvent) => rect(30 + (value - 1) * 26.4, 20 + ["fuente", "where", "select", "take"].indexOf(stage) * 29, 21, 22, 4)
+  const events = pipeline(true, true)
+  const all = range(10).flatMap((i) => (["fuente", "where", "select", "take"] as const).map((stage) => cell({ stage, n: i + 1, ok: true }))).join("")
+  return {
+    soft: all,
+    blue: events.filter((event) => event.ok && event.stage !== "take").map(cell).join(""),
+    bluefill: events.filter((event) => event.ok && event.stage !== "take").map(cell).join(""),
+    orange: events.filter((event) => event.stage === "take").map(cell).join(""),
+    orangefill: events.filter((event) => event.stage === "take").map(cell).join(""),
+  }
+}
+
+// El maestro reparte entre cuatro hilos y espera al último.
+function masterLanes(): Cover {
+  const { threads, joined } = masterRun(4, true)
+  const sx = (t: number) => 28 + t * 42
+  return {
+    bluefill: threads.map((thread, i) => rect(sx(thread.start), 46 + i * 23, sx(thread.end) - sx(thread.start), 15, 4)).join(""),
+    blue: threads.map((thread, i) => rect(sx(thread.start), 46 + i * 23, sx(thread.end) - sx(thread.start), 15, 4)).join(""),
+    line: line(sx(0), 26, sx(2), 26),
+    soft: line(sx(2), 26, sx(joined), 26) + line(sx(joined), 26, sx(joined), 138),
+    orange: line(sx(joined), 26, 296, 26) + path([[288, 19], [296, 26], [288, 33]]),
+    dots: threads.map((thread) => circle(sx(thread.start), 26, 4.5)).join(""),
+  }
+}
+
+// El hilo sale de la línea de espera, hace otras cosas y vuelve cuando llega la respuesta.
+function freeThread(): Cover {
+  return {
+    soft: line(92, 112, 228, 112),
+    blue: line(24, 112, 92, 112) + line(228, 112, 296, 112),
+    orange: graph((x) => 112 - 64 * Math.min(1, Math.sin(((x - 92) / 136) * Math.PI) * 1.35), 92, 228, (x) => x, (y) => y) + path([[213, 101], [228, 112], [231, 94]]),
+    orangefill: [136, 160, 184].map((x) => rect(x - 9, 30, 18, 18, 4)).join(""),
+    dots: circle(92, 112, 6) + circle(228, 112, 6),
+  }
+}
+
+// Cajas dentro de cajas: cada copia lleva dentro la siguiente.
+function nestedCopies(): Cover {
+  const box = (i: number) => rect(40 + i * 30, 14 + i * 13, 240 - i * 60, 122 - i * 26, 7)
+  return {
+    blue: range(3).map(box).join(""),
+    bluefill: range(3).map(box).join(""),
+    orange: box(3),
+    orangefill: box(3),
+    dots: range(3).map((i) => circle(55 + i * 30, 75, 5)).join(""),
+  }
+}
+
+// Object, Item, Cd y Dvd: la búsqueda empieza en el objeto y sube.
+function classLadder(): Cover {
+  const box = (x: number, y: number) => rect(x - 38, y, 76, 26, 5)
+  return {
+    line: line(160, 40, 160, 62) + line(160, 88, 96, 110) + line(160, 88, 224, 110),
+    blue: box(160, 14) + box(160, 62) + box(224, 110),
+    bluefill: box(160, 62),
+    orange: box(96, 110) + path([[50, 123], [34, 123], [34, 75], [112, 75]]) + path([[104, 69], [113, 75], [104, 81]]),
+    orangefill: box(96, 110),
+  }
+}
+
+// Arriba, casillas seguidas con una que entra; abajo, nodos sueltos unidos por flechas.
+function twoLists(): Cover {
+  const cells = range(7).map((i) => rect(34 + i * 36, 24, 32, 32, 4))
+  const nodes = [40, 118, 196].map((x) => rect(x, 88, 32, 32, 6))
+  return {
+    line: line(72, 104, 118, 104) + line(150, 104, 196, 104) + line(228, 104, 270, 104) + line(270, 94, 270, 114),
+    blue: cells.filter((_, i) => i !== 2).join("") + nodes.join(""),
+    bluefill: cells.filter((_, i) => i > 2).join("") + nodes.join(""),
+    orange: cells[2] + path([[128, 66], [280, 66]]) + path([[272, 60], [281, 66], [272, 72]]),
+    orangefill: cells[2],
+  }
+}
+
+// Cuatro llamadas, una dentro de otra, y la excepción que las abandona hacia arriba.
+function climbingError(): Cover {
+  const call = (i: number) => rect(40 + i * 22, 14 + i * 32, 174, 24, 5)
+  return {
+    line: call(3) + call(2),
+    blue: call(1) + call(0),
+    bluefill: call(1),
+    orange: path([[280, 122], [280, 58], [246, 58]]) + path([[254, 52], [245, 58], [254, 64]]),
+    dots: circle(280, 122, 6),
+  }
+}
+
+// Cinco reglas: cuatro tachadas y la que gana.
+function crossedRules(): Cover {
+  const [widths, wins] = [[150, 118, 176, 132, 160], 3]
+  const bar = (i: number) => rect(62, 14 + i * 25, widths[i], 17, 4)
+  const lost = range(5).filter((i) => i !== wins)
+  return {
+    blue: lost.map(bar).join(""),
+    bluefill: lost.map(bar).join(""),
+    line: lost.map((i) => line(52, 22.5 + i * 25, 72 + widths[i], 22.5 + i * 25)).join(""),
+    orange: bar(wins) + path([[232, 97], [240, 106], [258, 84]]),
+    orangefill: bar(wins),
+  }
+}
+
+// Las capas de una caja y, al lado, los mismos bloques en columna.
+function stretchingBoxes(): Cover {
+  return {
+    soft: rect(30, 16, 150, 118, 6),
+    blue: rect(46, 32, 118, 86, 5) + [14, 58, 102].map((y) => rect(230, y, 56, 34, 4)).join(""),
+    bluefill: [14, 58, 102].map((y) => rect(230, y, 56, 34, 4)).join(""),
+    orange: rect(66, 52, 78, 46, 4) + path([[188, 75], [218, 75]]) + path([[210, 69], [219, 75], [210, 81]]),
+    orangefill: rect(66, 52, 78, 46, 4),
+  }
+}
+
+// La línea del programa sigue recta; el encargo sale, tarda y vuelve más tarde.
+function errandAndBack(): Cover {
+  return {
+    line: line(40, 34, 280, 34) + line(96, 108, 224, 108),
+    blue: [40, 88, 136].map((x) => rect(x, 22, 38, 24, 4)).join(""),
+    bluefill: [40, 88, 136].map((x) => rect(x, 22, 38, 24, 4)).join(""),
+    orange: path([[107, 46], [107, 96], [196, 96]]) + rect(196, 84, 40, 24, 4) + path([[236, 96], [253, 96], [253, 54]]) + path([[247, 62], [253, 53], [259, 62]]) + rect(234, 22, 38, 24, 4),
+    orangefill: rect(234, 22, 38, 24, 4) + rect(196, 84, 40, 24, 4),
+  }
+}
+
+// Del cursor a un objetivo pequeño y a otro grande, igual de lejos.
+function nearAndBig(): Cover {
+  return {
+    line: line(74, 82, 196, 38) + line(74, 82, 190, 104),
+    blue: circle(212, 32, 9),
+    bluefill: circle(212, 32, 9),
+    orange: circle(224, 106, 30) + path([[52, 62], [52, 96], [60, 88], [67, 102], [73, 99], [66, 85], [77, 85]], true),
+    orangefill: circle(224, 106, 30),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "programacion-lineal-empujar-una-recta": pushedLine(),
   "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
@@ -884,4 +1143,26 @@ export const COVERS: Record<string, Cover> = {
   "por-que-aparece-siempre-la-campana": bellBars(),
   "vectores-aleatorios-una-montana-de-probabilidad": tiltedRings(),
   "convergencia-de-variables-aleatorias-cuatro-formas": mirroredBells(),
+  "join-fila-a-fila": matchedRows(),
+  "una-consulta-sql-por-dentro": rowsToGroups(),
+  "maquina-de-turing-por-dentro": tapeHead(),
+  "el-programa-que-no-puede-existir": contraryRow(),
+  "demostrar-buscando-una-contradiccion": clausesToNothing(),
+  "el-viaje-de-un-mensaje-por-la-red": nestedEnvelopes(),
+  "de-unas-puertas-a-una-maquina-que-suma-y-recuerda": crossedGates(),
+  "que-hace-la-cpu-con-una-instruccion": singleBus(),
+  "el-diodo-una-puerta-de-un-solo-sentido": junctionHill(),
+  "cmos-dos-equipos-de-interruptores": twoSwitches(),
+  "clausuras-funciones-con-mochila": backpacks(),
+  "evaluacion-perezosa-pedir-de-uno-en-uno": lazyColumns(),
+  "repartir-trabajo-entre-hilos": masterLanes(),
+  "async-await-esperar-sin-quedarse-parado": freeThread(),
+  "recursion-sin-nombre-combinador-y": nestedCopies(),
+  "tipo-estatico-y-dinamico-que-metodo-se-ejecuta": classLadder(),
+  "arraylist-contra-linkedlist": twoLists(),
+  "excepciones-que-suben-por-la-pila": climbingError(),
+  "cascada-css-que-regla-gana": crossedRules(),
+  "modelo-de-caja-y-diseno-adaptable": stretchingBoxes(),
+  "pedir-datos-sin-recargar-la-pagina": errandAndBack(),
+  "fitts-hick-y-memoria-midete": nearAndBig(),
 }

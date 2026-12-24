@@ -287,6 +287,74 @@ Las que hay se escriben sin parámetros:
 | `<ReachB />` | b se arrastra por el espacio de requerimientos y la región factible cambia al lado |
 | `<CornerPairs />` | Las seis parejas de columnas y el cruce de paredes que es cada una |
 | `<LeftmostMix />` | Las columnas con su coste: el mínimo es el punto del cono más a la izquierda |
+| `<PairGrid />` | Todas las parejas de dos tablas en una cuadrícula y las que enciende la condición del JOIN |
+| `<JoinRows />` | Un JOIN fila a fila (INNER, LEFT, RIGHT, FULL): las filas viajan a juntarse y las solas salen con NULL |
+| `<FanOut />` | Varias filas que casan con la misma: filas repetidas y una suma que se infla |
+| `<FilterPlace />` | El mismo filtro en el ON y en el WHERE de un LEFT JOIN |
+| `<QueryPipeline />` | Una consulta y su tabla, paso a paso en el orden en que se ejecuta |
+| `<GroupSquash />` | Las filas se amontonan por grupo y cada montón se reduce a una |
+| `<WhereOrHaving />` | Una condición en WHERE o en HAVING: cuándo vale y qué error da |
+| `<ExistsScan />` | Una subconsulta con EXISTS, ciudad a ciudad y persona a persona |
+| `<TuringTape />` | Una máquina de Turing sobre su cinta, con la regla que toca: suma, duplica o no para |
+| `<MachineAndProgram />` | La misma suma con una máquina de Turing y con un programa While, a la vez |
+| `<BeaverLab />` | Las cuatro reglas de una máquina de dos estados para escribirlas, y su recorrido (el juego del castor) |
+| `<WaitingRoom />` | Un bucle con treinta entradas y la paciencia para esperar a que paren |
+| `<DiagonalTable />` | La tabla de programas y entradas, y D, que lleva la contraria a la diagonal |
+| `<PerfectDetector />` | Del detector perfecto a resolver la parada (teorema de Rice) |
+| `<ClauseGame />` | Cláusulas que se eligen de dos en dos hasta la cláusula vacía |
+| `<RuleWhy />` | Por qué lo que queda de una resolución es consecuencia, valga p lo que valga |
+| `<UnifyPieces />` | La unificación como dos piezas con huecos |
+| `<PredicateTree />` | La refutación de los apuntes con predicados, piso a piso |
+| `<NestedEnvelopes />` | La petición que gana una cabecera en cada capa al bajar y la pierde al subir |
+| `<HopByHop />` | Un paquete de enrutador en enrutador: cambian las MAC y las IP no |
+| `<LostSegment />` | Una ventana deslizante con un segmento que se pierde |
+| `<HalfAdder />` | Una XOR y una AND que suman dos bits |
+| `<RippleAdder />` | Suma de cuatro bits con el acarreo de columna en columna, leída con y sin signo |
+| `<NorLatch />` | Dos puertas NOR que se alimentan una a otra y recuerdan |
+| `<ClockEdge />` | Un biestable D: Q solo copia D en los flancos del reloj |
+| `<FetchLoop />` | Un programa en memoria y el bucle de traer, entender y hacer |
+| `<CpuBus />` | El camino de datos del Computador Teórico, ciclo a ciclo, con una resta, una lectura y una escritura |
+| `<PollOrInterrupt />` | La misma CPU preguntando al teclado o esperando a que la interrumpa |
+| `<JunctionForms />` | Dos trozos de silicio, P y N, que se juntan y dejan una barrera de impurezas cargadas |
+| `<BarrierHill />` | La barrera como una cuesta que baja con la tensión, y los electrones que pueden saltarla |
+| `<DiodeCurve />` | La curva real de un diodo con sus tres modelos simplificados encima |
+| `<DiodeFamily />` | Un LED que brilla según la corriente y un Zener que deja plana una tensión que tiembla |
+| `<CmosGate />` | Inversor, NAND y NOR con los transistores como interruptores |
+| `<MirrorNets />` | La red de arriba reflejada o copiada: con la copia hay cortos o salidas sueltas |
+| `<SwitchingCharge />` | La energía que gasta un inversor, que solo sube cuando la salida cambia |
+| `<ClosureBackpack />` | Los contadores de los apuntes: cada función se lleva su variable, o comparten una |
+| `<LoopTrap />` | Tres funciones creadas en un bucle que capturan `i` o una copia |
+| `<CurryStages />` | Currificación: dar los argumentos de uno en uno y usar la función a medias |
+| `<LazyPipeline />` | Where, Select y Take en versión ansiosa (por filas) y perezosa (por columnas) |
+| `<YieldPause />` | Un generador que se pausa en `yield return`, línea a línea |
+| `<SkipTake />` | `Skip` y `Take` sobre una lista sin fin: los saltados también se generan |
+| `<MasterWorker />` | El maestro reparte una suma, espera con `Join` y junta; sin `Join` sale mal |
+| `<MergeParts />` | Qué operaciones se pueden partir y juntar, con la trampa de la media de medias |
+| `<ThreadsCurve />` | El tiempo según el número de hilos, con lo que cuesta crearlos y turnarse |
+| `<FrozenWindow />` | Pulsar un botón mientras se descarga algo, con el hilo parado y con `await` |
+| `<ThreeDownloads />` | Tres descargas seguidas, con `WhenAll` y con `WhenAny` |
+| `<FillTheHole />` | El factorial con un hueco: con k copias dentro unas de otras se llega hasta k |
+| `<SelfCopy />` | Una función que se recibe a sí misma: el bucle infinito y el combinador Y |
+| `<FixFactorial />` | `fix fact n` baja pidiendo copias y vuelve multiplicando; si se copia antes, no acaba |
+| `<MethodLookup />` | Qué método se ejecuta: el compilador sube desde el tipo de la variable y la ejecución, desde el objeto |
+| `<CastGlasses />` | Up-cast y down-cast como gafas: el objeto no cambia, lo que se le puede pedir sí |
+| `<ListRace />` | Insertar, borrar o leer a la vez en un `ArrayList` y en una `LinkedList` |
+| `<PositionCost />` | Mover contra caminar según la posición, con 1000 elementos |
+| `<StackAndQueue />` | Las mismas letras en una pila y en una cola |
+| `<ExceptionClimb />` | Una excepción que sube por la pila de llamadas, con sus `catch` y sus `finally` |
+| `<CatchNets />` | Varios `catch` seguidos: el primero que encaja, y los que sobran si se ponen al revés |
+| `<CascadeKnockout />` | Un enlace y sus reglas de CSS, que caen por origen, por especificidad y por orden |
+| `<SpecificityDuel />` | La especificidad como tres contadores que se comparan de izquierda a derecha |
+| `<InheritanceTree />` | Qué propiedades de `body` heredan los de dentro |
+| `<BoxModel />` | Contenido, relleno, borde y margen: lo que se ve y lo que ocupa una caja |
+| `<TwoHalves />` | Dos columnas al 50 % que dejan de caber al darles relleno |
+| `<ResponsiveFrame />` | Una pantalla que se estrecha: ancho fijo, `@media` y rejilla |
+| `<PageReload />` | «Ver más» recargando la página o pidiendo solo los datos |
+| `<CallQueue />` | En qué orden ejecuta JavaScript lo encargado: lo que está en marcha, lo de fuera y la cola |
+| `<PointingTest />` | Pulsar barras de distinto tamaño y distancia: tu recta de Fitts |
+| `<ChoiceTest />` | Elegir entre 2, 4 u 8 botones igual de lejos: tu recta de Hick |
+| `<MemoryTest />` | Hasta cuántas letras sueltas o siglas recuerdas |
+| `<MenuCost />` | Lo que cuesta un menú: decidir (Hick) y llegar (Fitts) |
 
 ## Vídeo con Manim
 

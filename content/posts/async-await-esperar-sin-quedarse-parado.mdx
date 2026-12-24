@@ -1,0 +1,69 @@
+---
+title: "async y await: esperar sin quedarse parado"
+kind: idea
+question: "¿Por qué se congela un programa mientras descarga algo?"
+units: [65]
+date: "2026-12-24"
+description: "Un programa que descarga una foto no tiene por qué congelarse. await deja el método a medias, libera el hilo y sigue por la misma línea cuando llega la respuesta."
+tags: ["Concurrencia", "C#", "Asincronía", "Animaciones"]
+keywords: ["tpp", "async", "await", "asíncrono", "asincronía", "task", "task.run", "whenall", "whenany", "wait", "futuro", "promesa", "bloquear", "interfaz congelada", "hilo principal", "entrada salida"]
+subject: "Tecnología y Paradigmas de la Programación"
+---
+
+Pulsas un botón y la ventana se queda congelada. Sigues pulsando y nada. De repente vuelve, y hace de golpe todo lo que le habías pedido.
+
+El programa no estaba trabajando. Estaba **esperando** a que contestara un servidor. Prueba a pulsar el corazón mientras descarga:
+
+<FrozenWindow />
+
+El código es casi igual. Cambia una palabra, `await`, y lo que hace el hilo mientras tanto.
+
+Es como pedir en un bar. Puedes quedarte clavado en la barra hasta que salga tu café, o dar tu nombre, sentarte y volver cuando te llamen. El café tarda lo mismo.
+
+## Dejar el método a medias
+
+`await` apunta por dónde iba el método y devuelve el control a quien lo llamó. Le entrega una `Task`: un vale por algo que todavía no está.
+
+Este es el programa de los apuntes, mensaje a mensaje. `UselessTask` tarda dos segundos, y `Main` no se queda mirando:
+
+<MessageFlow title="Lo que pasa al llegar a un await" nodes="Main | UselessTask | Otro hilo">
+
+```
+Main -> UselessTask: UselessTask() // Se la llama como a cualquier otro método, y empieza a ejecutarse en el mismo hilo.
+UselessTask -> UselessTask: "Tarea iniciada..."
+UselessTask -> Otro hilo: Task.Run(...) // Los dos segundos de espera se los lleva otro hilo.
+UselessTask -> Main: await: toma una Task // Aquí se queda a medias. Main recupera el control sin que el método haya terminado.
+Main -> Main: "Haciendo otras cosas..." // El hilo principal sigue con lo suyo.
+Main -> UselessTask: task.Wait() // Ya no le queda nada que hacer. Ahora sí se para a esperar.
+Otro hilo -> UselessTask: ya está // El método sigue en la línea de debajo del await.
+UselessTask -> UselessTask: "Tarea completada."
+UselessTask -> Main: la Task termina // Wait() deja de bloquear, y Main acaba.
+```
+
+</MessageFlow>
+
+La diferencia está en esas dos esperas. `await` suelta el hilo; `Wait()` se queda con él. En un programa de consola da igual, pero en una ventana `Wait()` la congela, y puede que para siempre.
+
+## Una detrás de otra, o todas a la vez
+
+Poner `await` en todas partes no hace las cosas a la vez. Con tres descargas, importa cuándo pides cada una:
+
+<ThreeDownloads />
+
+Si una descarga no necesita el resultado de la anterior, pídelas todas y espera una sola vez.
+
+Todo esto va de **esperar** a otros: un servidor, un disco, una base de datos. Si lo que tarda es un cálculo tuyo, `await` no lo acelera, porque alguien tiene que hacerlo. Ahí lo que toca es [repartirlo entre hilos](/blog/repartir-trabajo-entre-hilos).
+
+## Lo que hay que llevarse
+
+- Esperar parado ocupa un hilo que no está haciendo nada.
+- `await` deja el método a medias, suelta el hilo y sigue por la misma línea cuando hay respuesta.
+- Una `Task` es un vale por un resultado que aún no ha llegado.
+- `await` no hace que la espera sea más corta.
+- Seguidas, los tiempos se suman. Con `WhenAll`, solo cuenta la más larga.
+
+## Pruébalo con tus datos
+
+- [Semáforos e interbloqueos de hilos](/herramientas/semaforos-e-interbloqueos-de-hilos): escribe lo que hace cada hilo y mira si pueden quedarse esperándose para siempre.
+
+La teoría está en los [apuntes del tema 4](/apuntes/66).

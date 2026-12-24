@@ -1,0 +1,201 @@
+---
+title: "Tipo estático y tipo dinámico: qué método se ejecuta"
+kind: idea
+question: "Si la variable es un Item y dentro hay un Cd, ¿qué print() se ejecuta?"
+date: "2026-12-24"
+description: "En Java el compilador mira el tipo de la variable y la ejecución mira el objeto. Con esa frase se entienden el enlace dinámico, los casts y el polimorfismo."
+tags: ["Java", "Herencia", "Polimorfismo", "Animaciones"]
+keywords: ["mp", "tipo estático", "tipo dinámico", "enlace dinámico", "polimorfismo", "herencia", "redefinición", "override", "up-cast", "down-cast", "cast", "instanceof", "classcastexception", "liskov", "java"]
+subject: "Metodología de la Programación"
+---
+
+Tienes una tienda con discos y películas. `Cd` y `Dvd` heredan de `Item`, y las tres clases tienen su propio `print()`. Y escribes esto:
+
+```java
+Item item = new Cd();
+item.print();
+```
+
+La variable dice `Item`. El objeto es un `Cd`. ¿A quién se le hace caso?
+
+A los dos, pero en momentos distintos:
+
+<MethodLookup />
+
+Hay dos búsquedas, y las dos suben por la herencia:
+
+- El **compilador** empieza en el tipo de la variable, el **tipo estático**. Solo pregunta si se puede llamar.
+- La **ejecución** empieza en la clase del objeto, el **tipo dinámico**. Decide cuál se llama.
+
+Prueba `getArtist()` con una variable `Item` que guarda un `Cd`. El método está en el objeto y aun así no compila. El compilador no sabe qué habrá dentro, así que no se arriesga.
+
+## Cambiar de gafas
+
+Entonces, si sé que dentro hay un `Cd`, ¿cómo le pido el artista? Mirándolo con una variable de tipo `Cd`:
+
+<CastGlasses />
+
+Un *cast* **no cambia el objeto**. No convierte nada: solo cambia las gafas con las que lo miras.
+
+Subir es seguro, porque todo `Cd` es un `Item`. Bajar es una promesa tuya, y si es falsa el programa falla al ejecutarse. Por eso se pregunta antes:
+
+```java
+if (item instanceof Cd) {
+  Cd cd = (Cd) item;
+}
+```
+
+## Para qué sirve todo esto
+
+Para que el código no tenga que saber qué hay en la tienda. Mira lo que pasa al añadir libros, primero sin `print()` en `Item` y luego con él:
+
+<CodeSteps title="Añadir libros a la tienda" file="Tienda.java">
+
+<CodeStep title="Preguntar uno a uno">
+
+El bucle pregunta qué es cada cosa y la llama por su nombre.
+
+```java
+for (Item item : items) {
+  if (item instanceof Cd)
+    ((Cd) item).printCd();
+  else if (item instanceof Dvd)
+    ((Dvd) item).printDvd();
+}
+```
+
+```uml
+class Item {
+  + getTitle()
+}
+class Cd {
+  + printCd()
+}
+class Dvd {
+  + printDvd()
+}
+Cd --|> Item
+Dvd --|> Item
+```
+
+</CodeStep>
+
+<CodeStep title="Llegan los libros">
+
+Hay que tocar el bucle. Este y todos los que hagan algo parecido. Si se te olvida uno, los libros no salen y nadie avisa.
+
+```java
+for (Item item : items) {
+  if (item instanceof Cd)
+    ((Cd) item).printCd();
+  else if (item instanceof Dvd)
+    ((Dvd) item).printDvd();
+  else if (item instanceof Book)
+    ((Book) item).printBook();
+}
+```
+
+```uml
+class Item {
+  + getTitle()
+}
+class Cd {
+  + printCd()
+}
+class Dvd {
+  + printDvd()
+}
+class Book {
+  + printBook()
+}
+Cd --|> Item
+Dvd --|> Item
+Book --|> Item
+```
+
+</CodeStep>
+
+<CodeStep title="Que cada uno sepa imprimirse">
+
+`Item` promete un `print()` y cada subclase lo redefine. Las preguntas desaparecen: ya las hace Java al buscar el método.
+
+```java
+for (Item item : items) {
+  item.print();
+}
+```
+
+```uml
+class Item {
+  + getTitle()
+  + print()
+}
+class Cd {
+  + print()
+}
+class Dvd {
+  + print()
+}
+class Book {
+  + print()
+}
+Cd --|> Item
+Dvd --|> Item
+Book --|> Item
+```
+
+</CodeStep>
+
+<CodeStep title="Y ahora, videojuegos">
+
+El bucle no se toca. Se escribió antes de que existiera la clase `Game`, y funciona con ella.
+
+```java
+for (Item item : items) {
+  item.print();
+}
+```
+
+```uml
+class Item {
+  + getTitle()
+  + print()
+}
+class Cd {
+  + print()
+}
+class Dvd {
+  + print()
+}
+class Book {
+  + print()
+}
+class Game {
+  + print()
+}
+Cd --|> Item
+Dvd --|> Item
+Book --|> Item
+Game --|> Item
+```
+
+</CodeStep>
+
+</CodeSteps>
+
+Eso es el **polimorfismo**: una misma línea que hace lo que toca según el objeto. Cuando te veas escribiendo una cadena de `instanceof`, suele faltar un método en la superclase.
+
+## Lo que hay que llevarse
+
+- El compilador mira la variable; la ejecución, el objeto.
+- Las dos búsquedas suben por la herencia y se quedan con lo primero que encuentran.
+- Un cast cambia lo que puedes pedir, no lo que hay dentro.
+- Subir siempre vale. Bajar puede fallar, y se comprueba con `instanceof`.
+- El polimorfismo deja añadir clases sin tocar el código que ya las usaba.
+
+## Pruébalo con tus datos
+
+- [Enlace dinámico y sobrecarga en Java](/herramientas/enlace-dinamico-y-sobrecarga-en-java): escribe tus clases y mira qué método se elige, también cuando hay varios con el mismo nombre.
+- [Subtipos, casts y excepciones en Java](/herramientas/subtipos-casts-y-excepciones-en-java): qué asignaciones compilan y qué casts fallan.
+
+La teoría está en los [apuntes de la asignatura](/apuntes/123), en los temas 2, 3 y 4.

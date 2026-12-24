@@ -1,0 +1,73 @@
+---
+title: "Una consulta SQL por dentro: no se ejecuta como se lee"
+kind: idea
+question: "¿Por qué WHERE no puede usar COUNT?"
+date: "2026-12-24"
+description: "SQL se escribe empezando por SELECT, pero SELECT es casi lo último que ocurre. Sigue la tabla cláusula a cláusula y entenderás la mitad de los errores."
+tags: ["Bases de Datos", "SQL", "Agregación", "Animaciones"]
+keywords: ["bases de datos", "bd", "sql", "orden de ejecución", "where", "group by", "having", "count", "avg", "funciones de agregación", "exists", "subconsulta", "ORA-00934", "ORA-00979"]
+subject: "Bases de Datos"
+---
+
+Quieres los departamentos con más de dos empleados y escribes `WHERE COUNT(nombre) > 2`. Da error. ¿Por qué, si se entiende perfectamente?
+
+Porque una consulta no se ejecuta en el orden en que se escribe. Los números de la izquierda son el orden real:
+
+<QueryPipeline />
+
+Se escribe `SELECT` lo primero y ocurre el quinto. Cada cláusula recibe la tabla que ha dejado la anterior y no sabe nada de lo que viene después.
+
+De ahí sale otra regla que parece caprichosa: el alias `media` no se puede usar en el `WHERE`, porque cuando se filtra todavía no existe.
+
+Es el orden **lógico**. Por dentro, la base de datos puede reorganizar el trabajo para ir más rápido, siempre que el resultado sea el mismo.
+
+## ¿Qué hace exactamente GROUP BY?
+
+Amontona las filas que comparten un valor. Después, cada montón se aplasta hasta quedar en una sola:
+
+<GroupSquash />
+
+En ese hueco cabe **un solo valor** por columna. El departamento cabe, porque es el mismo para todo el montón. Un recuento o una media también, porque resumen el montón en un número. El nombre no: hay varios.
+
+Por eso, con `GROUP BY`, en el `SELECT` solo pueden ir las columnas por las que agrupas y las funciones de agregación.
+
+## ¿WHERE o HAVING?
+
+Los dos filtran. La diferencia es lo que tienen delante cuando lo hacen. Prueba cada condición en los dos sitios:
+
+<WhereOrHaving />
+
+`WHERE` juzga filas y trabaja antes de agrupar. `HAVING` juzga grupos y trabaja después. Así que la pregunta es sencilla: **¿puedo decidirlo mirando una sola fila?** Si puedes, `WHERE`. Si necesitas ver el grupo entero, `HAVING`.
+
+Los códigos son los de Oracle, que es lo que se usa en el laboratorio. Otras bases de datos dan el mismo aviso con otras palabras.
+
+## ¿Y una consulta dentro de otra?
+
+Aquí se buscan las ciudades en las que vive alguien de más de 32 años:
+
+```sql
+SELECT * FROM ciudades c WHERE EXISTS (
+  SELECT * FROM personas p
+    WHERE p.ciudad = c.ciudad AND p.edad > 32);
+```
+
+La subconsulta usa `c.ciudad`, que es de la consulta de fuera. Así que no se puede resolver una vez y ya está: hay que repetirla por cada ciudad, con su nombre puesto.
+
+<ExistsScan />
+
+`EXISTS` no mira qué devuelve la subconsulta, solo si devuelve algo. Por eso da igual lo que pongas en su `SELECT`, y por eso puede parar en cuanto encuentra a la primera persona.
+
+`NOT EXISTS` es la forma natural de preguntar por lo que falta: ciudades sin nadie mayor de 32, clientes sin pedidos, asignaturas sin aprobados.
+
+## Lo que hay que llevarse
+
+- El orden es `FROM`, `WHERE`, `GROUP BY`, `HAVING`, `SELECT` y `ORDER BY`.
+- `WHERE` ve filas sueltas y `HAVING` ve grupos. Contar o hacer medias necesita el grupo.
+- Después de agrupar queda una fila por grupo, y en cada columna solo cabe un valor.
+- Una subconsulta que usa datos de fuera se repite por cada fila de fuera.
+
+## Pruébalo con tus datos
+
+- [Zona de pruebas SQL](/herramientas/zona-de-pruebas-sql): quita y pon cláusulas sobre una base de ejemplo y mira qué cambia.
+
+La teoría está en los apuntes de [laboratorio](/apuntes/78). Si te falta la parte de juntar tablas, empieza por [JOIN, fila a fila](/blog/join-fila-a-fila).
