@@ -100,6 +100,14 @@ import {
   NextWord,
   Temperature,
   HowFarBack,
+  ThreeCounts,
+  VoteCycle,
+  SeatBySeat,
+  BigOrSmall,
+  SplitYear,
+  MortgageYears,
+  Outbreak,
+  FlattenCurve,
 } from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
@@ -431,5 +439,13 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   NextWord,
   Temperature,
   HowFarBack,
+  ThreeCounts,
+  VoteCycle,
+  SeatBySeat,
+  BigOrSmall,
+  SplitYear,
+  MortgageYears,
+  Outbreak,
+  FlattenCurve,
   AnimationVideo,
 })
