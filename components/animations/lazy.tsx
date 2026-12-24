@@ -257,3 +257,7 @@ export const TwoHalves = dynamic(() => import("./web-layout").then((file) => fil
 export const ResponsiveFrame = dynamic(() => import("./web-layout").then((file) => file.ResponsiveFrame))
 export const PageReload = dynamic(() => import("./web-async").then((file) => file.PageReload))
 export const CallQueue = dynamic(() => import("./web-async").then((file) => file.CallQueue))
+export const PointingTest = dynamic(() => import("./cpm-tests").then((file) => file.PointingTest))
+export const ChoiceTest = dynamic(() => import("./cpm-tests").then((file) => file.ChoiceTest))
+export const MemoryTest = dynamic(() => import("./cpm-tests").then((file) => file.MemoryTest))
+export const MenuCost = dynamic(() => import("./cpm-menu").then((file) => file.MenuCost))

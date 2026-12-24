@@ -1,0 +1,87 @@
+---
+title: "Diseñar para personas: tres pruebas contigo mismo"
+kind: idea
+question: "¿Cuánto tardas en pulsar un botón?"
+units: [137]
+date: "2026-12-24"
+description: "Las leyes de Fitts y de Hick y el límite de la memoria se entienden mejor si te mides. Tres pruebas cortas y lo que cambian en un menú de verdad."
+tags: ["Interfaces", "Usabilidad", "Animaciones"]
+keywords: ["cpm", "ipo", "hci", "fitts", "hick", "ley de fitts", "ley de hick", "memoria a corto plazo", "7 ± 2", "siete más menos dos", "miller", "trozos", "chunks", "factor humano", "tiempo de reacción", "usabilidad", "menú", "botón"]
+subject: "Comunicación Persona Máquina"
+---
+
+Hay botones que se pulsan sin pensar y otros a los que hay que apuntar. ¿Se puede poner un número a eso?
+
+Se puede, y lo vas a poner tú. Son tres pruebas de menos de un minuto. Nada de lo que hagas sale de tu navegador.
+
+## Llegar
+
+<PointingTest />
+
+Lo normal es que la recta suba. Eso es la **ley de Fitts**: el tiempo en llegar a un sitio depende de lo **lejos** que está y de lo **grande** que es.
+
+$$
+T = I_m \cdot \log_2\left(\frac{D}{A} + 1\right)
+$$
+
+$D$ es la distancia y $A$, el tamaño en la dirección en la que te mueves: el ancho si vas de lado, el alto si vas de arriba abajo. Solo importa **cuántas veces cabe el objetivo en el camino**. Un botón el doble de lejos y el doble de grande cuesta lo mismo.
+
+El logaritmo dice algo más: agrandar un botón diminuto se nota mucho, y agrandar uno que ya es enorme, casi nada.
+
+## Decidir
+
+Llegar es lo último que haces. Antes hay que saber adónde ir:
+
+<ChoiceTest />
+
+Es la **ley de Hick**. Con $n$ opciones igual de probables:
+
+$$
+T = I_c \cdot \log_2(n + 1)
+$$
+
+Otra vez un logaritmo, y por la misma razón que al buscar en un diccionario: no miras las opciones una a una, sino que vas descartando grupos.
+
+Eso tiene letra pequeña. Solo funciona si sabes **dónde está cada cosa**. En un menú que ves por primera vez sí lees una a una, y entonces el doble de opciones es el doble de tiempo.
+
+## Recordar
+
+Queda lo que tienes que llevar en la cabeza mientras tanto:
+
+<MemoryTest />
+
+La **memoria a corto plazo** guarda unos 7 ± 2 elementos. Pero un elemento es lo que tú reconozcas de un golpe: una letra, una sigla o una frase entera. Por eso un teléfono se dice en grupos y no cifra a cifra.
+
+El 7 no es una ley exacta. Si no te dejan repetírtelo por dentro, los estudios más recientes bajan a unos cuatro.
+
+Y ojo con el uso que se le da: **no** significa que un menú deba tener siete opciones. En un menú no hay que recordar nada, porque está a la vista. Lo que sí pide es no hacer que alguien se aprenda un código en una pantalla para escribirlo en la siguiente.
+
+## En un menú de verdad
+
+Juntas, las dos primeras leyes ponen precio a un diseño antes de programarlo:
+
+<MenuCost />
+
+De ahí salen cosas que ves a diario:
+
+- El menú del botón derecho se abre **donde está el cursor**.
+- Los submenús salen **pegados** a la opción que los abre.
+- Las acciones frecuentes tienen botones **grandes**, y las peligrosas quedan **lejos** de ellas.
+- Los menús largos llevan **separadores**: convierten doce opciones en tres trozos.
+
+Una advertencia: estas cuentas son **medias**. No dicen nada de quien usa un lector de pantalla, tiene temblor en las manos o entra por primera vez. Sirven para comparar dos diseños, no para saber cuánto tardará una persona concreta.
+
+## Lo que hay que llevarse
+
+- Llegar cuesta más cuanto más lejos y más pequeño. Lo que cuenta es la proporción.
+- Decidir cuesta más con más opciones, pero cada vez menos por cada una.
+- La memoria a corto plazo cuenta trozos, no letras.
+- Lo que está a la vista no hay que recordarlo.
+- Son medias: sirven para comparar diseños.
+
+## Pruébalo con tus datos
+
+- [Leyes de Fitts y Hick](/herramientas/leyes-de-fitts-y-hick): el experimento largo, con más toques y tu recta más fiable.
+- [Procesador humano y memoria](/herramientas/procesador-humano-y-memoria): de dónde salen los 240 ms que tardas en reaccionar.
+
+La teoría está en los [apuntes del tema 5](/apuntes/149).

@@ -351,6 +351,10 @@ Las que hay se escriben sin parámetros:
 | `<ResponsiveFrame />` | Una pantalla que se estrecha: ancho fijo, `@media` y rejilla |
 | `<PageReload />` | «Ver más» recargando la página o pidiendo solo los datos |
 | `<CallQueue />` | En qué orden ejecuta JavaScript lo encargado: lo que está en marcha, lo de fuera y la cola |
+| `<PointingTest />` | Pulsar barras de distinto tamaño y distancia: tu recta de Fitts |
+| `<ChoiceTest />` | Elegir entre 2, 4 u 8 botones igual de lejos: tu recta de Hick |
+| `<MemoryTest />` | Hasta cuántas letras sueltas o siglas recuerdas |
+| `<MenuCost />` | Lo que cuesta un menú: decidir (Hick) y llegar (Fitts) |
 
 ## Vídeo con Manim
 
