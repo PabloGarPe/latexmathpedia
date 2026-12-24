@@ -1,0 +1,69 @@
+---
+title: "De unas puertas lógicas a una máquina que suma y recuerda"
+kind: idea
+question: "¿Cómo puede sumar y recordar un montón de interruptores?"
+units: [83]
+date: "2026-12-24"
+description: "Dos puertas suman un bit. Encadenadas, suman números enteros. Y si la salida de una puerta vuelve a entrar, el circuito recuerda. Pulsa los bits y míralo."
+tags: ["Circuitos digitales", "Sumador", "Biestable", "Animaciones"]
+keywords: ["fcr", "puertas lógicas", "xor", "and", "nor", "sumador", "semisumador", "acarreo", "desbordamiento", "overflow", "complemento a 2", "alu", "biestable", "biestable d", "flip-flop", "latch", "flanco", "reloj", "cronograma", "registro", "circuito secuencial"]
+subject: "Fundamentos de Computadores y Redes"
+---
+
+Una puerta lógica es muy poca cosa: le entran ceros y unos, y saca un cero o un uno. No sabe contar ni sabe qué es un número. Pero mira qué pasa si pones dos juntas y lees sus salidas como una sola respuesta:
+
+<HalfAdder />
+
+**XOR** da la cifra que se escribe y **AND** la que te llevas. Nadie ha programado una suma. Las dos tablas de verdad, puestas una al lado de la otra, son la tabla de sumar.
+
+## Sumar números de verdad
+
+Para sumar a mano vas columna a columna y te llevas una. Aquí igual: un sumador por columna, y el acarreo de cada uno entra en el siguiente. Pulsa los bits para cambiarlos:
+
+<RippleAdder />
+
+Los mismos cuatro bits se pueden leer de dos maneras: del 0 al 15, o con signo, del −8 al 7. El circuito es el mismo y suma igual. Lo que cambia es cuándo **no cabe**:
+
+- Como naturales no cabe si sobra un acarreo al final. Lo avisa **CF**.
+- Con signo no cabe si dos números del mismo signo dan uno del contrario. Lo avisa **OF**.
+
+Prueba 7 + 1, que falla con signo, y 15 + 1, que falla solo como natural. El circuito calcula siempre los dos avisos, y quien ha escrito el programa sabe cuál mirar.
+
+Y para restar no hace falta otro circuito: A − B es A más B con los bits cambiados, más 1.
+
+## Recordar
+
+Todo lo anterior olvida: si cambias la entrada, cambia la salida. Para recordar hace falta otra idea, y es muy simple: **que la salida vuelva a entrar**.
+
+<NorLatch />
+
+Al soltar S las entradas vuelven a ser las de antes, pero la salida no. La Q entra en la puerta de abajo, la mantiene apagada, y eso a su vez mantiene encendida a Q. El dato es esa vuelta que se sostiene sola.
+
+A los circuitos así se les llama **secuenciales**: para saber qué sacan no basta con mirar qué les entra. Hay que saber qué ha pasado antes.
+
+## Recordar cuando toca
+
+Queda un problema. Mientras un sumador trabaja, sus salidas bailan hasta que el acarreo llega al final. Si la memoria copia en ese momento, guarda basura. La solución es ponerle un **reloj** y copiar solo en el instante en que sube:
+
+<ClockEdge />
+
+Es el **biestable D**. Entre dos flancos, D puede hacer lo que quiera, que Q no se entera. Así todos los biestables de la máquina copian a la vez, cuando los cálculos ya han terminado.
+
+Por eso un reloj no puede ir tan rápido como quieras: entre flanco y flanco tiene que dar tiempo a que el acarreo cruce el sumador entero.
+
+Pon dieciséis en fila con el mismo reloj y tienes un **registro** de 16 bits. Con un sumador y unos cuantos registros, ya casi tienes [una CPU](/blog/que-hace-la-cpu-con-una-instruccion).
+
+## Lo que hay que llevarse
+
+- Sumar un bit es una XOR para la cifra y una AND para lo que te llevas.
+- El acarreo va de columna en columna, y tarda en llegar.
+- El circuito suma bits. Si llevan signo o no, lo decides tú al leerlos.
+- Un circuito recuerda si su salida vuelve a entrar.
+- El reloj decide en qué instante se guarda.
+
+## Pruébalo con tus datos
+
+- [ALU y sumador de n bits](/herramientas/alu-y-sumador-de-n-bits): suma, resta y operaciones lógicas hasta 32 bits, con sus indicadores.
+- [Biestables y registros](/herramientas/biestables-y-registros-con-bus): dibuja el cronograma con las entradas que quieras.
+
+La teoría está en los [apuntes del tema 2](/apuntes/90). El lazo de dos NOR no sale en ellos: es la manera más corta de ver de dónde sale la memoria.
