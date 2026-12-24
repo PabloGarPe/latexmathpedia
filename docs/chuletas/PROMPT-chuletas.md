@@ -17,29 +17,33 @@ puedes) con el formato de abajo.
 
 ### Qué incluir
 
-- Lo que un estudiante necesita tener delante en un examen: **definiciones**, **teoremas y propiedades**,
-  **fórmulas**, **procedimientos** paso a paso para resolver los problemas típicos, un **ejemplo resuelto** corto
-  por procedimiento si los apuntes lo traen y, solo si son importantes, **notas** (errores frecuentes,
-  condiciones de aplicación).
-- Ordena las secciones como los apuntes (de lo básico a lo avanzado). Una sección por idea o apartado, no por
-  página.
-- Cada bloque es **autosuficiente**: se entiende sin leer el resto. Usa la misma notación que los apuntes.
+Una chuleta **no es un resumen de la teoría**: es lo que se mira un momento cuando ya se ha estudiado. Lleva solo:
+
+- **Definiciones** importantes, en una o dos frases.
+- **Resultados**: teoremas, proposiciones y lemas, solo el enunciado con sus hipótesis. Si hay muchos, los
+  fundamentales; los que son consecuencia inmediata de otro o paso intermedio de una demostración, fuera.
+- **Fórmulas** que hay que saberse. Varias parecidas van juntas en una tabla.
+
+Ordena las secciones como los apuntes y junta en un bloque lo que se consulta a la vez (por ejemplo, los tipos de
+elementos de un anillo). Cada bloque se entiende sin leer el resto. Usa la misma notación que los apuntes.
 
 ### Lo que no hay que hacer
 
-- **No inventes nada.** Todo lo que pongas tiene que estar en los apuntes. Si algo no está, no lo añadas, aunque
-  sepas que es cierto. Si una fórmula del apunte parece tener una errata, cópiala tal cual y añade un bloque
-  `note` que lo diga.
-- No copies demostraciones largas, ni párrafos de motivación, ni historia. Una chuleta es para consultar, no
-  para leer.
+- **Nada de demostraciones**, ni completas ni su idea.
+- **Nada de ejemplos, ejercicios resueltos, procedimientos ni notas.** La única excepción es un ejemplo que sea
+  fundamental en la asignatura y se use como un resultado más (como la función de Thomae en Análisis II).
+- Ni motivación, ni interpretaciones, ni historia.
+- **No inventes nada.** Todo lo que pongas tiene que estar en los apuntes, aunque sepas que es cierto. Si algo de
+  los apuntes parece una errata, no lo pongas mal en la chuleta: dímelo antes del JSON.
 - No repitas contenido entre secciones.
 
 ### Longitud
 
-- Entre **4 y 12 secciones**, de **3 a 10 bloques** cada una (máximo duro: 20 secciones y 30 bloques por sección).
-- Cada bloque, **menos de 600 caracteres** (máximo duro: 2000). Títulos de chuleta y de sección, menos de
-  120 caracteres. Descripción, menos de 300 (máximo duro: 500).
-- Que quepa, impresa, en 2–3 caras de folio.
+- Entre **3 y 6 secciones** y **de 10 a 25 bloques en total**. Un tema muy largo puede llegar a 8 secciones y 40
+  bloques (máximo duro: 20 secciones y 30 bloques por sección).
+- Cada bloque, **menos de 350 caracteres** si se puede (máximo duro: 2000). Títulos de chuleta y de sección, menos
+  de 120 caracteres. Descripción, una frase (máximo duro: 500).
+- Impresa, **una o dos caras** de folio.
 
 ### Formato de los textos
 
@@ -49,6 +53,8 @@ puedes) con el formato de abajo.
   `\begin{cases}` se escribe `\\begin{cases}`. Los saltos de línea dentro de un texto son `\n`.
 - Usa los mismos comandos de LaTeX que los apuntes. Evita paquetes raros: se pinta con KaTeX (no soporta
   `\newcommand` definido en el preámbulo: expándelo).
+- Impresa va a tres columnas estrechas: una fórmula en bloque no debe pasar de unos 35 símbolos (si no, sale
+  cortada). Parte las largas en varias `$$…$$` y usa tablas de tres o cuatro columnas como mucho. Dentro de una tabla, el valor absoluto es `\lvert x\rvert`, no `|x|`.
 
 ### Tipos de bloque
 
@@ -57,9 +63,9 @@ puedes) con el formato de abajo.
 | `definition` | Definiciones (`title` = el concepto)           |
 | `theorem`    | Teoremas, proposiciones y propiedades          |
 | `formula`    | Fórmulas que hay que saberse                   |
-| `procedure`  | Métodos paso a paso («Cómo calcular…»)         |
-| `example`    | Ejemplo resuelto corto                         |
-| `note`       | Advertencias, condiciones, errores frecuentes  |
+| `example`    | Solo un ejemplo fundamental (tipo Thomae)      |
+
+El formato admite también `procedure` y `note`, pero en estas chuletas no se usan.
 
 ### Tema y asignatura
 
@@ -87,11 +93,13 @@ puedes) con el formato de abajo.
         },
         {
           "type": "formula",
-          "content": "$$P(X=k)=\\binom{n}{k}p^k(1-p)^{n-k},\\quad E[X]=np,\\quad \\operatorname{Var}(X)=np(1-p)$$"
+          "title": "Probabilidad, media y varianza",
+          "content": "$$P(X=k)=\\binom{n}{k}p^k(1-p)^{n-k}$$\n$$E[X]=np,\\quad \\operatorname{Var}(X)=np(1-p)$$"
         },
         {
-          "type": "note",
-          "content": "Solo vale si las pruebas son independientes y $p$ es constante."
+          "type": "theorem",
+          "title": "Aproximación de Poisson",
+          "content": "Si $n\\to\\infty$ y $np\\to\\lambda$, entonces $P(X=k)\\to e^{-\\lambda}\\frac{\\lambda^k}{k!}$."
         }
       ]
     }
@@ -99,5 +107,6 @@ puedes) con el formato de abajo.
 }
 ```
 
-Antes de responder, comprueba que: el JSON es válido; cada `type` es uno de los seis; no hay ningún bloque
-vacío; ningún texto pasa de los límites; y todo lo que has escrito está en los apuntes.
+Antes de responder, comprueba que: el JSON es válido; cada `type` es uno de los de la tabla; no hay ningún bloque
+vacío; ningún texto pasa de los límites; no se ha colado ninguna demostración ni ningún ejemplo corriente; y todo lo
+que has escrito está en los apuntes.
