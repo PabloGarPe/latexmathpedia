@@ -356,6 +356,117 @@ Las que hay se escriben sin parámetros:
 | `<MemoryTest />` | Hasta cuántas letras sueltas o siglas recuerdas |
 | `<MenuCost />` | Lo que cuesta un menú: decidir (Hick) y llegar (Fitts) |
 
+### Curiosidades y entradas antiguas rehechas
+
+No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entradas que ya estaban (#752).
+
+| Componente | Qué enseña |
+|---|---|
+| `<PythagorasSlide />` | Cuatro triángulos que resbalan: el hueco c² se parte en a² y b² |
+| `<AngleSquares />` | Los cuadrados sobre los lados al abrir y cerrar el ángulo |
+| `<RisingLine />` | Una recta que sube hasta rozar la curva: el punto con esa pendiente |
+| `<RestlessSlope />` | La derivada de x²·sen(1/x) con tres aumentos |
+| `<DominoBoard />` | El tablero sin dos esquinas y sus fichas de dominó |
+| `<FourCards />` | La prueba de las cuatro cartas, con letras y en un bar |
+| `<StairsSum />` | 1 + 2 + … + n como medio rectángulo |
+| `<BallBoard />` | Bolas que caen por clavos y dibujan la campana |
+| `<BellOnBars />` | La binomial, la normal encima y el error que se comete |
+| `<StickeredQr />` | Pegatinas sobre un QR de verdad hasta que un lector de verdad no puede |
+| `<QrAnatomy />` | Para qué sirve cada casilla de un QR |
+| `<SpareLine />` | Seis puntos de una recta: los que se borran y los que mienten |
+| `<PaintSecret />` | Acordar un color mezclando pintura delante de todos |
+| `<PowerCloud />` | Potencias en un reloj: ir es fácil y volver es probar |
+| `<MontyPlay />` | Las tres puertas, para jugar |
+| `<MontyMany />` | Mil partidas con cada estrategia, y si se abre al azar |
+| `<HundredDoors />` | Lo mismo con cien puertas |
+| `<RoomPairs />` | Una raya por cada pareja de una sala, y las que coinciden |
+| `<BirthdayCurve />` | Que coincidan dos cualesquiera o que alguien coincida contigo |
+| `<RandomSurfer />` | Alguien que pulsa enlaces al azar, y las páginas que crecen con las visitas |
+| `<LinkEditor />` | Poner y quitar enlaces y ver cómo cambia el orden |
+| `<ColourShrink />` | Una foto con el color a trozos o con el brillo a trozos |
+| `<BlockWaves />` | Un bloque de 8 × 8 que se dibuja sumando ondas |
+| `<QualityDial />` | La calidad de un JPG: qué se ve y cuántos números quedan |
+| `<BlindHill />` | Bajar una cuesta notando solo la inclinación, con pasos cortos o largos |
+| `<LineLearns />` | Una recta que aprende, y el valle del error visto desde arriba |
+| `<DragCountry />` | Un país que se arrastra por el mapa de Mercator sin cambiar de tamaño en la Tierra |
+| `<CircleMaps />` | Los mismos círculos en tres proyecciones, que se transforman una en otra |
+| `<RoundTriangle />` | Un triángulo sobre la esfera y lo que suman sus ángulos |
+| `<PairOff />` | Emparejar los números con los pares o con los enteros |
+| `<FractionSnake />` | Todas las fracciones en fila, en diagonal |
+| `<DiagonalTrick />` | Una lista de decimales que se puede cambiar y el número que nunca está |
+| `<MapOnMap />` | Un mapa encima del mismo mapa y el punto que no se mueve |
+| `<SameKey />` | Pulsar la misma tecla muchas veces, con la telaraña |
+| `<CurveByCurve />` | Picard: una curva cualquiera que acaba en la solución |
+| `<SimpsonMix />` | Dos tratamientos con el reparto de casos difíciles a mano (datos de Charig y otros, 1986) |
+| `<SimpsonArrows />` | Los mismos datos como flechas que se suman |
+| `<BusStop />` | Llegar a la parada a cualquier hora y apuntar la espera |
+| `<GapShare />` | Los huecos largos: la mitad de la lista y casi todo el tiempo |
+| `<FirstDigits />` | Primera cifra de tres listas de números frente a la ley de Benford |
+| `<YourDigits />` | La primera cifra de los números que se invente quien lee |
+| `<GrowingDigit />` | Una cantidad que crece multiplicándose y la cifra que lleva delante |
+| `<LetterCheck />` | Un DNI inventado: estropear cifras y ver si la letra cuadra |
+| `<OtherDivisor />` | Qué despistes se cuelan al dividir entre otro número |
+| `<ThreeCircles />` | Hamming (7, 4) con tres círculos que señalan el bit estropeado |
+| `<FourQuestions />` | Quince casillas y cuatro preguntas de sí o no |
+| `<ExtraCost />` | Lo que añade repetir y lo que añade Hamming |
+| `<WordMorph />` | De una palabra a otra con el mínimo de cambios |
+| `<EditTable />` | La tabla de la distancia de edición, rellenándose |
+| `<Suggest />` | Un corrector con un diccionario pequeño |
+| `<LookBack />` | Lo repetido de un texto, como copias de lo que ya ha salido |
+| `<HuffmanGrows />` | El árbol de Huffman de una palabra, unión a unión |
+| `<ZipAgain />` | Tres ficheros comprimidos varias veces (tamaños de zlib) |
+| `<OneNeuron />` | Una raya que separa puntos de dos colores, o no puede |
+| `<ManyNeurons />` | Varias rayas que rodean una mancha |
+| `<CurveFromRamps />` | Una curva hecha sumando rampas |
+| `<NextWord />` | Un chatbot de juguete: elegir la siguiente palabra |
+| `<Temperature />` | Las mismas probabilidades, más frías o más calientes |
+| `<HowFarBack />` | Lo que cambia al mirar una, dos o tres palabras atrás |
+| `<ThreeCounts />` | Las mismas papeletas contadas de tres maneras |
+| `<VoteCycle />` | Tres opciones que se ganan en círculo: el orden decide |
+| `<SeatBySeat />` | D’Hondt, escaño a escaño, sobre la tabla de cocientes |
+| `<BigOrSmall />` | Los mismos votos en zonas grandes o pequeñas |
+| `<SplitYear />` | Un euro al 100 % cobrando los intereses cada vez más a menudo |
+| `<MortgageYears />` | Qué parte de cada cuota de una hipoteca son intereses |
+| `<Outbreak />` | Gente que se mueve por una caja y se contagia |
+| `<FlattenCurve />` | La curva de una epidemia al cambiar los contactos |
+| `<FullHotel />` | El hotel infinito: hacer sitio a uno o a un autobús sin fin |
+| `<EveryBus />` | Infinitos autobuses en el hotel, y de quién es cada habitación |
+| `<NineZoom />` | Una lupa entre 0,999… y 1 |
+| `<BeatIt />` | Un número menor que 1 y los nueves que lo pasan |
+| `<SquaresInside />` | La raíz de 2: dos cuadrados dentro de otro, y otra vez |
+| `<TryFractions />` | La mejor fracción para la raíz de 2 con cada denominador |
+| `<RulerCoast />` | Una costa medida con reglas cada vez más cortas |
+| `<Snowflake />` | El copo de Koch: borde infinito y superficie finita |
+| `<OpenPadlock />` | RSA: el candado abierto que viaja y vuelve cerrado |
+| `<SplitIsHard />` | Multiplicar dos primos frente a separarlos |
+| `<SignedOrder />` | El candado al revés: firmar y comprobar |
+| `<TwoPrints />` | Dos textos casi iguales y sus huellas SHA-256 |
+| `<SaltedTable />` | Una lista de contraseñas robada, con y sin sal |
+| `<CrackTime />` | Cuánto aguanta cada tipo de contraseña |
+| `<EnigmaLamp />` | Una tecla de Enigma y el camino de la corriente |
+| `<SlideTheGuess />` | Deslizar una palabra sospechada y tachar sitios |
+| `<BlameBack />` | La culpa del error hacia atrás en una red de tres números |
+| `<FadingBlame />` | La culpa que se apaga o se dispara con muchas capas |
+| `<FillGaps />` | Una tabla de notas con huecos que se rellenan |
+| `<YourTaste />` | Tus notas te mueven por el plano de los gustos |
+| `<MixTones />` | Notas que se suman en una onda (suena al pulsar) |
+| `<TryTone />` | Preguntar a una onda si lleva un tono dentro |
+| `<PullApart />` | Una onda separada en barras, y quitar un pitido |
+| `<ZoomCurve />` | La lupa sobre una curva suave, un pico y una arrugada |
+| `<ZoomGrid />` | Una cuadrícula deformada que de cerca es recta |
+| `<ZoomArrows />` | El campo de un péndulo cerca de su reposo |
+| `<DropShadow />` | El punto de una recta que queda más cerca |
+| `<MeanShadow />` | La media como el número que menos se equivoca |
+| `<WaveByWave />` | Copiar una forma onda a onda |
+| `<SameTrick />` | La diagonal en una tabla de números y en otra de programas |
+| `<Barber />` | El barbero que no puede existir |
+| `<ReadStatement />` | Un enunciado por partes: qué se da y qué se quiere |
+| `<BreakTheProof />` | El teorema de Bolzano sin una de sus hipótesis |
+| `<FindTheBug />` | La demostración de que 2 = 1: buscar la trampa |
+| `<TenOrders />` | Diez órdenes de LaTeX para probar |
+| `<CopyFormula />` | Copiar una fórmula en LaTeX, y comprobar si es igual |
+| `<ErrorDoctor />` | Los errores típicos de LaTeX y su arreglo |
+
 ## Vídeo con Manim
 
 Hacen falta LaTeX, `ffmpeg`, y las librerías `cairo` y `pango`. Manim va en un entorno aparte, fuera del repo:

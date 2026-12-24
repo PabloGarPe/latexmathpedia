@@ -6,6 +6,21 @@ import { apply, bestLine, iteration, turn, turnStretchTurn, type Mat, type Syste
 import { newtonPath, runge, rungeFit, toyFloats, wave } from "../animations/numeric.ts"
 import { eigen, quadratic, ZOOMED, type Hessian } from "../animations/analysis1.ts"
 import { project } from "../animations/topology.ts"
+import { inCorner, qrMatrix, QR_SIZE, stickerCells } from "../animations/secrets.ts"
+import { PLACES, ranks, WEB } from "../animations/surfer.ts"
+import { blockAt, firstWaves, fromWaves, photo, toWaves } from "../animations/jpeg.ts"
+import { BEST_LINE, CURVE, learn } from "../animations/learning.ts"
+import { LAND, SHAPES } from "../animations/world.ts"
+import { moveShape, PROJECTIONS, type Flat } from "../animations/maps.ts"
+import { KEYS, press } from "../animations/fixed-points.ts"
+import { FIRST_LIST, missing } from "../animations/infinity.ts"
+import { GROUPS } from "../animations/neurons.ts"
+import { treeOf } from "../animations/words.ts"
+import { stairs as interestSteps, wave as sirWave } from "../animations/society.ts"
+import { snowflake } from "../animations/pictures.ts"
+import { bitsOf, printOf, typeOn } from "../animations/locks.ts"
+import { FILMS } from "../animations/taste.ts"
+import { SIGNAL, waveOf } from "../animations/tones.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
@@ -120,6 +135,343 @@ function darboux(): Cover {
   const half = (sign: number) =>
     path(range(261).map((i): Point => { const x = sign / (1 / far + ((1 / near - 1 / far) * i) / 260); return [160 + x * 320, 75 - derivative(x) * 42] }))
   return { line: line(20, 75, 300, 75) + line(160, 12, 160, 138), blue: half(1) + half(-1), orange: line(26, 52, 294, 52) }
+}
+
+// El tablero sin dos esquinas opuestas, con sus colores y dos fichas.
+function cornerlessBoard(): Cover {
+  const cell = 16
+  const [x, y] = [160 - 4 * cell, 75 - 4 * cell]
+  const cells = range(64).filter((i) => i !== 0 && i !== 63)
+  const at = (i: number) => rect(x + (i % 8) * cell, y + Math.floor(i / 8) * cell, cell, cell, 0)
+  const dominoes = rect(x + 2 * cell + 2, y + 2 * cell + 2, 2 * cell - 4, cell - 4, 3) + rect(x + 5 * cell + 2, y + 4 * cell + 2, cell - 4, 2 * cell - 4, 3)
+  return { line: cells.map(at).join(""), soft: cells.filter((i) => (Math.floor(i / 8) + (i % 8)) % 2 === 0).map(at).join(""), orange: dominoes, orangefill: dominoes }
+}
+
+// El QR del artículo, con dos pegatinas.
+function stickeredQr(): Cover {
+  const cell = 4
+  const [x, y] = [160 - (QR_SIZE * cell) / 2, 75 - (QR_SIZE * cell) / 2]
+  const hidden = new Set([18 * QR_SIZE + 19, 12 * QR_SIZE + 12].flatMap(stickerCells))
+  const dark = qrMatrix("high").flatMap((row, r) => row.flatMap((on, c) => (on && !inCorner(r, c) && !hidden.has(r * QR_SIZE + c) ? [[r, c]] : [])))
+  const block = (r: number, c: number, size: number) => rect(x + c * cell, y + r * cell, size * cell, size * cell, 2)
+  const corners = [[0, 0], [0, 26], [26, 0]]
+  const stickers = block(10, 10, 5) + block(16, 17, 5)
+  return {
+    blue: dark.map(([r, c]) => line(x + c * cell + 1, y + r * cell + 2, x + c * cell + 3, y + r * cell + 2)).join("") + corners.map(([r, c]) => block(r + 0.5, c + 0.5, 6)).join(""),
+    bluefill: corners.map(([r, c]) => block(r + 2, c + 2, 3)).join(""),
+    orange: stickers,
+    orangefill: stickers,
+  }
+}
+
+// Dos secretos que no se cruzan y lo que viaja en medio.
+function twoSecrets(): Cover {
+  const pot = (cx: number, cy: number, w = 40, h = 34) => path([[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2 - 6, cy + h / 2], [cx - w / 2 + 6, cy + h / 2]], true)
+  return {
+    line: line(112, 14, 112, 136) + line(208, 14, 208, 136),
+    blue: pot(62, 38) + pot(258, 38) + line(90, 62, 222, 96) + line(230, 62, 98, 96),
+    bluefill: pot(62, 38) + pot(258, 38),
+    orange: pot(62, 112) + pot(258, 112),
+    orangefill: pot(62, 112) + pot(258, 112),
+    dots: circle(136, 74) + circle(184, 74),
+  }
+}
+
+// Tres puertas: la elegida, la abierta y la otra.
+function threeDoors(): Cover {
+  const door = (x: number) => rect(x, 26, 58, 104, 6)
+  return {
+    line: line(30, 130, 290, 130) + door(131),
+    soft: path([[131, 26], [160, 40], [160, 130], [131, 130]], true),
+    blue: door(217),
+    bluefill: door(217),
+    orange: door(45),
+    orangefill: door(45),
+    dots: circle(92, 80, 3.5) + circle(264, 80, 3.5),
+  }
+}
+
+// Doce personas en corro, todas sus parejas y la que coincide.
+function everyPair(): Cover {
+  const at = (i: number): Point => [160 + 62 * Math.sin((Math.PI * i) / 6), 75 - 62 * Math.cos((Math.PI * i) / 6)]
+  const chord = (i: number, j: number) => line(...at(i), ...at(j))
+  return {
+    line: range(12).flatMap((i) => range(i).map((j) => chord(i, j))).join(""),
+    orange: chord(2, 7),
+    dots: range(12).map((i) => circle(...at(i), 5)).join(""),
+  }
+}
+
+// La red de seis páginas, cada una del tamaño que le toca.
+function rankedPages(): Cover {
+  const shares = ranks(WEB)
+  const at = (i: number): Point => [160 + (PLACES[i][0] - 5) * 30, 75 - (PLACES[i][1] - 3.1) * 22]
+  const radius = (i: number) => 5 + 34 * Math.sqrt(shares[i] - 0.02)
+  const disc = (i: number) => circle(...at(i), Number(radius(i).toFixed(1)))
+  const link = ([from, to]: [number, number]) => {
+    const [[x1, y1], [x2, y2]] = [at(from), at(to)]
+    const d = Math.hypot(x2 - x1, y2 - y1)
+    const [ux, uy] = [(x2 - x1) / d, (y2 - y1) / d]
+    const [ex, ey] = [x2 - ux * (radius(to) + 4), y2 - uy * (radius(to) + 4)]
+    return line(x1 + ux * (radius(from) + 2), y1 + uy * (radius(from) + 2), ex, ey) + path([[ex - ux * 6 - uy * 4, ey - uy * 6 + ux * 4], [ex, ey], [ex - ux * 6 + uy * 4, ey - uy * 6 - ux * 4]])
+  }
+  return { line: WEB.map(link).join(""), blue: range(6).filter((i) => i !== 0).map(disc).join(""), bluefill: range(6).filter((i) => i !== 0).map(disc).join(""), orange: disc(0), orangefill: disc(0) }
+}
+
+// Un bloque de la foto y el mismo con unas pocas ondas. El tamaño de cada cuadro es lo oscuro que es.
+function fewWaves(): Cover {
+  const block = blockAt(photo()[0], 3, 8)
+  const near = fromWaves(firstWaves(toWaves(block), 10))
+  const grid = (values: number[], x: number) => values.map((value, i) => { const size = Math.min(Math.max(2 + (255 - value) / 15, 2), 13); return rect(x + (i % 8) * 14 + 7 - size / 2, 19 + Math.floor(i / 8) * 14 + 7 - size / 2, size, size, 1) }).join("")
+  return { blue: grid(block, 32), orangefill: grid(near, 176), orange: grid(near, 176) }
+}
+
+// Las curvas de nivel del error y el camino de la recta que aprende.
+function downTheValley(): Cover {
+  const at = ([a, b]: number[]): Point => [205 + (a - BEST_LINE[0]) * 62, 72 - (b - BEST_LINE[1]) * 32]
+  const ring = (level: number) => path(range(49).map((i): Point => at([BEST_LINE[0] + Math.sqrt(level) * Math.cos((Math.PI * i) / 24), BEST_LINE[1] + Math.sqrt(level / CURVE) * Math.sin((Math.PI * i) / 24)])))
+  const steps = learn(0.1, 14).map(at)
+  return { line: [0.12, 0.5, 1.2, 2.2].map(ring).join(""), orange: path(steps), dots: steps.map(([x, y]) => circle(x, y, 4)).join("") }
+}
+
+// Groenlandia en su sitio y con su tamaño de verdad, en el ecuador.
+function shrinkingGreenland(): Cover {
+  const at = ([x, y]: Flat): Point => [160 + x * 42, 116 - y * 38]
+  const shape = (points: [number, number][]) => path(points.map((one) => at(PROJECTIONS.mercator(one))), true)
+  const moved = moveShape(SHAPES.groenlandia, [-41, 74], [18, 4])
+  return { soft: LAND.map(shape).join(""), blue: shape(SHAPES.groenlandia), bluefill: shape(SHAPES.groenlandia), orange: shape(moved), orangefill: shape(moved) }
+}
+
+// La telaraña de pulsar el coseno.
+function cosineWeb(): Cover {
+  const sx = (x: number) => 70 + x * 122
+  const sy = (y: number) => 138 - y * 118
+  const list = press(KEYS.cos.f, 0.1, 9)
+  return {
+    line: line(sx(0), sy(0), sx(1.08), sy(1.08)),
+    blue: graph(Math.cos, 0, 1.5, sx, sy),
+    orange: path(list.flatMap((x, i): Point[] => (i < 9 ? [[sx(x), sy(i ? x : 0)], [sx(x), sy(list[i + 1])], [sx(list[i + 1]), sy(list[i + 1])]] : []))),
+    dots: circle(sx(0.739), sy(0.739)),
+  }
+}
+
+// Una lista, su diagonal y el número que no está.
+function brokenDiagonal(): Cover {
+  const cell = (row: number, column: number, y0 = 14) => rect(85 + column * 19, y0 + row * 15, 15, 11, 2)
+  const rows = range(7)
+  const [diagonal, fresh] = [rows.map((i) => cell(i, i)).join(""), missing(FIRST_LIST).map((_, k) => cell(7, k, 20)).join("")]
+  return { line: rows.flatMap((r) => range(8).filter((c) => c !== r).map((c) => cell(r, c))).join(""), blue: diagonal, bluefill: diagonal, orange: fresh, orangefill: fresh }
+}
+
+// Simpson: cada tramo de A es más empinado, y su suma, menos. Con las diferencias exageradas para que se vean.
+function simpsonArrows(): Cover {
+  const at = ([x, y]: Point): Point => [65 + x, 132 - y]
+  const [a, b]: Point[][] = [[[0, 0], [40, 50], [190, 80]], [[0, 0], [150, 108], [190, 114]]].map((route) => route.map((one) => at(one as Point)))
+  return { line: path([a[0], a[2]]) + path([b[0], b[2]]), blue: path(a), orange: path(b), dots: [...a.slice(1), ...b.slice(1)].map(([x, y]) => circle(x, y)).join("") }
+}
+
+// Una línea de tiempo con los autobuses mal repartidos y el hueco en el que se cae.
+function unevenBuses(): Cover {
+  const stops = [40, 58, 72, 164, 178, 190, 268, 282]
+  const wait = rect(104, 62, 60, 42, 2)
+  return { line: line(20, 104, 300, 104), blue: stops.map((x) => rect(x - 4, 66, 8, 38, 2)).join(""), bluefill: stops.map((x) => rect(x - 4, 66, 8, 38, 2)).join(""), orange: wait, orangefill: wait, dots: circle(104, 104) }
+}
+
+function benfordBars(): Cover {
+  const bars = range(9).map((i) => { const height = 330 * Math.log10(1 + 1 / (i + 1)); return rect(62 + i * 22, 128 - height, 16, height, 2) })
+  return { line: line(50, 128, 270, 128), blue: bars.slice(1).join(""), bluefill: bars.slice(1).join(""), orange: bars[0], orangefill: bars[0] }
+}
+
+// Los tres círculos del código de Hamming, con el cruce de los tres.
+function threeCircles(): Cover {
+  const centers: Point[] = [[136, 58], [184, 58], [160, 98]]
+  return { soft: centers.map(([x, y]) => circle(x, y, 42)).join(""), blue: centers.map(([x, y]) => circle(x, y, 42)).join(""), orange: circle(160, 72, 9), orangefill: circle(160, 72, 9), dots: ([[160, 42], [130, 82], [190, 82], [108, 46], [212, 46], [160, 122]] as Point[]).map(([x, y]) => circle(x, y)).join("") }
+}
+
+// Un carnet inventado, con la casilla de la letra aparte.
+function idCard(): Cover {
+  const cells = range(8).map((i) => rect(120 + i * 15, 98, 11, 17, 2)).join("")
+  return { line: rect(52, 22, 216, 108, 10) + line(120, 46, 220, 46) + line(120, 60, 196, 60), blue: cells + circle(84, 52, 11) + rect(66, 70, 36, 45, 8), bluefill: cells, orange: rect(241, 96, 14, 21, 2), orangefill: rect(241, 96, 14, 21, 2) }
+}
+
+// La tabla de la distancia entre dos palabras, con el camino.
+function editGrid(): Cover {
+  const cell = (row: number, column: number) => rect(98 + column * 21, 14 + row * 21, 17, 17, 3)
+  const way = [[0, 0], [1, 1], [2, 2], [2, 3], [3, 4], [4, 5]]
+  const on = way.map(([r, c]) => cell(r, c)).join("")
+  return { line: range(6).flatMap((r) => range(6).filter((c) => !way.some(([a, b]) => a === r && b === c)).map((c) => cell(r, c))).join(""), orange: on, orangefill: on }
+}
+
+function huffmanTree(): Cover {
+  const { nodes, depth, leaves } = treeOf("abracadabra")
+  const at = (node: { x: number; depth: number }): Point => [80 + (node.x * 160) / (leaves - 1), 22 + (node.depth * 104) / depth]
+  const byId = new Map(nodes.map((node) => [node.id, node]))
+  const tips = nodes.filter((node) => node.symbol).map((node) => circle(...at(node), 6 + node.weight * 1.6)).join("")
+  return { line: nodes.flatMap((node) => (node.children ?? []).map((id) => line(...at(node), ...at(byId.get(id)!)))).join(""), blue: tips, bluefill: tips, dots: nodes.filter((node) => !node.symbol).map((node) => circle(...at(node))).join("") }
+}
+
+// Una raya entre dos grupos de puntos.
+function oneLine(): Cover {
+  const at = ({ x, y }: { x: number; y: number }): Point => [160 + x * 32, 75 - y * 19]
+  const group = (warm: boolean) => GROUPS.dos.filter((dot) => dot.warm === warm).map((dot) => circle(...at(dot), 4)).join("")
+  return { line: line(...at({ x: -4, y: 4 }), ...at({ x: 4, y: -4 })), blue: group(false), bluefill: group(false), orange: group(true), orangefill: group(true) }
+}
+
+// Una frase a medias y las barras de lo que puede venir detrás.
+function nextWordBars(): Cover {
+  const typed = [[40, 34], [82, 52], [142, 26]].map(([x, width]) => rect(x, 20, width, 14, 4)).join("")
+  const bars = [92, 58, 36, 16].map((width, i) => rect(176, 48 + i * 23, width, 14, 4))
+  return { line: typed + line(174, 42, 174, 136), blue: bars.slice(1).join(""), bluefill: bars.slice(1).join(""), orange: bars[0] + rect(176, 20, 40, 14, 4), orangefill: bars[0] }
+}
+
+// Tres papeletas con las mismas opciones en distinto orden.
+function threeBallots(): Cover {
+  const card = (k: number) => rect(66 + k * 68, 18, 52, 114, 6)
+  const slot = (k: number, place: number) => rect(74 + k * 68, 28 + place * 34, 36, 24, 4)
+  const orders = [[0, 1, 2], [2, 1, 0], [1, 2, 0]]
+  const at = (option: number) => orders.map((order, k) => slot(k, order.indexOf(option))).join("")
+  return { line: range(3).map(card).join("") + at(2), blue: at(1), bluefill: at(1), orange: at(0), orangefill: at(0) }
+}
+
+// Un hemiciclo de cuatro filas, con un bando a cada lado.
+function hemicycle(): Cover {
+  const seats = range(4).flatMap((row) => { const count = 7 + row * 3; return range(count).map((i) => { const angle = Math.PI * (1 - i / (count - 1)); return { x: 160 + (44 + row * 21) * Math.cos(angle), y: 126 - (44 + row * 21) * Math.sin(angle), share: i / (count - 1) } }) })
+  const part = (from: number, to: number) => seats.filter(({ share }) => share >= from && share < to).map(({ x, y }) => circle(x, y, 6)).join("")
+  return { line: part(0.42, 0.7), blue: part(0, 0.42), bluefill: part(0, 0.42), orange: part(0.7, 2), orangefill: part(0.7, 2) }
+}
+
+// Los escalones de los intereses bajo la curva a la que se acercan.
+function interestStairs(): Cover {
+  const [sx, sy] = [(x: number) => 60 + x * 200, (y: number) => 176 - y * 56]
+  const list = interestSteps(6)
+  return { line: line(50, sy(Math.E), 270, sy(Math.E)) + line(50, 128, 270, 128), blue: graph(Math.exp, 0, 1, sx, sy), orange: path(list.flatMap((y, k): Point[] => (k ? [[sx(k / 6), sy(list[k - 1])], [sx(k / 6), sy(y)]] : [[sx(0), sy(y)]]))) }
+}
+
+// La ola de una epidemia, y la misma aplanada.
+function epidemicWave(): Cover {
+  const curve = (reach: number) => sirWave(reach).filter((_, i) => i % 12 === 0).map(({ t, ill }): Point => [40 + t * 1.5, 128 - ill * 300])
+  const tall = path(curve(3.4))
+  return { line: line(30, 128, 290, 128), blue: path(curve(1.8)), orange: tall, orangefill: tall }
+}
+
+// El pasillo del hotel: cada huésped pasa a la puerta de número doble y quedan libres las impares.
+function infiniteHotel(): Cover {
+  const x = (room: number) => 28 + room * 29
+  const door = (room: number) => rect(x(room) - 11, 84, 22, 36, 3)
+  const rooms = range(9).map((i) => i + 1)
+  const odd = rooms.filter((room) => room % 2).map(door).join("")
+  const hops = [1, 2, 3, 4].map((seat) => path(range(13).map((k): Point => [x(seat) + ((x(2 * seat) - x(seat)) * k) / 12, 78 - (14 + seat * 11) * Math.sin((Math.PI * k) / 12)]))).join("")
+  return { line: rooms.filter((room) => room % 2 === 0).map(door).join(""), orange: odd, orangefill: odd, blue: hops, dots: [2, 4, 6, 8].map((room) => circle(x(room), 78)).join("") }
+}
+
+// El segmento que se rellena de nueve en nueve décimas partes, con tres lupas.
+function nineSegment(): Cover {
+  const bar = (row: number) => rect(50, 24 + row * 40, 198, 20, 3)
+  const cone = [0, 1].map((row) => line(248, 44 + row * 40, 50, 64 + row * 40) + line(270, 44 + row * 40, 270, 64 + row * 40)).join("")
+  const all = range(3).map(bar).join("")
+  return { line: range(3).map((row) => rect(50, 24 + row * 40, 220, 20, 3)).join("") + cone, blue: all, bluefill: all, dots: range(3).map((row) => circle(270, 34 + row * 40)).join("") }
+}
+
+// Dos cuadrados de lado 12 dentro de uno de 17.
+function squaresInSquare(): Cover {
+  const at = (x: number, y: number, side: number) => rect(102 + x * 6.8, 17 + y * 6.8, side * 6.8, side * 6.8)
+  const two = at(0, 5, 12) + at(5, 0, 12)
+  return { soft: at(0, 0, 17), blue: two, bluefill: two, orange: at(5, 5, 7), orangefill: at(5, 5, 7) }
+}
+
+function kochFlake(): Cover {
+  const flake = path(snowflake(3).map(({ x, y }): Point => [160 + x * 112, 75 - y * 112]), true)
+  const start = path(snowflake(0).map(({ x, y }): Point => [160 + x * 112, 75 - y * 112]), true)
+  return { line: start, orange: flake, bluefill: flake }
+}
+
+// Un candado abierto que viaja, y el mismo candado cerrado.
+function travellingPadlock(): Cover {
+  const arch = (x: number, foot: number) => path([[x - 15, 72], [x - 15, 50], ...range(13).map((k): Point => [x - 15 * Math.cos((Math.PI * k) / 12), 50 - 15 * Math.sin((Math.PI * k) / 12)]), [x + 15, foot]])
+  const body = (x: number) => rect(x - 24, 72, 48, 38, 6)
+  return { line: line(122, 91, 198, 91), blue: arch(90, 58) + body(90), bluefill: body(90), orange: arch(230, 72) + body(230), orangefill: body(230), dots: circle(90, 91) + circle(230, 91) }
+}
+
+// Las huellas de dos textos que se diferencian en una letra: en naranja, lo que cambia.
+function changedPrint(): Cover {
+  const [a, b] = ["gatito", "gatita"].map((text) => bitsOf(printOf(text)))
+  const cell = (i: number) => rect(53 + (i % 18) * 12, 15 + Math.floor(i / 18) * 12, 9, 9, 2)
+  const cells = range(180)
+  return { line: cells.filter((i) => a[i] === b[i]).map(cell).join(""), orange: cells.filter((i) => a[i] !== b[i]).map(cell).join(""), orangefill: cells.filter((i) => a[i] !== b[i]).map(cell).join("") }
+}
+
+// La corriente de una tecla: entra, rebota en el espejo y vuelve por otro camino.
+function enigmaCurrent(): Cover {
+  const [step] = typeOn("A")
+  const y = (letter: string) => 18 + (letter.charCodeAt(0) - 65) * 4.5
+  const x = (k: number) => 50 + k * 44
+  const bounce: Point = [x(4.7), (y(step.path[3]) + y(step.path[4])) / 2]
+  const go: Point[] = [[x(0), y(step.input)], ...step.path.slice(0, 4).map((letter, i): Point => [x(i + 1), y(letter)]), bounce]
+  const back: Point[] = [bounce, ...step.path.slice(4).map((letter, i): Point => [x(4 - i), y(letter)])]
+  return { line: range(5).map((i) => rect(x(i) + 6, 10, 32, 130, 5)).join(""), orange: path(go), blue: path(back), dots: circle(x(0), y(step.input)) }
+}
+
+// Una red pequeña y la culpa que vuelve desde la salida.
+function blameNetwork(): Cover {
+  const layers: Point[][] = [[[70, 45], [70, 105]], [[140, 28], [140, 75], [140, 122]], [[210, 45], [210, 105]], [[268, 75]]]
+  const wires = layers.slice(1).flatMap((layer, k) => layer.flatMap(([x, y]) => layers[k].map(([a, b]) => line(a, b, x, y)))).join("")
+  const back = path([[268, 75], [210, 105], [140, 75], [70, 45]])
+  return { line: wires, blue: layers.flat().map(([x, y]) => circle(x, y, 9)).join(""), bluefill: layers.flat().map(([x, y]) => circle(x, y, 9)).join(""), orange: back, dots: circle(268, 75, 5) }
+}
+
+// Personas y películas en el mismo plano: la que está en tu dirección.
+function tastePlane(): Cover {
+  const at = ({ x, y }: { x: number; y: number }): Point => [160 + x * 105, 75 - y * 56]
+  const films = FILMS.map(at)
+  const [bx, by] = films[1]
+  return { line: line(30, 75, 290, 75) + line(160, 8, 160, 142), blue: films.map(([x, y]) => circle(x, y, 9)).join(""), bluefill: films.map(([x, y]) => circle(x, y, 9)).join(""), orange: line(160, 75, 160 + (bx - 160) * 0.72, 75 + (by - 75) * 0.72), dots: circle(160 + (bx - 160) * 0.72, 75 + (by - 75) * 0.72) }
+}
+
+// Una onda enredada arriba y sus tonos en barras abajo.
+function toneBars(): Cover {
+  const mixed = path(range(241).map((k): Point => [30 + (k * 260) / 240, 42 - 14 * waveOf(SIGNAL, k / 240)]))
+  const bars = SIGNAL.map((amount, i) => rect(32 + i * 22, 136 - Math.max(amount * 46, 3), 16, Math.max(amount * 46, 3), 2))
+  const loud = bars.filter((_, i) => SIGNAL[i] > 0).join("")
+  return { orange: mixed, line: bars.filter((_, i) => SIGNAL[i] === 0).join(""), blue: loud, bluefill: loud }
+}
+
+// Una curva y, en la lupa, la recta en que se convierte.
+function closeUp(): Cover {
+  const f = (x: number) => 112 - 78 * Math.sin((x - 20) / 62) * Math.exp(-(x - 20) / 420)
+  const [x, y] = [92, f(92)]
+  return { blue: path(range(100).map((k): Point => [20 + k * 1.65, f(20 + k * 1.65)])), line: line(x + 4, y - 12, 224, 25) + line(x + 4, y + 12, 224, 125) + circle(x, y, 12), soft: circle(240, 75, 52), orange: line(191, 91, 289, 59), dots: circle(240, 75) }
+}
+
+function droppedShadow(): Cover {
+  const foot: Point = [178, 83]
+  const top: Point = [147, 20]
+  const u: Point = [0.9, -0.44]
+  const v: Point = [-0.44, -0.9]
+  const corner = path([[foot[0] + 12 * u[0], foot[1] + 12 * u[1]], [foot[0] + 12 * (u[0] + v[0]), foot[1] + 12 * (u[1] + v[1])], [foot[0] + 12 * v[0], foot[1] + 12 * v[1]]])
+  return { blue: line(40, 150.5, 300, 23.4), line: line(top[0], top[1], 100, 121.2) + line(top[0], top[1], 250, 47.8) + corner, orange: line(top[0], top[1], foot[0], foot[1]), dots: circle(top[0], top[1], 5) + circle(foot[0], foot[1], 5) }
+}
+
+// Dos tablas con la misma diagonal.
+function twoDiagonals(): Cover {
+  const cell = (left: number, i: number, j: number) => rect(left + j * 17, 12 + i * 17, 13, 13, 2)
+  const both = [38, 184]
+  const all = both.map((left) => range(6).map((i) => range(6).map((j) => (i === j ? "" : cell(left, i, j))).join("")).join("")).join("")
+  const diagonal = both.map((left) => range(6).map((i) => cell(left, i, i)).join("")).join("")
+  const made = both.map((left) => range(6).map((j) => rect(left + j * 17, 122, 13, 13, 2)).join("")).join("")
+  return { line: all, blue: diagonal, bluefill: diagonal, orange: made, orangefill: made }
+}
+
+// Los pasos de una demostración y lo que se apoya en cada uno.
+function proofSteps(): Cover {
+  const row = (i: number) => rect(110, 14 + i * 32, 170, 22, 4)
+  const given = [[38, 14], [38, 46], [38, 78]].map(([x, y]) => rect(x, y, 30, 22, 4)).join("")
+  return { line: row(0) + row(1) + row(3), blue: given + line(68, 25, 110, 25) + line(68, 57, 110, 57) + line(195, 36, 195, 46) + line(195, 68, 195, 78) + line(195, 100, 195, 110), bluefill: given, orange: row(2) + line(68, 89, 110, 89), orangefill: row(2) }
+}
+
+// El código a un lado y la fórmula al otro.
+function codeToFormula(): Cover {
+  const code = [[0, 60], [14, 44], [14, 66], [0, 38]].map(([x, wide], i) => rect(36 + x, 34 + i * 24, wide, 9, 3)).join("")
+  return { line: rect(22, 16, 118, 118, 6) + rect(180, 16, 118, 118, 6), blue: code, bluefill: code, orange: line(210, 76, 268, 76) + path([[222, 58], [230, 46], [238, 58]]) + circle(250, 52, 6) + rect(229, 90, 20, 20, 3), dots: circle(152, 75, 3) + circle(160, 75, 3) + circle(168, 75, 3) }
 }
 
 function pythagoras(): Cover {
@@ -1045,6 +1397,7 @@ export const COVERS: Record<string, Cover> = {
   "que-es-metrica": balls(),
   "teorema-darboux": darboux(),
   "teorema-pitagoras": pythagoras(),
+  "por-que-estudiar": cornerlessBoard(),
   // Código a la izquierda y su diagrama a la derecha.
   "patrones-diseno-paso-a-paso": {
     line: line(28, 30, 98, 30) + line(40, 48, 124, 48) + line(40, 102, 100, 102) + line(28, 120, 68, 120),
@@ -1165,4 +1518,42 @@ export const COVERS: Record<string, Cover> = {
   "modelo-de-caja-y-diseno-adaptable": stretchingBoxes(),
   "pedir-datos-sin-recargar-la-pagina": errandAndBack(),
   "fitts-hick-y-memoria-midete": nearAndBig(),
+  "por-que-un-qr-roto-se-lee": stickeredQr(),
+  "acordar-un-secreto-a-gritos": twoSecrets(),
+  "monty-hall-cambiar-de-puerta": threeDoors(),
+  "paradoja-del-cumpleanos": everyPair(),
+  "que-pagina-va-primero-pagerank": rankedPages(),
+  "que-tira-un-jpg": fewWaves(),
+  "como-aprende-una-ia-descenso-del-gradiente": downTheValley(),
+  "todos-los-mapas-mienten": shrinkingGreenland(),
+  "el-punto-que-no-se-mueve": cosineWeb(),
+  "hay-infinitos-mas-grandes-que-otros": brokenDiagonal(),
+  "paradoja-de-simpson": simpsonArrows(),
+  "por-que-el-autobus-tarda-mas-que-la-media": unevenBuses(),
+  "ley-de-benford-empiezan-por-uno": benfordBars(),
+  "corregir-un-error-sin-saber-donde": threeCircles(),
+  "para-que-sirve-la-letra-del-dni": idCard(),
+  "como-sabe-el-corrector-que-querias-escribir": editGrid(),
+  "de-donde-saca-el-hueco-un-zip": huffmanTree(),
+  "una-neurona-es-una-raya": oneLine(),
+  "un-chatbot-elige-la-siguiente-palabra": nextWordBars(),
+  "votar-lo-mismo-y-que-gane-otro": threeBallots(),
+  "como-se-reparten-los-escanos-ley-dhondt": hemicycle(),
+  "de-los-intereses-al-numero-e": interestStairs(),
+  "por-que-una-epidemia-baja-sola": epidemicWave(),
+  "el-hotel-infinito-de-hilbert": infiniteHotel(),
+  "por-que-0-999-es-igual-a-1": nineSegment(),
+  "por-que-la-raiz-de-2-no-es-una-fraccion": squaresInSquare(),
+  "cuanto-mide-una-costa-copo-de-koch": kochFlake(),
+  "un-candado-abierto-que-cualquiera-puede-cerrar": travellingPadlock(),
+  "nadie-deberia-saber-tu-contrasena": changedPrint(),
+  "enigma-la-maquina-que-casi-no-se-rompe": enigmaCurrent(),
+  "de-quien-es-la-culpa-del-error": blameNetwork(),
+  "como-adivina-que-pelicula-te-va-a-gustar": tastePlane(),
+  "de-una-cancion-a-sus-notas": toneBars(),
+  "de-cerca-todo-es-recto": closeUp(),
+  "la-sombra-mas-corta": droppedShadow(),
+  "el-mismo-truco-de-la-diagonal": twoDiagonals(),
+  "como-leer-una-demostracion": proofSteps(),
+  "latex-desde-cero": codeToFormula(),
 }

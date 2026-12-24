@@ -1,0 +1,60 @@
+---
+title: "La sombra más corta: la media, Fourier y ajustar una recta"
+kind: idea
+theme: cruce
+question: "¿Qué tienen en común la media y Fourier?"
+date: "2026-12-24"
+description: "Acercarse lo más posible es dejar caer una perpendicular. Con ese único dibujo salen la media, los mínimos cuadrados y las cantidades de Fourier."
+tags: ["Curiosidades", "Álgebra lineal", "Animaciones"]
+keywords: ["proyección ortogonal", "mínimos cuadrados", "media", "coeficientes de Fourier", "perpendicular", "producto escalar", "aproximación", "distancia"]
+---
+
+Estás en un campo y quieres llegar a la carretera andando lo menos posible. Vas **de frente**, en ángulo recto. No hace falta pensarlo.
+
+Con esa idea se calculan un montón de cosas que parecen no tener nada que ver.
+
+## El dibujo
+
+<DropShadow />
+
+Al punto de la recta que queda debajo lo llamamos *proyección*, o sombra. No es solo «el que más se acerca»: es el único en el que el error no tiene nada que ver con la recta. Si algo del error fuera en su dirección, todavía se podría aprovechar.
+
+## La media es una sombra
+
+Te dan tres notas y tienes que resumirlas en un número. ¿Cuál se equivoca menos?
+
+<MeanShadow />
+
+Es el mismo dibujo de antes, solo que no se ve. Las notas (3, 4, 8) son un punto del espacio, y resumirlas en un número es buscar el más cercano entre (1, 1, 1), (2, 2, 2)… La distancia es la de siempre, la de Pitágoras. Por eso los errores van al cuadrado.
+
+Ajustar una recta a una nube de puntos es lo mismo con dos números en lugar de uno.
+
+## Y las ondas también
+
+Ahora lo raro. Una función también se puede tratar como un punto, y las distancias entre funciones se miden igual: sumando errores al cuadrado.
+
+<WaveByWave />
+
+Como las ondas son perpendiculares entre sí, se puede preguntar por cada una por separado. Si no lo fueran, al añadir la segunda habría que corregir la primera, que es lo que pasa cuando se ajusta con $1$, $x$, $x^2$… Para evitarlo se cambian por otros que sí sean perpendiculares, y eso es *Gram-Schmidt*.
+
+## La misma frase, tres veces
+
+| Qué buscas | Entre qué | Lo que sale |
+| --- | --- | --- |
+| Un número para muchos datos | Los que son todos iguales | La media |
+| Una recta para una nube | Todas las rectas | Los mínimos cuadrados |
+| Una función con pocas ondas | Las sumas de esas ondas | Los coeficientes de Fourier |
+
+En las tres, la respuesta es **el punto donde el error es perpendicular a todo lo que podías usar**.
+
+## Lo que hay que llevarse
+
+- Lo más cercano es la sombra, y se reconoce por el ángulo recto.
+- Elegir otra manera de medir el error cambia la respuesta: sin cuadrados sale la mediana, no la media.
+- Las piezas perpendiculares se calculan una a una, y por eso gustan tanto.
+
+## Sigue por aquí
+
+- [Mínimos cuadrados es una sombra](/blog/minimos-cuadrados-es-una-sombra), en Análisis Numérico Matricial.
+- [Fourier con círculos](/blog/series-de-fourier-circulos), en Análisis III.
+- [De una canción a sus notas](/blog/de-una-cancion-a-sus-notas): las sombras de un sonido.

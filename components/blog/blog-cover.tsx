@@ -2,11 +2,11 @@ import { COVERS } from "@/lib/content/covers"
 import { getSubjectTheme, subjectAbbreviation } from "@/lib/subject-theme"
 import { cn } from "@/lib/utils"
 
-// Portada de una idea (#696): su dibujo sobre el color de la asignatura o, si aún no tiene, la abreviatura. Es
+// Portada de una idea (#696): su dibujo sobre el color de su asignatura o serie o, si aún no tiene, la abreviatura. Es
 // decorativa y va en el servidor (los trazos no viajan en el JavaScript). Ocupa todo su hueco.
-export function BlogCover({ slug, subject, subjectId }: { slug: string; subject?: string; subjectId?: number }) {
+export function BlogCover({ slug, subject, tone }: { slug: string; subject?: string; tone?: number }) {
   const cover = COVERS[slug]
-  const hex = subjectId != null ? getSubjectTheme(subjectId).hex : "var(--muted-foreground)"
+  const hex = tone != null ? getSubjectTheme(tone).hex : "var(--muted-foreground)"
   return (
     <span aria-hidden="true" className="grid size-full place-items-center overflow-hidden bg-(--paper)" style={{ "--paper": `color-mix(in srgb, ${hex} 8%, var(--card))` } as React.CSSProperties}>
       {cover ? (
@@ -20,7 +20,7 @@ export function BlogCover({ slug, subject, subjectId }: { slug: string; subject?
           {cover.dots && <path d={cover.dots} className="fill-orange-600 stroke-(--paper) dark:fill-orange-400" strokeWidth={2} />}
         </svg>
       ) : (
-        <span className={cn("text-2xl font-bold tracking-wide opacity-55 sm:text-3xl", subjectId != null ? getSubjectTheme(subjectId).text : "text-muted-foreground")}>
+        <span className={cn("text-2xl font-bold tracking-wide opacity-55 sm:text-3xl", tone != null ? getSubjectTheme(tone).text : "text-muted-foreground")}>
           {subject ? subjectAbbreviation(subject) : "Σ"}
         </span>
       )}

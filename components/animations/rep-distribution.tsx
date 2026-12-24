@@ -45,7 +45,7 @@ export function ShardedDocuments() {
                 >
                   <span className="flex items-center gap-1 font-semibold"><Server className="size-3.5" aria-hidden="true" />Servidor {server + 1}{off && " ✗"}</span>
                   <span className={cn("flex flex-wrap content-start gap-1", off && "opacity-30")}>
-                    {keys.flatMap((key) => holders(key, copies).flatMap((holder, copy) => (holder === server ? [<m.span key={`${key}-${copy}`} layoutId={`doc-${key}-${copy}`} className={cn("rounded border px-1.5 py-0.5 font-mono", copy === 0 ? "border-blue-500/60 bg-blue-500/15" : "border-orange-500/60 bg-orange-500/15")}>{key}</m.span>] : [])))}
+                    {keys.flatMap((key) => holders(key, copies).flatMap((holder, copy) => (holder === server ? [<m.span key={`${key}-${copy}`} layoutId={`doc-${key}-${copy}`} className={cn("rounded border px-1.5 py-0.5 font-mono", copy === 0 ? "border-blue-500/60 bg-blue-500/15" : "border-orange-400 bg-orange-500/15")}>{key}</m.span>] : [])))}
                   </span>
                 </button>
               )

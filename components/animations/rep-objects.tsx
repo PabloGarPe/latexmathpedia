@@ -114,7 +114,7 @@ export function EntityLifecycle() {
   )
 }
 
-const KINDS = { tarjeta: "bg-blue-500/15 border-blue-500/60", cuenta: "bg-orange-500/15 border-orange-500/60" }
+const KINDS = { tarjeta: "bg-blue-500/15 border-blue-500/60", cuenta: "bg-orange-500/15 border-orange-400" }
 const INHERITANCE: Record<Strategy, { title: string; note: string; all: string; one: string; costs: [string, string] }> = {
   SINGLE_TABLE: {
     title: "Todo junto, con huecos",

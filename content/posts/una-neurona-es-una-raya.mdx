@@ -1,0 +1,50 @@
+---
+title: "Una neurona es una raya; muchas, cualquier forma"
+kind: idea
+theme: ia
+question: "¿Qué hace una neurona artificial?"
+date: "2026-12-24"
+description: "Una neurona artificial parte el plano con una raya y contesta sí o no. Mueve una, comprueba lo que no puede hacer y añade más hasta rodear una mancha."
+tags: ["Curiosidades", "IA", "Animaciones"]
+keywords: ["neurona artificial", "perceptrón", "red neuronal", "ReLU", "aproximación universal", "clasificación", "recta", "aprendizaje automático", "XOR"]
+---
+
+Lo de «red neuronal» suena a cerebro. Una neurona de esas hace algo que se dibuja con una regla.
+
+## Trazar una raya
+
+Cada punto podría ser un correo. A lo ancho, cuántas mayúsculas lleva; a lo alto, cuántos enlaces. Naranja es publicidad y azul no. La neurona tiene que separarlos.
+
+<OneNeuron />
+
+Por dentro multiplica cada dato por un número, suma y mira si pasa de un tope. Esos números son el giro y el desplazamiento de la raya. Con cien datos en lugar de dos pasa lo mismo, aunque ya no se pueda dibujar.
+
+Los puntos en cruz tienen historia. En 1969 dos investigadores, Minsky y Papert, publicaron un libro con todo lo que una sola capa de neuronas no puede hacer, y ese dibujo es el ejemplo más famoso. Tuvo parte de la culpa de que el tema se enfriara durante años.
+
+## Juntar varias
+
+Si una raya no basta, se ponen más, y otra neurona que mire lo que dicen ellas.
+
+<ManyNeurons />
+
+Esa es toda la idea de las *capas*. La primera traza rayas, la segunda junta rayas en formas, la siguiente junta formas en cosas más complicadas. Lo que haga exactamente cada una no lo decide nadie: sale de los ejemplos, y a menudo no se entiende bien.
+
+## Y lo mismo con curvas
+
+A veces no se busca un sí o un no, sino un número: la temperatura de mañana, el precio de un piso. Entonces la neurona hace una rampa.
+
+<CurveFromRamps />
+
+El truco está en el quiebro. Si solo hicieran líneas rectas, sumar mil daría otra línea recta, y no se habría ganado nada.
+
+## Lo que hay que llevarse
+
+- Una neurona multiplica, suma y compara. En un dibujo, eso es una raya.
+- Lo que no sabe hacer una lo hacen varias, si hay un quiebro en medio.
+- Que se pueda no quiere decir que sea fácil encontrarlo. Para eso está el aprendizaje.
+
+## Sigue por aquí
+
+- [¿Cómo aprende una IA?](/blog/como-aprende-una-ia-descenso-del-gradiente): cómo se colocan solas las rayas.
+- [Mínimos cuadrados](/herramientas/minimos-cuadrados): la mejor recta para unos puntos, con tus datos.
+- [¿Qué hace una matriz?](/blog/que-hace-una-matriz-svd): una capa entera de neuronas empieza con una matriz.

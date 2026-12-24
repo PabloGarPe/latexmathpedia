@@ -1,0 +1,85 @@
+---
+title: "LaTeX desde cero: con diez órdenes se escribe casi todo"
+kind: idea
+theme: guias
+question: "¿Cómo se empieza con LaTeX?"
+date: "2026-12-24"
+description: "Escribe a la izquierda y míralo a la derecha: diez órdenes, tres fórmulas para copiar, un documento que ya compila y qué te dicen los errores típicos."
+tags: ["Curiosidades", "LaTeX", "Animaciones"]
+keywords: ["LaTeX", "aprender LaTeX", "fórmulas", "Overleaf", "TFG", "amsmath", "errores de LaTeX", "apuntes"]
+---
+
+En un procesador de textos ves lo que sale. En LaTeX **escribes lo que quieres** y él se encarga de que quede bien: tamaños, espacios, números de página, referencias.
+
+Da pereza el primer día. A partir del segundo, una fórmula se escribe más deprisa que buscándola en un menú.
+
+## Diez órdenes
+
+No hace falta aprendérselas. Pásate por cada una, cámbiala y rómpela:
+
+<TenOrders />
+
+Con eso ya se escribe casi todo primero. Las reglas de fondo son dos: las órdenes empiezan por `\`, y lo que va junto se mete entre llaves.
+
+## Ahora tú
+
+<CopyFormula />
+
+## Un documento entero
+
+Dentro de un documento, las fórmulas van entre dólares si están en mitad del texto, y en su propio entorno si van aparte. Este ya funciona: cópialo y cambia lo que quieras.
+
+```latex
+\documentclass{article}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+
+\title{Apuntes de Cálculo}
+\author{Tu nombre}
+
+\begin{document}
+\maketitle
+
+\section{Límites}
+El límite de una sucesión es único.
+
+\begin{equation}\label{eq:media}
+  \bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+\end{equation}
+
+La fórmula \eqref{eq:media} es la media.
+\end{document}
+```
+
+Lo de antes de `\begin{document}` son los preparativos: el idioma, las matemáticas y las imágenes. No escribas nunca el número de una fórmula a mano. Ponle una etiqueta con `\label` y llámala con `\eqref`: si mañana añades otra delante, se renumeran solas.
+
+¿Dónde se escribe? Para empezar, en un editor en el navegador como Overleaf, que no hay que instalar. Si prefieres tenerlo en tu ordenador, necesitas una distribución, como TeX Live o MiKTeX, y un editor.
+
+## Cuando no compila
+
+Va a pasar. Y el mensaje, aunque está en inglés y parece enfadado, casi siempre dice qué es:
+
+<ErrorDoctor />
+
+Tres costumbres ahorran casi todo el sufrimiento:
+
+- **Compila a menudo.** Si falla, el error está en lo último que has escrito.
+- **Arregla solo el primero.** Los demás suelen ser consecuencia.
+- **Si no lo encuentras, parte por la mitad.** Quita medio documento y mira si compila. Es una búsqueda binaria.
+
+## Si es para el TFG
+
+Mira antes si tu facultad tiene plantilla o normas de formato. Escribe un fichero por capítulo y júntalos con `\input`, guarda la bibliografía aparte con BibTeX y haz copias. Y empieza con LaTeX **antes** del TFG, con los apuntes de alguna asignatura: aprender las dos cosas a la vez es mala idea.
+
+## Lo que hay que llevarse
+
+- `\` para dar órdenes y llaves para agrupar.
+- Etiquetas en lugar de números a mano.
+- El primer error es el que importa.
+
+## Pruébalo con tus datos
+
+- [Editor de LaTeX](/herramientas/editor-latex), con botones para cada símbolo y para guardar la fórmula como imagen.
+- [Tablas](/herramientas/generador-de-tablas-latex): pega una de Excel y sale el código.
+- [Matrices y sistemas](/herramientas/matrices-y-sistemas-a-latex).

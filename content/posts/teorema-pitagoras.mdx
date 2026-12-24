@@ -1,87 +1,60 @@
 ---
-title: "Teorema de Pitágoras"
+title: "El teorema de Pitágoras se ve moviendo cuatro triángulos"
 kind: idea
+theme: dibujo
 question: "¿Por qué a² + b² = c²?"
 date: "2023-10-01"
-description: "Teorema de Pitágoras: enunciado, demostración por áreas y por semejanza de triángulos, ternas pitagóricas y relación con la distancia euclídea."
-tags: ["Matemáticas", "Geometría", "Teoremas"]
-updated: "2026-12-12"
+updated: "2026-12-24"
+description: "Mueve cuatro triángulos dentro de una caja y mira cómo un cuadrado se convierte en dos. Es el teorema de Pitágoras, sin una sola cuenta y para tocar."
+tags: ["Matemáticas", "Geometría", "Animaciones"]
+keywords: ["Pitágoras", "hipotenusa", "cateto", "triángulo rectángulo", "3 4 5", "ternas pitagóricas", "distancia entre dos puntos", "distancia euclídea", "demostración visual"]
 ---
 
-## Introducción
-El Teorema de Pitágoras es uno de los resultados más fundamentales en la geometría euclidiana. Establece que en un triángulo rectángulo, el cuadrado de la longitud de la hipotenusa (el lado opuesto al ángulo recto) es igual a la suma de los cuadrados de las longitudes de los otros dos lados (los catetos). Matemáticamente, se expresa como:
-$$
-a^2 + b^2 = c^2
-$$
-donde $c$ es la longitud de la hipotenusa y $a$ y $b$ son las longitudes de los catetos.
-## Demostración
-Existen varias formas de demostrar el Teorema de Pitágoras. A continuación, se presenta una demostración clásica utilizando áreas.
-Consideremos un triángulo rectángulo con catetos de longitudes $a$ y $b$, y hipotenusa de longitud $c$. Construimos un cuadrado de lado $a + b$ y dentro de este cuadrado, colocamos cuatro copias del triángulo rectángulo, de manera que formen un cuadrado más pequeño en el centro con lado $c$.
-El área del cuadrado grande es:
-$$
-Área_{grande} = (a + b)^2 = a^2 + 2ab + b^2
-$$
-El área del cuadrado pequeño es:
-$$
-Área_{pequeño} = c^2
-$$
-El área total del cuadrado grande también puede expresarse como la suma del área del cuadrado pequeño y el área de los cuatro triángulos rectángulos:
-$$
-Área_{grande} = Área_{pequeño} + 4 \cdot Área
-$$
-$$
-Área_{grande} = c^2 + 4 \cdot \left(\frac{1}{2}ab\right) = c^2 + 2ab
-$$
-Igualando las dos expresiones para el área del cuadrado grande, tenemos:
-$$
-a^2 + 2ab + b^2 = c^2 + 2ab
-$$
-Restando $2ab$ de ambos lados, obtenemos:
-$$
-a^2 + b^2 = c^2
-$$
-Esto completa la demostración del Teorema de Pitágoras.
+Todo el mundo se sabe la fórmula y casi nadie sabe de dónde sale. Y se ve en un dibujo.
 
-## Demostración por semejanza
-Sea $ABC$ un triángulo con el ángulo recto en $C$, con catetos $a = BC$ y $b = AC$ e hipotenusa $c = AB$. Trazamos la altura desde $C$ hasta la hipotenusa y llamamos $H$ a su pie, con $m = AH$ y $n = HB$, de modo que $m + n = c$.
+En un triángulo con una esquina recta, los dos lados que la forman son $a$ y $b$, y el largo es $c$. La fórmula habla de cuadrados, así que vamos a buscarlos de verdad.
 
-Los triángulos $ACH$ y $ABC$ comparten el ángulo en $A$ y tienen un ángulo recto cada uno, así que son semejantes. Lo mismo ocurre con $CBH$ y $ABC$. De las proporciones entre lados correspondientes:
+## Una caja y cuatro triángulos
+
+Hay cuatro triángulos iguales metidos en una caja. Lo naranja es el hueco que dejan.
+
+<PythagorasSlide />
+
+Eso es todo. La caja no cambia y los triángulos tampoco, así que el hueco no puede ni crecer ni encoger. Al principio mide $c^2$ y al final $a^2+b^2$:
+
 $$
-\frac{b}{c} = \frac{m}{b} \implies b^2 = c\,m, \qquad \frac{a}{c} = \frac{n}{a} \implies a^2 = c\,n .
-$$
-Sumando ambas igualdades:
-$$
-a^2 + b^2 = c\,(m + n) = c \cdot c = c^2 .
+a^2+b^2=c^2
 $$
 
-## El recíproco
-También se cumple lo contrario: si los lados de un triángulo verifican $a^2 + b^2 = c^2$, entonces es rectángulo y la hipotenusa es $c$. Se deduce de la ley de los cosenos, $c^2 = a^2 + b^2 - 2ab\cos\gamma$, donde $\gamma$ es el ángulo opuesto a $c$: si $c^2 = a^2 + b^2$, entonces $\cos\gamma = 0$ y $\gamma = 90^\circ$.
+No depende de los números que elijas. Por eso es un teorema y no una casualidad del 3, el 4 y el 5.
 
-## Ternas pitagóricas
-Una **terna pitagórica** es un trío de enteros positivos $(a, b, c)$ con $a^2 + b^2 = c^2$. Las más conocidas son:
+## La esquina tiene que ser recta
 
-| $a$ | $b$ | $c$ |
-|---|---|---|
-| 3 | 4 | 5 |
-| 5 | 12 | 13 |
-| 8 | 15 | 17 |
-| 7 | 24 | 25 |
+Los triángulos encajaban porque su esquina era como la de la caja. Prueba a cerrar o abrir el ángulo:
 
-La **fórmula de Euclides** las genera todas (salvo múltiplos): para enteros $m > n > 0$,
+<AngleSquares />
+
+Funciona en los dos sentidos: si los cuadrados cuadran, la esquina es recta. Con una cuerda dividida en 3, 4 y 5 partes iguales tienes una escuadra tan grande como quieras.
+
+Hay más tríos de números enteros así: 5, 12 y 13; 8, 15 y 17; 7, 24 y 25. Hay infinitos.
+
+## Para qué se usa de verdad
+
+Pocas veces para medir triángulos. Sobre todo, para medir **distancias**. Si para llegar de un punto a otro avanzas $x$ y subes $y$, en línea recta has recorrido
+
 $$
-a = m^2 - n^2, \qquad b = 2mn, \qquad c = m^2 + n^2 .
-$$
-Se comprueba directamente: $(m^2 - n^2)^2 + (2mn)^2 = m^4 + 2m^2n^2 + n^4 = (m^2 + n^2)^2$. Con $m = 2$ y $n = 1$ sale la terna $(3, 4, 5)$.
-
-## Un ejemplo práctico
-Una escalera de $5\ \text{m}$ se apoya en una pared con la base a $3\ \text{m}$ de ella. La altura que alcanza en la pared es el cateto $h$ que falta:
-$$
-h = \sqrt{5^2 - 3^2} = \sqrt{16} = 4\ \text{m}.
+d=\sqrt{x^2+y^2}
 $$
 
-## De Pitágoras a la distancia euclídea
-La distancia entre dos puntos $(x_1, y_1)$ y $(x_2, y_2)$ del plano es la hipotenusa del triángulo rectángulo cuyos catetos son las diferencias de coordenadas:
-$$
-d = \sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2} .
-$$
-Esa es la **métrica euclídea**, que se generaliza a $\mathbb{R}^n$ y es el ejemplo de partida para el [concepto de métrica](/blog/que-es-metrica) en espacios métricos.
+Es lo que calcula un mapa, un videojuego para saber si te han dado, o un programa que mide cuánto se parecen dos canciones con cien características en lugar de dos. A partir de ahí se puede preguntar qué es una distancia, y [hay más de una](/blog/que-es-metrica).
+
+## Lo que hay que llevarse
+
+- $a^2$, $b^2$ y $c^2$ son cuadrados de verdad, y el grande tiene lo mismo que los otros dos juntos.
+- Solo pasa si la esquina es recta. Y si pasa, lo es.
+- Medir en línea recta es usar Pitágoras.
+
+## Sigue por aquí
+
+- [¿Qué es una distancia?](/blog/que-es-metrica): qué hay que pedirle a una forma de medir, y otras que no son esta.
+- [Ajustar una recta es buscar una sombra](/blog/minimos-cuadrados-es-una-sombra): Pitágoras con muchos datos a la vez.

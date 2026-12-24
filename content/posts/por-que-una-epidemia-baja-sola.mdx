@@ -1,0 +1,46 @@
+---
+title: "Por qué una epidemia sube tan deprisa, y luego baja sola"
+kind: idea
+theme: vida
+question: "¿Por qué una epidemia baja sola?"
+date: "2026-12-24"
+description: "Unos puntos se mueven y se contagian. Nadie hace nada y la ola baja sola. Cambia cuánto se mueven y mira qué significaba lo de aplanar la curva."
+tags: ["Curiosidades", "Modelos", "Animaciones"]
+keywords: ["epidemia", "modelo SIR", "aplanar la curva", "número reproductivo", "inmunidad de grupo", "contagio", "ecuaciones diferenciales", "simulación"]
+---
+
+Las curvas de una epidemia se parecen todas. Suben de golpe, hacen un pico y bajan. Lo de subir se entiende: uno contagia a tres, esos a nueve… Lo raro es que **bajen aunque nadie haga nada**.
+
+## Mira a la gente
+
+<Outbreak />
+
+Un enfermo del principio se cruza todo el rato con gente que no la ha pasado. Uno del final se cruza sobre todo con gente curada, y se cura él también sin habérsela pegado a nadie.
+
+No hace falta que se contagie todo el mundo para que pare. Suelen librarse unos cuantos, y no porque tuvieran cuidado, sino porque la ola se quedó sin camino.
+
+## Sin puntos, con una curva
+
+En vez de seguir a cada persona se puede contar cuántas hay de cada tipo. Es lo que hicieron Kermack y McKendrick en 1927, con tres grupos: las que la pueden coger, las enfermas y las que ya la han pasado.
+
+<FlattenCurve />
+
+Si cada enfermo contagia de media a *menos de una* persona, se apaga. Si es a más de una, crece. El número famoso de las noticias era ese.
+
+De ahí sale por qué vacunar protege también a quien no se vacuna. Si uno contagia a tres pero dos de esos tres están protegidos, en realidad contagia a uno, y ya no hay ola.
+
+## Lo que este dibujo no cuenta
+
+Un modelo así sirve para entender, no para adivinar cuántos enfermos habrá el martes. Aquí todo el mundo es igual, se mezcla con cualquiera y no vuelve a enfermar. En la vida real la gente cambia de costumbres al ver las noticias, hay quien contagia a veinte y hay virus que mutan. Los modelos de verdad añaden todo eso, y aun así se equivocan.
+
+## Lo que hay que llevarse
+
+- Sube porque cada enfermo contagia a varios, y baja porque se queda sin gente a la que contagiar.
+- El giro no llega cuando se han contagiado todos, sino cuando cada enfermo deja de media a uno.
+- Con menos contactos el pico es más bajo y más tarde, y algunos no llegan a cogerla.
+
+## Sigue por aquí
+
+- [Un mapa de los sistemas](/blog/mapa-sistemas-lineales-plano): cómo se dibujan dos cosas que cambian a la vez.
+- [Retrato de fases](/herramientas/retrato-de-fases-no-lineal): escribe `-x*y` y `x*y - y/3` y tendrás esta epidemia.
+- [¿De dónde sale el número e?](/blog/de-los-intereses-al-numero-e): el arranque de la curva es interés compuesto.

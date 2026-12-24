@@ -1,0 +1,57 @@
+---
+title: "Todos los mapas mienten, y no tienen más remedio"
+kind: idea
+theme: vida
+question: "¿Groenlandia es tan grande como África?"
+date: "2026-12-24"
+description: "Arrastra Groenlandia hasta África y mira cómo encoge. Una esfera no se puede aplanar sin deformar: hay que elegir entre las formas y los tamaños."
+tags: ["Curiosidades", "Geometría", "Animaciones"]
+keywords: ["mapas", "proyección de Mercator", "Groenlandia", "África", "Equal Earth", "tamaño real de los países", "Google Maps", "indicatriz de Tissot", "curvatura", "esfera", "Gauss"]
+---
+
+En el mapa que había colgado en clase, Groenlandia es más o menos como África. En realidad **cabe en ella catorce veces**.
+
+No es un error del mapa. Es el precio de poner una pelota encima de una mesa.
+
+## Llévala hasta el ecuador
+
+<DragCountry />
+
+Este mapa es el de Mercator, de 1569. Está hecho para navegar: si trazas una línea recta y mantienes ese rumbo en la brújula, llegas. A cambio, lo estira todo cada vez más según te acercas a los polos. El polo mismo no sale, porque estaría infinitamente lejos.
+
+Es también el que usan casi todos los mapas del móvil, y ahí tiene sentido. Cuando miras tu calle da igual lo que le pase a Groenlandia, y lo que quieres es que las esquinas rectas se vean rectas.
+
+## ¿Y no hay uno bueno?
+
+Pongamos en la Tierra unos cuantos círculos, todos iguales, y veamos qué hace cada mapa con ellos.
+
+<CircleMaps />
+
+Mercator los deja redondos, pero de tamaños distintos. Equal Earth, de 2018, los deja del mismo tamaño, pero torcidos. Y no hay ninguno que haga las dos cosas. No es que no se haya encontrado: **está demostrado que no se puede**.
+
+Cada mapa elige en qué mentir. El de tu móvil miente en los tamaños. Uno de densidad de población debería mentir en las formas, porque ahí lo que se compara son áreas.
+
+## Por qué no se puede
+
+Una esfera y un papel son distintos por dentro, y se nota sin salir de la superficie: basta con dibujar un triángulo y medir sus ángulos.
+
+<RoundTriangle />
+
+En un papel los tres ángulos suman siempre 180 grados. Si hubiera un mapa perfecto, conservaría las distancias y los ángulos, y el triángulo de la esfera sumaría 180 también. No los suma, así que no lo hay.
+
+Un cilindro, en cambio, sí se desenrolla sin romperse, y por eso la etiqueta de una lata queda plana. Lo que distingue a una cosa de la otra se llama *curvatura*, y que ningún cambio de forma sin estirar la puede alterar lo demostró Gauss en 1827. Le gustó tanto que lo llamó *teorema egregio*, el extraordinario.
+
+Es lo que pasa al pelar una mandarina: la piel no queda lisa sin romperse.
+
+## Lo que hay que llevarse
+
+- Mercator conserva las formas de cerca y exagera los tamaños lejos del ecuador.
+- Otros mapas conservan los tamaños y estropean las formas.
+- Ninguno puede conservar las dos cosas, porque la esfera tiene curvatura y el papel no.
+- La pregunta no es qué mapa es el verdadero, sino para qué lo quieres.
+
+## Sigue por aquí
+
+- [Pegar y doblar superficies](/blog/topologia-cociente-pegar-y-doblar): al revés, de un papel a un cilindro o una rosquilla.
+- [¿Qué es una distancia?](/blog/que-es-metrica): otras maneras de medir lo cerca que están dos sitios.
+- [Curvas en el plano y en el espacio](/herramientas/curvas-parametrizadas-frenet): cómo se mide cuánto se tuerce algo.

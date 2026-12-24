@@ -1,0 +1,54 @@
+---
+title: "Cómo adivina qué película te va a gustar"
+kind: idea
+theme: internet
+question: "¿Cómo sabe qué película te va a gustar?"
+date: "2026-12-24"
+description: "Los gustos de mucha gente se pueden resumir en unos pocos números. Pon nota a un par de películas y mira cómo te mueves por el plano y qué te recomienda."
+tags: ["Curiosidades", "IA", "Animaciones"]
+keywords: ["recomendador", "Netflix", "filtrado colaborativo", "factorización de matrices", "SVD", "mínimos cuadrados", "gustos", "algoritmo"]
+---
+
+Pones un cinco a dos películas y te propone una tercera que no conocías. Y te gusta. ¿Ha visto las tres? No ha visto ninguna: **solo ha visto notas**.
+
+## Una tabla llena de huecos
+
+Haz una tabla con una fila por persona y una columna por película. Casi todo son huecos, porque nadie ve tantas. Adivinar qué te va a gustar es rellenar tu fila.
+
+<FillGaps />
+
+El truco es sospechar que en los gustos hay menos variedad de la que parece. Si a Ana y a Hugo les gusta casi lo mismo, las notas de uno dicen mucho de las del otro. Con dos números por persona y dos por película salen las 56 casillas.
+
+Nadie les ha dicho qué significan esos números. Se colocan solos para que las notas cuadren.
+
+## Los dos números son un sitio
+
+Dos números son un punto en un plano, así que personas y películas se pueden poner **en el mismo dibujo**. Te toca:
+
+<YourTaste />
+
+Mirándolo después se le puede poner nombre: hacia la derecha, persecuciones; hacia la izquierda, lagrimones; hacia arriba, dragones y robots; hacia abajo, vida corriente. Pero el nombre se lo ponemos nosotros. En un sistema de verdad hay decenas o cientos de ejes, y a la mayoría no hay quien se lo encuentre.
+
+## Un concurso de un millón
+
+En 2006, Netflix ofreció un millón de dólares a quien mejorara un diez por ciento sus predicciones, y publicó cien millones de notas para practicar. Esta idea fue de las que más ayudaron. El premio se entregó en 2009.
+
+Lo curioso es que la solución ganadora entera no llegó a usarse: mezclaba demasiadas cosas y no compensaba el trabajo de montarla.
+
+## Lo que no sabe
+
+- **No sabe por qué.** Solo que quien puntúa como tú suele puntuar alto esto otro.
+- **Se muerde la cola.** Si solo te enseña lo que ya te gusta, solo podrás puntuar eso.
+- **Hoy importan menos las notas** y más lo que haces: qué abres, qué dejas a medias y cuánto tardas en irte. Que algo te enganche no es lo mismo que que te guste.
+
+## Lo que hay que llevarse
+
+- Recomendar es rellenar los huecos de una tabla.
+- Se puede porque unos pocos números resumen los gustos de mucha gente.
+- Sin notas no hay sitio en el plano, y sin sitio no hay recomendación.
+
+## Sigue por aquí
+
+- [Qué hace una matriz](/blog/que-hace-una-matriz-svd): la misma idea con una imagen en lugar de notas.
+- [SVD y rango k](/herramientas/svd-pseudoinversa-rango-k): resume la tabla que quieras.
+- [Cómo decidía Google qué página va primero](/blog/que-pagina-va-primero-pagerank).

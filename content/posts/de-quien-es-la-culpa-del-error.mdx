@@ -1,0 +1,48 @@
+---
+title: "De quién es la culpa del error: cómo se corrige una red neuronal"
+kind: idea
+theme: ia
+question: "¿Quién tiene la culpa cuando una IA falla?"
+date: "2026-12-24"
+description: "Una red tiene millones de números y se ha equivocado. ¿Cuáles cambio? Sigue la culpa hacia atrás en una red de tres y mira cómo se apaga con muchas capas."
+tags: ["Curiosidades", "IA", "Animaciones"]
+keywords: ["retropropagación", "backpropagation", "redes neuronales", "regla de la cadena", "derivada", "gradiente que se desvanece", "aprendizaje automático", "IA"]
+---
+
+Una red neuronal es una cuenta larguísima con millones de números que se pueden cambiar. Le enseñas una foto de un gato y contesta «tostadora».
+
+Ya sabemos que [aprender es bajar una cuesta](/blog/como-aprende-una-ia-descenso-del-gradiente): se mueve cada número hacia donde el error baja. Falta lo difícil. **¿Hacia dónde, para cada uno de esos millones?**
+
+## Probar no vale
+
+Se podría tocar un número un poquito, repetir la cuenta entera y ver si mejora. Y luego el siguiente. Con un millón de números, un millón de cuentas enteras para dar un solo paso.
+
+Hay una forma mejor, y se ve con una red de tres.
+
+<BlameBack />
+
+Es lo que haría un equipo sensato. El último mira cuánto se ha equivocado, ve qué parte viene de lo suyo y pasa el resto a quien estaba antes. Nadie tiene que entender la cadena entera, solo su trozo.
+
+Lo bueno es el precio: **una sola pasada hacia atrás** da la culpa de todos los números a la vez, y cuesta más o menos lo que un par de cuentas hacia delante. Se llama *retropropagación* y es lo que hace posible entrenar redes enormes.
+
+Si has dado derivadas, ya te suena. Es la regla de la cadena, con cuidado de no calcular nada dos veces.
+
+## Cuando hay muchas capas
+
+Cada paso atrás multiplica la culpa por algo. Y multiplicar muchas veces seguidas es peligroso:
+
+<FadingBlame />
+
+Veinte capas parecen muchas, pero hay redes con cientos. Buena parte de lo que se ha inventado para poder entrenarlas consiste en conseguir que ese número se quede cerca de 1.
+
+## Lo que hay que llevarse
+
+- La culpa de un número es cuánto cambiaría el error si lo movieras un poco.
+- Se reparte de atrás adelante, y cada pieza solo necesita saber lo suyo.
+- «Culpa» es una forma de hablar: la red no sabe que se ha equivocado, solo se corrigen números.
+
+## Sigue por aquí
+
+- [Una neurona es una raya](/blog/una-neurona-es-una-raya): qué son esos números que se cambian.
+- [Derivadas paso a paso](/herramientas/calculadora-de-derivadas-con-pasos): la regla de la cadena en cualquier función.
+- [Un chatbot elige la siguiente palabra](/blog/un-chatbot-elige-la-siguiente-palabra): lo que sale cuando se corrigen muchísimos.

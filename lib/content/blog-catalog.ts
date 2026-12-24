@@ -1,7 +1,7 @@
 import { createSearch } from "../search-engine.ts"
-import type { PostKind } from "./post-fields.ts"
+import { THEME_LABELS, type PostKind, type Theme } from "./post-fields.ts"
 
-// Lógica pura de los listados del blog (#696): `/blog` (ideas), `/blog/apuntes` y `/blog/ejercicios`. El componente
+// Lógica pura de los listados del blog (#696): `/blog` (ideas), `/blog/curiosidades`, `/blog/apuntes` y `/blog/ejercicios`. El componente
 // cliente recibe solo lo mínimo de cada entrada.
 
 export type CatalogPost = {
@@ -11,6 +11,10 @@ export type CatalogPost = {
   title: string
   subject?: string
   subjectId?: number
+  // La serie de una curiosidad, que no tiene asignatura.
+  theme?: Theme
+  // Lo que da el color: el id de la asignatura o el de la serie.
+  tone?: number
   // «Tema 3», «Temas 2 y 3»: el nombre sale del backend; sin él, no se pinta.
   where?: string
   // Orden dentro de la asignatura (posición del tema o parte de la serie).
@@ -76,6 +80,9 @@ export const blockOf = (subject: string | undefined): Block => {
 const SHORT_NAMES: Record<string, string> = { "Resolución Numérica de Ecuaciones Diferenciales Ordinarias": "Resolución Numérica de EDOs" }
 export const shortSubject = (subject: string | undefined) => (subject ? (SHORT_NAMES[subject] ?? subject) : BLOCK_LABELS.general)
 
+// De qué es una entrada: su serie o su asignatura.
+export const placeLabel = ({ theme, subject }: { theme?: Theme; subject?: string }) => (theme ? THEME_LABELS[theme] : shortSubject(subject))
+
 // «Tema 1», «Temas 2 y 3», «Temas 2, 4 y 5»; con nombres de otra forma, el primero.
 export function unitsLabel(names: string[]): string | undefined {
   if (names.length < 2) return names[0]
@@ -91,14 +98,16 @@ const slugOf = (name: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
 
-// Lo que va en el hash de la página: `asignatura-26`, el nombre si el backend no ha dado el id, y `general`.
-export const subjectKey = ({ subject, subjectId }: Pick<CatalogPost, "subject" | "subjectId">) =>
-  subject ? `asignatura-${subjectId ?? slugOf(subject)}` : "general"
+// Lo que va en el hash de la página: `serie-azar`, `asignatura-26`, el nombre si el backend no ha dado el id, y `general`.
+export const subjectKey = ({ subject, subjectId, theme }: Pick<CatalogPost, "subject" | "subjectId" | "theme">) =>
+  theme ? `serie-${theme}` : subject ? `asignatura-${subjectId ?? slugOf(subject)}` : "general"
 
-export type MenuItem = { key: string; label: string; subjectId?: number; count: number }
+export type MenuItem = { key: string; label: string; tone?: number; count: number }
 export type MenuBlock = { block: Block; items: MenuItem[] }
 
-const byName = (a: { label: string }, b: { label: string }) => a.label.localeCompare(b.label, "es")
+const THEME_ORDER: string[] = Object.values(THEME_LABELS)
+// Las asignaturas, por nombre; las series, en el orden de `THEME_LABELS`.
+const inMenuOrder = (a: MenuItem, b: MenuItem) => THEME_ORDER.indexOf(a.label) - THEME_ORDER.indexOf(b.label) || a.label.localeCompare(b.label, "es")
 
 // Las asignaturas con alguna entrada, por bloque; los números, de las que se ven ahora (`visible`).
 export function blogMenu(posts: CatalogPost[], visible: CatalogPost[] = posts): MenuBlock[] {
@@ -107,17 +116,17 @@ export function blogMenu(posts: CatalogPost[], visible: CatalogPost[] = posts): 
     for (const post of posts) {
       if (blockOf(post.subject) !== block) continue
       const key = subjectKey(post)
-      if (!items.has(key)) items.set(key, { key, label: shortSubject(post.subject), subjectId: post.subjectId, count: 0 })
+      if (!items.has(key)) items.set(key, { key, label: placeLabel(post), tone: post.tone, count: 0 })
     }
     for (const post of visible) {
       const item = items.get(subjectKey(post))
       if (item && blockOf(post.subject) === block) item.count++
     }
-    return items.size > 0 ? [{ block, items: [...items.values()].sort(byName) }] : []
+    return items.size > 0 ? [{ block, items: [...items.values()].sort(inMenuOrder) }] : []
   })
 }
 
-export type PostSection = { key: string; label: string; subjectId?: number; posts: CatalogPost[] }
+export type PostSection = { key: string; label: string; posts: CatalogPost[] }
 
 const inOrder = (posts: CatalogPost[]) => [...posts].sort((a, b) => a.order - b.order)
 
@@ -131,12 +140,12 @@ export function ideaSections(posts: CatalogPost[], selected: string | null): Pos
   })
 }
 
-// Apuntes y ejercicios: una sección por asignatura, en el orden del menú y con sus partes en orden.
+// Apuntes, ejercicios y curiosidades: una sección por asignatura o serie, en el orden del menú y con sus partes en orden.
 export function subjectSections(posts: CatalogPost[], selected: string | null = null): PostSection[] {
   return blogMenu(posts)
     .flatMap(({ items }) => items)
     .filter(({ key }) => !selected || key === selected)
-    .map(({ key, label, subjectId }) => ({ key, label, subjectId, posts: inOrder(posts.filter((post) => subjectKey(post) === key)) }))
+    .map(({ key, label }) => ({ key, label, posts: inOrder(posts.filter((post) => subjectKey(post) === key)) }))
 }
 
 // El mismo motor que el buscador global y el de herramientas; se devuelven en el orden de siempre, no por parecido:
@@ -147,7 +156,7 @@ export function blogSearch(posts: CatalogPost[]): (query: string) => { posts: Ca
       kind: "blog" as const,
       key: post.slug,
       title: post.heading,
-      context: [post.title, post.subject, post.where].filter(Boolean).join(" · "),
+      context: [post.title, post.theme ? placeLabel(post) : post.subject, post.where].filter(Boolean).join(" · "),
       keywords: post.terms,
       href: `/blog/${post.slug}`,
     })),
@@ -159,8 +168,14 @@ export function blogSearch(posts: CatalogPost[]): (query: string) => { posts: Ca
   }
 }
 
-export const BLOG_TABS: { kind: PostKind; href: string; label: string; short: string }[] = [
-  { kind: "idea", href: "/blog", label: "Ideas", short: "Ideas" },
-  { kind: "apuntes", href: "/blog/apuntes", label: "Apuntes en web", short: "Apuntes" },
-  { kind: "ejercicios", href: "/blog/ejercicios", label: "Ejercicios resueltos", short: "Ejercicios" },
+// Una curiosidad es una idea con serie: comparte reglas, portada y tarjeta, pero tiene su pestaña (#753).
+export type BlogTab = PostKind | "curiosidad"
+
+export const tabOf = ({ kind, theme }: { kind: PostKind; theme?: Theme }): BlogTab => (theme ? "curiosidad" : kind)
+
+export const BLOG_TABS: { tab: BlogTab; href: string; label: string; short: string }[] = [
+  { tab: "idea", href: "/blog", label: "Ideas", short: "Ideas" },
+  { tab: "curiosidad", href: "/blog/curiosidades", label: "Curiosidades", short: "Curiosidades" },
+  { tab: "apuntes", href: "/blog/apuntes", label: "Apuntes en web", short: "Apuntes" },
+  { tab: "ejercicios", href: "/blog/ejercicios", label: "Ejercicios resueltos", short: "Ejercicios" },
 ]

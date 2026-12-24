@@ -1,0 +1,55 @@
+---
+title: "Qué tira un JPG para que tus fotos pesen diez veces menos"
+kind: idea
+theme: media
+question: "¿Qué tira un JPG para pesar tan poco?"
+date: "2026-12-24"
+description: "Un JPG escribe cada trozo de la foto como una suma de ondas y guarda mal las que no ves. Mueve la calidad y mira qué se pierde primero y qué se nota."
+tags: ["Curiosidades", "Compresión", "Animaciones"]
+keywords: ["JPG", "JPEG", "compresión con pérdida", "calidad de imagen", "transformada del coseno", "DCT", "Fourier", "artefactos", "píxeles", "submuestreo de color", "PNG"]
+---
+
+Una foto de 12 millones de píxeles, con tres números por píxel, son 36 millones de números. Unos 36 megas. En tu móvil ocupa tres o cuatro.
+
+No es que se guarden en letra pequeña. **La mayoría no se guarda.** Lo que tiene mérito es elegir cuáles.
+
+## Primero, el color
+
+<ColourShrink />
+
+El ojo distingue muy bien la luz y bastante mal dónde empieza y acaba cada color. Así que se separa la foto en brillo y color, y muchas veces, como en las fotos del móvil, se guarda un solo color por cada cuadro de 2 × 2. Con eso ya se ha tirado la mitad de los números, y nadie se entera.
+
+## Después, las ondas
+
+Con el brillo no se puede ser tan bruto. Se corta la foto en cuadraditos de 8 × 8, y cada uno se escribe de otra forma: no píxel a píxel, sino como una suma de ondas.
+
+<BlockWaves />
+
+Es como describir una canción por sus notas en lugar de por la posición del altavoz en cada instante. No se ha perdido nada, pero ahora los números están **ordenados por importancia**: unas pocas ondas anchas llevan casi todo, y las finas, apenas un detalle.
+
+## Y por fin, se tira
+
+Cada onda se redondea, y cuanto más fina es, más a lo bruto. Una onda que valía 3 acaba siendo 0, y los ceros no cuesta nada guardarlos. La calidad que eliges al guardar es cuánto se redondea.
+
+<QualityDial />
+
+Los números que quedan se escriben además en clave, con los más repetidos más cortos, y ahí se gana otro poco sin perder nada.
+
+## Cuándo no usarlo
+
+Un JPG da por hecho que las ondas finas no se notan. En una foto es verdad. En una **captura de pantalla con texto**, no: las letras son todo bordes, y salen con esa suciedad alrededor. Para eso está el PNG, que no tira nada.
+
+Y como cada vez que se guarda se vuelve a redondear, editar y volver a guardar el mismo JPG lo va estropeando. Conviene guardar el original aparte.
+
+## Lo que hay que llevarse
+
+- Comprimir con pérdida es decidir qué no se va a echar de menos.
+- El ojo perdona el color borroso, pero no el brillo borroso.
+- Como suma de ondas, lo importante queda en unos pocos números.
+- Los cuadraditos y las sombras de una foto mala son ondas que faltan.
+
+## Sigue por aquí
+
+- [Series de Fourier](/blog/series-de-fourier-circulos): cómo una suma de ondas puede dibujar cualquier cosa.
+- [¿Qué hace una matriz?](/blog/que-hace-una-matriz-svd): otra manera de quedarse con lo importante de una imagen.
+- [Calculadora de series de Fourier](/herramientas/series-de-fourier), con tu función.

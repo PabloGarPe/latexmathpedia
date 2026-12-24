@@ -1,0 +1,54 @@
+---
+title: "Cómo sabe el corrector qué querías escribir"
+kind: idea
+theme: internet
+question: "¿Cómo sabe el corrector qué querías escribir?"
+date: "2026-12-24"
+description: "El corrector cuenta cuántas letras hay que cambiar, meter o quitar para llegar a cada palabra del diccionario. Escribe mal una y mira cuál te propone."
+tags: ["Curiosidades", "Algoritmos", "Animaciones"]
+keywords: ["corrector ortográfico", "distancia de edición", "Levenshtein", "programación dinámica", "autocorrector", "buscador", "erratas", "diccionario"]
+---
+
+Escribes «probavilidad» y el móvil lo entiende. No ha leído tu mente ni sabe ortografía. Tiene una lista de palabras y una forma de medir **cuál está más cerca**.
+
+## Medir palabras
+
+¿Qué quiere decir que dos palabras estén cerca? Que con pocos retoques una se convierte en la otra.
+
+<WordMorph />
+
+Eso se llama *distancia de edición*, o de Levenshtein, que la publicó en 1965. Y es una distancia de las de verdad: de una palabra a sí misma hay cero, ida y vuelta miden lo mismo, y dando un rodeo por otra palabra nunca se ahorra.
+
+## ¿Cómo se sabe que no hay un camino más corto?
+
+Probarlos todos sería una locura. Pero hay un atajo: si ya sabes cuánto cuesta arreglar los *principios* de las dos palabras, añadir una letra más es fácil.
+
+<EditTable />
+
+En cada casilla solo se hacen tres sumas y se elige la menor. Dos palabras de diez letras se resuelven con unas cien casillas, y un móvil hace eso miles de veces entre tecla y tecla.
+
+Esta manera de trabajar, resolver casos pequeños y apuntarlos para no repetir, se llama *programación dinámica*. Está en los GPS, en la comparación de cadenas de ADN y en la mochila que se explica en Algoritmia.
+
+## Con el diccionario entero
+
+<Suggest />
+
+A los de verdad les faltaría mucho por añadir:
+
+- Las teclas vecinas cuestan menos que las lejanas, y cambiar dos letras de orden cuenta como un solo despiste.
+- Entre dos palabras igual de cercanas gana la más usada, o la que pega con lo que has escrito antes.
+- Los más modernos usan además redes neuronales, que miran la frase entera.
+
+El buscador de esta página también lo hace. Si escribes «diagonalisar» en la lupa de arriba, te enseña lo de *diagonalizar*: admite una letra de diferencia en las palabras de cinco o más, y dos en las de ocho o más.
+
+## Lo que hay que llevarse
+
+- Dos palabras están tan lejos como letras haya que cambiar, meter o quitar.
+- La tabla lo calcula sin probar todos los caminos, apoyándose en lo ya resuelto.
+- Una palabra mal elegida pero bien escrita está a distancia cero. Por eso se cuelan «haber» y «a ver».
+
+## Pruébalo con tus datos
+
+- [Programación dinámica](/herramientas/programacion-dinamica-mochila-lcs-edicion): la tabla con tus palabras, y dos problemas más.
+- [La misma mochila de tres maneras](/blog/la-misma-mochila-de-tres-maneras): la misma idea para llenar una mochila.
+- [¿Qué es una distancia?](/blog/que-es-metrica): qué hay que pedirle a algo para llamarlo así.

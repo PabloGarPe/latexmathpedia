@@ -3,7 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import test from "node:test"
 import matter from "gray-matter"
-import { blockOf, blogMenu, blogSearch, hasBlock, ideaSections, subjectKey, subjectSections, unitsLabel, type CatalogPost } from "./blog-catalog.ts"
+import { blockOf, blogMenu, blogSearch, BLOG_TABS, hasBlock, ideaSections, subjectKey, subjectSections, tabOf, unitsLabel, type CatalogPost } from "./blog-catalog.ts"
 import { COVERS } from "./covers.ts"
 
 const post = (slug: string, extra: Partial<CatalogPost> = {}): CatalogPost => ({ slug, heading: slug, title: slug, order: 0, minutes: 5, animations: 0, terms: [], ...extra })
@@ -69,6 +69,19 @@ test("ideas: por bloque como llegan; de una asignatura, en orden de tema", () =>
 test("filas: una sección por asignatura", () => {
   assert.deepEqual(subjectSections(POSTS).map(({ label }) => label), ["Análisis III", "Topología I", "Bases de Datos", "General"])
   assert.deepEqual(subjectSections(POSTS, "asignatura-99"), [])
+})
+
+test("curiosidades: por series, en el orden del menú", () => {
+  const curious = [post("monty", { theme: "azar" }), post("dni", { theme: "errores", terms: ["módulo 23"] }), post("cumple", { theme: "azar" })]
+  assert.deepEqual(subjectSections(curious).map(({ key, label, posts }) => [key, label, slugs(posts)]), [
+    ["serie-errores", "Mensajes que se arreglan solos", ["dni"]],
+    ["serie-azar", "El azar engaña", ["monty", "cumple"]],
+  ])
+  assert.deepEqual(subjectSections(curious, "serie-azar").map(({ posts }) => slugs(posts)), [["monty", "cumple"]])
+  assert.deepEqual(slugs(blogSearch(curious)("azar").posts), ["monty", "cumple"])
+  assert.equal(tabOf({ kind: "idea", theme: "azar" }), "curiosidad")
+  assert.equal(tabOf({ kind: "idea" }), "idea")
+  assert.equal(new Set(BLOG_TABS.map(({ href }) => href)).size, 4)
 })
 
 test("búsqueda por pregunta, palabra clave o asignatura, sin cambiar el orden", () => {
