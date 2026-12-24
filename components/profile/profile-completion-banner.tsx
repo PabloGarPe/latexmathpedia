@@ -19,7 +19,7 @@ export function ProfileCompletionBanner() {
   if (!me || me.profileCompletedAt != null || isProfilePath(pathname)) return null
 
   return (
-    <div className="sticky top-(--header-height) z-40 flex items-center gap-2 border-b bg-muted px-4 py-2 text-sm">
+    <div className="sticky top-(--header-height) z-40 flex items-center gap-2 border-b bg-muted px-4 py-2 text-sm print:hidden">
       <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
       <p className="min-w-0 flex-1 truncate">Completa tu perfil para elegir tu nombre de usuario.</p>
       <Link
