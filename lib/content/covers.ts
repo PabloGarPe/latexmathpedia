@@ -17,6 +17,7 @@ import { FIRST_LIST, missing } from "../animations/infinity.ts"
 import { GROUPS } from "../animations/neurons.ts"
 import { treeOf } from "../animations/words.ts"
 import { stairs as interestSteps, wave as sirWave } from "../animations/society.ts"
+import { snowflake } from "../animations/pictures.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
@@ -348,6 +349,37 @@ function epidemicWave(): Cover {
   const curve = (reach: number) => sirWave(reach).filter((_, i) => i % 12 === 0).map(({ t, ill }): Point => [40 + t * 1.5, 128 - ill * 300])
   const tall = path(curve(3.4))
   return { line: line(30, 128, 290, 128), blue: path(curve(1.8)), orange: tall, orangefill: tall }
+}
+
+// El pasillo del hotel: cada huésped pasa a la puerta de número doble y quedan libres las impares.
+function infiniteHotel(): Cover {
+  const x = (room: number) => 28 + room * 29
+  const door = (room: number) => rect(x(room) - 11, 84, 22, 36, 3)
+  const rooms = range(9).map((i) => i + 1)
+  const odd = rooms.filter((room) => room % 2).map(door).join("")
+  const hops = [1, 2, 3, 4].map((seat) => path(range(13).map((k): Point => [x(seat) + ((x(2 * seat) - x(seat)) * k) / 12, 78 - (14 + seat * 11) * Math.sin((Math.PI * k) / 12)]))).join("")
+  return { line: rooms.filter((room) => room % 2 === 0).map(door).join(""), orange: odd, orangefill: odd, blue: hops, dots: [2, 4, 6, 8].map((room) => circle(x(room), 78)).join("") }
+}
+
+// El segmento que se rellena de nueve en nueve décimas partes, con tres lupas.
+function nineSegment(): Cover {
+  const bar = (row: number) => rect(50, 24 + row * 40, 198, 20, 3)
+  const cone = [0, 1].map((row) => line(248, 44 + row * 40, 50, 64 + row * 40) + line(270, 44 + row * 40, 270, 64 + row * 40)).join("")
+  const all = range(3).map(bar).join("")
+  return { line: range(3).map((row) => rect(50, 24 + row * 40, 220, 20, 3)).join("") + cone, blue: all, bluefill: all, dots: range(3).map((row) => circle(270, 34 + row * 40)).join("") }
+}
+
+// Dos cuadrados de lado 12 dentro de uno de 17.
+function squaresInSquare(): Cover {
+  const at = (x: number, y: number, side: number) => rect(102 + x * 6.8, 17 + y * 6.8, side * 6.8, side * 6.8)
+  const two = at(0, 5, 12) + at(5, 0, 12)
+  return { soft: at(0, 0, 17), blue: two, bluefill: two, orange: at(5, 5, 7), orangefill: at(5, 5, 7) }
+}
+
+function kochFlake(): Cover {
+  const flake = path(snowflake(3).map(({ x, y }): Point => [160 + x * 112, 75 - y * 112]), true)
+  const start = path(snowflake(0).map(({ x, y }): Point => [160 + x * 112, 75 - y * 112]), true)
+  return { line: start, orange: flake, bluefill: flake }
 }
 
 function pythagoras(): Cover {
@@ -1417,4 +1449,8 @@ export const COVERS: Record<string, Cover> = {
   "como-se-reparten-los-escanos-ley-dhondt": hemicycle(),
   "de-los-intereses-al-numero-e": interestStairs(),
   "por-que-una-epidemia-baja-sola": epidemicWave(),
+  "el-hotel-infinito-de-hilbert": infiniteHotel(),
+  "por-que-0-999-es-igual-a-1": nineSegment(),
+  "por-que-la-raiz-de-2-no-es-una-fraccion": squaresInSquare(),
+  "cuanto-mide-una-costa-copo-de-koch": kochFlake(),
 }

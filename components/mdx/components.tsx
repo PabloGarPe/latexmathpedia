@@ -108,6 +108,14 @@ import {
   MortgageYears,
   Outbreak,
   FlattenCurve,
+  FullHotel,
+  EveryBus,
+  NineZoom,
+  BeatIt,
+  SquaresInside,
+  TryFractions,
+  RulerCoast,
+  Snowflake,
 } from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
@@ -447,5 +455,13 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   MortgageYears,
   Outbreak,
   FlattenCurve,
+  FullHotel,
+  EveryBus,
+  NineZoom,
+  BeatIt,
+  SquaresInside,
+  TryFractions,
+  RulerCoast,
+  Snowflake,
   AnimationVideo,
 })

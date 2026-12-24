@@ -429,6 +429,14 @@ No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entr
 | `<MortgageYears />` | Qué parte de cada cuota de una hipoteca son intereses |
 | `<Outbreak />` | Gente que se mueve por una caja y se contagia |
 | `<FlattenCurve />` | La curva de una epidemia al cambiar los contactos |
+| `<FullHotel />` | El hotel infinito: hacer sitio a uno o a un autobús sin fin |
+| `<EveryBus />` | Infinitos autobuses en el hotel, y de quién es cada habitación |
+| `<NineZoom />` | Una lupa entre 0,999… y 1 |
+| `<BeatIt />` | Un número menor que 1 y los nueves que lo pasan |
+| `<SquaresInside />` | La raíz de 2: dos cuadrados dentro de otro, y otra vez |
+| `<TryFractions />` | La mejor fracción para la raíz de 2 con cada denominador |
+| `<RulerCoast />` | Una costa medida con reglas cada vez más cortas |
+| `<Snowflake />` | El copo de Koch: borde infinito y superficie finita |
 
 ## Vídeo con Manim
 
