@@ -1,0 +1,49 @@
+---
+title: "Enigma: la máquina que casi no se rompe, y el detalle que la perdió"
+kind: idea
+theme: secretos
+question: "¿Cómo se rompió Enigma?"
+date: "2026-12-24"
+description: "Pulsa una tecla de Enigma y sigue la corriente por los rotores. Luego desliza una palabra sospechada bajo el mensaje y tacha los sitios que son imposibles."
+tags: ["Curiosidades", "Criptografía", "Animaciones"]
+keywords: ["Enigma", "Turing", "Bletchley Park", "Rejewski", "rotores", "criptoanálisis", "bombe", "Segunda Guerra Mundial"]
+---
+
+Una máquina de escribir con bombillas. Pulsas la A y se enciende otra letra. La apuntas. Pulsas la A otra vez y se enciende una distinta.
+
+Así cifraba el ejército alemán sus mensajes en la Segunda Guerra Mundial.
+
+## Sigue la corriente
+
+<EnigmaLamp />
+
+Para leerlo, el otro ponía su máquina en la misma posición y escribía el mensaje cifrado. Como la corriente hace el mismo camino en un sentido y en otro, salía el original.
+
+Y quien lo interceptara tenía que acertar qué tres ruedas, en qué orden, en qué posición y con qué cables: unas **159 000 000 000 000 000 000** maneras de prepararla, en la versión del ejército con diez cables. Y cambiaba cada día. Probando un millón por segundo se tardarían unos cinco millones de años.
+
+## El detalle
+
+Quizá lo hayas visto antes: **ninguna letra se convierte en ella misma**. Parece una virtud, y fue un regalo.
+
+Muchos mensajes empezaban igual, o decían algo que se podía adivinar. El de las seis de la mañana hablaba del tiempo. Pon la palabra que sospechas debajo del mensaje y muévela:
+
+<SlideTheGuess />
+
+Sin saber nada de las ruedas se tacha casi la mitad de los sitios. Con los que quedaban, unas máquinas enormes llamadas *bombas* buscaban qué posición de las ruedas podía explicar ese trozo.
+
+## Quién lo hizo
+
+La historia suele empezar en Bletchley Park con Alan Turing, pero empieza antes, en Polonia: Marian Rejewski dedujo las conexiones de las ruedas en 1932, con matemáticas, y él, Jerzy Różycki y Henryk Zygalski leyeron mensajes durante años. En 1939 lo contaron todo a franceses y británicos.
+
+Turing y Gordon Welchman construyeron después la bomba que aprovechaba las palabras sospechadas. En Bletchley llegaron a trabajar unas nueve mil personas, la mayoría mujeres.
+
+## Lo que hay que llevarse
+
+- Tener muchísimas claves posibles no basta. Si la máquina deja ver algo, no hace falta probarlas todas.
+- La pista vino de una regla demasiado bonita y de mensajes demasiado parecidos.
+- Los cifrados de ahora se diseñan para aguantar aunque se conozca parte del mensaje.
+
+## Pruébalo con tus datos
+
+- [La máquina Enigma](/herramientas/maquina-enigma), con todas sus ruedas y cables.
+- [Romper un cifrado contando letras](/herramientas/criptoanalisis-frecuencias-kasiski): lo que se hacía antes, y que con Enigma no servía.

@@ -1,0 +1,52 @@
+---
+title: "Un candado abierto que cualquiera puede cerrar: la idea de RSA"
+kind: idea
+theme: secretos
+question: "¿Cómo te mando un secreto si no tenemos clave?"
+date: "2026-12-24"
+description: "Con RSA se reparte el candado abierto y se guarda la llave. Míralo viajar con números de verdad y comprueba por qué multiplicar es fácil y separar, no."
+tags: ["Curiosidades", "Criptografía", "Animaciones"]
+keywords: ["RSA", "clave pública", "candado", "números primos", "factorizar", "firma digital", "cifrado asimétrico", "https"]
+---
+
+Quieres que te manden un secreto por correo, y sabes que alguien abre todas las cartas. No puedes enviar una llave, porque se la quedaría.
+
+Pero puedes enviar **un candado abierto**. Quien quiera escribirte lo cierra, y la llave no ha salido nunca de tu casa.
+
+## Con números
+
+<OpenPadlock />
+
+Cerrar y abrir son la misma clase de cuenta: multiplicar un número por sí mismo muchas veces y quedarse con el resto de una división. Solo cambia cuántas veces. Unas las sabe todo el mundo; las otras, solo Ana.
+
+¿Y no se puede sacar la llave mirando el candado? Sí: basta con averiguar qué dos primos se multiplicaron para dar 3233. Pruébalo, que con este se tarda un minuto a mano.
+
+## Por qué nadie lo hace
+
+<SplitIsHard />
+
+Todo el invento descansa en esa diferencia. Nadie ha demostrado que separar tenga que ser difícil: simplemente, llevamos siglos intentándolo y nadie ha encontrado un atajo lo bastante bueno. Con un ordenador cuántico grande sí lo habría, y por eso ya se están preparando candados de otro tipo.
+
+## Al revés, una firma
+
+Si Ana usa primero la llave, cualquiera puede deshacerlo con el candado. No es un secreto, claro. Es una **prueba de que ha sido Ana**.
+
+<SignedOrder />
+
+Así comprueba tu teléfono que una actualización es de quien dice ser, o el navegador que una web es la que pone en la barra.
+
+## Lo que hemos simplificado
+
+Con primos de dos cifras esto no protege nada, y el RSA de verdad tampoco cifra el mensaje tal cual: antes le añade un relleno al azar. Si no, mandar dos veces lo mismo daría lo mismo, y bastaría con probar los mensajes probables. Además casi nunca se cifra con él un texto largo, porque es lento: se usa para una clave corta o para firmar.
+
+## Lo que hay que llevarse
+
+- El candado se reparte y la llave se queda en casa.
+- Se apoya en una cuenta fácil de hacer y muy larga de deshacer.
+- Usado al revés, sirve para firmar.
+
+## Pruébalo con tus datos
+
+- [RSA: claves, cifrado y descifrado](/herramientas/rsa-claves-cifrado-y-descifrado), con los primos que quieras.
+- [Firma digital](/herramientas/firma-digital-rsa), y cómo se falsifica una mal hecha.
+- [Acordar un secreto a gritos](/blog/acordar-un-secreto-a-gritos): otra solución, sin candados.

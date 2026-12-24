@@ -116,6 +116,16 @@ import {
   TryFractions,
   RulerCoast,
   Snowflake,
+  OpenPadlock,
+  SplitIsHard,
+  SignedOrder,
+  TwoPrints,
+  SaltedTable,
+  CrackTime,
+  EnigmaLamp,
+  SlideTheGuess,
+  BlameBack,
+  FadingBlame,
 } from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
@@ -463,5 +473,15 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   TryFractions,
   RulerCoast,
   Snowflake,
+  OpenPadlock,
+  SplitIsHard,
+  SignedOrder,
+  TwoPrints,
+  SaltedTable,
+  CrackTime,
+  EnigmaLamp,
+  SlideTheGuess,
+  BlameBack,
+  FadingBlame,
   AnimationVideo,
 })
