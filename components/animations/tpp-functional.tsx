@@ -254,7 +254,7 @@ export function YieldPause() {
   )
 }
 
-const FATE = { saltado: "border-orange-500/60 bg-orange-500/15 text-muted-foreground line-through", cogido: "border-emerald-500 bg-emerald-500/20 font-bold", "sin generar": "border-dashed opacity-40" }
+const FATE = { saltado: "border-orange-400 bg-orange-500/15 text-muted-foreground line-through", cogido: "border-emerald-500 bg-emerald-500/20 font-bold", "sin generar": "border-dashed opacity-40" }
 // `Skip` y `Take` sobre los naturales: una ventana que se mueve por una lista sin fin.
 export function SkipTake() {
   const [start, setStart] = useState(10)

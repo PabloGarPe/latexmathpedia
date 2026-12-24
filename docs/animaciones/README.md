@@ -388,6 +388,15 @@ No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entr
 | `<QualityDial />` | La calidad de un JPG: qué se ve y cuántos números quedan |
 | `<BlindHill />` | Bajar una cuesta notando solo la inclinación, con pasos cortos o largos |
 | `<LineLearns />` | Una recta que aprende, y el valle del error visto desde arriba |
+| `<DragCountry />` | Un país que se arrastra por el mapa de Mercator sin cambiar de tamaño en la Tierra |
+| `<CircleMaps />` | Los mismos círculos en tres proyecciones, que se transforman una en otra |
+| `<RoundTriangle />` | Un triángulo sobre la esfera y lo que suman sus ángulos |
+| `<PairOff />` | Emparejar los números con los pares o con los enteros |
+| `<FractionSnake />` | Todas las fracciones en fila, en diagonal |
+| `<DiagonalTrick />` | Una lista de decimales que se puede cambiar y el número que nunca está |
+| `<MapOnMap />` | Un mapa encima del mismo mapa y el punto que no se mueve |
+| `<SameKey />` | Pulsar la misma tecla muchas veces, con la telaraña |
+| `<CurveByCurve />` | Picard: una curva cualquiera que acaba en la solución |
 
 ## Vídeo con Manim
 

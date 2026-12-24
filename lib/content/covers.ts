@@ -10,6 +10,10 @@ import { inCorner, qrMatrix, QR_SIZE, stickerCells } from "../animations/secrets
 import { PLACES, ranks, WEB } from "../animations/surfer.ts"
 import { blockAt, firstWaves, fromWaves, photo, toWaves } from "../animations/jpeg.ts"
 import { BEST_LINE, CURVE, learn } from "../animations/learning.ts"
+import { LAND, SHAPES } from "../animations/world.ts"
+import { moveShape, PROJECTIONS, type Flat } from "../animations/maps.ts"
+import { KEYS, press } from "../animations/fixed-points.ts"
+import { FIRST_LIST, missing } from "../animations/infinity.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
@@ -221,6 +225,35 @@ function downTheValley(): Cover {
   const ring = (level: number) => path(range(49).map((i): Point => at([BEST_LINE[0] + Math.sqrt(level) * Math.cos((Math.PI * i) / 24), BEST_LINE[1] + Math.sqrt(level / CURVE) * Math.sin((Math.PI * i) / 24)])))
   const steps = learn(0.1, 14).map(at)
   return { line: [0.12, 0.5, 1.2, 2.2].map(ring).join(""), orange: path(steps), dots: steps.map(([x, y]) => circle(x, y, 4)).join("") }
+}
+
+// Groenlandia en su sitio y con su tamaño de verdad, en el ecuador.
+function shrinkingGreenland(): Cover {
+  const at = ([x, y]: Flat): Point => [160 + x * 42, 116 - y * 38]
+  const shape = (points: [number, number][]) => path(points.map((one) => at(PROJECTIONS.mercator(one))), true)
+  const moved = moveShape(SHAPES.groenlandia, [-41, 74], [18, 4])
+  return { soft: LAND.map(shape).join(""), blue: shape(SHAPES.groenlandia), bluefill: shape(SHAPES.groenlandia), orange: shape(moved), orangefill: shape(moved) }
+}
+
+// La telaraña de pulsar el coseno.
+function cosineWeb(): Cover {
+  const sx = (x: number) => 70 + x * 122
+  const sy = (y: number) => 138 - y * 118
+  const list = press(KEYS.cos.f, 0.1, 9)
+  return {
+    line: line(sx(0), sy(0), sx(1.08), sy(1.08)),
+    blue: graph(Math.cos, 0, 1.5, sx, sy),
+    orange: path(list.flatMap((x, i): Point[] => (i < 9 ? [[sx(x), sy(i ? x : 0)], [sx(x), sy(list[i + 1])], [sx(list[i + 1]), sy(list[i + 1])]] : []))),
+    dots: circle(sx(0.739), sy(0.739)),
+  }
+}
+
+// Una lista, su diagonal y el número que no está.
+function brokenDiagonal(): Cover {
+  const cell = (row: number, column: number, y0 = 14) => rect(85 + column * 19, y0 + row * 15, 15, 11, 2)
+  const rows = range(7)
+  const [diagonal, fresh] = [rows.map((i) => cell(i, i)).join(""), missing(FIRST_LIST).map((_, k) => cell(7, k, 20)).join("")]
+  return { line: rows.flatMap((r) => range(8).filter((c) => c !== r).map((c) => cell(r, c))).join(""), blue: diagonal, bluefill: diagonal, orange: fresh, orangefill: fresh }
 }
 
 function pythagoras(): Cover {
@@ -1274,4 +1307,7 @@ export const COVERS: Record<string, Cover> = {
   "que-pagina-va-primero-pagerank": rankedPages(),
   "que-tira-un-jpg": fewWaves(),
   "como-aprende-una-ia-descenso-del-gradiente": downTheValley(),
+  "todos-los-mapas-mienten": shrinkingGreenland(),
+  "el-punto-que-no-se-mueve": cosineWeb(),
+  "hay-infinitos-mas-grandes-que-otros": brokenDiagonal(),
 }
