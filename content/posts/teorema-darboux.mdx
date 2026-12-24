@@ -1,54 +1,63 @@
 ---
-title: "Teorema de Darboux"
+title: "Teorema de Darboux: una derivada no puede dar saltos"
 kind: idea
 question: "¿Puede una derivada dar un salto?"
 date: "2023-10-01"
-description: "Teorema de Darboux: enunciado, demostración con el teorema de Fermat y consecuencias. Las derivadas cumplen la propiedad del valor intermedio."
-tags: ["Análisis", "Derivadas", "Teoremas"]
-updated: "2026-12-12"
+updated: "2026-12-24"
+description: "Sube una recta hasta que roce una curva y verás por qué las derivadas no se saltan ningún valor, aunque no sean continuas. El teorema de Darboux, con animaciones."
+tags: ["Análisis", "Derivadas", "Animaciones"]
+keywords: ["Darboux", "teorema de Darboux", "propiedad del valor intermedio", "Bolzano", "derivada no continua", "discontinuidad de salto", "teorema de Fermat", "teorema de Rolle", "x2 sen 1/x"]
+subject: "Introducción al Análisis"
 ---
 
-## Introducción
-El **Teorema de Darboux** dice que las derivadas tienen la *propiedad del valor intermedio*, aunque no sean continuas. Es sorprendente porque el teorema del valor intermedio clásico exige continuidad, y aquí lo cumple una función que puede no tenerla: la derivada $f'$.
+Vas en coche y a las tres en punto pasas de 40 a 60 km/h sin haber ido nunca a 50. Suena imposible, y lo es. La velocidad es una derivada, y las derivadas no se saltan valores.
 
-**Enunciado.** Sea $f: [a, b] \to \mathbb{R}$ derivable en todos los puntos de $[a, b]$ (en los extremos, con derivadas laterales) y supongamos $f'(a) < f'(b)$. Entonces, para cada $L$ con $f'(a) < L < f'(b)$, existe $c \in (a, b)$ tal que $f'(c) = L$.
+Lo raro es que esto es cierto **aunque la derivada no sea continua**.
 
-Si $f'(a) > f'(b)$ el resultado es el mismo, aplicando el caso anterior a $-f$.
+## Busca un punto con esa pendiente
 
-## Demostración
-Fijamos $L$ con $f'(a) < L < f'(b)$ y definimos la función auxiliar
+La curva empieza bajando y acaba subiendo. ¿Tiene en algún sitio la pendiente que tú quieras de entre las dos?
+
+<RisingLine />
+
+La recta sube recta, sin girar, y se para en cuanto roza. En ese punto, curva y recta van en la misma dirección: si no, se cruzarían y la recta habría tocado antes por otro lado.
+
+Solo falta que no roce en un extremo. No puede: al empezar, la curva baja más que la recta y se mete por debajo de ella; y al acabar pasa lo mismo, visto del revés. Así que el punto está dentro.
+
+Ese es el **teorema de Darboux**: si $f$ es derivable en $[a,b]$, entre $f'(a)$ y $f'(b)$ no hay ningún valor que $f'$ no tome.
+
+No hemos dicho en ningún momento que $f'$ fuera continua.
+
+## Entonces, ¿cómo falla una derivada?
+
+Hay funciones derivables en todos los puntos con una derivada que no es continua. La más conocida es
+
 $$
-g(x) = f(x) - Lx .
-$$
-Como $f$ es derivable, $g$ también lo es y $g'(x) = f'(x) - L$. En los extremos:
-$$
-g'(a) = f'(a) - L < 0, \qquad g'(b) = f'(b) - L > 0 .
+f(x)=x^2\operatorname{sen}\frac1x,\qquad f(0)=0
 $$
 
-1. **$g$ alcanza un mínimo.** Por ser derivable, $g$ es continua en el intervalo compacto $[a, b]$, y el teorema de Weierstrass asegura que existe $c \in [a, b]$ donde $g$ alcanza su mínimo.
-2. **El mínimo no está en $a$.** Como $g'(a) < 0$, para $x > a$ suficientemente próximo a $a$ se cumple $\dfrac{g(x) - g(a)}{x - a} < 0$, es decir, $g(x) < g(a)$. Luego $g(a)$ no es el mínimo.
-3. **El mínimo no está en $b$.** Como $g'(b) > 0$, para $x < b$ suficientemente próximo a $b$ se cumple $g(x) < g(b)$. Luego $g(b)$ tampoco es el mínimo.
-4. **Conclusión.** El mínimo se alcanza en un punto interior $c \in (a, b)$ donde $g$ es derivable, así que, por el **teorema de Fermat**, $g'(c) = 0$. Es decir, $f'(c) - L = 0$ y por tanto
-$$
-f'(c) = L .
-$$
+Mira su derivada de cerca:
 
-Esto completa la demostración.
+<RestlessSlope />
 
-> Aquí no sirve el teorema de Rolle: exige $g(a) = g(b)$, y nada garantiza que esto ocurra. La clave es usar el mínimo de $g$ y el teorema de Fermat.
+En el 0 la derivada existe y vale 0, pero al lado pasa sin parar de $-1$ a $1$. No hay límite, y por eso no es continua. Y sigue sin saltarse nada: por cualquier altura pasa infinitas veces.
 
-## Consecuencias
-- **Una derivada no puede tener discontinuidades de salto.** La función escalón $h(x) = -1$ si $x < 0$ y $h(x) = 1$ si $x \geq 0$ toma los valores $-1$ y $1$ pero nunca $\tfrac{1}{2}$, así que **no es la derivada de ninguna función** en un intervalo que contenga al $0$ en su interior.
-- **Si $f'$ no se anula en un intervalo, tiene signo constante** y, por tanto, $f$ es estrictamente monótona en él.
-- **Se cumple aunque $f'$ no sea continua.** Un ejemplo clásico es
-$$
-f(x) =
-\begin{cases}
-x^2 \sin\!\left(\dfrac{1}{x}\right) & \text{si } x \neq 0 \\
-0 & \text{si } x = 0
-\end{cases}
-$$
-que es derivable en todo $\mathbb{R}$, con $f'(0) = 0$ y $f'(x) = 2x \sin\!\left(\dfrac{1}{x}\right) - \cos\!\left(\dfrac{1}{x}\right)$ para $x \neq 0$. Esta derivada **no es continua en $0$** (oscila entre $-1$ y $1$ al acercarse), pero toma todos los valores intermedios en cualquier intervalo, como exige el teorema.
+## Para qué sirve
 
-## Conclusión
-El Teorema de Darboux muestra que ser una derivada es una condición más fuerte de lo que parece: aunque $f'$ pueda ser discontinua, nunca "salta" valores. Se usa para descartar que una función dada sea una derivada y para razonar sobre el signo de $f'$ y la monotonía de $f$. Para la base topológica de la continuidad y la convergencia, puedes repasar el [concepto de métrica](/blog/que-es-metrica).
+Para descartar. La función que vale $-1$ antes del 0 y $1$ después se salta el $0{,}5$, así que **no es la derivada de nada**. Tendría que salir de $|x|$, y ahí se ve el problema: en el 0 hay un pico y no hay derivada.
+
+También sirve para el signo: si $f'$ no se anula nunca en un intervalo, no puede ser positiva en un sitio y negativa en otro. Entonces $f$ siempre sube o siempre baja.
+
+## Lo que hay que llevarse
+
+- Una derivada pasa por todos los valores intermedios, sea continua o no.
+- El motivo está en una recta que sube hasta rozar.
+- Si una derivada no es continua en un punto, no es por un salto: es porque no se calma.
+- Una función con un salto no tiene primitiva.
+
+## Pruébalo con tus datos
+
+- [Teoremas del valor medio](/herramientas/teorema-del-valor-medio-rolle-y-cauchy): los puntos donde la derivada vale lo que buscas.
+- [Derivadas laterales](/herramientas/derivabilidad-en-un-punto-funciones-a-trozos): si una función a trozos tiene derivada en un punto.
+
+Sigue con [el teorema fundamental del cálculo](/blog/teorema-fundamental-del-calculo-area-y-pendiente), donde esto decide qué funciones se pueden integrar buscando una primitiva.

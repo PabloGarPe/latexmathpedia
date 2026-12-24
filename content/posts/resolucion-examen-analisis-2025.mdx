@@ -1,68 +1,83 @@
 ---
-title: "Resolución Examen Análisis 2025"
+title: "Tres ejercicios de examen de Análisis, resueltos y comprobados"
 kind: ejercicios
-topic: "Examen de Análisis de 2025"
+topic: "Examen de 2025: una integral, un límite y una derivada"
 date: "2025-09-01"
-description: "Resolución paso a paso de tres ejercicios de Análisis: integración por partes, un límite con seno y la derivada de una función compuesta."
-tags: ["Análisis", "Exámenes", "Cálculo", "Integrales"]
+updated: "2026-12-24"
+description: "Una integral por partes, un límite con seno y una derivada con la regla de la cadena: cómo se empieza cada uno, cómo se comprueba y dónde se suele fallar."
+tags: ["Análisis", "Exámenes", "Integrales"]
+keywords: ["integración por partes", "integral de x ln x", "límite de seno", "regla de la cadena", "derivada de una exponencial", "examen resuelto", "cálculo"]
+subject: "Introducción al Análisis"
 ---
 
-## Ejercicio 1: Integración por partes
+Son tres ejercicios cortos y muy habituales. En cada uno está cómo se decide el primer paso, que es lo que cuesta, y cómo se comprueba al acabar.
 
-Sabemos que la integración por partes se basa en la fórmula:
+## Ejercicio 1: una integral por partes
 
-$$
-\int u(x) \cdot v'(x) \, dx = u(x) \cdot v(x) - \int v(x) \cdot u'(x) \, dx
-$$
+**Calcula** $\displaystyle\int x\ln x\,dx$.
 
-Para resolver el ejercicio $\int x \cdot \ln(x) \, dx$, elegimos:
-- $u(x) = \ln(x)$
-- $v'(x) = x$
-
-Entonces:
-- $u'(x) = \frac{1}{x}$
-- $v(x) = \frac{x^2}{2}$
-
-Sustituyendo en la fórmula de integración por partes:
+**Cómo se empieza.** Es un producto y ninguno de los dos es la derivada del otro: por partes. La fórmula es
 
 $$
-\int x \cdot \ln(x) \, dx = \ln(x) \cdot \frac{x^2}{2} - \int \frac{x^2}{2} \cdot \frac{1}{x} \, dx
+\int u\,dv=uv-\int v\,du
 $$
 
-Simplificando:
+Para elegir $u$, piensa cuál mejora al derivar. El logaritmo se convierte en $1/x$ y desaparece; la $x$ se integra sin problema. Así que
 
 $$
-\int x \cdot \ln(x) \, dx = \frac{x^2 \ln(x)}{2} - \int \frac{x}{2} \, dx
+u=\ln x,\quad dv=x\,dx\qquad\Longrightarrow\qquad du=\frac1x\,dx,\quad v=\frac{x^2}2
 $$
 
-$$
-\int x \cdot \ln(x) \, dx = \frac{x^2 \ln(x)}{2} - \frac{x^2}{4} + C
-$$
-
-## Ejercicio 2: Cálculo de límites
-
-Para calcular el límite $\lim_{x \to 0} \frac{\sin(3x)}{x}$, usamos la propiedad:
+**Se sustituye:**
 
 $$
-\lim_{x \to 0} \frac{\sin(ax)}{x} = a \cdot \lim_{x \to 0} \frac{\sin(ax)}{ax} = a
+\int x\ln x\,dx=\frac{x^2}2\ln x-\int\frac{x^2}2\cdot\frac1x\,dx=\frac{x^2}2\ln x-\int\frac x2\,dx=\boxed{\frac{x^2}2\ln x-\frac{x^2}4+C}
 $$
 
-Por lo tanto:
+**Se comprueba** derivando. Tiene que salir lo de dentro de la integral:
 
 $$
-\lim_{x \to 0} \frac{\sin(3x)}{x} = 3 \cdot \lim_{x \to 0} \frac{\sin(3x)}{3x} = 3 \cdot 1 = 3
+\Big(\frac{x^2}2\ln x-\frac{x^2}4\Big)'=x\ln x+\frac x2-\frac x2=x\ln x\ \checkmark
 $$
 
-## Ejercicio 3: Derivada de una función compuesta
+> **Dónde se falla.** Al elegir $u=x$ y $dv=\ln x\,dx$ hay que integrar el logaritmo, y la cuenta crece en lugar de encoger. Si la segunda integral es peor que la primera, cambia los papeles. Y no te dejes la $C$.
 
-Recordando la regla de la cadena:
+## Ejercicio 2: un límite con seno
 
-$$
-\frac{d}{dx}[f(g(x))] = f'(g(x)) \cdot g'(x)
-$$
+**Calcula** $\displaystyle\lim_{x\to0}\frac{\operatorname{sen}(3x)}x$.
 
-Si $f(x) = e^{x^2}$, calculamos:
+**Cómo se empieza.** Al sustituir sale $0/0$, que no dice nada. Pero se parece a uno conocido:
 
 $$
-\frac{d}{dx}[e^{x^2}] = e^{x^2} \cdot \frac{d}{dx}[x^2] = e^{x^2} \cdot 2x = 2x \cdot e^{x^2}
+\lim_{t\to0}\frac{\operatorname{sen}t}t=1
 $$
+
+Ahí lo de dentro del seno y lo de abajo son **lo mismo**. Aquí dentro hay $3x$ y abajo $x$, así que se multiplica y se divide por 3:
+
+$$
+\lim_{x\to0}\frac{\operatorname{sen}(3x)}x=\lim_{x\to0}3\cdot\frac{\operatorname{sen}(3x)}{3x}=3\cdot1=\boxed3
+$$
+
+**Se comprueba** con un número pequeño: con $x=0{,}01$, $\operatorname{sen}(0{,}03)/0{,}01\approx2{,}9996$.
+
+> **Dónde se falla.** En decir que vale 1 «porque es el límite del seno», sin mirar lo que hay dentro. Cerca del 0, el seno de algo se parece a ese algo: $\operatorname{sen}(3x)\approx3x$. La calculadora, en radianes.
+
+## Ejercicio 3: una derivada con la regla de la cadena
+
+**Deriva** $f(x)=e^{x^2}$.
+
+**Cómo se empieza.** Hay una función dentro de otra: por fuera, la exponencial; por dentro, $x^2$. Se deriva la de fuera **dejando la de dentro como está** y se multiplica por la derivada de la de dentro:
+
+$$
+f'(x)=e^{x^2}\cdot(x^2)'=\boxed{2x\,e^{x^2}}
+$$
+
+**Se comprueba** mirando el signo: $e^{x^2}$ baja hasta el 0 y luego sube, y $2x\,e^{x^2}$ es negativa antes del 0 y positiva después. Encaja.
+
+> **Dónde se falla.** En olvidar el $2x$, o en tratarla como una potencia y bajar el exponente: $x^2e^{x^2-1}$ no tiene sentido, porque la variable está arriba y no abajo.
+
+## Para practicar más
+
+- [Derivadas paso a paso](/herramientas/calculadora-de-derivadas-con-pasos): dice qué regla usa en cada sitio.
+- [Sucesiones y límites](/herramientas/sucesiones-limite-y-epsilon-n): comprueba un límite con números.
+- [El teorema fundamental del cálculo](/blog/teorema-fundamental-del-calculo-area-y-pendiente): por qué una integral se comprueba derivando.

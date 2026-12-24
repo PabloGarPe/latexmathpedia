@@ -122,6 +122,16 @@ function darboux(): Cover {
   return { line: line(20, 75, 300, 75) + line(160, 12, 160, 138), blue: half(1) + half(-1), orange: line(26, 52, 294, 52) }
 }
 
+// El tablero sin dos esquinas opuestas, con sus colores y dos fichas.
+function cornerlessBoard(): Cover {
+  const cell = 16
+  const [x, y] = [160 - 4 * cell, 75 - 4 * cell]
+  const cells = range(64).filter((i) => i !== 0 && i !== 63)
+  const at = (i: number) => rect(x + (i % 8) * cell, y + Math.floor(i / 8) * cell, cell, cell, 0)
+  const dominoes = rect(x + 2 * cell + 2, y + 2 * cell + 2, 2 * cell - 4, cell - 4, 3) + rect(x + 5 * cell + 2, y + 4 * cell + 2, cell - 4, 2 * cell - 4, 3)
+  return { line: cells.map(at).join(""), soft: cells.filter((i) => (Math.floor(i / 8) + (i % 8)) % 2 === 0).map(at).join(""), orange: dominoes, orangefill: dominoes }
+}
+
 function pythagoras(): Cover {
   const [a, b] = [44, 70]
   const side = a + b
@@ -1045,6 +1055,7 @@ export const COVERS: Record<string, Cover> = {
   "que-es-metrica": balls(),
   "teorema-darboux": darboux(),
   "teorema-pitagoras": pythagoras(),
+  "por-que-estudiar": cornerlessBoard(),
   // Código a la izquierda y su diagrama a la derecha.
   "patrones-diseno-paso-a-paso": {
     line: line(28, 30, 98, 30) + line(40, 48, 124, 48) + line(40, 102, 100, 102) + line(28, 120, 68, 120),
