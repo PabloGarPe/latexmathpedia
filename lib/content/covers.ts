@@ -14,6 +14,8 @@ import { LAND, SHAPES } from "../animations/world.ts"
 import { moveShape, PROJECTIONS, type Flat } from "../animations/maps.ts"
 import { KEYS, press } from "../animations/fixed-points.ts"
 import { FIRST_LIST, missing } from "../animations/infinity.ts"
+import { GROUPS } from "../animations/neurons.ts"
+import { treeOf } from "../animations/words.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
@@ -285,6 +287,36 @@ function threeCircles(): Cover {
 function idCard(): Cover {
   const cells = range(8).map((i) => rect(120 + i * 15, 98, 11, 17, 2)).join("")
   return { line: rect(52, 22, 216, 108, 10) + line(120, 46, 220, 46) + line(120, 60, 196, 60), blue: cells + circle(84, 52, 11) + rect(66, 70, 36, 45, 8), bluefill: cells, orange: rect(241, 96, 14, 21, 2), orangefill: rect(241, 96, 14, 21, 2) }
+}
+
+// La tabla de la distancia entre dos palabras, con el camino.
+function editGrid(): Cover {
+  const cell = (row: number, column: number) => rect(98 + column * 21, 14 + row * 21, 17, 17, 3)
+  const way = [[0, 0], [1, 1], [2, 2], [2, 3], [3, 4], [4, 5]]
+  const on = way.map(([r, c]) => cell(r, c)).join("")
+  return { line: range(6).flatMap((r) => range(6).filter((c) => !way.some(([a, b]) => a === r && b === c)).map((c) => cell(r, c))).join(""), orange: on, orangefill: on }
+}
+
+function huffmanTree(): Cover {
+  const { nodes, depth, leaves } = treeOf("abracadabra")
+  const at = (node: { x: number; depth: number }): Point => [80 + (node.x * 160) / (leaves - 1), 22 + (node.depth * 104) / depth]
+  const byId = new Map(nodes.map((node) => [node.id, node]))
+  const tips = nodes.filter((node) => node.symbol).map((node) => circle(...at(node), 6 + node.weight * 1.6)).join("")
+  return { line: nodes.flatMap((node) => (node.children ?? []).map((id) => line(...at(node), ...at(byId.get(id)!)))).join(""), blue: tips, bluefill: tips, dots: nodes.filter((node) => !node.symbol).map((node) => circle(...at(node))).join("") }
+}
+
+// Una raya entre dos grupos de puntos.
+function oneLine(): Cover {
+  const at = ({ x, y }: { x: number; y: number }): Point => [160 + x * 32, 75 - y * 19]
+  const group = (warm: boolean) => GROUPS.dos.filter((dot) => dot.warm === warm).map((dot) => circle(...at(dot), 4)).join("")
+  return { line: line(...at({ x: -4, y: 4 }), ...at({ x: 4, y: -4 })), blue: group(false), bluefill: group(false), orange: group(true), orangefill: group(true) }
+}
+
+// Una frase a medias y las barras de lo que puede venir detrás.
+function nextWordBars(): Cover {
+  const typed = [[40, 34], [82, 52], [142, 26]].map(([x, width]) => rect(x, 20, width, 14, 4)).join("")
+  const bars = [92, 58, 36, 16].map((width, i) => rect(176, 48 + i * 23, width, 14, 4))
+  return { line: typed + line(174, 42, 174, 136), blue: bars.slice(1).join(""), bluefill: bars.slice(1).join(""), orange: bars[0] + rect(176, 20, 40, 14, 4), orangefill: bars[0] }
 }
 
 function pythagoras(): Cover {
@@ -1346,4 +1378,8 @@ export const COVERS: Record<string, Cover> = {
   "ley-de-benford-empiezan-por-uno": benfordBars(),
   "corregir-un-error-sin-saber-donde": threeCircles(),
   "para-que-sirve-la-letra-del-dni": idCard(),
+  "como-sabe-el-corrector-que-querias-escribir": editGrid(),
+  "de-donde-saca-el-hueco-un-zip": huffmanTree(),
+  "una-neurona-es-una-raya": oneLine(),
+  "un-chatbot-elige-la-siguiente-palabra": nextWordBars(),
 }
