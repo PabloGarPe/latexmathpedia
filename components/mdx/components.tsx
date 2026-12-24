@@ -34,6 +34,7 @@ import {
   FillTheHole, SelfCopy, FixFactorial,
   MethodLookup, CastGlasses, ListRace, PositionCost, StackAndQueue, ExceptionClimb, CatchNets,
   CascadeKnockout, SpecificityDuel, InheritanceTree, BoxModel, TwoHalves, ResponsiveFrame, PageReload, CallQueue,
+  PointingTest, ChoiceTest, MemoryTest, MenuCost,
   EntityLifecycle, ExponentialGrid, ExtendSolution, FSimulation, FixedEnds, FlowBlob, ForcedSpring,
   FundamentalFunnel, GrowingParallelogram, InheritanceTables, IntegralSteps, InverseTransform, LagrangeConstant,
   LazyLoading, LeavingCompacts, LikelihoodDrag, LikelihoodPeak, LipschitzCone, NetworkCut, NeymanPearson,
@@ -308,5 +309,9 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   ResponsiveFrame,
   PageReload,
   CallQueue,
+  PointingTest,
+  ChoiceTest,
+  MemoryTest,
+  MenuCost,
   AnimationVideo,
 })

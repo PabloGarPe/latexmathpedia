@@ -990,6 +990,17 @@ function errandAndBack(): Cover {
   }
 }
 
+// Del cursor a un objetivo pequeño y a otro grande, igual de lejos.
+function nearAndBig(): Cover {
+  return {
+    line: line(74, 82, 196, 38) + line(74, 82, 190, 104),
+    blue: circle(212, 32, 9),
+    bluefill: circle(212, 32, 9),
+    orange: circle(224, 106, 30) + path([[52, 62], [52, 96], [60, 88], [67, 102], [73, 99], [66, 85], [77, 85]], true),
+    orangefill: circle(224, 106, 30),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "programacion-lineal-empujar-una-recta": pushedLine(),
   "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
@@ -1153,4 +1164,5 @@ export const COVERS: Record<string, Cover> = {
   "cascada-css-que-regla-gana": crossedRules(),
   "modelo-de-caja-y-diseno-adaptable": stretchingBoxes(),
   "pedir-datos-sin-recargar-la-pagina": errandAndBack(),
+  "fitts-hick-y-memoria-midete": nearAndBig(),
 }
