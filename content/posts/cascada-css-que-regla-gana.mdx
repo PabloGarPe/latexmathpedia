@@ -1,0 +1,61 @@
+---
+title: "La cascada de CSS: qué regla gana cuando chocan varias"
+kind: idea
+question: "¿Por qué el navegador no hace caso a mi CSS?"
+units: [40]
+date: "2026-12-24"
+description: "Cuando varias reglas de CSS chocan no gana la última sin más. Se comparan el origen, la especificidad y el orden, y se para en cuanto hay una ganadora."
+tags: ["CSS", "Cascada", "Especificidad", "Animaciones"]
+keywords: ["sew", "css", "cascada", "especificidad", "herencia", "important", "!important", "selector", "id", "clase", "orden de aparición", "origen", "valor inicial", "inherit", "hoja de estilos"]
+subject: "Software y Estándares para la Web"
+---
+
+Escribes `a { color: green; }`, recargas y el enlace sigue de otro color. Mueves la regla al final del fichero. Nada.
+
+No es que el navegador te ignore. Es que tu regla compite con otras y ha perdido. Aquí hay un enlace y todas las reglas que hablan de él:
+
+<CascadeKnockout />
+
+Eso es la **cascada**: tres preguntas, siempre en el mismo orden.
+
+1. **¿De quién es?** Las reglas de tu página ganan a las que trae el navegador.
+2. **¿Cuál apunta mejor?** Un id pesa más que una clase, y una clase más que una etiqueta. Es la **especificidad**.
+3. **¿Cuál va después?** Solo si siguen empatadas.
+
+En cuanto una pregunta deja una sola regla, se acabó. Por eso mover la tuya al final no servía: había perdido en la segunda pregunta y a la tercera no se llegó.
+
+Prueba a poner la de `!important`. Gana siendo la más floja de todas, porque se cuela en la primera pregunta. Por eso conviene no usarla: para ganarle, la siguiente también tendrá que llevarlo.
+
+## Tres números, no uno
+
+La especificidad se suele contar en puntos: 100 por id, 10 por clase, 1 por etiqueta. Es un buen truco para acordarse, pero tiene un fallo:
+
+<SpecificityDuel />
+
+Son **tres contadores separados**. Se compara el primero, y solo si empatan se mira el siguiente, como las palabras en un diccionario. Mil clases no hacen un id.
+
+También cuentan como clases los atributos (`[href]`) y las pseudoclases (`:hover`). El selector `*` no cuenta nada.
+
+## Y si nadie dice nada
+
+Puede que ninguna regla hable de un elemento. Entonces, según la propiedad, mira a su padre:
+
+<InheritanceTree />
+
+Lo del texto se **hereda**: el color, el tamaño, la fuente. Lo de la caja no: márgenes, bordes, rellenos.
+
+Y ojo con el orden: heredar es lo que pasa cuando **no hay** regla. Cualquier regla que apunte al elemento, hasta un simple `*`, le gana a lo heredado, aunque su padre lo haya recibido por un id con `!important`. De ahí que un enlace no tome el color del párrafo que lo rodea: el navegador ya trae una regla para los enlaces.
+
+## Lo que hay que llevarse
+
+- Primero de quién es la regla, luego cuál apunta mejor y al final cuál va después.
+- La especificidad son tres contadores que se comparan de izquierda a derecha.
+- `!important` se salta el orden normal, y por eso complica todo lo que viene después.
+- Lo del texto se hereda; lo de la caja, no.
+- Una regla directa siempre gana a un valor heredado.
+
+## Pruébalo con tus datos
+
+- [Especificidad de selectores CSS](/herramientas/especificidad-de-selectores-css): pega tus selectores y mira cuál gana y por qué.
+
+La teoría está en los [apuntes del tema 4](/apuntes/42).
