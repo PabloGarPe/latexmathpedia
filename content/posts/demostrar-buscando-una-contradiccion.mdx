@@ -1,0 +1,70 @@
+---
+title: "Demostrar buscando una contradicción: la resolución"
+kind: idea
+question: "¿Por qué empezar suponiendo lo contrario?"
+date: "2026-12-24"
+description: "Para demostrar algo, la resolución supone que es falso y combina frases hasta que no queda nada. Juega con las cláusulas y encaja predicados como piezas."
+tags: ["Computabilidad", "Lógica", "Resolución", "Unificación", "Animaciones"]
+keywords: ["computabilidad", "com", "lógica", "resolución", "refutación", "cláusula vacía", "resolvente", "forma normal conjuntiva", "consecuencia lógica", "unificación", "umg", "unificador más general", "sustitución", "lógica de predicados", "inconsistente"]
+subject: "Computabilidad"
+---
+
+Si Ana viene a la cena, Bea no viene. Si viene Carlos, viene Bea. ¿Pueden venir Ana y Carlos los dos?
+
+Dirías que no, y seguro que lo has pensado así: «imagina que sí vienen los dos; entonces Bea viene y no viene, imposible». Has supuesto lo contrario y has llegado a un absurdo. La **resolución** es eso mismo, pero tan mecánico que lo puede hacer una máquina.
+
+## ¿Cómo se juega?
+
+Primero se escriben las premisas como **cláusulas**, frases unidas con «o». «Si p, no q» es lo mismo que ¬p ∨ ¬q. Después se añade lo contrario de lo que quieres demostrar. Con p, Ana; q, Bea; y r, Carlos:
+
+<ClauseGame />
+
+La única jugada es elegir dos cláusulas que se contradicen en algo, tachar eso y juntar lo que queda. Lo que se busca es ☐, la **cláusula vacía**: una frase que ya no ofrece ninguna forma de ser verdadera.
+
+Prueba «Una trampa». Si llueve, el suelo se moja; si se moja, resbala; y resbala. ¿Ha llovido? Se acaban las parejas sin llegar a ☐, así que no se sigue.
+
+## ¿Por qué se puede tachar?
+
+Parece trampa quitar p y ¬p sin saber cuál es verdad. Pruébalo con los dos valores:
+
+<RuleWhy />
+
+No sabemos cuál de las dos se cumple, pero una de ellas falla seguro, y su cláusula necesita que la sostenga el resto. Así que **q ∨ r** es verdad en los dos casos. Lo que sale de una jugada siempre es consecuencia de lo que había.
+
+Por eso ☐ es definitiva. Si de unas frases sale algo imposible, no podían ser todas verdad a la vez.
+
+## ¿Y si las frases hablan de cosas?
+
+Con predicados aparece un problema. p(X) dice que cualquier cosa cumple p, y ¬p(a) que a no lo cumple. Se contradicen, pero no están escritas igual: X y a no son lo mismo.
+
+Hay que buscar qué poner en las variables para que coincidan. Es como encajar dos piezas en las que cada variable es un hueco:
+
+<UnifyPieces />
+
+Se compara de izquierda a derecha y se rellena lo justo. Ese relleno se llama **unificador más general** (umg). «Más general» porque no decide nada de más: en el primer ejemplo, Y se queda como hueco, porque no hacía falta concretarla.
+
+Puede salir mal de dos maneras. O las piezas son distintas y no hay hueco que rellenar, o el hueco tendría que contenerse a sí mismo.
+
+## Todo junto
+
+Lo que cumple p cumple q. Lo que cumple q cumple r. Y f(a) cumple p. ¿Hay algún f(X) que cumpla r? Se supone que no, y a tirar del hilo:
+
+<PredicateTree />
+
+En cada piso, encajar y tachar. Y de regalo, las sustituciones dicen **quién** lo cumple: f(a). Así funcionan por dentro lenguajes como Prolog.
+
+Queda una advertencia. Si la conclusión se sigue, el método acaba encontrando ☐. Si no se sigue, con predicados puede seguir sacando cláusulas para siempre. No es un defecto de la resolución: con predicados, [ningún método contesta siempre](/blog/el-programa-que-no-puede-existir).
+
+## Lo que hay que llevarse
+
+- Para demostrar algo, se añade lo contrario y se busca ☐.
+- Cada jugada tacha un literal y su contrario, y une lo que queda.
+- Con predicados, antes hay que encajar los literales rellenando variables. El umg rellena lo mínimo.
+- Con proposiciones siempre se acaba. Con predicados, solo hay garantía si la respuesta es que sí.
+
+## Pruébalo con tus datos
+
+- [Consecuencia lógica y resolución](/herramientas/consecuencia-logica-resolucion): escribe tus premisas y mira la demostración.
+- [Unificación y sustituciones](/herramientas/unificacion-y-sustituciones): encaja tus propios términos, paso a paso.
+
+La teoría está en los [apuntes de Computabilidad](/apuntes/82).

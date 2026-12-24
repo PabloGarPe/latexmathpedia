@@ -295,6 +295,16 @@ Las que hay se escriben sin parámetros:
 | `<GroupSquash />` | Las filas se amontonan por grupo y cada montón se reduce a una |
 | `<WhereOrHaving />` | Una condición en WHERE o en HAVING: cuándo vale y qué error da |
 | `<ExistsScan />` | Una subconsulta con EXISTS, ciudad a ciudad y persona a persona |
+| `<TuringTape />` | Una máquina de Turing sobre su cinta, con la regla que toca: suma, duplica o no para |
+| `<MachineAndProgram />` | La misma suma con una máquina de Turing y con un programa While, a la vez |
+| `<BeaverLab />` | Las cuatro reglas de una máquina de dos estados para escribirlas, y su recorrido (el juego del castor) |
+| `<WaitingRoom />` | Un bucle con treinta entradas y la paciencia para esperar a que paren |
+| `<DiagonalTable />` | La tabla de programas y entradas, y D, que lleva la contraria a la diagonal |
+| `<PerfectDetector />` | Del detector perfecto a resolver la parada (teorema de Rice) |
+| `<ClauseGame />` | Cláusulas que se eligen de dos en dos hasta la cláusula vacía |
+| `<RuleWhy />` | Por qué lo que queda de una resolución es consecuencia, valga p lo que valga |
+| `<UnifyPieces />` | La unificación como dos piezas con huecos |
+| `<PredicateTree />` | La refutación de los apuntes con predicados, piso a piso |
 
 ## Vídeo con Manim
 

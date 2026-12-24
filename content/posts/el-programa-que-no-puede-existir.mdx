@@ -1,0 +1,79 @@
+---
+title: "El programa que no puede existir: el problema de la parada"
+kind: idea
+question: "¿Hay programas que nadie podrá escribir nunca?"
+date: "2026-12-24"
+description: "Saber si un programa acabará parece cuestión de ingenio. No lo es: si alguien lo supiera siempre, se podría fabricar un programa que le lleva la contraria."
+tags: ["Computabilidad", "Problema de la parada", "Teorema de Rice", "Animaciones"]
+keywords: ["computabilidad", "com", "problema de la parada", "parada", "halting problem", "decidible", "indecidible", "resoluble", "diagonal", "diagonalización", "teorema de rice", "rice", "reducción", "antivirus", "propiedad semántica", "collatz"]
+subject: "Computabilidad"
+---
+
+Ejecutas un programa y se queda pensando. ¿Está a punto de acabar o se ha metido en un bucle infinito? Lo normal es esperar un poco más. Prueba:
+
+<WaitingRoom />
+
+Con «De uno en uno» basta tener paciencia. Con «De dos en dos», la paciencia no sirve: los pares se saltan el 1 y no paran nunca, pero para saberlo has tenido que **leer el código**.
+
+¿Y Collatz? Las treinta entradas acaban parando, y todas las que se han probado también. Que lo hagan siempre no lo ha demostrado nadie.
+
+Lo que nos gustaría es un programa que lea cualquier código, con cualquier entrada, y conteste sin equivocarse: «para» o «no para». Es el **problema de la parada**.
+
+## ¿Y si lo tuviéramos?
+
+Un programa es un texto, así que se puede numerar: P₀, P₁, P₂… y no se escapa ninguno. Si supiéramos siempre quién para, podríamos rellenar esta tabla entera, y con ella fabricar un programa nuevo, D, que mire la diagonal y haga lo contrario:
+
+<DiagonalTable />
+
+D es un programa, así que debería estar en alguna fila. Pero no puede ser P₀, porque con la entrada 0 hacen cosas distintas. Ni P₁, por la entrada 1. Ni ninguno. Y si lo metes a la fuerza en una fila, la diagonal cambia y D se vuelve a escapar.
+
+La tabla tenía a todos los programas y falta uno. Lo único que habíamos supuesto es que alguien sabía rellenarla.
+
+## Dicho de otra manera
+
+Supón que existe un adivino que siempre acierta. Escribimos D para que le pregunte qué va a hacer él mismo, y luego haga lo otro:
+
+<MessageFlow title="D pregunta por sí mismo" nodes="D | Adivino">
+
+```
+D -> Adivino: ¿D para si le doy D? // D se pasa a sí mismo como entrada. Un programa es un texto, así que se puede.
+Adivino -> D: sí, para // El adivino nunca falla, así que D debería parar.
+D -> D: bucle infinito // Está escrito para llevar la contraria. No para, y el adivino se ha equivocado.
+D -> Adivino: ¿D para si le doy D? // Volvamos atrás. ¿Y si hubiera contestado lo otro?
+Adivino -> D: no, no para // Entonces D debería quedarse en un bucle.
+D -> D: fin // Al oírlo, D para. El adivino ha vuelto a fallar, y no hay más respuestas posibles.
+```
+
+</MessageFlow>
+
+Diga lo que diga, falla. No es que no sepamos escribir el adivino: **no puede existir**.
+
+Ojo con lo que no dice. Hay muchos programas concretos de los que sí sabemos si paran. Lo imposible es un método que valga para todos.
+
+## ¿Y un antivirus perfecto?
+
+Sería un programa que lee otro y dice si es dañino. Sin falsas alarmas, sin que se le escape ninguno y contestando siempre. Mira lo que se podría hacer con él:
+
+<PerfectDetector />
+
+El truco se llama **reducción**: si supieras resolver esto, sabrías resolver la parada. Como la parada no se puede, esto tampoco.
+
+Un detalle para que no haya trampa: Q ejecuta P **simulado**, sin dejar que toque nada. Así, si Q hace daño, es solo por su última línea.
+
+Da igual lo que detecte, mientras sea algo sobre **lo que hace** el programa: si devuelve siempre 0, si para con todas las entradas… Es el **teorema de Rice**. Ninguna propiedad del comportamiento se puede decidir en general, salvo las que cumplen todos los programas o ninguno.
+
+Contar líneas sí se puede, porque eso habla del texto y no de lo que hace. Y los antivirus de verdad funcionan porque renuncian a ser perfectos: a veces fallan.
+
+## Lo que hay que llevarse
+
+- Esperar solo confirma que un programa para. Nunca que no para.
+- Si alguien supiera decidirlo siempre, se podría fabricar un programa que le lleva la contraria.
+- Reducir es usar la solución de un problema para resolver otro que ya sabemos imposible.
+- Rice: lo que hace un programa no se puede decidir en general. Lo que pone en su texto, sí.
+
+## Pruébalo con tus datos
+
+- [Codificación de programas](/herramientas/codificacion-de-programas-pares-de-cantor): convierte un programa en su número, y al revés.
+- [Intérprete de programas While](/herramientas/interprete-de-programas-while): escribe uno que no pare y mira cómo lo corta.
+
+La teoría está en los [apuntes de Computabilidad](/apuntes/82). Si quieres ver qué es exactamente «un programa», empieza por [la máquina de Turing](/blog/maquina-de-turing-por-dentro).
