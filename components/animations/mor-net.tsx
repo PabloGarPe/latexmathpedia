@@ -12,15 +12,15 @@ export const BLUE = "stroke-blue-600 dark:stroke-blue-400"
 export const QUIET = "stroke-foreground/35"
 
 type Pixel = [number, number]
-// Los puntos de un arco, de borde a borde de sus vértices; `head` deja sitio para la punta.
-export function trackOf(scale: Scale, { at, links }: Net, index: number, head = HEAD): Pixel[] {
+// Los puntos de un arco, de borde a borde de sus vértices; `head` deja sitio para la punta. `radii`, si no miden igual.
+export function trackOf(scale: Scale, { at, links }: Net, index: number, head = HEAD, radii?: number[]): Pixel[] {
   const { from, to, bend = 0 } = links[index]
   const [x1, y1, x2, y2] = [scale.px(at[from][0]), scale.py(at[from][1]), scale.px(at[to][0]), scale.py(at[to][1])]
   const [cx, cy] = [(x1 + x2) / 2 + (y2 - y1) * bend * 2, (y1 + y2) / 2 - (x2 - x1) * bend * 2]
   const point = (t: number): Pixel => [(1 - t) ** 2 * x1 + 2 * t * (1 - t) * cx + t * t * x2, (1 - t) ** 2 * y1 + 2 * t * (1 - t) * cy + t * t * y2]
   const ts = Array.from({ length: 101 }, (_, i) => i / 100)
-  const first = ts.find((t) => Math.hypot(point(t)[0] - x1, point(t)[1] - y1) >= RADIUS) ?? 0
-  const last = [...ts].reverse().find((t) => Math.hypot(point(t)[0] - x2, point(t)[1] - y2) >= RADIUS + head) ?? 1
+  const first = ts.find((t) => Math.hypot(point(t)[0] - x1, point(t)[1] - y1) >= (radii?.[from] ?? RADIUS)) ?? 0
+  const last = [...ts].reverse().find((t) => Math.hypot(point(t)[0] - x2, point(t)[1] - y2) >= (radii?.[to] ?? RADIUS) + head) ?? 1
   return Array.from({ length: 25 }, (_, i) => point(first + ((last - first) * i) / 24))
 }
 const drawn = (points: Pixel[]) => points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("")

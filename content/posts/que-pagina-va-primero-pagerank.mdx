@@ -1,0 +1,56 @@
+---
+title: "PageRank: cómo decidía Google qué página va primero"
+kind: idea
+theme: internet
+question: "¿Cómo decide un buscador qué página va primero?"
+date: "2026-12-24"
+description: "Una página importa si la enlazan páginas que importan. Suena a pescadilla que se muerde la cola, pero basta con pulsar enlaces al azar para que se ordene."
+tags: ["Curiosidades", "Probabilidad", "Animaciones"]
+keywords: ["PageRank", "Google", "buscador", "Larry Page", "Sergey Brin", "enlaces", "cadena de Markov", "vector propio", "método de la potencia", "caminante aleatorio", "SEO"]
+---
+
+Buscas «receta de tortilla» y salen millones de páginas. Casi todas llevan las tres palabras. ¿Cuál va arriba?
+
+En los años noventa los buscadores contaban cuántas veces salían las palabras, y bastaba con repetir «tortilla» doscientas veces para colarse. En 1998, dos estudiantes de Stanford, Larry Page y Sergey Brin, propusieron mirar otra cosa: **quién enlaza a quién**.
+
+## Un enlace es un voto, pero no todos valen igual
+
+Contar enlaces tampoco basta: cualquiera puede hacer mil páginas que enlacen a la suya. Un voto debería valer más si viene de una página importante. ¿Y cuál es importante? La que tiene votos de páginas importantes.
+
+Parece que no se puede ni empezar. Pero imagina a alguien que navega sin leer nada, pulsando enlaces al azar:
+
+<RandomSurfer />
+
+Pasa más por las páginas con buenos enlaces, y las páginas a las que *esas* enlazan también salen ganando. No hay que decidir de antemano quién importa. Sale solo, contando visitas.
+
+El salto de vez en cuando no es un adorno. Sin él, un solo callejón sin salida se queda con todo.
+
+## Cambia la red
+
+<LinkEditor />
+
+Fíjate en dos cosas:
+
+- Un enlace de una página importante vale más que dos de páginas que nadie mira.
+- Una página reparte lo que tiene entre sus enlaces. Si enlaza a todo el mundo, a cada cual le toca poco.
+
+## Sin navegar de verdad
+
+Nadie se pone a pulsar enlaces al azar por miles de millones de páginas. Se hace con cuentas: se empieza repartiendo lo mismo a todas, cada una pasa lo suyo por sus enlaces, y se repite. Tras unas decenas de vueltas, el reparto deja de cambiar. Ese reparto que se queda como estaba es el orden.
+
+Con otras palabras, es el **vector propio** de una matriz enorme, y dar vueltas hasta que se calma se llama *método de la potencia*.
+
+## Y hoy
+
+Google sigue usando los enlaces, y dice que PageRank sigue entre sus sistemas, muy cambiado. Pero es uno más: también cuentan lo que dice la página, el idioma, dónde estás o si la noticia es de hoy. Lo de aquí es la idea original con seis páginas, no lo que hace el buscador de ahora.
+
+## Lo que hay que llevarse
+
+- Una página importa si la enlazan páginas que importan, y eso se puede calcular.
+- Quien navega al azar acaba pasando más por donde debe.
+- Hace falta saltar de vez en cuando para no quedarse en un callejón.
+
+## Pruébalo con tus datos
+
+- [Método de la potencia](/herramientas/metodo-de-la-potencia): repetir una matriz hasta que el resultado se queda quieto.
+- [¿Qué hace una matriz?](/blog/que-hace-una-matriz-svd): qué es repartir con una tabla de números.

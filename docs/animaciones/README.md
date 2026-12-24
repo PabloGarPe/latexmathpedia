@@ -381,6 +381,13 @@ No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entr
 | `<HundredDoors />` | Lo mismo con cien puertas |
 | `<RoomPairs />` | Una raya por cada pareja de una sala, y las que coinciden |
 | `<BirthdayCurve />` | Que coincidan dos cualesquiera o que alguien coincida contigo |
+| `<RandomSurfer />` | Alguien que pulsa enlaces al azar, y las páginas que crecen con las visitas |
+| `<LinkEditor />` | Poner y quitar enlaces y ver cómo cambia el orden |
+| `<ColourShrink />` | Una foto con el color a trozos o con el brillo a trozos |
+| `<BlockWaves />` | Un bloque de 8 × 8 que se dibuja sumando ondas |
+| `<QualityDial />` | La calidad de un JPG: qué se ve y cuántos números quedan |
+| `<BlindHill />` | Bajar una cuesta notando solo la inclinación, con pasos cortos o largos |
+| `<LineLearns />` | Una recta que aprende, y el valle del error visto desde arriba |
 
 ## Vídeo con Manim
 
