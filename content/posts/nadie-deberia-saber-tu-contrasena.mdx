@@ -1,0 +1,53 @@
+---
+title: "Nadie debería saber tu contraseña, ni siquiera la web"
+kind: idea
+theme: secretos
+question: "¿Sabe una web cuál es tu contraseña?"
+date: "2026-12-24"
+description: "Una web bien hecha no guarda tu contraseña, sino una huella de la que no se vuelve. Cambia una letra, roba una lista y mira cuánto aguanta cada una."
+tags: ["Curiosidades", "Criptografía", "Animaciones"]
+keywords: ["contraseña", "hash", "SHA-256", "sal", "bcrypt", "ataque de diccionario", "seguridad", "gestor de contraseñas"]
+---
+
+Has olvidado la contraseña y pulsas «Recordármela». Si la web te la manda escrita, mala señal: **quiere decir que la sabe**. Y si la sabe, también la sabrá quien le robe los datos.
+
+Una web bien hecha solo puede ofrecerte poner otra. No es por fastidiar, es que no tiene ni idea de cuál era.
+
+## Guarda una huella
+
+Hay cuentas que convierten cualquier texto en un número de tamaño fijo, siempre el mismo para el mismo texto, y que no se saben deshacer. Se llaman *funciones resumen* o *hash*, y aquí va una de verdad:
+
+<TwoPrints />
+
+Al crear la cuenta se guarda la huella. Cuando entras, se saca la de lo que has escrito y se comparan. La contraseña no hace falta guardarla en ningún sitio.
+
+## Si roban la lista
+
+Que no se pueda deshacer no quiere decir que no se pueda **adivinar**: se prueba una contraseña, se saca su huella y se mira si está en la lista.
+
+<SaltedTable />
+
+## Y la tuya, ¿cuánto aguanta?
+
+<CrackTime />
+
+La que pone nervioso a todo el mundo es la tercera. Una mayúscula al principio, un número y un signo al final es justo lo que hace casi todo el mundo cuando se lo piden, así que es lo primero que se prueba.
+
+Los tiempos son para hacerse una idea: dependen de las máquinas que tenga quien ataca y de cómo de lenta sea la huella.
+
+## Entonces, ¿qué hago?
+
+- **Una distinta en cada sitio.** Es lo más importante. Si se filtra una, no se llevan las demás.
+- **Que la elija el azar**, no tú. Un gestor de contraseñas lo hace por ti, y te aprendes solo la suya.
+- **Un segundo paso** al entrar, como un código o el propio teléfono. Así, aunque la sepan, no basta.
+
+## Lo que hay que llevarse
+
+- La web guarda una huella, no la contraseña.
+- La sal obliga a atacar a cada persona por separado, y una huella lenta encarece cada intento.
+- Una contraseña larga al azar aguanta; una palabra con retoques, no.
+
+## Pruébalo con tus datos
+
+- [Funciones resumen](/herramientas/funciones-resumen-hash-hmac): MD5, SHA-256 y SHA-3 de lo que escribas.
+- [Tablas hash](/herramientas/tablas-hash): la misma palabra para otra cosa, guardar para encontrar deprisa.

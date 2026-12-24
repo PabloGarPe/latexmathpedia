@@ -18,6 +18,7 @@ import { GROUPS } from "../animations/neurons.ts"
 import { treeOf } from "../animations/words.ts"
 import { stairs as interestSteps, wave as sirWave } from "../animations/society.ts"
 import { snowflake } from "../animations/pictures.ts"
+import { bitsOf, printOf, typeOn } from "../animations/locks.ts"
 import { darboux as darbouxSums, evenCuts, rearrange } from "../animations/analysis2.ts"
 import { COLUMNS, PUSHED, regionOf, type Vec } from "../animations/linear-programs.ts"
 import { KRUSKAL, TOWNS } from "../animations/networks.ts"
@@ -380,6 +381,40 @@ function kochFlake(): Cover {
   const flake = path(snowflake(3).map(({ x, y }): Point => [160 + x * 112, 75 - y * 112]), true)
   const start = path(snowflake(0).map(({ x, y }): Point => [160 + x * 112, 75 - y * 112]), true)
   return { line: start, orange: flake, bluefill: flake }
+}
+
+// Un candado abierto que viaja, y el mismo candado cerrado.
+function travellingPadlock(): Cover {
+  const arch = (x: number, foot: number) => path([[x - 15, 72], [x - 15, 50], ...range(13).map((k): Point => [x - 15 * Math.cos((Math.PI * k) / 12), 50 - 15 * Math.sin((Math.PI * k) / 12)]), [x + 15, foot]])
+  const body = (x: number) => rect(x - 24, 72, 48, 38, 6)
+  return { line: line(122, 91, 198, 91), blue: arch(90, 58) + body(90), bluefill: body(90), orange: arch(230, 72) + body(230), orangefill: body(230), dots: circle(90, 91) + circle(230, 91) }
+}
+
+// Las huellas de dos textos que se diferencian en una letra: en naranja, lo que cambia.
+function changedPrint(): Cover {
+  const [a, b] = ["gatito", "gatita"].map((text) => bitsOf(printOf(text)))
+  const cell = (i: number) => rect(53 + (i % 18) * 12, 15 + Math.floor(i / 18) * 12, 9, 9, 2)
+  const cells = range(180)
+  return { line: cells.filter((i) => a[i] === b[i]).map(cell).join(""), orange: cells.filter((i) => a[i] !== b[i]).map(cell).join(""), orangefill: cells.filter((i) => a[i] !== b[i]).map(cell).join("") }
+}
+
+// La corriente de una tecla: entra, rebota en el espejo y vuelve por otro camino.
+function enigmaCurrent(): Cover {
+  const [step] = typeOn("A")
+  const y = (letter: string) => 18 + (letter.charCodeAt(0) - 65) * 4.5
+  const x = (k: number) => 50 + k * 44
+  const bounce: Point = [x(4.7), (y(step.path[3]) + y(step.path[4])) / 2]
+  const go: Point[] = [[x(0), y(step.input)], ...step.path.slice(0, 4).map((letter, i): Point => [x(i + 1), y(letter)]), bounce]
+  const back: Point[] = [bounce, ...step.path.slice(4).map((letter, i): Point => [x(4 - i), y(letter)])]
+  return { line: range(5).map((i) => rect(x(i) + 6, 10, 32, 130, 5)).join(""), orange: path(go), blue: path(back), dots: circle(x(0), y(step.input)) }
+}
+
+// Una red pequeña y la culpa que vuelve desde la salida.
+function blameNetwork(): Cover {
+  const layers: Point[][] = [[[70, 45], [70, 105]], [[140, 28], [140, 75], [140, 122]], [[210, 45], [210, 105]], [[268, 75]]]
+  const wires = layers.slice(1).flatMap((layer, k) => layer.flatMap(([x, y]) => layers[k].map(([a, b]) => line(a, b, x, y)))).join("")
+  const back = path([[268, 75], [210, 105], [140, 75], [70, 45]])
+  return { line: wires, blue: layers.flat().map(([x, y]) => circle(x, y, 9)).join(""), bluefill: layers.flat().map(([x, y]) => circle(x, y, 9)).join(""), orange: back, dots: circle(268, 75, 5) }
 }
 
 function pythagoras(): Cover {
@@ -1453,4 +1488,8 @@ export const COVERS: Record<string, Cover> = {
   "por-que-0-999-es-igual-a-1": nineSegment(),
   "por-que-la-raiz-de-2-no-es-una-fraccion": squaresInSquare(),
   "cuanto-mide-una-costa-copo-de-koch": kochFlake(),
+  "un-candado-abierto-que-cualquiera-puede-cerrar": travellingPadlock(),
+  "nadie-deberia-saber-tu-contrasena": changedPrint(),
+  "enigma-la-maquina-que-casi-no-se-rompe": enigmaCurrent(),
+  "de-quien-es-la-culpa-del-error": blameNetwork(),
 }

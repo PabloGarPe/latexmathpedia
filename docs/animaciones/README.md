@@ -437,6 +437,16 @@ No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entr
 | `<TryFractions />` | La mejor fracción para la raíz de 2 con cada denominador |
 | `<RulerCoast />` | Una costa medida con reglas cada vez más cortas |
 | `<Snowflake />` | El copo de Koch: borde infinito y superficie finita |
+| `<OpenPadlock />` | RSA: el candado abierto que viaja y vuelve cerrado |
+| `<SplitIsHard />` | Multiplicar dos primos frente a separarlos |
+| `<SignedOrder />` | El candado al revés: firmar y comprobar |
+| `<TwoPrints />` | Dos textos casi iguales y sus huellas SHA-256 |
+| `<SaltedTable />` | Una lista de contraseñas robada, con y sin sal |
+| `<CrackTime />` | Cuánto aguanta cada tipo de contraseña |
+| `<EnigmaLamp />` | Una tecla de Enigma y el camino de la corriente |
+| `<SlideTheGuess />` | Deslizar una palabra sospechada y tachar sitios |
+| `<BlameBack />` | La culpa del error hacia atrás en una red de tres números |
+| `<FadingBlame />` | La culpa que se apaga o se dispara con muchas capas |
 
 ## Vídeo con Manim
 
