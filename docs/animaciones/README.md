@@ -460,6 +460,12 @@ No son de una asignatura: van en `/blog/curiosidades` (#741) o acompañan a entr
 | `<WaveByWave />` | Copiar una forma onda a onda |
 | `<SameTrick />` | La diagonal en una tabla de números y en otra de programas |
 | `<Barber />` | El barbero que no puede existir |
+| `<ReadStatement />` | Un enunciado por partes: qué se da y qué se quiere |
+| `<BreakTheProof />` | El teorema de Bolzano sin una de sus hipótesis |
+| `<FindTheBug />` | La demostración de que 2 = 1: buscar la trampa |
+| `<TenOrders />` | Diez órdenes de LaTeX para probar |
+| `<CopyFormula />` | Copiar una fórmula en LaTeX, y comprobar si es igual |
+| `<ErrorDoctor />` | Los errores típicos de LaTeX y su arreglo |
 
 ## Vídeo con Manim
 

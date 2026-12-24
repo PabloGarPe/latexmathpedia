@@ -139,6 +139,12 @@ import {
   MixTones,
   TryTone,
   PullApart,
+  ReadStatement,
+  BreakTheProof,
+  FindTheBug,
+  TenOrders,
+  CopyFormula,
+  ErrorDoctor,
 } from "@/components/animations/lazy"
 import { MessageFlow } from "@/components/animations/message-flow"
 import { DemBox } from "./DemBox"
@@ -509,5 +515,11 @@ export const mdxComponents = ({ source, large }: { source?: string; large?: bool
   MixTones,
   TryTone,
   PullApart,
+  ReadStatement,
+  BreakTheProof,
+  FindTheBug,
+  TenOrders,
+  CopyFormula,
+  ErrorDoctor,
   AnimationVideo,
 })
