@@ -1,0 +1,56 @@
+---
+title: "Una máquina de Turing por dentro"
+kind: idea
+question: "¿Qué es lo mínimo que hace falta para calcular?"
+date: "2026-12-24"
+description: "Una cinta, una cabeza que mira una casilla y una tabla de reglas. Mueve la máquina paso a paso y verás que con eso se calcula lo mismo que con un ordenador."
+tags: ["Computabilidad", "Máquinas de Turing", "Programas While", "Animaciones"]
+keywords: ["computabilidad", "com", "máquina de turing", "turing", "programas while", "while", "tesis de church", "función computable", "turing computable", "castor afanoso", "busy beaver", "quíntupla", "descripción instantánea"]
+subject: "Computabilidad"
+---
+
+Quítale a un ordenador la pantalla, el teclado, los números y las variables. Deja una tira de casillas con ceros y unos, y algo que solo ve una casilla a la vez. ¿Puede sumar?
+
+<TuringTape />
+
+La máquina no sabe que está sumando. En cada paso mira dos cosas, **en qué estado está** y **qué hay en la casilla**, busca la regla que toca y la obedece. Una regla como T(q₁, 0) = (0, D, q₂) dice: si estás en q₁ y lees un 0, escribe un 0, muévete a la derecha y pasa a q₂.
+
+Las acciones son cuatro: `I` a la izquierda, `D` a la derecha, `N` no moverse y `H` parar. El número n se escribe con n + 1 unos, para que el cero también deje marca, y el resultado es cuántos unos quedan al parar.
+
+Para duplicar solo hacen falta más reglas. El estado hace de memoria: q₃ significa «ya he gastado un uno y estoy buscando dónde escribir los dos». Y la última máquina enseña que nada obliga a parar.
+
+## ¿Y si lo escribo como un programa?
+
+Los apuntes usan un segundo modelo, los **programas While**. Solo saben poner una variable a cero, sumar uno, restar uno y repetir mientras dos variables sean distintas. El resultado queda en X₁.
+
+<MachineAndProgram />
+
+Por dentro no tienen nada que ver. Una mueve una cabeza, el otro cuenta con variables. Pero lo que calcula una lo calcula el otro: hay un teorema que dice cómo traducir cualquier máquina a un programa While, y al revés.
+
+Lo mismo ha pasado con todos los modelos razonables que se han inventado. De ahí sale la **tesis de Church**: calculable es lo que puede hacer una máquina de Turing. No es un teorema, porque «calculable» es una idea nuestra y no una definición, pero nadie ha encontrado un ejemplo en contra.
+
+Con una diferencia: el modelo no cambia **qué** se puede calcular, pero sí **cuánto tarda**.
+
+## ¿Cuánto puede hacer una máquina pequeña?
+
+Ahora las reglas las pones tú. Dos estados, una cinta vacía y un reto: dejar todos los unos que puedas, pero **parando**.
+
+<BeaverLab />
+
+Es el juego del castor. Con dos estados hay tan pocas máquinas que se pueden probar todas. Con cinco, el récord de pasos se cerró en 2024: 47 176 870 antes de parar. Con seis no se sabe.
+
+El problema no es ejecutar las máquinas, es otro: si una lleva mil millones de pasos, ¿está a punto de acabar o no va a parar nunca? De eso va [el programa que no puede existir](/blog/el-programa-que-no-puede-existir).
+
+## Lo que hay que llevarse
+
+- Una máquina de Turing es una cinta, una cabeza y una tabla de reglas. El estado es toda su memoria, aparte de la cinta.
+- Cada regla dice qué escribir, cómo moverse y a qué estado pasar.
+- Los programas While calculan exactamente las mismas funciones.
+- Puede no parar, y entonces no hay resultado.
+
+## Pruébalo con tus datos
+
+- [Máquina de Turing](/herramientas/maquina-de-turing): escribe tus reglas y mira la cinta paso a paso.
+- [Intérprete de programas While](/herramientas/interprete-de-programas-while): ejecuta un programa y sigue sus variables.
+
+La teoría está en los [apuntes de Computabilidad](/apuntes/82). Si quieres ver qué se puede hacer sin cinta, están los [autómatas finitos](/blog/automatas-finitos-maquinas-que-leen-letra-a-letra).

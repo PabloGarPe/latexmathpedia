@@ -758,6 +758,42 @@ function rowsToGroups(): Cover {
   return { soft: pile(24, 24, 7), blue: piles, bluefill: piles, line: arrow(97, 74) + arrow(203, 46) + arrow(203, 109), orange: rect(238, 34, 62, 24) + rect(238, 97, 62, 24), orangefill: rect(238, 34, 62, 24) + rect(238, 97, 62, 24) }
 }
 
+// La cinta con sus unos y la cabeza parada en una casilla.
+function tapeHead(): Cover {
+  const cells = range(8)
+  const ones = [1, 2, 4, 5, 6]
+  const x = (i: number) => 24 + i * 34
+  return {
+    line: cells.map((i) => rect(x(i), 40, 34, 38, 2)).join(""),
+    bluefill: ones.map((i) => rect(x(i), 40, 34, 38, 2)).join(""),
+    blue: ones.map((i) => line(x(i) + 17, 50, x(i) + 17, 68)).join(""),
+    orange: rect(x(4), 40, 34, 38, 2) + line(x(4) + 17, 86, x(4) + 17, 104) + rect(x(4) - 7, 104, 48, 26, 6),
+    orangefill: rect(x(4), 40, 34, 38, 2) + rect(x(4) - 7, 104, 48, 26, 6),
+  }
+}
+
+// La tabla de programas, su diagonal y la fila que le lleva la contraria.
+function contraryRow(): Cover {
+  const square = (i: number, j: number) => rect(82 + j * 32, 10 + i * 24, 26, 18, 3)
+  const cells = range(5).flatMap((i) => range(5).map((j) => ({ i, j })))
+  const diagonal = range(5).map((i) => square(i, i)).join("")
+  const row = range(5).map((j) => square(5, j)).join("")
+  return { line: cells.filter(({ i, j }) => i !== j).map(({ i, j }) => square(i, j)).join(""), orange: diagonal, orangefill: diagonal, blue: row, bluefill: row }
+}
+
+// Cláusulas que se juntan de dos en dos hasta que no queda nada.
+function clausesToNothing(): Cover {
+  const cards = [rect(26, 14, 70, 24, 6), rect(112, 14, 70, 24, 6), rect(198, 14, 44, 24, 6), rect(258, 14, 36, 24, 6)].join("")
+  const made = rect(74, 62, 60, 24, 6) + rect(150, 88, 40, 24, 6)
+  return {
+    line: cards + line(61, 38, 96, 62) + line(147, 38, 112, 62) + line(104, 86, 152, 98) + line(220, 38, 178, 88) + line(170, 112, 208, 124) + line(276, 38, 230, 112),
+    blue: made,
+    bluefill: made,
+    orange: rect(208, 112, 26, 26, 3),
+    orangefill: rect(208, 112, 26, 26, 3),
+  }
+}
+
 export const COVERS: Record<string, Cover> = {
   "programacion-lineal-empujar-una-recta": pushedLine(),
   "espacio-de-requerimientos-llega-b-al-cono": coneOfColumns(),
@@ -902,4 +938,7 @@ export const COVERS: Record<string, Cover> = {
   "convergencia-de-variables-aleatorias-cuatro-formas": mirroredBells(),
   "join-fila-a-fila": matchedRows(),
   "una-consulta-sql-por-dentro": rowsToGroups(),
+  "maquina-de-turing-por-dentro": tapeHead(),
+  "el-programa-que-no-puede-existir": contraryRow(),
+  "demostrar-buscando-una-contradiccion": clausesToNothing(),
 }
