@@ -98,6 +98,12 @@ puntos de equilibrio | retrato-de-fases-no-lineal clasificacion-campos-lineales-
 variables separables | ecuaciones-primer-orden
 maximo comun divisor | mcd-extendido-inverso-modular
 congruencias lineales | teorema-chino-del-resto mcd-extendido-inverso-modular
+irreducible pero no primo | irreducibles-primos-y-factorizacion-unica
+dominio de factorizacion unica | irreducibles-primos-y-factorizacion-unica
+factorizacion unica | irreducibles-primos-y-factorizacion-unica
+elemento irreducible | irreducibles-primos-y-factorizacion-unica polinomios-sobre-q-y-zp
+enteros gaussianos | anillos-zsqrtn-enteros-gaussianos
+dominio euclideo | anillos-zsqrtn-enteros-gaussianos irreducibles-primos-y-factorizacion-unica
 numeros complejos | cuaterniones-de-hamilton anillos-zsqrtn-enteros-gaussianos triangularizacion-schur-normales
 permutaciones y combinaciones | calculadora-combinatoria
 de cuantas formas puedo elegir | calculadora-combinatoria

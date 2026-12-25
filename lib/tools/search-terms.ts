@@ -234,6 +234,7 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "localizacion-de-z-y-zn": ["fracciones con denominador en un conjunto", "localización en un primo", "localization of a ring"],
   "cuaterniones-de-hamilton": ["rotaciones en 3d", "generalización de los números complejos", "multiplicar cuaterniones", "quaternions"],
   "anillos-zsqrtn-enteros-gaussianos": ["números complejos con partes enteras", "dominio euclídeo", "primos de gauss", "gaussian integers"],
+  "irreducibles-primos-y-factorizacion-unica": ["irreducible pero no primo", "dominio de factorización única", "dominio de ideales principales", "elementos asociados", "dos factorizaciones distintas", "z raíz de menos cinco", "mcd que no existe", "unique factorization domain"],
   "anillo-grupo": ["producto de grupos", "tabla de un grupo", "grupo simétrico y diedral", "group ring"],
 
   // Web e interfaces

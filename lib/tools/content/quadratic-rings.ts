@@ -13,7 +13,7 @@ export const quadraticRingContent: ToolSection[] = [
 
 **Divisibilidad.** $\\dfrac{\\beta}{\\alpha}=\\dfrac{\\beta\\bar\\alpha}{N(\\alpha)}$: $\\alpha\\mid\\beta$ si y solo si los dos coeficientes de $\\beta\\bar\\alpha$ son múltiplos de $N(\\alpha)$.
 
-**Euclides.** Para $n\\in\\{-2,-1,2,3\\}$ se toma como cociente el entero más cercano a cada coordenada de $\\beta/\\alpha$ y el resto cumple $|N(\\text{resto})|<|N(\\alpha)|$. El último resto no nulo es un mcd, definido **salvo asociados** (unidades).`,
+**Euclides.** Para $n\\in\\{-2,-1,2,3\\}$ se toma como cociente el entero más cercano a cada coordenada de $\\beta/\\alpha$ y el resto cumple $|N(\\text{resto})|<|N(\\alpha)|$. El último resto no nulo es un mcd, definido **salvo asociados** (unidades), y deshaciendo los pasos se escribe como $x\\beta+y\\alpha$ (**Bézout**). Con $n=-1$ y $n=-2$ se dibuja la primera división: los elementos del anillo son una red del plano, $\\beta/\\alpha$ cae entre ellos y siempre hay uno a distancia menor que $1$.`,
   },
   {
     title: "Ejemplo resuelto",
@@ -23,6 +23,6 @@ En $\\mathbb{Z}[\\sqrt3]$, $2+\\sqrt3$ es una unidad: $N=4-3=1$ e inversa $2-\\s
   },
   {
     title: "Cuándo usarla",
-    body: `En Álgebra 1, para los ejemplos de subanillos de $\\mathbb{C}$ ($\\mathbb{Z}[i]$ es un dominio que no es cuerpo, mientras $\\mathbb{Q}[i]$ sí lo es) y como banco de pruebas de las unidades y de la divisibilidad que vienen con los dominios euclídeos y factoriales. Para los cuaterniones o los anillos $\\mathbb{Z}/n\\mathbb{Z}$ hay herramientas propias.`,
+    body: `En Álgebra 1, para los ejemplos de subanillos de $\\mathbb{C}$ ($\\mathbb{Z}[i]$ es un dominio que no es cuerpo, mientras $\\mathbb{Q}[i]$ sí lo es) y como banco de pruebas de las unidades y de la divisibilidad que vienen con los dominios euclídeos y factoriales. Para los cuaterniones o los anillos $\\mathbb{Z}/n\\mathbb{Z}$ hay herramientas propias, y también para ver qué elementos son [irreducibles o primos](/herramientas/irreducibles-primos-y-factorizacion-unica) y si la factorización es única.`,
   },
 ]
