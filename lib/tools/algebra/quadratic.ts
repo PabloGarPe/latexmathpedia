@@ -113,20 +113,40 @@ export function euclideanDivision(beta: Quad, alpha: Quad, n: number): { quotien
 
 const MAX_STEPS = 400
 
-// Algoritmo de Euclides en ℤ[√n] (n euclídeo): el último resto no nulo es un mcd, definido salvo asociados.
-export function euclideanGcd(a: Quad, b: Quad, n: number): { gcd: Quad; steps: EuclidStep[] } | null {
+// Algoritmo de Euclides en ℤ[√n] (n euclídeo): el último resto no nulo es un mcd, definido salvo asociados. Lleva la
+// cuenta de cada resto como combinación de a y b, y así sale la identidad de Bézout: gcd = x·a + y·b. De los asociados
+// se da el de r > 0 (y s ≥ 0 en ℤ[i]).
+export function euclideanGcd(a: Quad, b: Quad, n: number): { gcd: Quad; x: Quad; y: Quad; steps: EuclidStep[] } | null {
   if (!EUCLIDEAN_N.includes(n)) return null
   const steps: EuclidStep[] = []
-  let x = a
-  let y = b
-  while (!isQZero(y) && steps.length < MAX_STEPS) {
-    const division = euclideanDivision(x, y, n)
+  let previous = { value: a, x: quad(1), y: quad(0) }
+  let current = { value: b, x: quad(0), y: quad(1) }
+  while (!isQZero(current.value) && steps.length < MAX_STEPS) {
+    const division = euclideanDivision(previous.value, current.value, n)
     if (!division) return null
-    steps.push({ dividend: x, divisor: y, quotient: division.quotient, remainder: division.remainder, remainderNorm: qNorm(division.remainder, n) })
-    x = y
-    y = division.remainder
+    const { quotient, remainder } = division
+    steps.push({ dividend: previous.value, divisor: current.value, quotient, remainder, remainderNorm: qNorm(remainder, n) })
+    const next = { value: remainder, x: qSub(previous.x, qMul(quotient, current.x, n)), y: qSub(previous.y, qMul(quotient, current.y, n)) }
+    previous = current
+    current = next
   }
-  return { gcd: x, steps }
+  const unit = (n === -1 ? [quad(1), quad(0, 1), quad(-1), quad(0, -1)] : [quad(1), quad(-1)]).find((u) => {
+    const g = qMul(previous.value, u, n)
+    return n === -1 ? g.r > B0 && g.s >= B0 : g.r > B0 || (g.r === B0 && g.s > B0)
+  })
+  const [gcd, x, y] = [previous.value, previous.x, previous.y].map((v) => (unit ? qMul(v, unit, n) : v))
+  return { gcd, x, y, steps }
+}
+
+// x·a + y·b en TeX, sin coeficientes 1 ni sumandos nulos.
+export function combinationTex(terms: [Quad, string][], n: number): string {
+  const parts = terms.flatMap(([c, symbol]) => {
+    if (isQZero(c)) return []
+    if (c.r !== B0 && c.s !== B0) return [`\\left(${quadTex(c, n)}\\right)${symbol}`]
+    const text = quadTex(c, n)
+    return [(text === "1" ? "" : text === "-1" ? "-" : text) + symbol]
+  })
+  return parts.map((part, i) => (i > 0 && !part.startsWith("-") ? `+${part}` : part)).join("") || "0"
 }
 
 // Los asociados de un elemento en ℤ[i]: α·{1, i, −1, −i}.

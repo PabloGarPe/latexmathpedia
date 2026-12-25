@@ -205,6 +205,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "analisis-de-sensibilidad-programacion-lineal": dynamic(() => import("@/components/tools/tools/sensitivity-tool").then((m) => m.SensitivityTool), { loading }),
   "semaforos-e-interbloqueos-de-hilos": dynamic(() => import("@/components/tools/tools/semaphores-tool").then((m) => m.SemaphoresTool), { loading }),
   "aceleracion-paralela-amdahl-gustafson": dynamic(() => import("@/components/tools/tools/parallel-speedup-tool").then((m) => m.ParallelSpeedupTool), { loading }),
+  "irreducibles-primos-y-factorizacion-unica": dynamic(() => import("@/components/tools/tools/unique-factorization-tool").then((m) => m.UniqueFactorizationTool), { loading }),
   "cuerpos-de-numeros-q-x-f-traza-norma-minimo": dynamic(() => import("@/components/tools/tools/number-field-tool").then((m) => m.NumberFieldTool), { loading }),
   "metricas-de-diseno-inestabilidad-y-ciclos": dynamic(() => import("@/components/tools/tools/design-metrics-tool").then((m) => m.DesignMetricsTool), { loading }),
   "cohesion-de-una-clase-lcom": dynamic(() => import("@/components/tools/tools/cohesion-tool").then((m) => m.CohesionTool), { loading }),

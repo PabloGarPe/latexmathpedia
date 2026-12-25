@@ -4,6 +4,7 @@ import { ToolActions } from "@/components/tools/copy-link-button"
 import { DataTable } from "@/components/tools/data-table"
 import { NumberField } from "@/components/tools/fields"
 import { InvalidNotice } from "@/components/tools/invalid-notice"
+import { LatticeDivisionFigure } from "@/components/tools/lattice-division-figure"
 import { MathBlock } from "@/components/tools/math-block"
 import { ResultCard, Stat, StatGrid } from "@/components/tools/result-card"
 import { Steps } from "@/components/tools/steps"
@@ -13,9 +14,12 @@ import { useToolState } from "@/components/tools/use-tool-state"
 import { parseInteger } from "@/lib/tools/discrete/modular"
 import {
   checkN,
+  combinationTex,
   divide,
+  type Division,
   EUCLIDEAN_N,
   euclideanGcd,
+  type EuclidStep,
   fundamentalUnit,
   gaussianAssociates,
   isQZero,
@@ -29,6 +33,7 @@ import {
   quadTex,
   quadText,
   ringTex,
+  ringText,
   unitInverse,
   type Quad,
 } from "@/lib/tools/algebra/quadratic"
@@ -150,7 +155,10 @@ function Results({ n, alpha, beta, exponent }: { n: number; alpha: Quad; beta: Q
                 {ringText(n)} es euclídeo con la norma: en cada paso el cociente es el entero más cercano a cada coordenada de β/α y el resto tiene norma menor. El mcd está definido salvo asociados
                 {n === -1 ? `: ${gaussianAssociates(gcdResult.gcd).map((a) => quadText(a, n)).join(", ")}` : " (por unidades)"}.
               </p>
+              <h3 className="mt-3 text-sm font-semibold">Identidad de Bézout</h3>
+              <MathBlock tex={`${t(gcdResult.gcd)}=${combinationTex([[gcdResult.x, "\\beta"], [gcdResult.y, "\\alpha"]], n)}`} />
             </div>
+            {n < 0 && division && <FirstDivision n={n} division={division} step={gcdResult.steps[0]} />}
             <Steps title="Ver los pasos de Euclides">
               <DataTable
                 caption="Euclides: dividendo = cociente · divisor + resto"
@@ -193,6 +201,21 @@ function Results({ n, alpha, beta, exponent }: { n: number; alpha: Quad; beta: Q
   )
 }
 
-function ringText(n: number) {
-  return n === -1 ? "ℤ[i]" : `ℤ[√${n}]`
+const decimal = (value: number) => String(Number(value.toFixed(2))).replace(".", ",").replace("-", "−")
+
+// β/α en el plano y el punto de la red que se toma como cociente.
+function FirstDivision({ n, division, step }: { n: number; division: Division; step: EuclidStep }) {
+  const exact: [number, number] = [Number(division.x) / Number(division.norm), Number(division.y) / Number(division.norm)]
+  const chosen: [number, number] = [Number(step.quotient.r), Number(step.quotient.s)]
+  const distance = Math.sqrt((exact[0] - chosen[0]) ** 2 - n * (exact[1] - chosen[1]) ** 2)
+  const quotient = quadText(step.quotient, n)
+  return (
+    <LatticeDivisionFigure
+      n={n}
+      exact={exact}
+      chosen={chosen}
+      label={`El cociente exacto de β entre α está a distancia ${decimal(distance)} de ${quotient}, el elemento de ${ringText(n)} más cercano`}
+      caption={`β/α cae a distancia ${decimal(distance)} de ${quotient}, el elemento de ${ringText(n)} más cercano. Como es menor que 1 (la circunferencia), el resto tiene norma ${step.remainderNorm}, menor que N(α) = ${division.norm}.`}
+    />
+  )
 }

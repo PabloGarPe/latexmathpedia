@@ -78,6 +78,7 @@ import { basicSolutionsContent } from "./content/basic-solutions.ts"
 import { sensitivityContent } from "./content/sensitivity.ts"
 import { semaphoresContent } from "./content/semaphores.ts"
 import { parallelSpeedupContent } from "./content/parallel-speedup.ts"
+import { uniqueFactorizationContent } from "./content/unique-factorization.ts"
 import { numberFieldContent } from "./content/number-field.ts"
 import { designMetricsContent } from "./content/design-metrics.ts"
 import { cohesionContent } from "./content/cohesion.ts"
@@ -468,6 +469,7 @@ export const TOOL_SLUGS = [
   "analisis-de-sensibilidad-programacion-lineal",
   "semaforos-e-interbloqueos-de-hilos",
   "aceleracion-paralela-amdahl-gustafson",
+  "irreducibles-primos-y-factorizacion-unica",
   "cuerpos-de-numeros-q-x-f-traza-norma-minimo",
   "metricas-de-diseno-inestabilidad-y-ciclos",
   "cohesion-de-una-clase-lcom",
@@ -635,7 +637,8 @@ export const LEGACY_CATEGORIES: Record<string, ToolCategory> = {
 export const TOOL_GROUPS = [
   { id: "algebra:lin", category: "algebra", label: "Álgebra lineal" },
   { id: "algebra:sub", category: "algebra", label: "Subespacios, formas y variedades afines" },
-  { id: "algebra:ani", category: "algebra", label: "Anillos y polinomios" },
+  { id: "algebra:ani", category: "algebra", label: "Anillos y homomorfismos" },
+  { id: "algebra:div", category: "algebra", label: "Divisibilidad y polinomios" },
   { id: "algebra:mod", category: "algebra", label: "Aritmética modular y cuerpos finitos" },
   { id: "analisis:rea", category: "analisis", label: "Sucesiones y derivabilidad" },
   { id: "analisis:dif", category: "analisis", label: "Cálculo diferencial en varias variables" },
@@ -2410,7 +2413,7 @@ export const TOOLS: ToolMeta[] = [
       "Divide polinomios con resto, calcula el mcd con Bézout, halla raíces, factoriza en 𝔽ₚ[X], decide la irreducibilidad (Eisenstein) y construye 𝔽ₚ[X]/(f).",
     summary: "División, mcd con Bézout, raíces, factorización en 𝔽ₚ[X], irreducibilidad en ℚ[X] y el cuerpo 𝔽ₚ[X]/(f).",
     category: "algebra",
-    group: "algebra:ani",
+    group: "algebra:div",
     subjectIds: RING_THEORY_SUBJECTS,
     keywords: ["polinomios", "división de polinomios", "mcd de polinomios", "bézout", "irreducible", "eisenstein", "reducción módulo p", "raíces racionales", "factorización", "cuerpo finito", "anillo de polinomios", "álgebra"],
     updated: "2026-12-19",
@@ -2436,7 +2439,7 @@ export const TOOLS: ToolMeta[] = [
       "Calcula la suma, intersección, producto, cociente y radical de ideales de ℤ, ℚ[X] y 𝔽ₚ[X], con el generador, los comaximales y si es primo o maximal.",
     summary: "Generador de un ideal por el mcd, I + J, I ∩ J, IJ, (I : J), radical, comaximales con Bézout, pertenencia y tipo.",
     category: "algebra",
-    group: "algebra:ani",
+    group: "algebra:div",
     subjectIds: RING_THEORY_SUBJECTS,
     keywords: ["ideales", "ideal principal", "suma de ideales", "intersección de ideales", "producto de ideales", "radical de un ideal", "comaximales", "ideal primo", "ideal maximal", "mcd", "mcm", "álgebra"],
     updated: "2026-12-20",
@@ -2485,14 +2488,27 @@ export const TOOLS: ToolMeta[] = [
     slug: "anillos-zsqrtn-enteros-gaussianos",
     title: "Enteros gaussianos y ℤ[√n]: norma, unidades y mcd",
     description:
-      "Opera en ℤ[√n] y en los enteros gaussianos ℤ[i]: producto, norma, unidades, divisibilidad, división con resto, mcd por Euclides y unidad fundamental.",
-    summary: "Producto, norma, unidades, divisibilidad y, en los euclídeos, división con resto y mcd por Euclides en ℤ[√n] y ℤ[i].",
+      "Opera en ℤ[√n] y en los enteros gaussianos ℤ[i]: norma, unidades, división con resto dibujada, mcd por Euclides con Bézout y unidad fundamental.",
+    summary: "Producto, norma, unidades, divisibilidad y, en los euclídeos, división con resto, mcd por Euclides y Bézout en ℤ[√n] y ℤ[i].",
     category: "algebra",
-    group: "algebra:ani",
+    group: "algebra:div",
     subjectIds: RING_THEORY_SUBJECTS,
-    keywords: ["enteros gaussianos", "ℤ[i]", "ℤ[√n]", "norma", "unidades", "anillo euclídeo", "mcd en ℤ[i]", "ecuación de pell", "unidad fundamental", "álgebra"],
-    updated: "2026-12-20",
+    keywords: ["enteros gaussianos", "ℤ[i]", "ℤ[√n]", "norma", "unidades", "anillo euclídeo", "mcd en ℤ[i]", "bézout en ℤ[i]", "ecuación de pell", "unidad fundamental", "álgebra"],
+    updated: "2026-12-25",
     sections: quadraticRingContent,
+  },
+  {
+    slug: "irreducibles-primos-y-factorizacion-unica",
+    title: "Irreducibles, primos y factorización única en ℤ[√n]",
+    description:
+      "Comprueba si un elemento de ℤ[√n] es irreducible o primo, halla todas sus factorizaciones y mira si dos elementos tienen mcd. Con el ejemplo de ℤ[√−5].",
+    summary: "Si un elemento es irreducible o primo, todas sus factorizaciones y el mcd de dos elementos en ℤ[√n], n < 0.",
+    category: "algebra",
+    group: "algebra:div",
+    subjectIds: RING_THEORY_SUBJECTS,
+    keywords: ["irreducible", "elemento primo", "factorización única", "DFU", "DIP", "dominio euclídeo", "asociados", "divisibilidad", "ℤ[√−5]", "mcd", "identidad de bézout", "norma", "álgebra"],
+    updated: "2026-12-25",
+    sections: uniqueFactorizationContent,
   },
   {
     slug: "anillo-grupo",
@@ -3242,7 +3258,7 @@ export const TOOLS: ToolMeta[] = [
       "Calcula en el anillo cociente Q[x]/(f): si es cuerpo, el inverso de un elemento, su polinomio mínimo y característico, la traza y la norma, y productos.",
     summary: "Inverso, polinomio mínimo, traza y norma de un elemento de ℚ[x]/(f).",
     category: "algebra",
-    group: "algebra:ani",
+    group: "algebra:div",
     subjectIds: RING_THEORY_SUBJECTS,
     keywords: ["anillo cociente", "extensión de cuerpos", "cuerpo de números", "polinomio mínimo", "norma", "traza", "inverso en un cociente", "polinomio característico", "q adjunto raíz", "divisor de cero"],
     updated: "2026-12-22",
