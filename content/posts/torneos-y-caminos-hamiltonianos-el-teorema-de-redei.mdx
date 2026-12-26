@@ -1,0 +1,45 @@
+---
+title: "Torneos y caminos hamiltonianos: el teorema de Rédei"
+kind: idea
+question: "¿Todo torneo tiene un camino que pasa por todos?"
+date: "2026-12-26"
+description: "Un torneo es un grafo dirigido completo. El teorema de Rédei asegura un camino hamiltoniano en todos ellos, y se construye insertando vértices uno a uno."
+tags: ["Grafos", "Matemática discreta", "Teoría de grafos"]
+keywords: ["torneo", "camino hamiltoniano", "teorema de Rédei", "grafo dirigido", "componentes fuertemente conexas", "circuito hamiltoniano", "vértice", "clasificación"]
+---
+
+En un campeonato en el que todos juegan contra todos y no hay empates, cada partido da una flecha del ganador al perdedor. Eso es un **torneo**: un grafo dirigido con exactamente una arista entre cada par de vértices.
+
+## Teorema de Rédei
+
+**Todo torneo tiene un camino hamiltoniano**: una ordenación $v_1\to v_2\to\dots\to v_n$ de todos los vértices con cada $v_i$ ganando a $v_{i+1}$. Además, el número de estos caminos es **impar**.
+
+Ojo: no significa que $v_1$ gane a todos, sino que hay una cadena de "ganó a quien ganó a…".
+
+## Demostración constructiva
+
+Se insertan los vértices de uno en uno. Con un camino $v_1\to\dots\to v_k$ y un nuevo vértice $w$:
+
+- Si $w\to v_1$, se pone $w$ al principio.
+- Si $v_k\to w$, se pone al final.
+- Si no, $v_1\to w$ y $w\to v_k$: debe existir un $i$ con $v_i\to w\to v_{i+1}$ (el primer cambio de sentido), y se inserta ahí.
+
+Siempre se consigue, y el algoritmo es muy rápido, a diferencia del problema general del camino hamiltoniano, que es NP-completo.
+
+## Circuito hamiltoniano
+
+Un torneo tiene **circuito hamiltoniano** (un ciclo por todos los vértices) si y solo si es **fuertemente conexo** y tiene al menos 3 vértices (teorema de Camion).
+
+## Ejemplo con 3 equipos
+
+Si A gana a B, B gana a C y C gana a A, hay un ciclo y los tres caminos A→B→C, B→C→A y C→A→B son hamiltonianos: son 3, impar ✓. Si, en cambio, A gana a B y C y B gana a C, el único camino es A→B→C: 1, también impar.
+
+Con 4 vértices, comprobé los 64 torneos posibles: **siempre un número impar** de caminos.
+
+## Para qué sirve
+
+Ordenar competidores, sistemas de votación (ranking consistente con las comparaciones), y como modelo de preferencias.
+
+## Pruébalo
+
+La herramienta de [torneos y camino hamiltoniano](/herramientas/torneos-camino-hamiltoniano) construye el camino por inserción, detecta el circuito y calcula las puntuaciones.

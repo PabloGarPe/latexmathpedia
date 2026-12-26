@@ -1,0 +1,43 @@
+---
+title: "Homomorfismos entre ℤ/nℤ y ℤ/mℤ: cuántos hay y cuáles son"
+kind: idea
+question: "¿Cuántos homomorfismos hay entre dos anillos ℤ/n?"
+date: "2026-12-26"
+description: "Todo homomorfismo de ℤ/nℤ a ℤ/mℤ queda fijado por la imagen e de 1, con e² = e y n·e = 0. Se cuentan con dos ejemplos: ℤ/12→ℤ/18 y ℤ/6→ℤ/9."
+tags: ["Álgebra", "Teoría de anillos", "Homomorfismos"]
+keywords: ["homomorfismo de anillos", "Z/nZ", "idempotente", "imagen del uno", "núcleo", "teorema de isomorfía", "CRT", "aritmética modular"]
+---
+
+Un homomorfismo de anillos $f:\mathbb Z/n\to\mathbb Z/m$ respeta suma y producto. Como $\mathbb Z/n$ está generado por $1$, **basta saber $f(1)$**.
+
+## Condiciones sobre $e=f(1)$
+
+1. $f$ respeta el producto: $f(1)=f(1\cdot1)=f(1)^2$, luego $e^2=e$ en $\mathbb Z/m$ (**idempotente**).
+2. $f$ está bien definida: $n\cdot1=0$ en $\mathbb Z/n$, así que $n\cdot e\equiv0\pmod m$.
+
+Cada $e$ que cumpla las dos da **exactamente un** homomorfismo, $f(k)=ke$. (Si se exige además $f(1)=1$, solo $e=1$ y la condición es $m\mid n$.)
+
+## Ejemplo: $\mathbb Z/12\to\mathbb Z/18$
+
+Se buscan los $e\in\{0,\dots,17\}$ con $12e\equiv0$ y $e^2\equiv e\pmod{18}$. Resultan $e=0$ y $e=9$:
+
+- $e=0$: el homomorfismo nulo.
+- $e=9$: $9^2=81\equiv9$ ✓ y $12\cdot9=108=6\cdot18$ ✓. Es $f(k)=9k$, no unitario, con núcleo $2\mathbb Z/12$ (los pares) y de imagen $\{0,9\}\cong\mathbb Z/2$.
+
+Hay **2** homomorfismos. El teorema de isomorfía lo confirma: $\mathbb Z/12/\ker f\cong\operatorname{im}f$.
+
+## Ejemplo: $\mathbb Z/6\to\mathbb Z/9$
+
+Los idempotentes de $\mathbb Z/9$ son solo $0$ y $1$ (porque $9=3^2$ tiene un único primo). Con $e=1$: $6\cdot1=6\not\equiv0\pmod9$. Solo queda el **nulo**.
+
+## Cuántos hay en general
+
+Los idempotentes de $\mathbb Z/m$ son $2^r$, con $r$ el número de primos distintos de $m$ (por el teorema chino). El número de homomorfismos es la cantidad de ellos que cumplen $n e\equiv0$.
+
+## Por qué importa
+
+Describe cómo se relacionan los anillos de restos y explica el **teorema chino del resto**: $\mathbb Z/mk\cong\mathbb Z/m\times\mathbb Z/k$ cuando $\gcd(m,k)=1$.
+
+## Pruébalo
+
+La herramienta de [homomorfismos entre ℤ/nℤ](/herramientas/homomorfismos-entre-zn) enumera todos, con núcleo e imagen, incluidos los no unitarios.
