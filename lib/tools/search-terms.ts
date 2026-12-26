@@ -190,6 +190,7 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "factorizacion-en-primos-divisores-mcd-y-mcm": ["descomponer un número en factores primos", "calcular el mcm", "calcular el máximo común divisor", "cuántos divisores tiene un número", "es primo", "prime factorization", "gcd lcm"],
   "resolver-ecuaciones-polinomicas-con-raices-exactas": ["resolver una ecuación de segundo grado", "calcular el discriminante", "hallar las raíces de un polinomio", "ecuación de tercer grado", "ruffini", "quadratic equation solver", "ceros de un polinomio"],
   "calculadora-de-limites-con-indeterminaciones-y-lhopital": ["calcular un limite", "limite cuando x tiende a infinito", "lhopital", "indeterminacion 0/0", "limit calculator"],
+  "analisis-lr0-y-slr-colecciones-y-tablas": ["parser lr", "shift reduce", "construir la tabla slr", "bottom up parser", "estados del autómata de elementos"],
   "calculadora-de-numeros-complejos": ["pasar a forma polar", "raíz cuadrada de un número negativo", "i al cuadrado", "módulo de un complejo", "complex numbers", "calcular raíces de un complejo", "unidad imaginaria"],
   "calculadora-de-derivadas-con-pasos": ["derivar paso a paso", "derivada de x por seno de x", "derivada de segundo orden", "derivar respecto a y"],
   "operaciones-con-matrices-suma-producto-potencia": ["multiplicar dos matrices", "calcular a al cuadrado de una matriz", "traspuesta por matriz", "por qué no se pueden multiplicar"],
