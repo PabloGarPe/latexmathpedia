@@ -1,0 +1,53 @@
+---
+title: "mcd, mcm y número de divisores a partir de la factorización en primos"
+kind: idea
+question: "¿Cómo calculo el mcd y el mcm de varios números?"
+date: "2026-12-26"
+description: "Cómo hallar el mcd, el mcm, el número de divisores y la φ de Euler a partir de la factorización en primos, con un ejemplo resuelto de tres números."
+tags: ["Álgebra", "Teoría de números", "Aritmética"]
+keywords: ["mcd", "mcm", "máximo común divisor", "mínimo común múltiplo", "factorización en primos", "número de divisores", "función phi de Euler", "teorema fundamental de la aritmética"]
+---
+
+El **teorema fundamental de la aritmética** dice que todo entero $n>1$ se escribe de forma única como producto de primos, $n=p_1^{e_1}\cdots p_k^{e_k}$. Casi todo lo que se pregunta de un número sale de ese «código de barras».
+
+## Divisores
+
+Un divisor de $n$ elige, para cada primo, un exponente entre $0$ y $e_i$. Por tanto:
+
+$$\tau(n)=(e_1+1)(e_2+1)\cdots(e_k+1).$$
+
+Para $360=2^3\cdot3^2\cdot5$ hay $4\cdot3\cdot2=24$ divisores. La suma de todos es $\sigma(360)=\dfrac{2^4-1}{1}\cdot\dfrac{3^3-1}{2}\cdot\dfrac{5^2-1}{4}=15\cdot13\cdot6=1170$.
+
+## mcd y mcm
+
+Se escriben los números con **todos** los primos que aparezcan (exponente $0$ si falta):
+
+| | $2$ | $3$ | $5$ | $7$ |
+|---|---|---|---|---|
+| $360$ | 3 | 2 | 1 | 0 |
+| $84$ | 2 | 1 | 0 | 1 |
+| $126$ | 1 | 2 | 0 | 1 |
+| **mcd** (mínimo) | 1 | 1 | 0 | 0 |
+| **mcm** (máximo) | 3 | 2 | 1 | 1 |
+
+Así, $\operatorname{mcd}=2\cdot3=6$ y $\operatorname{mcm}=2^3\cdot3^2\cdot5\cdot7=2520$.
+
+Para **dos** números siempre ocurre $\operatorname{mcd}(a,b)\cdot\operatorname{mcm}(a,b)=a\,b$, porque $\min+\max$ de dos exponentes es su suma. Con tres o más, esta identidad **ya no vale**: aquí $6\cdot2520=15120$, que no es $360\cdot84\cdot126$.
+
+## Indicador de Euler
+
+$\varphi(n)$ cuenta los enteros de $1$ a $n$ coprimos con $n$:
+
+$$\varphi(n)=\prod p_i^{e_i-1}(p_i-1).$$
+
+$\varphi(360)=2^2\cdot1\cdot3\cdot2\cdot1\cdot4=96$. Aparece en el teorema de Euler, $a^{\varphi(n)}\equiv1\pmod n$ si $\operatorname{mcd}(a,n)=1$, y en [RSA](/blog/rsa-un-ejemplo-completo-con-numeros-pequenos).
+
+## Otras lecturas de la factorización
+
+- $n$ es un **cuadrado perfecto** si y solo si todos sus exponentes son pares, y $\tau(n)$ es **impar** exactamente en ese caso.
+- $\sqrt{n}$ y las raíces enteras salen dividiendo los exponentes.
+- $a$ divide a $b$ si cada exponente de $a$ es menor o igual que el de $b$.
+
+## Pruébalo
+
+La [calculadora de factorización](/herramientas/factorizacion-en-primos-divisores-mcd-y-mcm) descompone hasta ocho números y muestra la tabla de exponentes, el mcd, el mcm, los divisores y $\varphi$.

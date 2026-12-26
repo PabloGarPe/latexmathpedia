@@ -43,6 +43,7 @@ import { pdaContent } from "./content/pda.ts"
 import { dfaEquivalenceContent } from "./content/dfa-equivalence.ts"
 import { ardenContent } from "./content/arden.ts"
 import { complexContent } from "./content/complex.ts"
+import { integersContent } from "./content/integers.ts"
 import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
 import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
 import { minimizationContent } from "./content/minimization.ts"
@@ -487,6 +488,7 @@ export const TOOL_SLUGS = [
   "calculadora-grafica-de-funciones",
   "calculadora-de-derivadas-con-pasos",
   "calculadora-de-numeros-complejos",
+  "factorizacion-en-primos-divisores-mcd-y-mcm",
   "operaciones-con-matrices-suma-producto-potencia",
   "generador-de-tablas-latex",
   "matrices-y-sistemas-a-latex",
@@ -3423,6 +3425,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["graficar funciones", "gráfica", "raíces", "máximos y mínimos", "intersección de funciones", "derivada", "plotter", "función", "desmos"],
     updated: "2026-12-22",
     sections: graphCalculatorContent,
+  },
+  {
+    slug: "factorizacion-en-primos-divisores-mcd-y-mcm",
+    title: "Factorización en primos, divisores, mcd y mcm",
+    description:
+      "Descompón enteros en factores primos y obtén sus divisores, τ, σ y φ de Euler, además del mcd y el mcm de varios números comparando exponentes.",
+    summary: "Factores primos, divisores, φ de Euler, mcd y mcm de hasta ocho enteros.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["factores primos", "descomposición en primos", "divisores de un número", "mcd y mcm", "función phi de Euler", "número de divisores", "máximo común divisor", "mínimo común múltiplo"],
+    updated: "2026-12-26",
+    sections: integersContent,
   },
   {
     slug: "calculadora-de-numeros-complejos",
