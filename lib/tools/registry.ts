@@ -41,6 +41,7 @@ import { combinatoricsContent } from "./content/combinatorics.ts"
 import { turingContent } from "./content/turing.ts"
 import { pdaContent } from "./content/pda.ts"
 import { dfaEquivalenceContent } from "./content/dfa-equivalence.ts"
+import { ardenContent } from "./content/arden.ts"
 import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
 import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
 import { minimizationContent } from "./content/minimization.ts"
@@ -394,6 +395,7 @@ export const TOOL_SLUGS = [
   "minimizacion-afd",
   "expresion-regular-a-automata",
   "afd-a-expresion-regular",
+  "regla-de-arden-ecuaciones-de-un-automata",
   "equivalencia-de-afd",
   "automata-de-pila",
   "maquina-de-turing",
@@ -2314,6 +2316,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["afd a expresión regular", "eliminación de estados", "regla de arden", "lenguaje de un autómata", "expresión regular", "autómata finito", "lenguajes formales", "computabilidad"],
     updated: "2026-12-14",
     sections: dfaToRegexContent,
+  },
+  {
+    slug: "regla-de-arden-ecuaciones-de-un-automata",
+    title: "Regla de Arden: del autómata a su expresión regular por ecuaciones",
+    description:
+      "Resuelve el sistema de ecuaciones de un autómata finito con la regla de Arden, despejando cada estado paso a paso hasta obtener su expresión regular.",
+    summary: "Plantea una ecuación por estado y la resuelve con la regla de Arden, enseñando cada despeje hasta la expresión regular.",
+    category: "computacion",
+    group: "computacion:reg",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["regla de arden", "sistema de ecuaciones de un autómata", "X = RX + S", "autómata a expresión regular", "ecuaciones de lenguajes", "lenguajes regulares", "lenguajes formales"],
+    updated: "2026-12-26",
+    sections: ardenContent,
   },
   {
     slug: "equivalencia-de-afd",
