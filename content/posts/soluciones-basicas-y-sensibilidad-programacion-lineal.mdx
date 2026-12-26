@@ -1,0 +1,47 @@
+---
+title: "Soluciones básicas, puntos extremos y análisis de sensibilidad en programación lineal"
+date: "2026-12-26"
+description: "Cómo se relacionan las soluciones básicas factibles con los vértices del poliedro y cómo leer precios sombra y rangos de sensibilidad, con un ejemplo resuelto."
+tags: ["Optimización", "Programación lineal", "Sensibilidad"]
+keywords: ["solución básica", "punto extremo", "precio sombra", "coste reducido", "análisis de sensibilidad", "símplex", "dualidad", "forma estándar"]
+subject: "Programación Matemática"
+---
+
+Resolver un programa lineal no es buscar a ciegas: el óptimo, si existe, está siempre en un **vértice** de la región factible. El álgebra de esos vértices son las soluciones básicas.
+
+## Forma estándar y soluciones básicas
+
+Se pasa cada desigualdad a igualdad con una variable de holgura (o de exceso). Con $m$ ecuaciones y $n$ variables, una **solución básica** se obtiene eligiendo $m$ variables (la base), poniendo las otras $n-m$ a cero y resolviendo el sistema. Es **factible** si todas las variables salen $\ge 0$. El teorema clave: **las soluciones básicas factibles son exactamente los puntos extremos** del poliedro.
+
+## Ejemplo
+
+$$\max\; 3x + 5y \quad\text{s.a}\quad x \le 4,\quad 2y \le 12,\quad 3x + 2y \le 18,\quad x,y\ge 0.$$
+
+Con tres holguras hay $n = 5$ variables y $m = 3$ ecuaciones, es decir, hasta $\binom{5}{3} = 10$ bases. Solo cinco dan puntos factibles:
+
+| Punto | $3x+5y$ |
+|---|---|
+| $(0,0)$ | 0 |
+| $(4,0)$ | 12 |
+| $(4,3)$ | 27 |
+| $(2,6)$ | **36** |
+| $(0,6)$ | 30 |
+
+El óptimo es $(2,6)$ con valor $36$. Las otras cinco bases dan puntos infactibles, con alguna variable negativa (por ejemplo $(6,0)$ viola $x\le 4$).
+
+## Precios sombra
+
+El **precio sombra** de una restricción es lo que mejora el óptimo por cada unidad más de recurso (es la variable dual). Resolviendo el dual en la base óptima:
+
+$$y_1 + 3y_3 = 3,\qquad 2y_2 + 2y_3 = 5,\qquad y_1 = 0 \;\Rightarrow\; (y_1,y_2,y_3) = (0,\ 1{,}5,\ 1).$$
+
+Comprobación de **dualidad fuerte**: $4\cdot 0 + 12\cdot 1{,}5 + 18\cdot 1 = 36$, igual que el primal. La primera restricción no está saturada en el óptimo ($x=2<4$) y por eso su precio es $0$.
+
+## Rangos de validez
+
+Un precio sombra solo vale mientras la base óptima **no cambia**. Para $b_2 = 12$ el rango es $[6, 18]$: dentro de él, cada unidad añadida suma $1{,}5$ al óptimo. Por ejemplo con $b_2 = 18$ el óptimo pasa a $(0, 9)$ y vale $45 = 36 + 6\cdot 1{,}5$. Fuera del rango la base cambia y hay que recalcular. Igual ocurre con los **costes** $c_j$: la solución óptima se mantiene mientras los costes reducidos conserven su signo.
+
+## Pruébalo
+
+- [Soluciones básicas y puntos extremos](/herramientas/soluciones-basicas-y-puntos-extremos) enumera todas las bases y marca las factibles.
+- [Análisis de sensibilidad](/herramientas/analisis-de-sensibilidad-programacion-lineal) da precios sombra, costes reducidos y los rangos de $b$ y $c$.
