@@ -1,0 +1,48 @@
+---
+title: "Método de Euler frente a Runge-Kutta: un ejemplo comparado"
+kind: idea
+question: "¿Cuánto mejor es Runge-Kutta que Euler?"
+date: "2026-12-26"
+description: "Resuelve y′=y con el método de Euler y con Runge-Kutta de orden 4 y mira cuánto error comete cada uno con el mismo paso: 0,12 frente a 0,000002."
+tags: ["Análisis numérico", "Ecuaciones diferenciales", "Métodos numéricos"]
+keywords: ["método de Euler", "Runge-Kutta", "orden de un método", "error global", "problema de valor inicial", "paso", "ecuación diferencial", "RK4"]
+---
+
+Para ver cuánto importa el **orden** de un método numérico, lo mejor es un ejemplo en el que se conoce la respuesta: $y'=y$, $y(0)=1$, cuya solución es $y=e^x$. Queremos $y(1)=e=2{,}718282\dots$ con paso $h=0{,}1$.
+
+## Euler: orden 1
+
+El método de Euler avanza con la pendiente al principio del paso:
+
+$$y_{n+1}=y_n+h\,f(x_n,y_n).$$
+
+Para $y'=y$ cada paso multiplica por $1+h=1{,}1$, así que tras 10 pasos
+
+$$y_{10}=1{,}1^{10}=2{,}5937.$$
+
+El **error global** es $|2{,}7183-2{,}5937|\approx0{,}125$: un $4{,}6\,\%$.
+
+## Runge-Kutta de orden 4
+
+RK4 combina cuatro pendientes en cada paso. Para $y'=y$ el factor por paso resulta ser el desarrollo de Taylor de $e^h$ hasta grado 4:
+
+$$1+h+\frac{h^2}{2}+\frac{h^3}{6}+\frac{h^4}{24}=1{,}1051708\dots$$
+
+Tras 10 pasos se obtiene $\approx2{,}71828$, con un error de unos $2\cdot10^{-6}$. Con el **mismo paso**, el error es unas **60 000 veces menor**.
+
+## Qué dice el orden
+
+| Método | Orden | Error global |
+|---|---|---|
+| Euler | 1 | $O(h)$ |
+| RK4 | 4 | $O(h^4)$ |
+
+Si reduces el paso a la mitad, el error de Euler baja a la mitad, pero el de RK4 se divide por $2^4=16$. Con $h=0{,}05$, Euler da $2{,}6533$ (error $0{,}065$), mientras que RK4 mejora hasta unos $1{,}4\cdot10^{-7}$.
+
+## El precio
+
+RK4 evalúa $f$ cuatro veces por paso, y Euler una. Aun así compensa: con **16 evaluaciones** en total, RK4 con $h=0{,}25$ (4 pasos) da $2{,}71821$, con error $7\cdot10^{-5}$, y Euler con $h=1/16$ (16 pasos) da $2{,}6379$, con error $0{,}08$.
+
+## Juega con ello
+
+La herramienta de [error del método de Euler](/herramientas/error-del-metodo-de-euler) separa el error local del global, y la de [Runge-Kutta paso a paso](/herramientas/runge-kutta-paso-a-paso) enseña las cuatro pendientes de cada paso.

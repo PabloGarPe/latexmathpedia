@@ -1,0 +1,48 @@
+---
+title: "Test de Miller-Rabin: por qué 561 no es primo aunque lo parezca"
+kind: idea
+question: "¿Cómo sé si un número enorme es primo?"
+date: "2026-12-26"
+description: "Cómo funciona el test de Miller-Rabin para detectar números compuestos, con el ejemplo de 561, que engaña al test de Fermat pero no a Miller-Rabin."
+tags: ["Criptografía", "Teoría de números", "Algoritmos"]
+keywords: ["test de primalidad", "Miller-Rabin", "Fermat", "número de Carmichael", "561", "testigo", "pseudoprimo", "criptografía"]
+---
+
+Generar una clave RSA exige primos de cientos de dígitos, y no se pueden comprobar probando divisores. Se usan **tests probabilistas** que descartan compuestos con altísima fiabilidad.
+
+## El test de Fermat y su punto débil
+
+Si $p$ es primo y $p\nmid a$, entonces $a^{p-1}\equiv1\pmod p$. Si para algún $a$ no se cumple, $p$ es **compuesto seguro**. El problema es el recíproco: existen compuestos que superan la prueba con muchas bases. Los más tramposos son los **números de Carmichael**, como
+
+$$561=3\cdot11\cdot17,$$
+
+que cumple $a^{560}\equiv1\pmod{561}$ para **toda** base $a$ coprima con 561. Fermat no lo detecta con ninguna.
+
+## Miller-Rabin
+
+Se escribe $n-1=2^s\,d$ con $d$ impar y, para una base $a$, se mira la sucesión
+
+$$a^d,\ a^{2d},\ a^{4d},\ \dots,\ a^{2^{s-1}d}\pmod n.$$
+
+Si $n$ es primo, o bien $a^d\equiv1$, o bien alguno de esos valores es $-1$. Si no ocurre ninguna de las dos cosas, $a$ es un **testigo** de que $n$ es compuesto.
+
+## Ejemplo con 561
+
+$560=2^4\cdot35$, así que $d=35$, $s=4$. Con $a=2$, módulo 561:
+
+| Paso | Valor |
+|---|---|
+| $2^{35}$ | 263 |
+| $2^{70}$ | 166 |
+| $2^{140}$ | 67 |
+| $2^{280}$ | 1 |
+
+Ni el primero es 1 ni algún valor es $-1\equiv560$. Peor para 561: llegamos a $1$ desde $67\ne\pm1$, es decir, $67^2\equiv1$ con $67\not\equiv\pm1$. Eso es una **raíz cuadrada no trivial de la unidad**, algo imposible módulo un primo. Conclusión: 561 es compuesto, con testigo $a=2$.
+
+## Cuántas bases hacen falta
+
+Para un compuesto, al menos $3/4$ de las bases son testigos. Con $k$ bases al azar, la probabilidad de equivocarse es como mucho $4^{-k}$: con 20 bases, menos de una entre un billón. Para números por debajo de $3{,}3\cdot10^{24}$ basta con las 12 primeras bases primas y el test es determinista.
+
+## Pruébalo
+
+La herramienta de [tests de primalidad](/herramientas/tests-de-primalidad-miller-rabin) enseña la sucesión de cada base y marca los testigos. Para factorizar el compuesto, mira [Fermat y Pollard](/herramientas/factorizacion-de-enteros-fermat-pollard).

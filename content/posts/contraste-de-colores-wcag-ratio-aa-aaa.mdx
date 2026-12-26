@@ -1,0 +1,43 @@
+---
+title: "Contraste de colores WCAG: cómo se calcula el ratio"
+kind: idea
+question: "¿Cuándo un texto tiene contraste suficiente?"
+date: "2026-12-26"
+description: "Cómo se calcula el ratio de contraste WCAG entre dos colores, qué exigen los niveles AA y AAA y por qué el gris #767676 es el más claro permitido sobre blanco."
+tags: ["Accesibilidad", "Web", "Diseño"]
+keywords: ["contraste de colores", "WCAG", "accesibilidad web", "nivel AA", "nivel AAA", "luminancia relativa", "ratio de contraste", "legibilidad"]
+---
+
+Un texto gris claro sobre blanco "se ve bien" en tu monitor y es ilegible en un móvil al sol. Las **WCAG** convierten la legibilidad en un número: el **ratio de contraste**.
+
+## Cómo se calcula
+
+1. Cada canal sRGB $c\in[0,1]$ se pasa a luz lineal: $c/12{,}92$ si $c\le0{,}03928$, y $\left(\frac{c+0{,}055}{1{,}055}\right)^{2{,}4}$ en otro caso.
+2. La **luminancia relativa** es $L=0{,}2126\,R+0{,}7152\,G+0{,}0722\,B$. El verde pesa mucho más que el azul porque el ojo es más sensible a él.
+3. El ratio entre el color más claro ($L_1$) y el más oscuro ($L_2$) es
+
+$$\frac{L_1+0{,}05}{L_2+0{,}05}.$$
+
+Va de $1:1$ (mismo color) a $21:1$ (negro sobre blanco).
+
+## Qué exige cada nivel
+
+| Nivel | Texto normal | Texto grande (≥ 24 px, o 19 px en negrita) |
+|---|---|---|
+| AA | 4,5 : 1 | 3 : 1 |
+| AAA | 7 : 1 | 4,5 : 1 |
+
+## Ejemplos
+
+- Negro sobre blanco: $21:1$.
+- Azul puro `#0000FF` sobre blanco: $8{,}59:1$. Cumple AAA aunque parezca "poco contrastado" por la vibración del color.
+- Gris `#777777` sobre blanco: $4{,}48:1$. **No cumple AA** por unas centésimas.
+- Gris `#767676` sobre blanco: $4{,}54:1$. Es el gris más claro que pasa AA con texto normal.
+
+## Más allá del ratio
+
+El ratio no lo dice todo: no cubre el **daltonismo** (conviene no depender solo del color para dar información, por ejemplo añadiendo un icono) ni el tamaño real de la letra. Por eso la herramienta también simula las formas más comunes de daltonismo.
+
+## Compruébalo
+
+Pega tus dos colores en el [comprobador de contraste WCAG](/herramientas/contraste-de-colores-wcag): da el ratio, el veredicto AA/AAA para texto normal y grande, y cómo se ve con daltonismo.

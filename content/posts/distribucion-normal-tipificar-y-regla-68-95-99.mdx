@@ -1,0 +1,49 @@
+---
+title: "Distribución normal: tipificar y usar la regla 68-95-99,7"
+kind: idea
+question: "¿Cómo calculo probabilidades con la normal?"
+date: "2026-12-26"
+description: "Aprende a tipificar una variable normal, leer la tabla de Φ y usar la regla 68-95-99,7, con ejemplos resueltos de probabilidades y de cuantiles."
+tags: ["Probabilidad", "Estadística", "Distribuciones"]
+keywords: ["distribución normal", "tipificar", "tabla normal", "regla 68-95-99,7", "cuantiles", "campana de Gauss", "Φ(z)", "desviación típica"]
+---
+
+Si $X\sim N(\mu,\sigma^2)$, casi todo lo que se pregunta se reduce a una cuenta: **tipificar** y mirar la tabla de la normal estándar.
+
+## Tipificar
+
+$$Z=\frac{X-\mu}{\sigma}\sim N(0,1).$$
+
+La función de distribución de $Z$ se escribe $\Phi(z)$ y es la que viene en las tablas. Por simetría, $\Phi(-z)=1-\Phi(z)$, así que basta la tabla de valores positivos.
+
+## La regla 68-95-99,7
+
+| Intervalo | Probabilidad |
+|---|---|
+| $\mu\pm\sigma$ | $\approx0{,}683$ |
+| $\mu\pm2\sigma$ | $\approx0{,}954$ |
+| $\mu\pm3\sigma$ | $\approx0{,}997$ |
+
+Es una buena comprobación mental: si te sale que el 99 % de los datos está a menos de una desviación de la media, hay un error.
+
+## Ejemplo: una probabilidad
+
+Un test de CI sigue $N(100,15^2)$. ¿Qué proporción puntúa entre 85 y 130?
+
+$$P(85<X<130)=\Phi\!\left(\tfrac{130-100}{15}\right)-\Phi\!\left(\tfrac{85-100}{15}\right)=\Phi(2)-\Phi(-1)=0{,}9772-0{,}1587=0{,}8185.$$
+
+## Ejemplo: un cuantil
+
+Los valores más usados son $\Phi^{-1}(0{,}95)=1{,}645$ y $\Phi^{-1}(0{,}975)=1{,}96$. Esta última es la base de los intervalos de confianza del 95 %: deja un $2{,}5\,\%$ en cada cola.
+
+Para encontrar el valor $x$ que deja el 90 % de la población por debajo en la distribución anterior: $z=1{,}2816$ y $x=100+15\cdot1{,}2816=119{,}2$.
+
+## Errores típicos
+
+- Poner la **varianza** donde va la desviación típica: $N(100,15^2)$ tiene $\sigma=15$.
+- Olvidar que $P(X=x)=0$ en una continua: $P(X\le x)=P(X<x)$.
+- Leer la tabla con $z$ negativo sin usar la simetría.
+
+## Compruébalo
+
+La [calculadora de la distribución normal](/herramientas/distribucion-normal) da probabilidades y cuantiles al instante, y dibuja la zona sombreada para que veas qué estás calculando.
