@@ -1,0 +1,51 @@
+---
+title: "Interior, clausura y frontera de un conjunto de la recta real"
+kind: idea
+question: "¿Cómo calculo el interior y la clausura de un conjunto?"
+date: "2026-12-26"
+description: "Cómo calcular el interior, la clausura y la frontera de un conjunto de la recta real con ejemplos como (0,1] ∪ {2}, y su relación con abiertos y cerrados."
+tags: ["Topología", "Análisis", "Conjuntos"]
+keywords: ["interior", "clausura", "frontera", "conjunto abierto", "conjunto cerrado", "puntos de acumulación", "topología usual", "entorno"]
+---
+
+En topología cada punto de la recta se clasifica respecto a un conjunto $A$ según cómo es **su entorno**. Tres operaciones capturan todo: interior, clausura y frontera.
+
+## Definiciones
+
+- **Interior** $\operatorname{int}A$: puntos que tienen un intervalo entorno **dentro** de $A$. Es el mayor abierto contenido en $A$.
+- **Clausura** $\overline A$: puntos cuyo **todo** entorno toca $A$. Es el menor cerrado que contiene a $A$.
+- **Frontera** $\partial A=\overline A\setminus\operatorname{int}A$: puntos que tocan tanto a $A$ como a su complementario.
+
+## Ejemplo
+
+Sea $A=(0,1]\cup\{2\}$ en $\mathbb R$ con la topología usual.
+
+| Punto | ¿Por qué? |
+|---|---|
+| $x\in(0,1)$ | tiene un intervalo entorno dentro de $A$: **interior** |
+| $0$ | no está en $A$, pero hay puntos de $A$ arbitrariamente cerca: está en la **clausura** |
+| $1$ | está en $A$, pero a su derecha no hay puntos: no es interior; es **frontera** |
+| $2$ | está en $A$ pero aislado: ningún entorno suyo cabe en $A$ |
+
+Resultado:
+
+$$\operatorname{int}A=(0,1),\qquad\overline A=[0,1]\cup\{2\},\qquad\partial A=\{0,1,2\}.$$
+
+## Relación con abiertos y cerrados
+
+- $A$ es **abierto** si $A=\operatorname{int}A$ ($(0,1)$ lo es).
+- $A$ es **cerrado** si $A=\overline A$ ($[0,1]$ lo es).
+- $A$ puede ser **ni abierto ni cerrado**, como $(0,1]$, o ambas cosas (en $\mathbb R$, solo $\emptyset$ y $\mathbb R$).
+
+## Dos casos que sorprenden
+
+- $\mathbb Q$ en $\mathbb R$: $\operatorname{int}\mathbb Q=\emptyset$ y $\overline{\mathbb Q}=\mathbb R$, porque los racionales son **densos** y no contienen ningún intervalo. Su frontera es toda la recta.
+- Un conjunto **finito** es cerrado, con interior vacío y frontera igual a él mismo.
+
+## Identidades útiles
+
+$\overline A=\operatorname{int}A\cup\partial A$, y el complementario del interior es la clausura del complementario: $X\setminus\operatorname{int}A=\overline{X\setminus A}$.
+
+## Pruébalo
+
+La herramienta de [interior, clausura y frontera](/herramientas/interior-clausura-frontera) clasifica cada punto para uniones de intervalos y puntos, con varias topologías de la recta.

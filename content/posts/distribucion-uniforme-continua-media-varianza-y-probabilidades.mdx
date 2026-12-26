@@ -1,0 +1,50 @@
+---
+title: "Distribución uniforme continua: media, varianza y probabilidades"
+kind: idea
+question: "¿Qué es una distribución uniforme continua?"
+date: "2026-12-26"
+description: "La uniforme continua da la misma densidad a todo un intervalo [a, b]. Densidad, función de distribución, media, varianza y un ejemplo resuelto con U(2, 8)."
+tags: ["Probabilidad", "Estadística", "Distribuciones"]
+keywords: ["distribución uniforme", "densidad constante", "función de distribución", "media", "varianza", "intervalo", "números aleatorios", "probabilidad geométrica"]
+---
+
+Si un autobús pasa cada 15 minutos y llegas a la parada sin mirar el reloj, tu espera es una **variable uniforme**: cualquier momento del intervalo es igual de probable.
+
+## Definición
+
+$X\sim U(a,b)$ tiene densidad **constante** en $[a,b]$ y cero fuera:
+
+$$f(x)=\frac1{b-a},\quad a\le x\le b.$$
+
+La función de distribución crece **linealmente**:
+
+$$F(x)=\frac{x-a}{b-a},\quad a\le x\le b.$$
+
+Por tanto, la probabilidad de un intervalo es simplemente su **longitud relativa**:
+
+$$P(c<X<d)=\frac{d-c}{b-a}.$$
+
+## Media y varianza
+
+$$E[X]=\frac{a+b}2,\qquad\operatorname{Var}(X)=\frac{(b-a)^2}{12}.$$
+
+## Ejemplo con $U(2,8)$
+
+- Media: $\frac{2+8}2=5$, el punto medio.
+- Varianza: $\frac{36}{12}=3$, desviación típica $\sqrt3=1{,}73$.
+- $P(X<4)=\frac{4-2}{8-2}=\frac13$.
+- Mediana: coincide con la media, $5$.
+
+## Para qué sirve
+
+- Es la base de los **generadores de números aleatorios**: casi todo el azar de un ordenador parte de $U(0,1)$.
+- **Transformada inversa:** si $U\sim U(0,1)$ y $F$ es la distribución de la variable que queremos, entonces $F^{-1}(U)$ la tiene. Así se simula cualquier distribución.
+- **Probabilidad geométrica:** longitudes o áreas relativas.
+
+## Un error típico
+
+Confundir con la **uniforme discreta** (un dado): allí hay probabilidades por valor; en la continua $P(X=x)=0$ y solo tienen sentido los intervalos.
+
+## Calcúlala
+
+La herramienta de la [distribución uniforme](/herramientas/distribucion-uniforme) calcula probabilidades, cuantiles, media y varianza y dibuja la densidad.

@@ -1,0 +1,44 @@
+---
+title: "Método de Taylor para EDOs: ganar orden con derivadas"
+kind: idea
+question: "¿Cómo mejoro el método de Euler con series de Taylor?"
+date: "2026-12-26"
+description: "El método de Taylor de orden p usa derivadas de f para avanzar con error O(h^p). Ejemplo con y′=y: Euler da 2,5937 y Taylor de orden 2, 2,7141."
+tags: ["Análisis numérico", "Ecuaciones diferenciales", "Series de Taylor"]
+keywords: ["método de Taylor", "orden de un método", "error local", "derivadas totales", "Euler", "problema de valor inicial", "serie de Taylor", "paso h"]
+---
+
+Euler avanza con una sola pendiente y comete error de orden $h$. Si podemos derivar la ecuación, un **desarrollo de Taylor** da mucha más precisión con el mismo paso.
+
+## La idea
+
+Para $y'=f(x,y)$, la solución cumple
+
+$$y(x+h)=y+h\,y'+\frac{h^2}2\,y''+\dots+\frac{h^p}{p!}\,y^{(p)}+O(h^{p+1}).$$
+
+El **método de Taylor de orden $p$** trunca ese desarrollo, sustituyendo las derivadas de $y$ por las **derivadas totales** de $f$:
+
+$$y'=f,\qquad y''=f_x+f_y\,f,\qquad y^{(3)}=\dots$$
+
+Con $p=1$ es exactamente **Euler**.
+
+## Ejemplo: $y'=y$, $y(0)=1$
+
+Aquí $y''=y'=y$, y todas las derivadas valen $y$. El método de orden 2 da
+
+$$y_{n+1}=y_n\left(1+h+\frac{h^2}2\right).$$
+
+Con $h=0{,}1$ el factor es $1{,}105$ y tras 10 pasos $y(1)\approx1{,}105^{10}=2{,}7141$, frente a $e=2{,}7183$: error de $0{,}0042$. Euler, con el mismo paso, daba $2{,}5937$ y un error de $0{,}125$: **unas 30 veces peor**.
+
+## Orden y error
+
+Un método de orden $p$ tiene **error local** $O(h^{p+1})$ y **error global** $O(h^p)$. Al reducir el paso a la mitad, el error global del orden 2 se divide por 4.
+
+## Pros y contras
+
+- **A favor:** fácil de entender, orden tan alto como se quiera, y la base teórica de los métodos de Runge-Kutta.
+- **En contra:** exige **derivar $f$** a mano o simbólicamente, y las derivadas totales crecen en complejidad. Por eso en la práctica se usan los **Runge-Kutta**, que imitan la precisión de Taylor evaluando solo $f$.
+
+## Pruébalo
+
+La herramienta del [método de Taylor](/herramientas/metodo-de-taylor) calcula las derivadas totales simbólicamente y compara con la solución exacta; para ver cómo Runge-Kutta evita esas derivadas, mira [Runge-Kutta paso a paso](/herramientas/runge-kutta-paso-a-paso).

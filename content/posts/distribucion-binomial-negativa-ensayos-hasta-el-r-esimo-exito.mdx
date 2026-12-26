@@ -1,0 +1,43 @@
+---
+title: "Binomial negativa: ensayos hasta el r-ésimo éxito"
+kind: idea
+question: "¿Cuántos ensayos hacen falta para r éxitos?"
+date: "2026-12-26"
+description: "La binomial negativa cuenta los ensayos hasta lograr r éxitos. Fórmula, media y varianza, y un ejemplo de tres caras al lanzar una moneda, con P(X=5) = 0,1875."
+tags: ["Probabilidad", "Estadística", "Distribuciones"]
+keywords: ["binomial negativa", "r éxitos", "ensayos de Bernoulli", "distribución geométrica", "combinaciones", "media", "varianza", "número de ensayos"]
+---
+
+La **geométrica** cuenta los ensayos hasta el primer éxito. La **binomial negativa** generaliza: ensayos hasta el **$r$-ésimo** éxito.
+
+## La fórmula
+
+Si $X$ es el número total de ensayos hasta el éxito número $r$, con probabilidad de éxito $p$:
+
+$$P(X=k)=\binom{k-1}{r-1}\,p^r\,(1-p)^{k-r},\qquad k=r,r+1,\dots$$
+
+El último ensayo es un éxito; en los $k-1$ anteriores hay que colocar $r-1$ éxitos de $\binom{k-1}{r-1}$ maneras.
+
+## Media y varianza
+
+$$E[X]=\frac rp,\qquad\operatorname{Var}(X)=\frac{r(1-p)}{p^2}.$$
+
+Es **la suma de $r$ geométricas independientes**, por eso la media y la varianza son $r$ veces las de una geométrica.
+
+## Ejemplo: tres caras
+
+Lanzas una moneda ($p=0{,}5$) hasta conseguir **3 caras**. La probabilidad de necesitar exactamente 5 lanzamientos es
+
+$$P(X=5)=\binom42\,0{,}5^3\,0{,}5^2=6\cdot\frac1{32}=0{,}1875.$$
+
+Se esperan $E[X]=3/0{,}5=6$ lanzamientos.
+
+## Casos particulares
+
+- Con $r=1$ es la **geométrica**.
+- Existe también una versión que cuenta solo los **fracasos** antes del $r$-ésimo éxito ($Y=X-r$); revisa qué definición usa tu asignatura.
+- Con $r$ real, no solo entero, se usa como alternativa a la Poisson para datos con **sobredispersión** (varianza mayor que la media).
+
+## Calcúlala
+
+La herramienta de la [distribución binomial negativa](/herramientas/distribucion-binomial-negativa) da probabilidades puntuales y acumuladas, media y varianza para cualquier $r$ y $p$.

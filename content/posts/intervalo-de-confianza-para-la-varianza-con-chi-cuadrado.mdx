@@ -1,0 +1,43 @@
+---
+title: "Intervalo de confianza para la varianza con la chi-cuadrado"
+kind: idea
+question: "¿Cómo estimo una varianza con un intervalo de confianza?"
+date: "2026-12-26"
+description: "Calcula un intervalo de confianza para la varianza y la desviación típica con la distribución chi-cuadrado: fórmula, cuantiles y un ejemplo con n = 10."
+tags: ["Estadística", "Inferencia", "Intervalos"]
+keywords: ["intervalo de confianza para la varianza", "chi-cuadrado", "desviación típica", "grados de libertad", "cuasivarianza", "cuantiles", "población normal", "dispersión"]
+---
+
+Las medias tienen un intervalo de confianza famoso; las **varianzas** también, pero con una distribución distinta: la **chi-cuadrado**. Sirve para decir cuánta dispersión hay en una población, por ejemplo la precisión de una máquina.
+
+## El estadístico
+
+Si la población es **normal** y $S^2$ es la cuasivarianza de una muestra de tamaño $n$,
+
+$$\frac{(n-1)S^2}{\sigma^2}\sim\chi^2_{n-1}.$$
+
+## El intervalo
+
+Al nivel $1-\alpha$, con $\chi^2_{n-1,\,p}$ el cuantil que deja a su izquierda una probabilidad $p$:
+
+$$\left(\frac{(n-1)s^2}{\chi^2_{n-1,\,1-\alpha/2}},\ \frac{(n-1)s^2}{\chi^2_{n-1,\,\alpha/2}}\right).$$
+
+El cuantil **mayor** va en el denominador del extremo **inferior**. Y el intervalo **no es simétrico** respecto a $s^2$, porque la chi-cuadrado no lo es.
+
+## Ejemplo
+
+Una muestra de $n=10$ piezas da $s^2=4$. Con $9$ grados de libertad, $\chi^2_{9;0{,}975}=19{,}023$ y $\chi^2_{9;0{,}025}=2{,}700$:
+
+$$\left(\frac{9\cdot4}{19{,}023},\ \frac{9\cdot4}{2{,}700}\right)=(1{,}89,\ 13{,}33).$$
+
+Tomando raíces, el intervalo para la desviación típica es $(1{,}38,\ 3{,}65)$. Es **muy ancho**: con 10 datos la dispersión se estima mal, mucho peor que una media.
+
+## Cuidado
+
+- Es **mucho más sensible a la normalidad** que el intervalo de la media: si los datos no son normales, el nivel de confianza real puede ser bastante menor al nominal.
+- Para pasar de $\sigma^2$ a $\sigma$ se toman raíces de los extremos.
+- Si se conoce la media poblacional, los grados de libertad son $n$, no $n-1$.
+
+## Úsalo
+
+La herramienta de [intervalo de confianza para la varianza](/herramientas/intervalo-confianza-varianza) calcula el intervalo para $\sigma^2$ y $\sigma$, y la de la [distribución chi-cuadrado](/herramientas/distribucion-chi-cuadrado) da los cuantiles.
