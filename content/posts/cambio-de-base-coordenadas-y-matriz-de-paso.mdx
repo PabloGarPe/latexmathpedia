@@ -1,0 +1,54 @@
+---
+title: "Cambio de base: coordenadas y matriz de paso"
+kind: idea
+question: "¿Cómo cambian las coordenadas al cambiar de base?"
+date: "2026-12-26"
+description: "Cómo pasar las coordenadas de un vector de una base a otra con la matriz de paso: en la base {(1,1),(1,−1)} el vector (3,1) tiene coordenadas (2,1)."
+tags: ["Álgebra lineal", "Espacios vectoriales", "Bases"]
+keywords: ["cambio de base", "matriz de paso", "coordenadas", "base de un espacio vectorial", "matriz de una aplicación", "semejanza", "base canónica", "vector"]
+---
+
+Un vector es un objeto geométrico; sus **coordenadas** dependen de la base elegida. Cambiar de base cambia los números, no el vector.
+
+## Coordenadas en una base
+
+Si $B=\{b_1,\dots,b_n\}$ es una base, las coordenadas de $v$ son los únicos $x_i$ con
+
+$$v=x_1b_1+\dots+x_nb_n.$$
+
+## Matriz de paso
+
+Sea $P$ la matriz con los vectores de $B$ **como columnas** (escritos en la base canónica). Entonces
+
+$$v=P\,[v]_B\quad\Longleftrightarrow\quad[v]_B=P^{-1}v.$$
+
+## Ejemplo
+
+Base $B=\{(1,1),\,(1,-1)\}$ de $\mathbb R^2$ y $v=(3,1)$.
+
+$$P=\begin{pmatrix}1&1\\1&-1\end{pmatrix},\qquad[v]_B=P^{-1}\begin{pmatrix}3\\1\end{pmatrix}=\begin{pmatrix}2\\1\end{pmatrix}.$$
+
+Comprobación: $2(1,1)+1\cdot(1,-1)=(3,1)$ ✓.
+
+## Entre dos bases cualesquiera
+
+Si $P_B$ y $P_{B'}$ son las matrices de las dos bases, el paso de coordenadas de $B$ a $B'$ es
+
+$$[v]_{B'}=P_{B'}^{-1}P_B\,[v]_B.$$
+
+## Matriz de una aplicación lineal
+
+Si $A$ es la matriz de $f$ en la canónica, en la base $B$ es
+
+$$[f]_B=P^{-1}AP.$$
+
+Dos matrices así relacionadas son **semejantes**: representan la **misma** aplicación en bases distintas y comparten determinante, traza y autovalores. **Diagonalizar** es encontrar la base de autovectores donde $[f]_B$ es diagonal.
+
+## Errores típicos
+
+- Poner los vectores de la base como **filas** en lugar de columnas.
+- Confundir $P$ con $P^{-1}$ (cuál lleva de qué base a cuál).
+
+## Pruébalo
+
+La herramienta de [bases, coordenadas y cambio de base](/herramientas/bases-coordenadas-cambio-de-base) calcula las coordenadas, la matriz de paso y la matriz de una aplicación en dos bases con fracciones exactas.

@@ -1,0 +1,44 @@
+---
+title: "RC4 y ChaCha20: cómo funcionan los cifrados de flujo"
+kind: idea
+question: "¿Cómo genera una clave de flujo un cifrador moderno?"
+date: "2026-12-26"
+description: "Un cifrado de flujo produce una secuencia pseudoaleatoria que se suma con XOR al mensaje. Cómo funcionan RC4 (roto) y ChaCha20 (vigente) con vectores de prueba."
+tags: ["Criptografía", "Cifrado de flujo", "Seguridad"]
+keywords: ["RC4", "ChaCha20", "cifrado de flujo", "clave de flujo", "generador pseudoaleatorio", "quarter round", "XOR", "nonce"]
+---
+
+Un **cifrado de flujo** no trabaja por bloques: genera una secuencia de bytes pseudoaleatoria, la **clave de flujo**, y la combina con el mensaje mediante XOR. Descifrar es repetir la misma operación.
+
+$$c_i=m_i\oplus k_i,\qquad m_i=c_i\oplus k_i.$$
+
+## Regla de oro: nunca repetir la secuencia
+
+Si dos mensajes se cifran con la **misma** clave de flujo, $c_1\oplus c_2=m_1\oplus m_2$: se filtra información del texto claro. Por eso se usa un **nonce** distinto en cada mensaje.
+
+## RC4
+
+Mantiene una permutación $S$ de los 256 bytes.
+
+1. **KSA:** se mezcla $S$ con la clave intercambiando elementos.
+2. **PRGA:** en cada paso se incrementan dos índices $i,j$, se intercambian $S[i],S[j]$ y se emite $S[(S[i]+S[j])\bmod256]$.
+
+Vector de prueba: clave `Key` y texto `Plaintext` dan `BBF316E8D940AF0AD3` (lo he comprobado con una implementación propia). Es muy simple y rápida, pero está **roto**: los primeros bytes de salida están sesgados (ataque que destruyó WEP) y hoy está **prohibido en TLS**.
+
+## ChaCha20
+
+Parte de un estado de 16 palabras de 32 bits (constantes, clave de 256 bits, contador y nonce) y aplica 20 rondas de la operación **quarter round**, hecha solo con **sumas, rotaciones y XOR** (ARX):
+
+$$a\mathrel{+}=b;\ d\oplus=a;\ d\lll16;\quad c\mathrel{+}=d;\ b\oplus=c;\ b\lll12;\quad\dots$$
+
+Con la entrada de prueba del RFC 7539 $(a,b,c,d)=(\texttt{11111111},\texttt{01020304},\texttt{9b8d6f43},\texttt{01234567})$, la salida es $(\texttt{ea2a92f4},\texttt{cb1cf8ce},\texttt{4581472e},\texttt{5881c4bb})$ (verificado).
+
+## Por qué ChaCha20 gana
+
+- Se ejecuta en **tiempo constante** sin tablas: no filtra por canales laterales.
+- Es muy rápido en software sin instrucciones especiales (móviles).
+- Junto con el autenticador Poly1305 forma el AEAD estándar de **TLS 1.3** y **WireGuard**.
+
+## Pruébalo
+
+La herramienta de [RC4 y ChaCha20](/herramientas/generadores-pseudoaleatorios-rc4-chacha20) muestra el estado inicial, cada paso del generador y cifra tu mensaje, solo con fines didácticos.

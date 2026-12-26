@@ -1,0 +1,46 @@
+---
+title: "Series de matrices: la serie de Neumann y su convergencia"
+kind: idea
+question: "¿Cuándo converge la suma de las potencias de una matriz?"
+date: "2026-12-26"
+description: "La serie de Neumann I+A+A²+… converge a (I−A)⁻¹ si el radio espectral de A es menor que 1. Se comprueba con una matriz 2×2 triangular concreta."
+tags: ["Análisis numérico", "Álgebra lineal", "Series"]
+keywords: ["serie de Neumann", "sucesión de matrices", "radio espectral", "convergencia", "potencias de una matriz", "inversa", "matriz de iteración", "series de matrices"]
+---
+
+Así como $1+r+r^2+\dots=\frac1{1-r}$ para $|r|<1$, existe el análogo para matrices: la **serie de Neumann**.
+
+## Enunciado
+
+$$\sum_{k=0}^\infty A^k=(I-A)^{-1}\iff\rho(A)<1.$$
+
+La condición es sobre el **radio espectral**: el mayor módulo de un autovalor. Tampoco hace falta una norma pequeña: basta que **alguna** norma inducida cumpla $\lVert A\rVert<1$, porque entonces $\rho(A)\le\lVert A\rVert<1$.
+
+## La sucesión de potencias
+
+$A^k\to0$ si y solo si $\rho(A)<1$. Si $\rho(A)\ge1$ (con $=1$ y autovalores semisimples la sucesión se queda acotada), no tiende a cero y la serie diverge.
+
+## Ejemplo
+
+$$A=\begin{pmatrix}0{,}5&0{,}25\\0&0{,}2\end{pmatrix}$$
+
+Es triangular: autovalores $0{,}5$ y $0{,}2$, luego $\rho(A)=0{,}5<1$. La suma es
+
+$$(I-A)^{-1}=\begin{pmatrix}0{,}5&-0{,}25\\0&0{,}8\end{pmatrix}^{-1}=\begin{pmatrix}2&0{,}625\\0&1{,}25\end{pmatrix}.$$
+
+Sumando 200 potencias numéricamente se obtiene la misma matriz con todos sus decimales: la serie converge a ella.
+
+## Para qué sirve
+
+- **Métodos iterativos** $x_{k+1}=Bx_k+c$: convergen para cualquier inicio si $\rho(B)<1$; el error evoluciona como $B^k e_0$.
+- **Cota de la inversa perturbada:** $\lVert(I-A)^{-1}\rVert\le\frac1{1-\lVert A\rVert}$.
+- **Exponencial de una matriz** $e^A=\sum A^k/k!$, que converge para toda matriz.
+- **Modelos de Leontief** en economía: $(I-A)^{-1}$ da la producción total necesaria.
+
+## Cuidado
+
+Una matriz no normal puede tener $\rho<1$ y, sin embargo, $\lVert A^k\rVert$ **crecer mucho antes de bajar**: la convergencia es asintótica, no inmediata.
+
+## Pruébalo
+
+La herramienta de [sucesiones y series de matrices](/herramientas/sucesiones-y-series-de-matrices) calcula las potencias, la suma parcial y comprueba la condición del radio espectral.
