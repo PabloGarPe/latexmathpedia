@@ -1,0 +1,42 @@
+---
+title: "Libreta de un solo uso: el único cifrado perfecto"
+kind: idea
+question: "¿Por qué la libreta de un solo uso es indescifrable?"
+date: "2026-12-26"
+description: "La libreta de un solo uso (one-time pad) es el único cifrado con secreto perfecto demostrado. Cómo funciona, por qué es irrompible y por qué casi nadie la usa."
+tags: ["Criptografía", "Teoría de la información", "Seguridad"]
+keywords: ["one-time pad", "libreta de un solo uso", "secreto perfecto", "Shannon", "XOR", "clave aleatoria", "cifrado de Vernam", "teoría de la información"]
+---
+
+Casi toda la criptografía se apoya en que romperla **es muy difícil**. La libreta de un solo uso es distinta: se puede **demostrar** que es imposible, aunque el atacante tuviera tiempo infinito.
+
+## Cómo funciona
+
+El mensaje y la clave son cadenas de bits **del mismo tamaño**, y se combinan con la suma módulo 2 ($\oplus$, XOR):
+
+$$c=m\oplus k,\qquad m=c\oplus k.$$
+
+Ejemplo con 4 bits: $m=1011$, $k=0110$, entonces $c=1011\oplus0110=1101$. Para descifrar: $1101\oplus0110=1011$.
+
+## Por qué es perfecto
+
+Si $k$ es **uniformemente aleatoria**, para un criptograma $c$ fijo **cualquier** mensaje $m'$ de la misma longitud es posible: basta la clave $k'=c\oplus m'$, y todas son igual de probables. El atacante no aprende nada. Formalmente (**secreto perfecto de Shannon**):
+
+$$P(M=m\mid C=c)=P(M=m).$$
+
+Con $c=1101$, el mensaje podría ser $0000$ (clave $1101$), $1111$ (clave $0010$) o cualquier otro.
+
+## Las condiciones, que son el problema
+
+1. La clave es **tan larga** como el mensaje (Shannon demostró que no puede ser más corta).
+2. Es **realmente aleatoria**, no generada por una fórmula.
+3. **Nunca se reutiliza.** Si $c_1=m_1\oplus k$ y $c_2=m_2\oplus k$, entonces $c_1\oplus c_2=m_1\oplus m_2$ y la clave desaparece de la ecuación: se filtra información. Es el error que permitió romper comunicaciones soviéticas en el proyecto Venona.
+4. Hay que **compartir la clave** por un canal seguro, el mismo problema que quería resolver el cifrado.
+
+## Qué se usa en su lugar
+
+Los **cifrados de flujo** (como ChaCha20) imitan la idea: expanden una clave corta en una secuencia pseudoaleatoria larga que se suma al mensaje. Pierden el secreto perfecto, pero ganan lo práctico.
+
+## Experimenta
+
+La herramienta de [secreto perfecto y one-time pad](/herramientas/one-time-pad-secreto-perfecto) cifra con XOR, enseña que cada mensaje es compatible con alguna clave y simula el desastre de reutilizarla.

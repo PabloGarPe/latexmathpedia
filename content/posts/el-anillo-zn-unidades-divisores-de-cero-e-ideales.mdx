@@ -1,0 +1,48 @@
+---
+title: "El anillo ℤ/nℤ: unidades, divisores de cero e ideales"
+kind: idea
+question: "¿Qué elementos de ℤ/nℤ tienen inverso?"
+date: "2026-12-26"
+description: "Estudia el anillo ℤ/nℤ: qué elementos son unidades, cuáles divisores de cero y cómo son sus ideales, con el ejemplo completo de ℤ/12ℤ."
+tags: ["Álgebra", "Anillos", "Teoría de números"]
+keywords: ["anillo ℤ/nℤ", "unidades", "divisores de cero", "ideales", "inverso modular", "función φ de Euler", "máximo común divisor", "clases de congruencia"]
+---
+
+En $\mathbb Z/n\mathbb Z$ se suma y se multiplica "módulo $n$". Es el ejemplo más sencillo de un anillo con comportamientos raros: no siempre se puede dividir.
+
+## Unidades: los que tienen inverso
+
+Un elemento $a$ tiene **inverso** (es una **unidad**) si y solo si $\gcd(a,n)=1$. Hay exactamente $\varphi(n)$ unidades. Para $n=12$ son
+
+$$\{1,5,7,11\},\qquad\varphi(12)=4.$$
+
+Por ejemplo, $7\cdot7=49\equiv1\pmod{12}$, así que $7^{-1}=7$.
+
+## Divisores de cero
+
+Los demás elementos no nulos cumplen $\gcd(a,n)>1$ y son **divisores de cero**: existe $b\ne0$ con $ab\equiv0$. En $\mathbb Z/12\mathbb Z$ son $\{2,3,4,6,8,9,10\}$ y, por ejemplo, $3\cdot4=12\equiv0$ con $3,4\ne0$. En $\mathbb Z/n\mathbb Z$ **todo elemento no nulo es unidad o divisor de cero**.
+
+Esto da el criterio para que sea un **cuerpo**: $\mathbb Z/n\mathbb Z$ es cuerpo si y solo si $n$ es primo.
+
+## Ideales
+
+Todo ideal de $\mathbb Z/n\mathbb Z$ es principal, de la forma $(d)$ con $d\mid n$. Hay **uno por cada divisor** de $n$. Para $n=12$, los divisores son $1,2,3,4,6,12$ y los ideales:
+
+| Ideal | Elementos | Tamaño |
+|---|---|---|
+| $(1)$ | todos | 12 |
+| $(2)$ | $\{0,2,4,6,8,10\}$ | 6 |
+| $(3)$ | $\{0,3,6,9\}$ | 4 |
+| $(4)$ | $\{0,4,8\}$ | 3 |
+| $(6)$ | $\{0,6\}$ | 2 |
+| $(12)=(0)$ | $\{0\}$ | 1 |
+
+Los **maximales** son $(2)$ y $(3)$, que corresponden a los primos que dividen a 12. Con ellos, el cociente es un cuerpo ($\mathbb Z/2$ y $\mathbb Z/3$).
+
+## Suma e intersección
+
+Con ideales de $\mathbb Z$: $(4)+(6)=(\gcd(4,6))=(2)$ y $(4)\cap(6)=(\operatorname{mcm}(4,6))=(12)$.
+
+## Pruébalo
+
+La herramienta del [anillo ℤ/nℤ: unidades e ideales](/herramientas/anillo-zn-unidades-ideales) lista unidades, divisores de cero e ideales con sus inversos por Euclides.

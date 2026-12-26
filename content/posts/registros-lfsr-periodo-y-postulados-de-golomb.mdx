@@ -1,0 +1,45 @@
+---
+title: "Registros LFSR: periodo máximo y postulados de Golomb"
+kind: idea
+question: "¿Cómo genera bits un registro de desplazamiento?"
+date: "2026-12-26"
+description: "Cómo un LFSR genera una secuencia de periodo 2ⁿ−1 y qué dicen los postulados de Golomb, con un ejemplo de 3 bits y su límite criptográfico."
+tags: ["Criptografía", "Secuencias", "Álgebra"]
+keywords: ["LFSR", "registro de desplazamiento", "secuencia pseudoaleatoria", "postulados de Golomb", "polinomio primitivo", "periodo máximo", "cifrado en flujo", "realimentación"]
+---
+
+Un **LFSR** (registro de desplazamiento con realimentación lineal) es el generador de bits más sencillo de construir en hardware: unos pocos biestables y una puerta XOR.
+
+## Cómo funciona
+
+El registro de $n$ celdas guarda los últimos $n$ bits. En cada ciclo se calcula un bit nuevo como suma módulo 2 de algunas celdas, y se desplaza todo. Un ejemplo de 3 bits con la recurrencia
+
+$$s_{k+3}=s_{k+1}\oplus s_k$$
+
+y semilla $(s_0,s_1,s_2)=(1,0,0)$ produce
+
+$$1,0,0,1,0,1,1,\ 1,0,0,1,0,1,1,\dots$$
+
+Se repite cada **7** bits: el periodo es $2^3-1$, el máximo posible, porque el estado nunca puede ser todo ceros y los 7 estados no nulos aparecen todos una vez.
+
+## Periodo máximo y polinomio primitivo
+
+La recurrencia corresponde al **polinomio característico** $x^3+x+1$. El periodo es máximo ($2^n-1$) para cualquier semilla no nula cuando ese polinomio es **primitivo**: irreducible y con $x$ generando todas las potencias no nulas del cuerpo $\mathbb F_{2^n}$.
+
+## Postulados de Golomb
+
+Una secuencia de periodo $N$ parece aleatoria si cumple:
+
+1. **Equilibrio:** el número de unos y ceros difiere como mucho en 1. Aquí hay 4 unos y 3 ceros.
+2. **Rachas:** de cada 2 rachas (secuencias de bits iguales), 1 tiene longitud 1; de cada 4, una tiene longitud 2; etc. La secuencia cíclica $1001011$ tiene rachas $111$, $00$, $1$, $0$: 4 rachas, dos de longitud 1, una de 2 y una de 3.
+3. **Autocorrelación bivaluada:** coincide totalmente consigo misma en el desplazamiento 0 y vale $-1/N$ en cualquier otro. Con $N=7$, es $-1/7$.
+
+Las **m-secuencias** (las de periodo máximo) cumplen los tres.
+
+## Por qué un LFSR solo no es seguro
+
+Es **lineal**: con solo $2n$ bits consecutivos de salida, el **algoritmo de Berlekamp-Massey** recupera la recurrencia entera y predice el resto. La **complejidad lineal** (la longitud del LFSR más corto que reproduce la secuencia) mide esa debilidad. Para usarlos en cifrado se combinan varios con una función no lineal.
+
+## Pruébalo
+
+La herramienta de [registros LFSR y postulados de Golomb](/herramientas/registros-lfsr-postulados-golomb) genera la secuencia, comprueba los tres postulados y encuentra el periodo; con la de [Berlekamp-Massey](/herramientas/berlekamp-massey-complejidad-lineal) recuperas el LFSR a partir de la salida.
