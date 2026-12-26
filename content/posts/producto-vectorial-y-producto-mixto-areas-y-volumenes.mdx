@@ -1,0 +1,55 @@
+---
+title: "Producto vectorial y producto mixto: áreas y volúmenes"
+kind: idea
+question: "¿Para qué sirven el producto vectorial y el mixto?"
+date: "2026-12-26"
+description: "Producto vectorial y producto mixto: fórmulas, interpretación geométrica como área y volumen, y un ejemplo con vectores de R³ cuyo volumen es exactamente 1."
+tags: ["Geometría", "Álgebra lineal", "Vectores"]
+keywords: ["producto vectorial", "producto mixto", "área de un paralelogramo", "volumen del paralelepípedo", "determinante", "vectores en R3", "regla de la mano derecha", "perpendicular"]
+---
+
+Dos operaciones entre vectores de $\mathbb R^3$ miden **áreas y volúmenes**: el producto vectorial y el producto mixto.
+
+## Producto vectorial
+
+$a\times b$ es un vector **perpendicular a ambos**, con sentido dado por la regla de la mano derecha y longitud
+
+$$\lVert a\times b\rVert=\lVert a\rVert\,\lVert b\rVert\,\sin\theta,$$
+
+que es el **área del paralelogramo** que forman. Se calcula con un determinante simbólico:
+
+$$a\times b=\begin{vmatrix}i&j&k\\a_1&a_2&a_3\\b_1&b_2&b_3\end{vmatrix}.$$
+
+Con $a=(1,2,3)$ y $b=(0,1,4)$:
+
+$$a\times b=(2\cdot4-3\cdot1,\ 3\cdot0-1\cdot4,\ 1\cdot1-2\cdot0)=(5,-4,1).$$
+
+Comprobación: $(5,-4,1)\cdot a=5-8+3=0$ y $\cdot b=0-4+4=0$ ✓.
+
+Propiedades: es **anticonmutativo** ($b\times a=-a\times b$) y se anula cuando los vectores son paralelos.
+
+## Producto mixto
+
+$$[a,b,c]=a\cdot(b\times c)=\det\begin{pmatrix}a\\b\\c\end{pmatrix}.$$
+
+Su **valor absoluto** es el **volumen del paralelepípedo** que forman los tres vectores. Con $c=(5,6,0)$:
+
+$$\det\begin{pmatrix}1&2&3\\0&1&4\\5&6&0\end{pmatrix}=1(0-24)-2(0-20)+3(0-5)=-24+40-15=1.$$
+
+Volumen $=1$, y el signo positivo indica que los vectores forman una **base orientada** positivamente.
+
+## Qué dice el valor
+
+- $[a,b,c]=0$: los tres vectores son **coplanarios** (linealmente dependientes).
+- El volumen del **tetraedro** que forman es $\frac16|[a,b,c]|$.
+- Distancia de un punto a un plano, momento de una fuerza, flujo de un campo: todos usan estas operaciones.
+
+## Errores típicos
+
+- Usar el producto vectorial en $\mathbb R^2$ (solo existe en $\mathbb R^3$; en $\mathbb R^2$ se usa el determinante $2\times2$ para áreas).
+- Olvidar el orden: $a\times b\ne b\times a$.
+- Confundir con el producto escalar, que da un número y mide el ángulo.
+
+## Pruébalo
+
+La herramienta de [vectores: producto mixto y formas cuadráticas](/herramientas/vectores-producto-mixto-formas-cuadraticas) calcula producto escalar, vectorial y mixto, el área y el volumen.

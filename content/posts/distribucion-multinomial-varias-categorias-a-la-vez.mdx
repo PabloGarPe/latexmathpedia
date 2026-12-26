@@ -1,0 +1,45 @@
+---
+title: "Distribución multinomial: contar varias categorías a la vez"
+kind: idea
+question: "¿Qué probabilidad tiene un reparto entre varias categorías?"
+date: "2026-12-26"
+description: "La multinomial generaliza la binomial a más de dos categorías. Fórmula, esperanza y covarianza, con un ejemplo de cinco ensayos y tres categorías: 0,135."
+tags: ["Probabilidad", "Estadística", "Distribuciones"]
+keywords: ["distribución multinomial", "varias categorías", "coeficiente multinomial", "generalización de la binomial", "covarianza", "frecuencias", "ensayos independientes", "probabilidades"]
+---
+
+La **binomial** cuenta éxitos y fracasos. Cuando cada ensayo tiene **más de dos resultados** posibles (los votos a tres partidos, las caras de un dado, los tipos de defecto de una pieza), se usa su generalización: la **multinomial**.
+
+## El modelo
+
+Se hacen $n$ ensayos independientes; en cada uno, la categoría $i$ aparece con probabilidad $p_i$ y $\sum p_i=1$. Si $X_i$ es el número de veces que sale la categoría $i$:
+
+$$P(X_1=x_1,\dots,X_k=x_k)=\frac{n!}{x_1!\cdots x_k!}\,p_1^{x_1}\cdots p_k^{x_k},\qquad\sum x_i=n.$$
+
+El factor $\frac{n!}{x_1!\cdots x_k!}$ es el **coeficiente multinomial**: de cuántos órdenes distintos pueden aparecer esos recuentos.
+
+## Ejemplo
+
+Tres categorías con $p=(0{,}5,\ 0{,}3,\ 0{,}2)$ y $n=5$ ensayos. ¿Probabilidad de $(2,2,1)$?
+
+$$\frac{5!}{2!\,2!\,1!}\cdot0{,}5^2\cdot0{,}3^2\cdot0{,}2=30\cdot0{,}25\cdot0{,}09\cdot0{,}2=0{,}135.$$
+
+## Media, varianza y covarianza
+
+$$E[X_i]=np_i,\qquad\operatorname{Var}(X_i)=np_i(1-p_i),\qquad\operatorname{Cov}(X_i,X_j)=-np_ip_j\ (i\ne j).$$
+
+La covarianza es **negativa**: como el total está fijo en $n$, si una categoría sale más de lo esperado, las demás tienen que salir menos. Por eso los recuentos **no son independientes**.
+
+## Cada recuento por separado
+
+Cada $X_i$ es una **binomial** $\text{Bin}(n,p_i)$: la categoría $i$ frente a "todo lo demás". Con $k=2$, la multinomial es exactamente la binomial.
+
+## Para qué sirve
+
+- Tablas de frecuencias y **test chi-cuadrado de bondad de ajuste**: comparar los recuentos observados con los esperados $np_i$.
+- Modelos de lenguaje simples: reparto de palabras entre categorías.
+- Genética: proporciones de genotipos.
+
+## Calcúlala
+
+La herramienta de la [distribución multinomial](/herramientas/distribucion-multinomial) calcula probabilidades de cualquier reparto y las covarianzas entre categorías.

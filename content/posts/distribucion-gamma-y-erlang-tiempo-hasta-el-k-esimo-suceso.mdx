@@ -1,0 +1,50 @@
+---
+title: "Distribución gamma y Erlang: tiempo hasta el k-ésimo suceso"
+kind: idea
+question: "¿Cuánto hay que esperar a que ocurran k sucesos?"
+date: "2026-12-26"
+description: "La gamma modela el tiempo hasta el k-ésimo suceso de un proceso de Poisson. Media, varianza y un ejemplo con Erlang: P(T ≤ 1 h) = 0,3233 para k = 3."
+tags: ["Probabilidad", "Estadística", "Distribuciones"]
+keywords: ["distribución gamma", "Erlang", "proceso de Poisson", "tiempo de espera", "exponencial", "parámetro de forma", "tasa", "suma de exponenciales"]
+---
+
+Los clientes llegan a una tienda siguiendo un proceso de Poisson. La **exponencial** da el tiempo hasta el **primer** cliente; la **gamma**, hasta el **$k$-ésimo**.
+
+## Definición
+
+Si los sucesos ocurren a una tasa $\lambda$ (por unidad de tiempo), el tiempo $T$ hasta el $k$-ésimo es una gamma de forma $k$ y tasa $\lambda$. Cuando $k$ es entero se llama **Erlang**. Es la **suma de $k$ exponenciales independientes** de tasa $\lambda$.
+
+$$E[T]=\frac k\lambda,\qquad\operatorname{Var}(T)=\frac k{\lambda^2}.$$
+
+## Ejemplo
+
+Llegan en media $\lambda=2$ clientes por hora. ¿Cuánto se espera para el tercero?
+
+- Media: $k/\lambda=3/2=1{,}5$ horas.
+- Varianza: $3/4=0{,}75$, desviación $0{,}87$ h.
+
+¿Probabilidad de que el tercero llegue en la primera hora? Para una Erlang, la distribución acumulada tiene forma cerrada:
+
+$$P(T\le t)=1-e^{-\lambda t}\sum_{j=0}^{k-1}\frac{(\lambda t)^j}{j!}.$$
+
+Con $t=1$: $\lambda t=2$ y
+
+$$P(T\le1)=1-e^{-2}\left(1+2+\frac{4}{2}\right)=1-5e^{-2}=0{,}3233.$$
+
+Es la misma cuenta que decir: "el tercer cliente llega antes de 1 hora" equivale a "en 1 hora llegan **al menos 3**", con una Poisson de media 2.
+
+## Qué controla cada parámetro
+
+- La **forma** $k$ da la silueta: con $k=1$ es la exponencial (monótona decreciente); con $k$ grande se parece a una **campana**.
+- La **tasa** $\lambda$ (o su inversa, la escala $1/\lambda$) cambia solo las unidades.
+
+Hay dos convenios: tasa $\lambda$ o **escala** $\theta=1/\lambda$. La media es $k\theta$. Comprueba cuál usa tu libro.
+
+## Casos particulares
+
+- $k=1$: exponencial.
+- Gamma con forma $\nu/2$ y escala $2$: **chi-cuadrado** con $\nu$ grados de libertad.
+
+## Calcúlala
+
+La herramienta de la [distribución gamma](/herramientas/distribucion-gamma) calcula probabilidades, cuantiles, media y varianza, y dibuja la densidad.

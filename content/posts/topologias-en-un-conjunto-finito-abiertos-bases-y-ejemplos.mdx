@@ -1,0 +1,55 @@
+---
+title: "Topologías en un conjunto finito: abiertos, bases y ejemplos"
+kind: idea
+question: "¿Qué es una topología en un conjunto finito?"
+date: "2026-12-26"
+description: "Qué es una topología, cómo comprobar los tres axiomas con tres puntos, ejemplos y contraejemplos, y por qué hay 29 topologías distintas sobre {a,b,c}."
+tags: ["Topología", "Conjuntos", "Matemáticas"]
+keywords: ["topología", "conjunto abierto", "axiomas de topología", "topología discreta", "topología trivial", "base de una topología", "conjuntos finitos", "espacio topológico"]
+---
+
+Una **topología** es una forma de decidir qué subconjuntos de un conjunto $X$ cuentan como "abiertos". Lo mejor para entenderlo es trabajar con **tres puntos**.
+
+## Los tres axiomas
+
+Una familia $\tau$ de subconjuntos de $X$ es una topología si:
+
+1. $\emptyset\in\tau$ y $X\in\tau$.
+2. La **unión** de cualquier familia de abiertos es un abierto.
+3. La **intersección finita** de abiertos es un abierto.
+
+En un conjunto finito basta comprobar uniones e intersecciones **de pares**.
+
+## Ejemplo: sí es topología
+
+$X=\{a,b,c\}$ y $\tau=\{\emptyset,\{a\},\{a,b\},X\}$.
+
+- Uniones: $\{a\}\cup\{a,b\}=\{a,b\}\in\tau$ ✓.
+- Intersecciones: $\{a\}\cap\{a,b\}=\{a\}\in\tau$ ✓.
+
+Los abiertos están **encadenados**, como en una cadena de inclusiones.
+
+## Ejemplo: no es topología
+
+$\tau'=\{\emptyset,\{a\},\{b\},X\}$ falla: $\{a\}\cup\{b\}=\{a,b\}\notin\tau'$. Para repararla hay que añadir $\{a,b\}$.
+
+## Las dos topologías extremas
+
+- **Trivial (indiscreta):** $\{\emptyset,X\}$, la menor posible.
+- **Discreta:** todos los subconjuntos, la mayor posible.
+
+## Cuántas hay
+
+El número de topologías sobre $n$ puntos crece muy rápido: **1, 4, 29, 355, 6942, …** para $n=1,2,3,4,5$. Sobre $\{a,b,c\}$ hay 29 distintas (y 9 salvo renombrar los puntos, es decir, salvo homeomorfismo).
+
+## Base de una topología
+
+Una **base** $\mathcal B$ es una familia de abiertos tal que **todo abierto es unión de elementos** de $\mathcal B$. Para $\tau$ de arriba, $\{\{a\},\{a,b\},X\}$ es una base (de hecho, es $\tau$ sin $\emptyset$). En un conjunto finito, hay una base **mínima**: para cada punto, el menor abierto que lo contiene.
+
+## Cerrados, interior y clausura
+
+Los **cerrados** son los complementarios de los abiertos: aquí, $X,\{b,c\},\{c\},\emptyset$. Con ellos se calculan la **clausura** (menor cerrado que contiene a un conjunto) y el **interior** (mayor abierto contenido en él).
+
+## Pruébalo
+
+La herramienta de [topologías en conjuntos finitos](/herramientas/topologias-en-conjuntos-finitos) comprueba los axiomas con un contraejemplo cuando falla, calcula la base mínima y dibuja el retículo de abiertos.

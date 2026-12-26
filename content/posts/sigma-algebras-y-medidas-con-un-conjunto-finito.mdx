@@ -1,0 +1,55 @@
+---
+title: "σ-álgebras y medidas: el ejemplo de un conjunto finito"
+kind: idea
+question: "¿Qué es una σ-álgebra y qué es una medida?"
+date: "2026-12-26"
+description: "Qué son una σ-álgebra y una medida con un conjunto de 4 elementos: conjuntos medibles generados por una partición, aditividad y por qué hay 8 medibles."
+tags: ["Teoría de la medida", "Análisis", "Conjuntos"]
+keywords: ["σ-álgebra", "medida", "conjuntos medibles", "aditividad numerable", "partición", "espacio de medida", "átomos", "teoría de la medida"]
+---
+
+Para integrar a lo Lebesgue hace falta saber **qué conjuntos se pueden medir** y **cómo se miden**. Eso lo dicen una **σ-álgebra** y una **medida**, y es más fácil de ver en un conjunto finito.
+
+## σ-álgebra
+
+Una familia $\mathcal A$ de subconjuntos de $X$ es una σ-álgebra si:
+
+1. $X\in\mathcal A$.
+2. Cerrada por **complementarios**: si $A\in\mathcal A$, entonces $X\setminus A\in\mathcal A$.
+3. Cerrada por **uniones numerables**.
+
+En consecuencia contiene $\emptyset$ y es cerrada por intersecciones numerables.
+
+## Generada por una partición
+
+Sea $X=\{1,2,3,4\}$ y la partición en **átomos** $\{1\},\{2,3\},\{4\}$. La σ-álgebra generada está formada por **todas las uniones de átomos**:
+
+$$\emptyset,\ \{1\},\ \{2,3\},\ \{4\},\ \{1,2,3\},\ \{1,4\},\ \{2,3,4\},\ X.$$
+
+Son $2^3=8$ conjuntos (uno por cada subconjunto de átomos). El conjunto $\{2\}$ **no es medible**: la σ-álgebra no distingue $2$ de $3$.
+
+## Medida
+
+Una medida $\mu:\mathcal A\to[0,\infty]$ cumple $\mu(\emptyset)=0$ y es **numerablemente aditiva**: para conjuntos medibles disjuntos,
+
+$$\mu\Big(\bigcup_i A_i\Big)=\sum_i\mu(A_i).$$
+
+En el ejemplo basta dar un peso a cada átomo: $\mu(\{1\})=1$, $\mu(\{2,3\})=2$, $\mu(\{4\})=3$. Entonces
+
+$$\mu(\{1,2,3\})=1+2=3,\qquad\mu(X)=1+2+3=6.$$
+
+## Qué se pierde sin σ-álgebra
+
+La razón de definir esto es que **no se puede medir todo**. En $\mathbb R$, la medida de Lebesgue no se puede extender a todos los subconjuntos manteniendo la aditividad y la invarianza por traslaciones (conjuntos de Vitali). Por eso se trabaja con la σ-álgebra de **Borel** o la de Lebesgue.
+
+## Funciones medibles
+
+$f$ es medible si la preimagen de cada abierto es un conjunto medible. En el ejemplo, una función es medible si es **constante en cada átomo**: $f(2)=f(3)$.
+
+## Integral
+
+Para una función simple $f=\sum c_i\mathbf 1_{A_i}$, $\int f\,d\mu=\sum c_i\,\mu(A_i)$. Con $f=5$ en $\{1\}$, $0$ en $\{2,3\}$ y $2$ en $\{4\}$: $\int f\,d\mu=5\cdot1+0\cdot2+2\cdot3=11$.
+
+## Pruébalo
+
+La herramienta de [σ-álgebras y medidas](/herramientas/sigma-algebras-y-medidas) genera la σ-álgebra a partir de una partición, comprueba la aditividad y calcula integrales de funciones simples.

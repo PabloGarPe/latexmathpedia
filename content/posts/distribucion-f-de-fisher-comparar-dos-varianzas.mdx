@@ -1,0 +1,53 @@
+---
+title: "Distribución F de Fisher: comparar dos varianzas"
+kind: idea
+question: "¿Cómo comparo la dispersión de dos poblaciones?"
+date: "2026-12-26"
+description: "La F de Fisher compara dos varianzas: estadístico, grados de libertad y un contraste con n=11 y n=9 (F = 2,5, p unilateral 0,10)."
+tags: ["Estadística", "Inferencia", "Contrastes"]
+keywords: ["distribución F", "F de Fisher", "comparación de varianzas", "grados de libertad", "contraste de hipótesis", "cociente de varianzas", "ANOVA", "dispersión"]
+---
+
+¿Es una máquina más **regular** que otra? ¿Dos métodos de medida tienen la misma precisión? Comparar **dispersiones** exige la distribución **F de Fisher**.
+
+## Qué es
+
+Si $S_1^2$ y $S_2^2$ son las cuasivarianzas de dos muestras independientes de poblaciones **normales** de igual varianza, el cociente
+
+$$F=\frac{S_1^2}{S_2^2}\sim F_{n_1-1,\ n_2-1}.$$
+
+Depende de **dos** grados de libertad, el del numerador y el del denominador. Solo toma valores positivos, es asimétrica y su media es cercana a 1.
+
+## Contraste de igualdad de varianzas
+
+$H_0:\sigma_1^2=\sigma_2^2$ frente a $H_1:\sigma_1^2>\sigma_2^2$.
+
+**Ejemplo.** $n_1=11$ con $s_1^2=10$ y $n_2=9$ con $s_2^2=4$:
+
+$$F=\frac{10}{4}=2{,}5\ \text{ con }(10,8)\text{ grados de libertad.}$$
+
+El valor crítico al 5 % es $F_{0{,}05;10,8}=3{,}35$. Como $2{,}5<3{,}35$, **no se rechaza** $H_0$. El p-valor unilateral es $P(F_{10,8}>2{,}5)=0{,}104$: no hay evidencia suficiente de que la primera varianza sea mayor.
+
+## Convención útil
+
+Pon siempre la **varianza mayor** en el numerador para tener $F\ge1$ y usar solo la cola derecha. En el test bilateral, se **duplica** el p-valor (aquí, $\approx0{,}21$).
+
+## Propiedad de simetría
+
+$$F_{\alpha;\,a,b}=\frac1{F_{1-\alpha;\,b,a}}.$$
+
+Por eso las tablas solo dan la cola derecha.
+
+## Relación con otras distribuciones
+
+- Es el cociente de dos **chi-cuadrado** divididas por sus grados de libertad.
+- $F_{1,\nu}=t_\nu^2$.
+- Es el estadístico del **ANOVA**: compara la variabilidad entre grupos con la de dentro de los grupos.
+
+## Precaución
+
+El contraste de varianzas es **muy sensible** a la falta de normalidad: con datos asimétricos puede dar falsos positivos. Alternativas más robustas son el test de Levene o el de Brown-Forsythe.
+
+## Calcúlala
+
+La herramienta de la [distribución F de Fisher](/herramientas/distribucion-f-fisher) da probabilidades y cuantiles para cualquier par de grados de libertad, y la de [contraste de varianzas](/herramientas/contraste-hipotesis-varianza) resuelve el test completo.
