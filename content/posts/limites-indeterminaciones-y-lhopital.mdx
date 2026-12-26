@@ -1,0 +1,49 @@
+---
+title: "Límites: cómo resolver cada indeterminación"
+kind: idea
+question: "¿Cómo resuelvo un límite que da 0/0 o ∞−∞?"
+date: "2026-12-26"
+description: "Guía para resolver límites: qué técnica usar con cada indeterminación (0/0, ∞/∞, ∞−∞, 1^∞), la regla de L'Hôpital y los límites notables, con ejemplos."
+tags: ["Cálculo", "Límites", "Análisis"]
+keywords: ["límites", "indeterminaciones", "regla de L'Hôpital", "límites notables", "límites laterales", "límites en el infinito", "número e", "conjugado"]
+---
+
+Un límite que al sustituir da $\frac00$ no está "mal": está **sin resolver**. La clave es saber qué herramienta toca para cada forma indeterminada.
+
+## Primero, sustituir
+
+Si al sustituir sale un número, ese es el límite (la función es continua ahí). Si sale $\frac{k}{0}$ con $k\neq0$, el límite es $\pm\infty$ o no existe: se miran los **límites laterales**. Solo las formas
+
+$$\frac00,\quad\frac\infty\infty,\quad0\cdot\infty,\quad\infty-\infty,\quad1^\infty,\quad0^0,\quad\infty^0$$
+
+son indeterminadas y piden trabajo.
+
+## Qué hacer con cada forma
+
+**$\frac00$ con polinomios:** se factoriza y se simplifica. $\displaystyle\lim_{x\to1}\frac{x^2-1}{x-1}=\lim(x+1)=2$.
+
+**$\frac00$ con raíces:** se multiplica por el **conjugado**. $\displaystyle\lim_{x\to0}\frac{\sqrt{x+1}-1}{x}=\lim\frac{1}{\sqrt{x+1}+1}=\frac12$.
+
+**$\frac\infty\infty$ en el infinito:** se divide por la mayor potencia. $\displaystyle\lim_{x\to\infty}\frac{x^3+2x}{2x^3-1}=\frac12$. Si el grado del numerador gana, el límite es $\pm\infty$; si gana el del denominador, es $0$.
+
+**$\infty-\infty$:** conjugado o denominador común. $\sqrt{x^2+x}-x=\dfrac{x}{\sqrt{x^2+x}+x}\to\dfrac12$.
+
+**$1^\infty$:** el número $e$. Si $f\to1$ y $g\to\infty$, entonces $f^g\to e^{\lim g(f-1)}$. Por ejemplo, $\left(1+\frac2x\right)^x\to e^{2}$.
+
+**$0\cdot\infty$:** se reescribe como cociente para llegar a $\frac00$ o $\frac\infty\infty$. $x\ln x=\dfrac{\ln x}{1/x}$ y vale $0$ cuando $x\to0^+$.
+
+## La regla de L'Hôpital
+
+Si $\frac fg$ da $\frac00$ o $\frac\infty\infty$ y $\lim\frac{f'}{g'}$ existe, los dos límites coinciden. Se puede repetir:
+
+$$\lim_{x\to\infty}\frac{e^x}{x^2}=\lim\frac{e^x}{2x}=\lim\frac{e^x}{2}=+\infty.$$
+
+Cuidado: hay que comprobar la indeterminación **antes** de derivar, y **derivar numerador y denominador por separado**, no el cociente.
+
+## Límites notables
+
+$$\lim_{x\to0}\frac{\sin x}{x}=1,\quad\lim_{x\to0}\frac{1-\cos x}{x^2}=\frac12,\quad\lim_{x\to0}\frac{e^x-1}{x}=1,\quad\lim_{x\to0}\frac{\ln(1+x)}{x}=1.$$
+
+## Comprueba tu resultado
+
+Pon cualquiera de estos en la [calculadora de límites](/herramientas/calculadora-de-limites-con-indeterminaciones-y-lhopital): ve los valores por cada lado, nombra la indeterminación y enseña los pasos de L'Hôpital. Para estudiar la función derivada de cada paso, tienes la [calculadora de derivadas con pasos](/herramientas/calculadora-de-derivadas-con-pasos).
