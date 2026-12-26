@@ -1,0 +1,49 @@
+---
+title: "Amplificador operacional: ganancia, configuraciones y ancho de banda"
+kind: idea
+question: "¿Cómo calculo la ganancia de un amplificador operacional?"
+date: "2026-12-26"
+description: "Calcula la ganancia del amplificador inversor y no inversor con realimentación negativa y el ancho de banda con el producto ganancia-ancho de banda (GBW)."
+tags: ["Electrónica", "Amplificadores", "Circuitos analógicos"]
+keywords: ["amplificador operacional", "amplificador inversor", "amplificador no inversor", "ganancia en lazo cerrado", "producto ganancia-ancho de banda", "tierra virtual", "realimentación negativa", "op-amp"]
+---
+
+Un **amplificador operacional** ideal tiene ganancia infinita; con **realimentación negativa**, ese exceso se usa para que la ganancia total dependa solo de dos resistencias. Dos reglas lo resuelven casi todo.
+
+## Las dos reglas del op-amp ideal
+
+1. **No entra corriente** por las entradas ($i_+=i_-=0$).
+2. Con realimentación negativa, **las dos entradas están a la misma tensión** ($v_+=v_-$): es el principio del *cortocircuito virtual*.
+
+## Inversor
+
+La entrada positiva va a masa, luego $v_-=0$ ("tierra virtual"). La corriente que entra por $R_{in}$ pasa toda por $R_f$:
+
+$$\frac{v_{in}}{R_{in}}=-\frac{v_{out}}{R_f}\ \Rightarrow\ A=\frac{v_{out}}{v_{in}}=-\frac{R_f}{R_{in}}.$$
+
+Con $R_{in}=10\text{ k}\Omega$ y $R_f=100\text{ k}\Omega$: $A=-10$. Si $v_{in}=0{,}5\text{ V}$, entonces $v_{out}=-5\text{ V}$.
+
+## No inversor
+
+La señal entra por $v_+$ y la realimentación forma un divisor en $v_-$:
+
+$$A=1+\frac{R_f}{R_1}.$$
+
+Con las mismas resistencias, $A=1+10=11$. Nunca baja de 1; con $R_f=0$ es un **seguidor de tensión** ($A=1$), que aísla una fuente de su carga.
+
+## Ancho de banda finito
+
+Un op-amp real tiene ganancia que **cae con la frecuencia**. Su producto ganancia-ancho de banda es casi constante:
+
+$$\text{BW}=\frac{\text{GBW}}{G_{ruido}},\qquad G_{ruido}=1+\frac{R_f}{R_{in}}.$$
+
+Con $\text{GBW}=1\text{ MHz}$ y $G_{ruido}=11$: $\text{BW}=1\text{ MHz}/11\approx90{,}9\text{ kHz}$. Se usa la **ganancia de ruido**, que es la misma en el inversor y el no inversor con estas resistencias; no la de la señal (que en el inversor es $-10$, no $11$).
+
+## Otros límites
+
+- **Saturación:** la salida no puede superar las tensiones de alimentación. Con $\pm12\text{ V}$, una ganancia 11 satura con una entrada mayor de $\approx1{,}09\text{ V}$.
+- **Impedancia de entrada:** en el no inversor es enorme; en el inversor es $R_{in}$.
+
+## Pruébalo
+
+La herramienta del [amplificador operacional](/herramientas/amplificador-operacional) calcula la ganancia, la saturación y el ancho de banda de las configuraciones más habituales.

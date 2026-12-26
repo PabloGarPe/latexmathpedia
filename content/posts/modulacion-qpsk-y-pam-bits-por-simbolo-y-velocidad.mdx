@@ -1,0 +1,52 @@
+---
+title: "Modulación QPSK y PAM: bits por símbolo y velocidad de transmisión"
+kind: idea
+question: "¿Cuántos bits transmite cada símbolo de una modulación?"
+date: "2026-12-26"
+description: "Qué es la modulación QPSK, cuántos bits envía cada símbolo y qué relación hay entre velocidad de bits y de símbolos (baudios), con un ejemplo de 1 Mbps."
+tags: ["Redes", "Comunicaciones", "Modulación"]
+keywords: ["QPSK", "modulación PAM", "bits por símbolo", "baudios", "constelación", "velocidad de transmisión", "fase", "amplitud"]
+---
+
+Un canal físico no transporta bits, sino **señales**. La **modulación** decide cómo representar bits con cambios de amplitud, frecuencia o fase. Lo que cuenta es cuántos bits cabe en cada **símbolo**.
+
+## Bits por símbolo y baudios
+
+Con $M$ símbolos distintos, cada uno transmite $\log_2M$ bits:
+
+$$\text{velocidad de bits}=\text{velocidad de símbolos}\times\log_2M.$$
+
+La velocidad de símbolos se mide en **baudios**. No es lo mismo que bits por segundo: si cada símbolo lleva 2 bits, un enlace de $1\text{ Mbps}$ funciona a $500\,000$ baudios, y el **ancho de banda necesario** depende de los baudios.
+
+## QPSK
+
+En **QPSK** (*Quadrature Phase Shift Keying*) la portadora tiene 4 fases posibles, de modo que $M=4$ y cada símbolo lleva **2 bits**. Una asignación posible (la usada en los apuntes) es
+
+| Bits | Fase |
+|---|---|
+| 11 | $45^\circ$ |
+| 01 | $135^\circ$ |
+| 00 | $225^\circ$ |
+| 10 | $315^\circ$ |
+
+Dos bits consecutivos en la constelación son vecinos que solo difieren en **un bit** (codificación Gray): un error al confundir una fase con la contigua solo estropea un bit, no dos.
+
+## PAM
+
+En **PAM** (modulación por amplitud de pulsos) la información va en el **nivel** de la señal. PAM de 4 niveles lleva 2 bits por símbolo y PAM de 8 niveles, 3. Los niveles se reparten simétricos respecto a cero y la separación entre vecinos determina la **inmunidad al ruido**: más niveles en el mismo rango de tensión, más bits por símbolo pero menos margen.
+
+## Ejemplo
+
+Para transmitir $1\text{ Mbps}$:
+
+| Modulación | Bits por símbolo | Baudios necesarios |
+|---|---|---|
+| Binaria (2 niveles) | 1 | $1\,000\,000$ |
+| QPSK / PAM-4 | 2 | $500\,000$ |
+| 16-QAM | 4 | $250\,000$ |
+
+Más bits por símbolo permiten más velocidad en el **mismo** ancho de banda, a costa de exigir más relación señal/ruido.
+
+## Pruébalo
+
+La herramienta de [modulación QPSK y PAM](/herramientas/modulacion-qpsk-y-pam) codifica una cadena de bits en símbolos, muestra la constelación y calcula la velocidad de bits y de símbolos.

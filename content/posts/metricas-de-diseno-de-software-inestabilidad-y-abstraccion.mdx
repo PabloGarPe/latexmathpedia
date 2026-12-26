@@ -1,0 +1,55 @@
+---
+title: "Métricas de diseño: inestabilidad, abstracción y distancia a la secuencia principal"
+kind: idea
+question: "¿Cómo mido si un módulo está bien diseñado?"
+date: "2026-12-26"
+description: "Calcula la inestabilidad I, la abstracción A y la distancia D a la secuencia principal de Robert Martin, con un ejemplo y las zonas de dolor e inutilidad."
+tags: ["Ingeniería del software", "Diseño", "Arquitectura"]
+keywords: ["inestabilidad", "abstracción", "secuencia principal", "acoplamiento aferente", "acoplamiento eferente", "zona de dolor", "Robert Martin", "dependencias entre módulos"]
+---
+
+Un buen diseño no es cuestión de gusto: **se puede medir**. Robert Martin propone tres métricas sobre cómo se **conectan** los módulos (paquetes, componentes, bibliotecas).
+
+## Acoplamientos
+
+- **$C_a$ (aferente):** cuántos módulos **dependen de este**.
+- **$C_e$ (eferente):** de cuántos módulos **depende este**.
+
+## Inestabilidad
+
+$$I=\frac{C_e}{C_a+C_e}\in[0,1].$$
+
+$I=0$ es un módulo **estable**: muchos dependen de él y él de ninguno, así que cambiarlo es caro. $I=1$ es **inestable**: depende de todo y nadie depende de él, así que cambiarlo es barato.
+
+## Abstracción
+
+$$A=\frac{\text{clases abstractas e interfaces}}{\text{clases totales}}\in[0,1].$$
+
+## Distancia a la secuencia principal
+
+La línea $A+I=1$ es la **secuencia principal**: lo que se espera de un módulo equilibrado. Un módulo muy estable debería ser muy abstracto (para poder extenderlo sin tocarlo), y uno muy inestable puede ser concreto. La distancia
+
+$$D=|A+I-1|$$
+
+mide cuánto se desvía.
+
+## Ejemplo
+
+Un módulo tiene 3 módulos que dependen de él y depende de 1: $C_a=3$, $C_e=1$, de modo que $I=\frac{1}{4}=0{,}25$. Contiene 1 interfaz entre 5 clases: $A=0{,}2$.
+
+$$D=|0{,}2+0{,}25-1|=0{,}55.$$
+
+Está **lejos** de la secuencia principal, y en la zona del dolor.
+
+## Las dos zonas malas
+
+- **Zona de dolor** ($I$ y $A$ ambos bajos): estable y concreto. Difícil de cambiar sin romper a quienes dependen de él, y no se puede extender. Ejemplo: una clase de acceso a base de datos usada en todas partes.
+- **Zona de inutilidad** ($I$ y $A$ ambos altos): muy abstracto pero nadie lo usa.
+
+## Ciclos y dirección de dependencias
+
+Además, **las dependencias entre módulos no deben formar ciclos**, y deben apuntar hacia lo **más estable** (principio de dependencias estables). Un ciclo obliga a compilar y publicar juntos módulos que deberían ser independientes.
+
+## Pruébalo
+
+La herramienta de [métricas de diseño: inestabilidad y ciclos](/herramientas/metricas-de-diseno-inestabilidad-y-ciclos) calcula $C_a$, $C_e$, $I$, $A$, $D$ y detecta los ciclos de un grafo de módulos.

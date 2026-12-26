@@ -1,0 +1,57 @@
+---
+title: "Teorema de Thévenin: simplificar un circuito a una fuente y una resistencia"
+kind: idea
+question: "¿Cómo calculo el equivalente de Thévenin?"
+date: "2026-12-26"
+description: "Calcula el equivalente de Thévenin de un circuito resistivo (tensión en vacío y resistencia equivalente) con un divisor de tensión de 12 V resuelto paso a paso."
+tags: ["Electrónica", "Circuitos", "Análisis de circuitos"]
+keywords: ["teorema de Thévenin", "equivalente de Norton", "tensión en circuito abierto", "resistencia equivalente", "divisor de tensión", "carga", "circuito resistivo", "fuente de tensión"]
+---
+
+Un circuito complicado visto desde **dos terminales** se comporta como una única fuente de tensión con una resistencia en serie. Es el **teorema de Thévenin** y evita resolver el circuito completo cada vez que cambia la carga.
+
+## El enunciado
+
+Cualquier red lineal con fuentes y resistencias, vista desde dos terminales $a$–$b$, equivale a:
+
+- una fuente $V_{th}$ en serie con
+- una resistencia $R_{th}$.
+
+## Cómo se calculan
+
+1. **$V_{th}$:** se quita la carga y se mide la **tensión en circuito abierto** entre $a$ y $b$.
+2. **$R_{th}$:** se **apagan las fuentes independientes** (las de tensión se sustituyen por un cortocircuito y las de corriente por un circuito abierto) y se calcula la resistencia vista entre $a$ y $b$.
+
+## Ejemplo
+
+Una fuente de $12\text{ V}$ alimenta un divisor con $R_1=6\text{ k}\Omega$ en serie y $R_2=3\text{ k}\Omega$ a masa. La carga $R_L$ se conecta en bornes de $R_2$.
+
+**Tensión en vacío** (divisor de tensión):
+
+$$V_{th}=12\cdot\frac{3}{6+3}=4\text{ V}.$$
+
+**Resistencia equivalente** (fuente de 12 V en cortocircuito, de modo que $R_1$ y $R_2$ quedan en paralelo):
+
+$$R_{th}=6\text{ k}\Omega\parallel3\text{ k}\Omega=\frac{6\cdot3}{6+3}=2\text{ k}\Omega.$$
+
+Con una carga $R_L=2\text{ k}\Omega$, la corriente es
+
+$$I=\frac{V_{th}}{R_{th}+R_L}=\frac{4}{2+2}=1\text{ mA}$$
+
+y la tensión en la carga, $2\text{ V}$. Si la carga cambia a $6\text{ k}\Omega$, basta repetir la última cuenta: $I=4/8=0{,}5\text{ mA}$.
+
+## Norton: el gemelo
+
+El **equivalente de Norton** es una fuente de corriente $I_N=V_{th}/R_{th}$ en paralelo con la misma $R_{th}$. Aquí, $I_N=4/2=2\text{ mA}$. Se pasa de uno a otro con una transformación de fuentes.
+
+## Máxima transferencia de potencia
+
+La carga recibe la máxima potencia cuando $R_L=R_{th}$. En el ejemplo, con $R_L=2\text{ k}\Omega$: $P=I^2R_L=(1\text{ mA})^2\cdot2\text{ k}\Omega=2\text{ mW}$. Eso sí, el rendimiento es solo del $50\,\%$.
+
+## Cuándo no vale
+
+Solo con redes **lineales**. Si hay diodos o transistores trabajando en zona no lineal, hay que linealizar antes.
+
+## Compruébalo
+
+La herramienta de [circuitos resistivos, Thévenin y Norton](/herramientas/circuitos-resistivos-thevenin-norton) resuelve el circuito por nudos con fracciones exactas y da los dos equivalentes.
