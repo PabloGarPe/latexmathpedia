@@ -1,0 +1,48 @@
+---
+title: "Memoria virtual y TLB: calcular el tiempo efectivo de acceso"
+kind: idea
+question: "¿Cómo calculo el tiempo medio de acceso con una TLB?"
+date: "2026-12-26"
+description: "Cómo calcular el tiempo efectivo de acceso a memoria con paginación y TLB: tasa de aciertos, tiempos de memoria y de TLB, con un ejemplo resuelto de 130 ns."
+tags: ["Sistemas operativos", "Memoria", "Arquitectura"]
+keywords: ["memoria virtual", "paginación", "TLB", "tiempo efectivo de acceso", "tasa de aciertos", "tabla de páginas", "traducción de direcciones", "fallo de página"]
+---
+
+Con **paginación**, cada acceso a memoria exige antes **traducir** la dirección virtual a física consultando la tabla de páginas, que está en memoria. Sin ayuda, eso **duplica** el coste de cada acceso. La **TLB** (translation lookaside buffer) lo evita.
+
+## Cómo funciona
+
+La TLB es una caché pequeña y rapidísima con las traducciones recientes:
+
+- **Acierto en TLB:** se obtiene la dirección física directamente y se hace un único acceso a memoria.
+- **Fallo en TLB:** se consulta la tabla de páginas en memoria (un acceso extra) y luego se accede al dato.
+
+## Cálculo del tiempo efectivo
+
+Con una tabla de páginas de un nivel, acierto $\alpha$, tiempo de TLB $t_{TLB}$ y de memoria $t_m$:
+
+$$T_{ef}=\alpha\,(t_{TLB}+t_m)+(1-\alpha)\,(t_{TLB}+2\,t_m).$$
+
+**Ejemplo.** $t_{TLB}=10$ ns, $t_m=100$ ns, $\alpha=80\,\%$:
+
+$$T_{ef}=0{,}8\cdot110+0{,}2\cdot210=88+42=130\text{ ns}.$$
+
+Sin TLB serían $2\cdot100=200$ ns. Con $\alpha=99\,\%$ el resultado sería $0{,}99\cdot110+0{,}01\cdot210=111$ ns: la tasa de aciertos importa muchísimo.
+
+## Fallos de página
+
+Si la página **no está en memoria**, el sistema operativo debe traerla del disco, miles de veces más lento. El tiempo efectivo se vuelve
+
+$$T_{ef}=(1-p)\,t_{acceso}+p\,t_{fallo},$$
+
+con $p$ la probabilidad de fallo. Como $t_{fallo}$ es del orden de milisegundos y $t_{acceso}$ de nanosegundos, **basta un fallo cada decenas de miles de accesos** para arruinar el rendimiento. Por eso importa el algoritmo de reemplazo de páginas.
+
+## Qué recordar
+
+- La TLB funciona gracias a la **localidad**: se reutilizan las mismas páginas.
+- Tras un **cambio de contexto**, la TLB se vacía (o se etiqueta con el proceso).
+- Con tablas de varios niveles el fallo cuesta más accesos: $k$ niveles añaden $k$ lecturas de memoria.
+
+## Pruébalo
+
+La herramienta de [memoria virtual, paginación y TLB](/herramientas/memoria-virtual-paginacion-tlb) traduce direcciones, simula la TLB y calcula el tiempo efectivo de acceso.

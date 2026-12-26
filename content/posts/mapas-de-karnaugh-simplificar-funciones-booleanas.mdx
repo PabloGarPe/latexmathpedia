@@ -1,0 +1,49 @@
+---
+title: "Mapas de Karnaugh: simplificar una función booleana"
+kind: idea
+question: "¿Cómo simplifico una función lógica con un mapa de Karnaugh?"
+date: "2026-12-26"
+description: "Cómo usar un mapa de Karnaugh para simplificar funciones booleanas agrupando unos en potencias de dos, con un ejemplo de tres variables resuelto paso a paso."
+tags: ["Electrónica digital", "Lógica", "Álgebra de Boole"]
+keywords: ["mapa de Karnaugh", "simplificación booleana", "minterms", "suma de productos", "implicantes", "código Gray", "puertas lógicas", "circuito combinacional"]
+---
+
+Un circuito con menos puertas es más barato, más rápido y gasta menos. El **mapa de Karnaugh** simplifica una función booleana **a ojo**, agrupando unos.
+
+## Idea
+
+Se dibuja la tabla de verdad como una cuadrícula en la que las casillas **vecinas difieren en una sola variable** (por eso las filas y columnas van en orden Gray: $00,01,11,10$). Dos casillas con unos que son vecinas se pueden fusionar y la variable que cambia **desaparece**.
+
+## Ejemplo con tres variables
+
+Sea $F(A,B,C)=\sum m(0,1,2,3,6,7)$. Los minterms $m_0,\dots,m_7$ ordenan $ABC$ como número binario.
+
+| $A\backslash BC$ | 00 | 01 | 11 | 10 |
+|---|---|---|---|---|
+| 0 | 1 | 1 | 1 | 1 |
+| 1 | 0 | 0 | 1 | 1 |
+
+Se forman los **grupos más grandes posibles**, de tamaño potencia de 2 (1, 2, 4, 8):
+
+- La fila $A=0$ completa (4 casillas: $m_0,m_1,m_2,m_3$): $A$ **no** cambia y $B,C$ sí, queda $\bar A$.
+- Las casillas $m_2,m_3,m_6,m_7$ (cuadrado de 4): $B=1$ en todas, el resto cambia, queda $B$.
+
+$$F=\bar A+B.$$
+
+Se comprueba: $\bar A$ cubre $0,1,2,3$ y $B$ cubre $2,3,6,7$; la unión es el conjunto original.
+
+## Reglas
+
+1. Agrupa **solo unos** (o solo ceros, para obtener el producto de sumas).
+2. Los grupos son rectángulos de $2^k$ casillas, y el mapa es **circular**: los bordes opuestos son vecinos.
+3. Haz los grupos lo **más grandes** posible y usa el **menor número** de ellos.
+4. Un mismo uno puede estar en varios grupos.
+5. Las condiciones "no importa" ($X$) se usan como unos si ayudan a agrandar un grupo.
+
+## Límites
+
+Hasta 4 o 5 variables el mapa es cómodo; más allá se usa el método de **Quine-McCluskey**, que hace lo mismo por computador y es el que implementan las herramientas.
+
+## Pruébalo
+
+La herramienta de [álgebra de Boole y Karnaugh](/herramientas/algebra-de-boole-karnaugh) construye la tabla de verdad, dibuja el mapa y calcula la expresión mínima.

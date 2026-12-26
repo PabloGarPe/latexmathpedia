@@ -1,0 +1,46 @@
+---
+title: "Normalización: de la 1FN a la BCNF con un ejemplo"
+kind: idea
+question: "¿Cómo normalizo una tabla paso a paso?"
+date: "2026-12-26"
+description: "Cómo normalizar una relación: clave candidata por cierre de atributos, formas normales 2FN y 3FN, y descomposición sin pérdida con un ejemplo resuelto."
+tags: ["Bases de datos", "Diseño", "Normalización"]
+keywords: ["normalización", "dependencias funcionales", "clave candidata", "segunda forma normal", "tercera forma normal", "BCNF", "cierre de atributos", "descomposición sin pérdida"]
+---
+
+Una tabla mal diseñada repite datos, y repetir datos provoca **anomalías**: modificar uno y olvidar los demás, no poder insertar algo sin otra cosa, borrar sin querer información útil. La **normalización** las elimina.
+
+## Herramienta clave: el cierre de atributos
+
+Dada una relación $R(A,B,C,D)$ y las dependencias funcionales
+
+$$F=\{A\to B,\ B\to C\},$$
+
+el **cierre** $X^+$ es el conjunto de atributos que se deducen de $X$. Se parte de $X$ y se aplican las dependencias hasta que no crece más:
+
+- $A^+=\{A\}\to\{A,B\}\to\{A,B,C\}$.
+- $(AD)^+=\{A,B,C,D\}$: contiene todos los atributos.
+
+Una **clave candidata** es un conjunto mínimo con cierre total. $D$ no aparece en ningún lado derecho de $F$, así que **debe** estar en toda clave: la única clave es $AD$.
+
+## Formas normales
+
+- **2FN:** ningún atributo no clave depende de **parte** de una clave. Aquí $A\to B$ y $A\to C$ dependen solo de $A$, que es parte de $AD$: **no está en 2FN**.
+- **3FN:** ningún atributo no clave depende de otro no clave (nada de dependencias transitivas).
+- **BCNF:** en toda dependencia $X\to Y$ no trivial, $X$ es una superclave.
+
+## Descomponer
+
+1. Para quitar la dependencia parcial: $R_1(A,B,C)$ con $A\to B,\ B\to C$, y $R_2(A,D)$.
+2. En $R_1$, $B\to C$ es transitiva (la clave es $A$): se separa en $R_{11}(B,C)$ y $R_{12}(A,B)$.
+
+Resultado final: $(A,D)$, $(A,B)$ y $(B,C)$. Está en BCNF.
+
+## Dos propiedades que debe tener
+
+- **Sin pérdida:** al unir de nuevo (join) se recupera exactamente la tabla original.
+- **Con conservación de dependencias:** cada dependencia de $F$ se puede comprobar dentro de una sola tabla. Aquí $A\to B$ está en $(A,B)$ y $B\to C$ en $(B,C)$.
+
+## Pruébalo
+
+La herramienta de [normalización y dependencias funcionales](/herramientas/normalizacion-dependencias-funcionales) calcula claves, cierres y formas normales y propone descomposiciones.
