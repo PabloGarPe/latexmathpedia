@@ -1,0 +1,49 @@
+---
+title: "Intervalo de confianza para una proporción, con ejemplo"
+kind: idea
+question: "¿Cómo calculo el intervalo de confianza de una proporción?"
+date: "2026-12-26"
+description: "Calcula un intervalo de confianza para una proporción: fórmula, margen de error, valor crítico z y tamaño de muestra necesario, con un ejemplo resuelto."
+tags: ["Estadística", "Inferencia", "Intervalos"]
+keywords: ["intervalo de confianza", "proporción", "margen de error", "tamaño de muestra", "nivel de confianza", "error estándar", "z crítico", "encuesta"]
+---
+
+En una encuesta, 240 de 400 personas dicen que sí. ¿Qué proporción de la población piensa lo mismo? Un **intervalo de confianza** responde con un rango y un grado de fiabilidad.
+
+## La fórmula
+
+Con $\hat p=x/n$ la proporción de la muestra, el intervalo de nivel $1-\alpha$ es
+
+$$\hat p\ \pm\ z_{\alpha/2}\sqrt{\frac{\hat p(1-\hat p)}{n}}.$$
+
+El segundo sumando es el **margen de error**. Los valores críticos habituales son:
+
+| Confianza | $z_{\alpha/2}$ |
+|---|---|
+| 90 % | 1,645 |
+| 95 % | 1,960 |
+| 99 % | 2,576 |
+
+## Ejemplo resuelto
+
+$\hat p=240/400=0{,}6$ y el error estándar es $\sqrt{0{,}6\cdot0{,}4/400}=\sqrt{0{,}0006}=0{,}0245$. Al 95 %:
+
+$$0{,}6\pm1{,}96\cdot0{,}0245=0{,}6\pm0{,}048\ \Rightarrow\ (0{,}552,\ 0{,}648).$$
+
+Se interpreta así: el procedimiento captura la proporción verdadera en el 95 % de las muestras. **No** significa que haya un 95 % de probabilidad de que $p$ esté en este intervalo concreto: $p$ es fija y el intervalo es el aleatorio.
+
+## ¿Cuántos encuestados hacen falta?
+
+Para un margen de error $E$ se despeja $n=\left(\dfrac{z_{\alpha/2}}{E}\right)^2\hat p(1-\hat p)$. Sin información previa se usa el peor caso $\hat p=0{,}5$, que maximiza el producto $\hat p(1-\hat p)=0{,}25$. Para un margen del $3\,\%$ al 95 %:
+
+$$n=\left(\frac{1{,}96}{0{,}03}\right)^2\cdot0{,}25\approx1067{,}1\ \Rightarrow\ n=1068.$$
+
+Se redondea **siempre hacia arriba**.
+
+## Cuándo no vale
+
+La fórmula usa la aproximación normal: exige que $n\hat p$ y $n(1-\hat p)$ sean al menos 10 aproximadamente. Con pocos éxitos o muestras pequeñas hay métodos mejores (Wilson, Clopper-Pearson).
+
+## Pruébalo
+
+La herramienta de [intervalo de confianza para una proporción](/herramientas/intervalo-confianza-proporcion) calcula el intervalo, el margen de error y el tamaño de muestra.

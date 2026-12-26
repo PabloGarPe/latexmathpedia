@@ -1,0 +1,45 @@
+---
+title: "La paradoja del cumpleaños y las colisiones de un hash"
+kind: idea
+question: "¿Cuántas personas hacen falta para repetir cumpleaños?"
+date: "2026-12-26"
+description: "Con 23 personas hay más de un 50 % de probabilidad de que dos cumplan años el mismo día. Por qué ocurre y qué implica para las colisiones de las funciones hash."
+tags: ["Probabilidad", "Criptografía", "Hash"]
+keywords: ["paradoja del cumpleaños", "colisiones", "función hash", "probabilidad", "principio del palomar", "ataque de cumpleaños", "resumen", "longitud de salida"]
+---
+
+En un grupo de **23 personas**, ¿cuál es la probabilidad de que dos cumplan años el mismo día? Casi nadie acierta: es del **50,7 %**.
+
+## El cálculo
+
+Es más fácil calcular el complementario: que **todos** sean distintos.
+
+$$P(\text{todos distintos})=\frac{365}{365}\cdot\frac{364}{365}\cdots\frac{365-n+1}{365},\qquad P(\text{coincidencia})=1-P(\text{todos distintos}).$$
+
+| $n$ | $P$(coincidencia) |
+|---|---|
+| 23 | 50,7 % |
+| 57 | 99,0 % |
+| 70 | 99,9 % |
+
+No es paradójico, solo contraintuitivo: con $n$ personas hay $\binom n2$ **parejas** posibles, y 23 personas dan 253 parejas.
+
+## Aproximación
+
+Con $N$ valores posibles, la probabilidad de colisión pasa del 50 % cuando $n\approx1{,}18\sqrt N$. Para $N=365$ da $22{,}5$.
+
+## De cumpleaños a hashes
+
+Una función hash de $b$ bits tiene $N=2^b$ salidas. Encontrar **cualquier** colisión cuesta del orden de $\sqrt N=2^{b/2}$ intentos, no $2^b$. Por eso:
+
+- un resumen de 64 bits se rompe con unos $2^{32}\approx4\cdot10^{9}$ intentos, al alcance de un portátil;
+- para tener $2^{128}$ de seguridad frente a colisiones hace falta un hash de **256 bits** (SHA-256);
+- MD5, con 128 bits, ofrece como mucho $2^{64}$, y además tiene debilidades propias.
+
+## Por qué importa
+
+Un atacante que quiera que dos documentos distintos tengan el mismo hash (para firmar uno y presentar el otro) **no necesita** invertir el hash: solo generar muchas variantes de cada documento y buscar una coincidencia. Es el **ataque del cumpleaños**.
+
+## Experimenta
+
+La herramienta de [colisiones y paradoja del cumpleaños](/herramientas/paradoja-del-cumpleanos-colisiones) calcula la probabilidad exacta para cualquier $N$ y $n$ y el número de intentos para una probabilidad dada.
