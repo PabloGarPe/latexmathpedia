@@ -1,0 +1,49 @@
+---
+title: "Descomposición LU: resolver sistemas con una factorización"
+kind: idea
+question: "¿Para qué sirve factorizar una matriz como LU?"
+date: "2026-12-26"
+description: "La descomposición LU escribe A = LU con L triangular inferior y U superior, y resuelve Ax = b en dos pasos sencillos. Ejemplo 2×2 resuelto y coste de cálculo."
+tags: ["Álgebra lineal", "Análisis numérico", "Matrices"]
+keywords: ["descomposición LU", "factorización", "sustitución progresiva", "sustitución regresiva", "eliminación gaussiana", "matriz triangular", "pivoteo", "coste computacional"]
+---
+
+Resolver $Ax=b$ por eliminación gaussiana vale, pero si hay que resolver **muchos** sistemas con la misma $A$ y distintos $b$, repetir la eliminación es un desperdicio. La **factorización LU** guarda el trabajo hecho.
+
+## La factorización
+
+$$A=LU,$$
+
+con $L$ **triangular inferior** (unos en la diagonal) y $U$ **triangular superior**. $U$ es el resultado de la eliminación gaussiana y $L$ guarda los **multiplicadores** usados.
+
+Ejemplo con $A=\begin{pmatrix}2&1\\4&3\end{pmatrix}$. Para anular el $4$, se resta $2\times$ la fila 1 a la fila 2: el multiplicador es $2$.
+
+$$L=\begin{pmatrix}1&0\\2&1\end{pmatrix},\qquad U=\begin{pmatrix}2&1\\0&1\end{pmatrix}.$$
+
+Comprobación: $LU=\begin{pmatrix}2&1\\4&1+2\end{pmatrix}=A$ ✓.
+
+## Resolver $Ax=b$
+
+$Ax=b$ se convierte en dos sistemas triangulares, baratos:
+
+1. $Ly=b$ por **sustitución progresiva**.
+2. $Ux=y$ por **sustitución regresiva**.
+
+Con $b=(3,7)$: $y_1=3$, $y_2=7-2\cdot3=1$. Después $x_2=1$ y $2x_1+1=3$, luego $x_1=1$. Solución $x=(1,1)$, y de verdad $A(1,1)^T=(3,7)^T$ ✓.
+
+## Coste
+
+Factorizar cuesta del orden de $\tfrac23n^3$ operaciones, pero cada sistema posterior solo cuesta $\sim2n^2$. Para $n=1000$, es la diferencia entre mil millones y dos millones de operaciones por cada nuevo $b$.
+
+## Cuando falla
+
+Si un **pivote** es cero, la factorización sin intercambios no existe (aunque $A$ sea invertible). Ejemplo: $\begin{pmatrix}0&1\\1&0\end{pmatrix}$. Se arregla permutando filas: $PA=LU$. Con pivotes pequeños, el pivoteo también mejora la estabilidad numérica.
+
+## Variantes
+
+- **Cholesky:** si $A$ es simétrica definida positiva, $A=LL^T$, con la mitad de trabajo.
+- **QR:** $A=QR$, más estable, básica en mínimos cuadrados.
+
+## Pruébalo
+
+La herramienta de [LU, Cholesky y QR](/herramientas/descomposicion-lu-cholesky-qr) calcula las tres factorizaciones y comprueba el resultado.

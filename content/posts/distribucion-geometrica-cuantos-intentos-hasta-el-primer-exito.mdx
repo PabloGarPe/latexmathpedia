@@ -1,0 +1,48 @@
+---
+title: "Distribución geométrica: intentos hasta el primer éxito"
+kind: idea
+question: "¿Cuántas veces hay que intentarlo hasta que salga?"
+date: "2026-12-26"
+description: "La distribución geométrica modela los intentos hasta el primer éxito. Fórmulas, media y varianza, y el ejemplo de lanzar un dado hasta sacar un 6."
+tags: ["Probabilidad", "Estadística", "Distribuciones"]
+keywords: ["distribución geométrica", "primer éxito", "ensayos de Bernoulli", "falta de memoria", "esperanza", "varianza", "dado", "intentos"]
+---
+
+Lanzas un dado hasta que sale un 6. ¿Cuántos lanzamientos harás? Es el caso típico de la **distribución geométrica**.
+
+## El modelo
+
+Se repiten ensayos independientes, cada uno con probabilidad de éxito $p$, y $X$ es el **número del ensayo en que ocurre el primer éxito**. Para $k=1,2,3,\dots$:
+
+$$P(X=k)=(1-p)^{k-1}\,p.$$
+
+Hay $k-1$ fracasos seguidos y, al final, un éxito.
+
+## Media y varianza
+
+$$E[X]=\frac1p,\qquad\operatorname{Var}(X)=\frac{1-p}{p^2}.$$
+
+Con $p=\tfrac16$: se espera **6 lanzamientos**, con varianza $\frac{5/6}{1/36}=30$, es decir, una desviación típica de $5{,}5$: mucha dispersión.
+
+## Ejemplos con el dado
+
+- Que salga **a la tercera**: $P(X=3)=\left(\tfrac56\right)^2\tfrac16=\tfrac{25}{216}=0{,}1157$.
+- Que salga **en 6 lanzamientos o antes**: $P(X\le6)=1-\left(\tfrac56\right)^6=0{,}6651$.
+
+La fórmula acumulada es $P(X\le k)=1-(1-p)^k$: el complementario es "los $k$ primeros fallan".
+
+## Falta de memoria
+
+La geométrica es la **única** distribución discreta sin memoria:
+
+$$P(X>m+n\mid X>m)=P(X>n).$$
+
+Si llevas 10 lanzamientos sin 6, **no** estás "a punto de" sacarlo: la espera restante tiene la misma distribución que al principio. Es la falacia del jugador en forma matemática.
+
+## Dos convenciones
+
+Algunos libros definen $Y$ como el número de **fracasos** antes del primer éxito ($Y=X-1$), con $P(Y=k)=(1-p)^kp$ para $k\ge0$ y media $\frac{1-p}{p}$. Comprueba siempre cuál usa tu asignatura.
+
+## Calcúlalo
+
+La herramienta de la [distribución geométrica](/herramientas/distribucion-geometrica) da probabilidades puntuales y acumuladas, media y varianza.

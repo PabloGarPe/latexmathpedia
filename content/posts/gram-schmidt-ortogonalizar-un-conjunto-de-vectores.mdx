@@ -1,0 +1,49 @@
+---
+title: "Gram-Schmidt: ortogonalizar vectores paso a paso"
+kind: idea
+question: "¿Cómo construyo una base ortonormal a partir de vectores?"
+date: "2026-12-26"
+description: "Gram-Schmidt convierte vectores independientes en una base ortogonal u ortonormal. Fórmulas, un ejemplo con dos vectores de R³ y su relación con QR."
+tags: ["Álgebra lineal", "Espacios vectoriales", "Ortogonalidad"]
+keywords: ["Gram-Schmidt", "base ortonormal", "proyección ortogonal", "producto escalar", "factorización QR", "vectores independientes", "normalizar", "ortogonalización"]
+---
+
+Una base **ortonormal** (vectores perpendiculares y de longitud 1) simplifica todo: las coordenadas salen con un producto escalar y no hay que resolver sistemas. **Gram-Schmidt** fabrica una a partir de cualquier base.
+
+## La idea
+
+Se van tomando los vectores uno a uno y a cada uno se le **resta su proyección** sobre los anteriores, quedándose con lo que es perpendicular:
+
+$$w_k=v_k-\sum_{i<k}\frac{\langle v_k,w_i\rangle}{\langle w_i,w_i\rangle}\,w_i,\qquad u_k=\frac{w_k}{\lVert w_k\rVert}.$$
+
+## Ejemplo en $\mathbb R^3$
+
+Partimos de $v_1=(1,1,0)$ y $v_2=(1,0,1)$.
+
+**Paso 1.** $w_1=v_1=(1,1,0)$, de norma $\sqrt2$, luego $u_1=\tfrac1{\sqrt2}(1,1,0)$.
+
+**Paso 2.** La proyección de $v_2$ sobre $w_1$ es $\frac{\langle v_2,w_1\rangle}{\langle w_1,w_1\rangle}w_1=\frac12(1,1,0)$, así que
+
+$$w_2=(1,0,1)-\tfrac12(1,1,0)=\left(\tfrac12,-\tfrac12,1\right).$$
+
+**Comprobación:** $\langle w_1,w_2\rangle=\tfrac12-\tfrac12+0=0$ ✓.
+
+**Normalizar:** $\lVert w_2\rVert=\sqrt{\tfrac14+\tfrac14+1}=\sqrt{3/2}$, de modo que $u_2=\frac1{\sqrt6}(1,-1,2)$.
+
+## Qué garantiza
+
+- $\{u_1,\dots,u_k\}$ es ortonormal.
+- Genera **el mismo subespacio** que $\{v_1,\dots,v_k\}$, y cada subconjunto inicial genera el mismo que el correspondiente.
+- Si los $v_i$ son dependientes, algún $w_k$ sale $0$: el proceso lo detecta.
+
+## Relación con la factorización QR
+
+Escribir cada $v_k$ en función de los $u_i$ da $A=QR$, con $Q$ de columnas ortonormales y $R$ triangular superior. Es el origen de la **QR**, central en mínimos cuadrados.
+
+## Estabilidad numérica
+
+El Gram-Schmidt "clásico" pierde ortogonalidad con redondeo. La variante **modificada** (restar cada proyección sobre el vector ya actualizado) es mucho más estable, y las transformaciones de Householder lo son aún más.
+
+## Pruébalo
+
+La herramienta de [Gram-Schmidt](/herramientas/gram-schmidt) hace el proceso con fracciones exactas y muestra cada proyección.

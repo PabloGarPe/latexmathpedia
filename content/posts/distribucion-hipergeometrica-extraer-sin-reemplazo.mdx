@@ -1,0 +1,45 @@
+---
+title: "Distribución hipergeométrica: extraer sin reemplazo"
+kind: idea
+question: "¿Qué probabilidad hay al extraer sin devolver?"
+date: "2026-12-26"
+description: "La hipergeométrica da la probabilidad de k éxitos al extraer sin reemplazo. Fórmula con combinaciones, media, varianza y un ejemplo de bolas rojas en una urna."
+tags: ["Probabilidad", "Estadística", "Distribuciones"]
+keywords: ["distribución hipergeométrica", "muestreo sin reemplazo", "combinaciones", "urna", "población finita", "esperanza", "varianza", "binomial"]
+---
+
+Una urna tiene 20 bolas, 7 rojas. Sacas 5 **sin devolverlas**. ¿Qué probabilidad hay de que 2 sean rojas? Con reemplazo sería una binomial; sin reemplazo, las extracciones **no son independientes** y se usa la **hipergeométrica**.
+
+## La fórmula
+
+Con $N$ elementos en total, $K$ de ellos "éxitos" y una muestra de tamaño $n$, el número $X$ de éxitos en la muestra cumple
+
+$$P(X=k)=\frac{\binom Kk\binom{N-K}{n-k}}{\binom Nn}.$$
+
+Se cuentan los casos favorables (elegir $k$ éxitos de $K$ y $n-k$ fracasos del resto) entre todas las muestras posibles.
+
+## Ejemplo
+
+$N=20$, $K=7$, $n=5$, $k=2$:
+
+$$P(X=2)=\frac{\binom72\binom{13}3}{\binom{20}5}=\frac{21\cdot286}{15\,504}=\frac{6006}{15\,504}=0{,}3874.$$
+
+## Media y varianza
+
+$$E[X]=n\frac KN=5\cdot\frac7{20}=1{,}75,\qquad\operatorname{Var}(X)=n\frac KN\left(1-\frac KN\right)\frac{N-n}{N-1}=0{,}898.$$
+
+La media es la de una binomial con $p=K/N$, pero la varianza lleva el factor $\frac{N-n}{N-1}$, el **factor de corrección por población finita**: al no devolver, la muestra "agota" la variabilidad.
+
+## Cuándo se parece a la binomial
+
+Si la población $N$ es **mucho mayor** que la muestra $n$ (regla práctica: $n<5\,\%$ de $N$), el factor es casi 1 y cada extracción apenas cambia las proporciones: la hipergeométrica se aproxima por la $\text{Bin}(n,K/N)$.
+
+## Usos
+
+- Control de calidad: ¿cuántas piezas defectuosas hay en una muestra de un lote?
+- Juegos de cartas: probabilidad de una mano con cierto número de ases.
+- Loterías: acertar $k$ números de los premiados.
+
+## Calcúlalo
+
+La herramienta de la [distribución hipergeométrica](/herramientas/distribucion-hipergeometrica) calcula probabilidades puntuales y acumuladas, y compara con la aproximación binomial.
