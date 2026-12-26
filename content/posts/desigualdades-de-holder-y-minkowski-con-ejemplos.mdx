@@ -1,0 +1,46 @@
+---
+title: "Desigualdades de Hölder y Minkowski con ejemplos numéricos"
+kind: idea
+question: "¿Qué dicen las desigualdades de Hölder y Minkowski?"
+date: "2026-12-26"
+description: "Qué afirman las desigualdades de Hölder y Minkowski en los espacios ℓp y Lp, con la de Cauchy-Schwarz como caso especial y un ejemplo numérico en R³."
+tags: ["Análisis", "Espacios de Banach", "Desigualdades"]
+keywords: ["desigualdad de Hölder", "desigualdad de Minkowski", "Cauchy-Schwarz", "norma p", "espacios Lp", "exponente conjugado", "desigualdad triangular", "análisis funcional"]
+---
+
+Los espacios $L^p$ y $\ell^p$ son el escenario del análisis funcional, y dos desigualdades los sostienen: **Hölder** controla productos y **Minkowski** prueba que $\lVert\cdot\rVert_p$ es una norma.
+
+## Exponentes conjugados
+
+Para $1<p<\infty$, su **conjugado** $q$ cumple $\frac1p+\frac1q=1$. Por ejemplo, $p=2\Rightarrow q=2$; $p=3\Rightarrow q=3/2$; y $p=1$ tiene conjugado $\infty$.
+
+## Hölder
+
+$$\sum_i|x_iy_i|\ \le\ \lVert x\rVert_p\,\lVert y\rVert_q.$$
+
+En integrales, $\int|fg|\le\lVert f\rVert_p\lVert g\rVert_q$. Con $p=q=2$ es **Cauchy-Schwarz**.
+
+**Ejemplo.** $x=(1,2,3)$, $y=(4,5,6)$ y $p=q=2$: el miembro izquierdo vale $1\cdot4+2\cdot5+3\cdot6=32$, y el derecho $\sqrt{14}\cdot\sqrt{77}=32{,}83$. Se cumple, y casi con igualdad porque los vectores son casi proporcionales.
+
+## Minkowski
+
+$$\lVert x+y\rVert_p\ \le\ \lVert x\rVert_p+\lVert y\rVert_p\qquad(p\ge1).$$
+
+Es la **desigualdad triangular** de la norma $p$. Con el mismo ejemplo y $p=2$: $x+y=(5,7,9)$ y $\lVert x+y\rVert_2=\sqrt{155}=12{,}45$, mientras que $\sqrt{14}+\sqrt{77}=12{,}52$.
+
+## Cuándo hay igualdad
+
+- Hölder: cuando $|x_i|^p$ y $|y_i|^q$ son proporcionales.
+- Minkowski (con $p>1$): cuando uno de los vectores es múltiplo no negativo del otro.
+
+## Qué pasa con $p<1$
+
+Para $0<p<1$ **no** hay desigualdad triangular: $\lVert\cdot\rVert_p$ deja de ser una norma. Con $x=(1,0)$ e $y=(0,1)$: $\lVert x+y\rVert_{1/2}=(1+1)^2=4$, que supera $\lVert x\rVert_{1/2}+\lVert y\rVert_{1/2}=2$.
+
+## Para qué se usan
+
+Hölder prueba que $L^p\cdot L^q\subset L^1$ y que las inclusiones entre espacios $\ell^p$ funcionan; Minkowski dice que $L^p$ es un espacio vectorial normado.
+
+## Experimenta
+
+La herramienta de [espacios Lp: Hölder y Minkowski](/herramientas/espacios-lp-holder-minkowski) calcula ambos lados de la desigualdad para tus vectores o funciones y avisa de los casos de igualdad.

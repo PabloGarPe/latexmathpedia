@@ -1,0 +1,51 @@
+---
+title: "Integrales dobles: Fubini y cambio de orden de integración"
+kind: idea
+question: "¿Puedo cambiar el orden en una integral doble?"
+date: "2026-12-26"
+description: "El teorema de Fubini permite calcular una integral doble como dos integrales simples y cambiar el orden. Ejemplo sobre un rectángulo y sobre un triángulo."
+tags: ["Cálculo", "Integrales", "Análisis"]
+keywords: ["integral doble", "teorema de Fubini", "cambio de orden de integración", "integral iterada", "región de integración", "recinto", "área", "volumen"]
+---
+
+Una integral doble mide un volumen. Para calcularla se convierte en **dos integrales simples encadenadas**, y el teorema de Fubini dice cuándo el orden no importa.
+
+## El teorema
+
+Si $f$ es continua (o integrable con $\int|f|<\infty$) sobre un rectángulo $[a,b]\times[c,d]$:
+
+$$\iint f\,dA=\int_a^b\left(\int_c^d f(x,y)\,dy\right)dx=\int_c^d\left(\int_a^b f(x,y)\,dx\right)dy.$$
+
+Se integra primero respecto a una variable manteniendo la otra fija.
+
+## Ejemplo en un rectángulo
+
+$\displaystyle\int_0^1\!\int_0^2 xy\,dy\,dx$. La interior vale $x\cdot\frac{y^2}2\Big|_0^2=2x$, y
+
+$$\int_0^1 2x\,dx=1.$$
+
+En el otro orden: $\int_0^2 y\,\frac{x^2}2\Big|_0^1\,dy=\int_0^2\frac y2\,dy=1$. Coincide.
+
+## Regiones que no son rectángulos
+
+Sobre el triángulo $0\le y\le x\le1$, con $f=x+y$:
+
+$$\int_0^1\!\int_0^x(x+y)\,dy\,dx=\int_0^1\left(x^2+\frac{x^2}2\right)dx=\frac12.$$
+
+Al **cambiar el orden** hay que **reescribir los límites**: para cada $y$ entre 0 y 1, $x$ va de $y$ a $1$:
+
+$$\int_0^1\!\int_y^1(x+y)\,dx\,dy=\int_0^1\left(\frac{1-y^2}2+y(1-y)\right)dy=\frac12-\frac16+\frac12-\frac13=\frac12.$$
+
+Mismo resultado. **Dibujar la región** es lo que evita equivocarse con los límites.
+
+## Para qué cambiar el orden
+
+A veces una de las dos integrales no tiene primitiva elemental: $\int_0^1\int_x^1 e^{y^2}\,dy\,dx$ es imposible en ese orden, pero al cambiarlo, $\int_0^1\int_0^y e^{y^2}\,dx\,dy=\int_0^1 y\,e^{y^2}\,dy=\frac{e-1}2$.
+
+## Cuando falla
+
+Sin integrabilidad absoluta, los dos órdenes pueden dar resultados **distintos** (hay contraejemplos clásicos). Por eso Fubini exige la hipótesis.
+
+## Compruébalo
+
+La herramienta de [integrales dobles y Fubini](/herramientas/integrales-dobles-fubini) calcula los dos órdenes numéricamente y avisa si no coinciden.
