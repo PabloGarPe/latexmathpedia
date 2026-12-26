@@ -188,6 +188,7 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "map-reduce-wordcount-paso-a-paso": ["contar palabras de un texto en paralelo", "emitir pares clave valor", "agrupar por clave y reducir", "hadoop de ejemplo"],
   "calculadora-grafica-de-funciones": ["dibujar una función", "puntos de corte con el eje", "donde se cortan dos curvas", "representar y igual a x al cuadrado"],
   "factorizacion-en-primos-divisores-mcd-y-mcm": ["descomponer un número en factores primos", "calcular el mcm", "calcular el máximo común divisor", "cuántos divisores tiene un número", "es primo", "prime factorization", "gcd lcm"],
+  "resolver-ecuaciones-polinomicas-con-raices-exactas": ["resolver una ecuación de segundo grado", "calcular el discriminante", "hallar las raíces de un polinomio", "ecuación de tercer grado", "ruffini", "quadratic equation solver", "ceros de un polinomio"],
   "calculadora-de-numeros-complejos": ["pasar a forma polar", "raíz cuadrada de un número negativo", "i al cuadrado", "módulo de un complejo", "complex numbers", "calcular raíces de un complejo", "unidad imaginaria"],
   "calculadora-de-derivadas-con-pasos": ["derivar paso a paso", "derivada de x por seno de x", "derivada de segundo orden", "derivar respecto a y"],
   "operaciones-con-matrices-suma-producto-potencia": ["multiplicar dos matrices", "calcular a al cuadrado de una matriz", "traspuesta por matriz", "por qué no se pueden multiplicar"],
