@@ -142,6 +142,7 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "automata-de-pila": ["paréntesis equilibrados", "lenguaje independiente del contexto", "pushdown automaton"],
   "maquina-de-turing": ["programar una máquina de turing", "turing machine", "halting problem"],
   "simplificacion-gramaticas-chomsky": ["gramática independiente del contexto", "pasar una gramática a forma normal", "limpiar una gramática", "context free grammar", "cfg"],
+  "analisis-ll1-primeros-siguientes-y-tabla": ["calcular first y follow", "tabla ll1", "parser descendente", "eliminar recursividad", "predictive parser", "analizador sintáctico"],
   "cyk-derivaciones-gramaticas": ["comprobar si una gramática genera una palabra", "árbol sintáctico", "gramática ambigua", "parser", "parse tree"],
   "arbol-binario-de-busqueda": ["insertar y borrar en un árbol", "recorrer un árbol binario", "altura de un árbol", "es un árbol equilibrado", "binary search tree", "tree traversal order"],
   "funciones-hash-claves": ["en qué posición se guarda una clave", "convertir una cadena en un número", "hash de una palabra", "hash function", "string hashing"],

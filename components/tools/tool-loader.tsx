@@ -145,6 +145,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "anillo-grupo": dynamic(() => import("@/components/tools/tools/group-ring-tool").then((m) => m.GroupRingTool), { loading }),
   "teorema-chino-del-resto": dynamic(() => import("@/components/tools/tools/crt-tool").then((m) => m.CrtTool), { loading }),
   "simplificacion-gramaticas-chomsky": dynamic(() => import("@/components/tools/tools/grammar-tool").then((m) => m.GrammarTool), { loading }),
+  "analisis-ll1-primeros-siguientes-y-tabla": dynamic(() => import("@/components/tools/tools/ll1-tool").then((m) => m.Ll1Tool), { loading }),
   "cyk-derivaciones-gramaticas": dynamic(() => import("@/components/tools/tools/cyk-tool").then((m) => m.CykTool), { loading }),
   "grafos-grados-accesibilidad": dynamic(() => import("@/components/tools/tools/graph-properties-tool").then((m) => m.GraphPropertiesTool), { loading }),
   "grafos-eulerianos-hamiltonianos": dynamic(() => import("@/components/tools/tools/euler-hamilton-tool").then((m) => m.EulerHamiltonTool), { loading }),

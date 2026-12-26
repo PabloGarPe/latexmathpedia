@@ -44,6 +44,7 @@ import { dfaEquivalenceContent } from "./content/dfa-equivalence.ts"
 import { ardenContent } from "./content/arden.ts"
 import { complexContent } from "./content/complex.ts"
 import { integersContent } from "./content/integers.ts"
+import { ll1Content } from "./content/ll1.ts"
 import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
 import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
 import { minimizationContent } from "./content/minimization.ts"
@@ -415,6 +416,7 @@ export const TOOL_SLUGS = [
   "anillo-grupo",
   "simplificacion-gramaticas-chomsky",
   "cyk-derivaciones-gramaticas",
+  "analisis-ll1-primeros-siguientes-y-tabla",
   "grafos-grados-accesibilidad",
   "grafos-eulerianos-hamiltonianos",
   "grafos-coloreado-bipartito",
@@ -2554,6 +2556,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["gramática libre de contexto", "forma normal de chomsky", "fnc", "producciones épsilon", "producciones unitarias", "símbolos inútiles", "símbolos inaccesibles", "simplificación de gramáticas", "lenguajes formales"],
     updated: "2026-12-14",
     sections: grammarContent,
+  },
+  {
+    slug: "analisis-ll1-primeros-siguientes-y-tabla",
+    title: "Análisis LL(1): PRIMEROS, SIGUIENTES y tabla del analizador",
+    description:
+      "Calcula PRIMEROS, SIGUIENTES y la tabla del analizador LL(1) de una gramática, detecta conflictos y recursión por la izquierda y analiza una palabra.",
+    summary: "PRIMEROS, SIGUIENTES, predicción y tabla LL(1) de una gramática, con conflictos y la traza de un análisis.",
+    category: "computacion",
+    group: "computacion:aut",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["ll(1)", "primeros y siguientes", "first y follow", "tabla de análisis sintáctico", "analizador predictivo", "recursividad", "factorizar gramática", "gramática libre de contexto", "procesadores de lenguajes"],
+    updated: "2026-12-26",
+    sections: ll1Content,
   },
   {
     slug: "cyk-derivaciones-gramaticas",
