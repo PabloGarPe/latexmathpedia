@@ -1,0 +1,46 @@
+---
+title: "Cuerpos de números ℚ[x]/(f): traza, norma y polinomio mínimo"
+kind: idea
+question: "¿Cómo se calcula la norma y la traza en ℚ[x]/(f)?"
+date: "2026-12-26"
+description: "En ℚ[x]/(x²−2) los elementos son a+bx. Se calculan inverso, traza, norma y polinomio mínimo de 1+x con la matriz de multiplicación: traza 2 y norma −1."
+tags: ["Álgebra", "Teoría de cuerpos", "Teoría de números"]
+keywords: ["cuerpo de números", "traza", "norma", "polinomio mínimo", "polinomio característico", "extensión algebraica", "Q[x]/(f)", "matriz de multiplicación"]
+---
+
+Si $f$ es un polinomio **irreducible** sobre $\mathbb Q$, el cociente $K=\mathbb Q[x]/(f)$ es un **cuerpo** donde $f$ tiene una raíz $\alpha$ (la clase de $x$). Es la forma de "añadir $\sqrt2$" sin salir del álgebra.
+
+## El cuerpo $\mathbb Q[x]/(x^2-2)$
+
+Los elementos son $a+b\alpha$ con $a,b\in\mathbb Q$ y $\alpha^2=2$. Es $\mathbb Q(\sqrt2)$, de grado 2 sobre $\mathbb Q$.
+
+## Inverso
+
+Para $1+\alpha$: se busca $a+b\alpha$ con $(1+\alpha)(a+b\alpha)=1$. Desarrollando, $a+2b+(a+b)\alpha=1$, de modo que $a=-b$ y $b=1$:
+
+$$(1+\alpha)^{-1}=-1+\alpha.$$
+
+Comprobación: $(1+\alpha)(-1+\alpha)=\alpha^2-1=1$ ✓. En general, el inverso existe porque $\gcd(f,\,g)=1$ (Bézout) para todo $g$ no nulo.
+
+## Matriz de multiplicar por $\beta=1+\alpha$
+
+En la base $\{1,\alpha\}$: $\beta\cdot1=1+\alpha$ y $\beta\cdot\alpha=\alpha+\alpha^2=2+\alpha$. Las columnas dan
+
+$$M_\beta=\begin{pmatrix}1&2\\1&1\end{pmatrix}.$$
+
+## Traza, norma y polinomios
+
+- **Traza** $\operatorname{Tr}(\beta)=\operatorname{tr}M_\beta=2$.
+- **Norma** $N(\beta)=\det M_\beta=1-2=-1$ (coincide con $(1+\sqrt2)(1-\sqrt2)$).
+- **Polinomio característico:** $t^2-\operatorname{Tr}\,t+N=t^2-2t-1$, cuyas raíces son $1\pm\sqrt2$.
+- **Polinomio mínimo:** el de menor grado que anula a $\beta$. Como $\beta\notin\mathbb Q$, no puede ser de grado 1: es el característico.
+
+## Propiedades útiles
+
+- La norma es **multiplicativa**: $N(\beta\gamma)=N(\beta)N(\gamma)$.
+- El polinomio mínimo **divide** al característico (Cayley-Hamilton).
+- $\beta$ es una **unidad** del anillo de enteros si su norma es $\pm1$: así, $1+\sqrt2$ es una unidad.
+
+## Pruébalo
+
+La herramienta de [cuerpos de números ℚ[x]/(f)](/herramientas/cuerpos-de-numeros-q-x-f-traza-norma-minimo) calcula inversos, traza, norma, característico y mínimo, e indica si $f$ da un cuerpo.

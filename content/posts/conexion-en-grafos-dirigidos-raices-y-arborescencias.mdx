@@ -1,0 +1,52 @@
+---
+title: "Conexión en grafos dirigidos: componentes, raíces y arborescencias"
+kind: idea
+question: "¿Cómo sé si desde un vértice se llega a todos?"
+date: "2026-12-26"
+description: "Componentes fuertes y débiles, grafo condensado, raíces y arborescencias de un grafo dirigido, con un ejemplo de 4 vértices y el número ciclomático."
+tags: ["Grafos", "Matemática discreta", "Teoría de grafos"]
+keywords: ["componentes fuertemente conexas", "grafo condensado", "raíz de un grafo", "arborescencia", "número ciclomático", "conexión débil", "accesibilidad", "árbol"]
+---
+
+En un grafo **dirigido**, ser "conexo" admite varios niveles, y de ahí salen las preguntas de si hay un vértice **raíz** desde el que se alcanza todo.
+
+## Tipos de conexión
+
+- **Débilmente conexo:** conexo si se ignoran las direcciones.
+- **Fuertemente conexo:** entre cada par de vértices hay camino en **ambos sentidos**.
+
+Las **componentes fuertemente conexas** son los bloques máximos fuertemente conexos y parten el grafo.
+
+## Grafo condensado
+
+Si cada componente se reduce a un vértice, se obtiene el **grafo condensado**, que siempre es **acíclico** (un ciclo habría fusionado las componentes).
+
+## Ejemplo
+
+Arcos $1\to2,\ 2\to3,\ 3\to1,\ 3\to4$.
+
+- Componentes fuertes: $\{1,2,3\}$ (forman un ciclo) y $\{4\}$.
+- Condensado: $\{1,2,3\}\to\{4\}$.
+
+## Raíces
+
+Un vértice es **raíz** si desde él se llega a todos los demás. **Hay raíz si y solo si el condensado tiene una única componente sin arcos de entrada.** Aquí es $\{1,2,3\}$: los tres vértices son raíz, mientras que el 4 no lo es.
+
+## Árboles y arborescencias
+
+- Un **árbol** es un grafo conexo sin ciclos: $V-1$ aristas.
+- Una **arborescencia** es un árbol dirigido con raíz, donde cada vértice, salvo la raíz, tiene **exactamente un arco de entrada**. Se dibuja con la raíz en el nivel 1.
+
+## Número ciclomático
+
+$$\mu=E-V+c,$$
+
+con $c$ el número de componentes (débiles). Es el número de **ciclos independientes**. Para un árbol de 5 vértices, $4-5+1=0$; para el ejemplo, $4-4+1=1$ (el ciclo $1\to2\to3\to1$). Un grafo es un bosque si y solo si $\mu=0$.
+
+## Puntos de articulación e istmos
+
+Un vértice cuya eliminación desconecta el grafo es **punto de articulación**; una arista con esa propiedad es un **istmo**. Importan en redes: son los puntos débiles.
+
+## Pruébalo
+
+La herramienta de [conexión, raíces y arborescencias](/herramientas/conexion-raices-y-arborescencias-de-un-grafo) calcula las componentes, el condensado, las raíces y el número ciclomático.

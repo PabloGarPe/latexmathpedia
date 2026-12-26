@@ -1,0 +1,42 @@
+---
+title: "Localización de anillos: invertir elementos en ℤ y ℤ/n"
+kind: idea
+question: "¿Qué significa localizar un anillo?"
+date: "2026-12-26"
+description: "Localizar un anillo es hacer invertibles los elementos de un conjunto S. En ℤ da fracciones; en ℤ/12 con S={2^k} sale ℤ/3. Cómo calcularlo con los primos de n."
+tags: ["Álgebra", "Teoría de anillos", "Localización"]
+keywords: ["localización de anillos", "conjunto multiplicativo", "anillo de fracciones", "nilpotente", "Z/nZ", "invertir elementos", "anillo local", "cuerpo de fracciones"]
+---
+
+Localizar un anillo $A$ en un conjunto multiplicativo $S$ es **forzar que los elementos de $S$ sean invertibles**, añadiendo fracciones $a/s$. Es la generalización de lo que hacemos al construir $\mathbb Q$ a partir de $\mathbb Z$.
+
+## En $\mathbb Z$
+
+- $S=\mathbb Z\setminus\{0\}$ da el cuerpo $\mathbb Q$.
+- $S=\{1,2,4,8,\dots\}$ da $\mathbb Z[1/2]$: las fracciones de denominador una potencia de 2.
+- $S=\mathbb Z\setminus(p)$ (todos los no múltiplos de $p$) da $\mathbb Z_{(p)}$, un **anillo local** con un único ideal maximal $(p)$.
+
+## En $\mathbb Z/n$
+
+Aquí ocurre algo curioso: **la localización puede hacer desaparecer partes del anillo**. Si algún elemento de $S$ es un divisor de cero, obligarlo a ser invertible destruye todo lo que lo anula.
+
+Por el teorema chino, $\mathbb Z/12\cong\mathbb Z/4\times\mathbb Z/3$. Localicemos en $S=\{2^k\}$:
+
+- En $\mathbb Z/4$, el 2 es **nilpotente** ($2^2=0$): hacerlo invertible fuerza $0$ invertible, y el anillo se vuelve $0$.
+- En $\mathbb Z/3$, el 2 ya es invertible ($2\cdot2=4=1$): no cambia nada.
+
+Resultado: $S^{-1}(\mathbb Z/12)\cong\mathbb Z/3$.
+
+## Regla práctica
+
+Para $\mathbb Z/n$ con $S$ generado por ciertos elementos, **sobreviven los primos de $n$ que no dividen a ningún elemento de $S$**. Si $d$ es el producto de las partes que sobreviven, la localización es $\mathbb Z/d$ y el núcleo de $\mathbb Z/n\to S^{-1}(\mathbb Z/n)$ es el ideal $(d)$.
+
+Con $n=12=2^2\cdot3$ y $S=\{2^k\}$: muere el 2, sobrevive el 3 y queda $\mathbb Z/3$ ✓.
+
+## Para qué sirve
+
+Es la herramienta para estudiar un anillo **cerca de un primo** (localizar en él) y para pasar de resultados locales a globales: base de la geometría algebraica y de la teoría de números.
+
+## Pruébalo
+
+La herramienta de [localización de ℤ y ℤ/n](/herramientas/localizacion-de-z-y-zn) calcula la localización, el núcleo y el anillo resultante para el conjunto $S$ que le des.
