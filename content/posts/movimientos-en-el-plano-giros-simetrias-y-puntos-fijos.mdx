@@ -1,0 +1,40 @@
+---
+title: "Movimientos del plano: giros, simetrías y puntos fijos"
+kind: idea
+question: "¿Cómo clasifico un movimiento del plano?"
+date: "2026-12-26"
+description: "Clasifica un movimiento x → Ax + b del plano con su matriz y su vector: giro, traslación o simetría, y calcula el punto fijo resolviendo (I−A)x = b."
+tags: ["Geometría", "Álgebra lineal", "Transformaciones"]
+keywords: ["movimiento rígido", "isometría", "giro", "traslación", "simetría", "punto fijo", "matriz ortogonal", "transformación afín"]
+---
+
+Un **movimiento** del plano conserva las distancias y se escribe $x\mapsto Ax+b$ con $A$ una matriz **ortogonal** ($A^TA=I$).
+
+## Clasificación por $\det A$
+
+- $\det A=1$ (**directo**): $A$ es un giro. Si $A=I$, es una **traslación** (o la identidad). Si no, es un **giro** con centro fijo.
+- $\det A=-1$ (**inverso**): $A$ es una simetría; el movimiento es una **simetría axial** o una **simetría con deslizamiento**.
+
+## Ejemplo: giro de 90°
+
+$A=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ y $b=(2,0)$. Como $\det A=1$ y $A\ne I$, es un giro. El **punto fijo** cumple $x=Ax+b$:
+
+$$(I-A)x=b\ \Rightarrow\ \begin{pmatrix}1&1\\-1&1\end{pmatrix}x=\begin{pmatrix}2\\0\end{pmatrix}\ \Rightarrow\ x=(1,1).$$
+
+Es un **giro de 90° alrededor de $(1,1)$**. Comprobación: $A(1,1)+b=(-1,1)+(2,0)=(1,1)$ ✓.
+
+## Si $I-A$ no es invertible
+
+Cuando $A$ tiene el autovalor 1 (traslación, simetrías), el sistema puede no tener solución (no hay punto fijo) o tener una recta de soluciones (el eje de la simetría). Para una simetría con $b$ paralelo al eje, queda un **deslizamiento**.
+
+## Cómo reconocer el giro
+
+El ángulo sale de la traza: $\operatorname{tr}A=2\cos\theta$. Aquí es $0$, luego $\theta=90^\circ$.
+
+## En el espacio
+
+En $\mathbb R^3$ hay además el **movimiento helicoidal** (giro con traslación a lo largo del eje) y simetrías rotatorias.
+
+## Pruébalo
+
+La herramienta de [movimientos y grupos de matrices](/herramientas/movimientos-y-grupos-de-matrices) clasifica cualquier $(A,b)$ y da el centro, el eje o el ángulo.
