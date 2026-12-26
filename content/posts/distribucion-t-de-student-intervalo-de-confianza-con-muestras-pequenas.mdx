@@ -1,0 +1,46 @@
+---
+title: "Distribución t de Student: intervalo de confianza con pocas muestras"
+kind: idea
+question: "¿Cuándo uso la t de Student en lugar de la normal?"
+date: "2026-12-26"
+description: "Usa la t de Student para estimar una media cuando σ es desconocida y la muestra es pequeña. Fórmula, grados de libertad y un intervalo de confianza resuelto."
+tags: ["Estadística", "Inferencia", "Distribuciones"]
+keywords: ["t de Student", "intervalo de confianza para la media", "grados de libertad", "muestras pequeñas", "desviación típica muestral", "error estándar", "valor crítico", "cuasivarianza"]
+---
+
+Para estimar la media de una población con el intervalo $\bar x\pm z\,\sigma/\sqrt n$ hace falta conocer $\sigma$. En la práctica casi nunca se conoce, y se sustituye por la desviación típica de la muestra $s$. Con muestras pequeñas esa sustitución tiene un coste, y la **t de Student** lo paga.
+
+## Qué cambia
+
+Si los datos son normales, el estadístico
+
+$$T=\frac{\bar X-\mu}{S/\sqrt n}$$
+
+sigue una distribución $t$ con $n-1$ **grados de libertad**, no una normal. Se parece a la normal (simétrica, con forma de campana) pero tiene **colas más pesadas**: incorpora la incertidumbre añadida por estimar $\sigma$. Cuando $n$ crece, la $t$ se acerca a la $N(0,1)$.
+
+| Grados de libertad | $t_{0{,}975}$ (95 % bilateral) |
+|---|---|
+| 5 | 2,571 |
+| 9 | 2,262 |
+| 30 | 2,042 |
+| $\infty$ | 1,960 (normal) |
+
+## Intervalo de confianza
+
+$$\bar x\ \pm\ t_{n-1,\,1-\alpha/2}\,\frac{s}{\sqrt n}.$$
+
+**Ejemplo.** En una muestra de $n=10$ se obtiene $\bar x=50$ y $s=4$. Con 9 grados de libertad, $t_{9;0{,}975}=2{,}262$:
+
+$$\text{margen}=2{,}262\cdot\frac{4}{\sqrt{10}}=2{,}262\cdot1{,}265=2{,}86\ \Rightarrow\ (47{,}14,\ 52{,}86).$$
+
+Con la normal habríamos usado $1{,}96$ y el margen sería $2{,}48$: un intervalo demasiado optimista para solo 10 datos.
+
+## Condiciones
+
+- Los datos deberían venir de una población **aproximadamente normal**; con muestras pequeñas, mira si hay asimetría o valores extremos.
+- Con $n$ grande (más de 30 aproximadamente), la normal y la $t$ casi coinciden y el teorema central del límite protege aunque los datos no sean normales.
+- Se usa la desviación típica **muestral** ($s$, dividiendo entre $n-1$), no la poblacional.
+
+## Cálculo directo
+
+La herramienta de la [distribución t de Student](/herramientas/distribucion-t-student) da probabilidades y cuantiles para cualquier número de grados de libertad y dibuja las colas.

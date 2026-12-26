@@ -1,0 +1,56 @@
+---
+title: "Complemento a dos: cómo se guardan los negativos en binario"
+kind: idea
+question: "¿Cómo representa un ordenador los números negativos?"
+date: "2026-12-26"
+description: "Cómo funciona el complemento a dos: por qué se invierte y se suma 1, el rango de n bits, el desbordamiento y por qué la resta se hace con un sumador."
+tags: ["Arquitectura de computadores", "Sistemas numéricos", "Binario"]
+keywords: ["complemento a dos", "números con signo", "binario", "desbordamiento", "rango de enteros", "8 bits", "inversión de bits", "sumador"]
+---
+
+Los ordenadores solo tienen bits. Para guardar números negativos se usa casi siempre el **complemento a dos**, porque convierte la resta en una suma y evita tener dos ceros.
+
+## Cómo se obtiene el opuesto
+
+Para cambiar el signo de un número en $n$ bits: **invertir todos los bits y sumar 1**.
+
+Con 8 bits, $5=00000101$:
+
+1. Invertir: $11111010$.
+2. Sumar 1: $11111011$, que es $-5$.
+
+Comprobación: $00000101+11111011=1\,00000000$ y, descartando el acarreo que no cabe, el resultado es $0$.
+
+## Qué valor tiene una palabra
+
+El bit más significativo pesa **negativo**. En 8 bits:
+
+$$b_7b_6\dots b_0=-128\,b_7+64\,b_6+\dots+1\,b_0.$$
+
+Así, $11111011=-128+64+32+16+8+2+1=-5$ ✓.
+
+## Rango
+
+Con $n$ bits se representan los enteros de $-2^{n-1}$ a $2^{n-1}-1$:
+
+| Bits | Mínimo | Máximo |
+|---|---|---|
+| 8 | $-128$ | $127$ |
+| 16 | $-32\,768$ | $32\,767$ |
+| 32 | $-2\,147\,483\,648$ | $2\,147\,483\,647$ |
+
+El rango es asimétrico: hay un negativo más que positivos, y el opuesto de $-128$ no cabe en 8 bits.
+
+## Desbordamiento
+
+Si el resultado queda fuera del rango, se "da la vuelta". En 8 bits, $127+1=01111111+00000001=10000000=-128$. Se detecta mirando el signo: **sumar dos positivos y obtener un negativo** (o dos negativos y un positivo) indica desbordamiento.
+
+## Por qué se usa
+
+- Un único cero: no existe el "$-0$" de la representación signo-magnitud.
+- La **misma circuitería** suma y resta: $a-b=a+(\text{complemento a dos de }b)$.
+- Extender el signo a más bits es copiar el bit más significativo: $-5$ en 16 bits es $11111111\,11111011$.
+
+## Pruébalo
+
+La herramienta de [enteros con signo](/herramientas/enteros-con-signo) muestra una cantidad en complemento a dos, signo-magnitud y exceso, y detecta el desbordamiento; el [conversor de bases](/herramientas/conversor-de-bases) cambia entre binario, octal, decimal y hexadecimal.

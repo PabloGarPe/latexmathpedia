@@ -1,0 +1,56 @@
+---
+title: "Planificación de disco: FCFS, SSTF y SCAN con un ejemplo"
+kind: idea
+question: "¿Qué algoritmo de planificación de disco mueve menos el cabezal?"
+date: "2026-12-26"
+description: "Compara FCFS, SSTF y SCAN con la misma cola de peticiones de disco (cabezal en el cilindro 53): 640, 236 y 236 cilindros de movimiento, y sus problemas."
+tags: ["Sistemas operativos", "Disco", "Planificación"]
+keywords: ["planificación de disco", "FCFS", "SSTF", "SCAN", "ascensor", "cilindros", "tiempo de búsqueda", "inanición"]
+---
+
+En un disco duro, lo que más tarda es **mover el cabezal** de un cilindro a otro (el tiempo de búsqueda). El sistema operativo puede reordenar las peticiones pendientes para reducir ese movimiento.
+
+## El ejemplo
+
+Cola de peticiones por cilindro: $98,\ 183,\ 37,\ 122,\ 14,\ 124,\ 65,\ 67$. El cabezal está en el cilindro $53$ y el disco tiene los cilindros $0$ a $199$.
+
+## FCFS (primero en llegar, primero en servirse)
+
+Sigue el orden de llegada: $53\to98\to183\to37\to122\to14\to124\to65\to67$.
+
+$$45+85+146+85+108+110+59+2=640\text{ cilindros.}$$
+
+Es justo pero salta de un extremo a otro sin necesidad.
+
+## SSTF (el más cercano primero)
+
+Siempre se atiende la petición más próxima al cabezal: $53\to65\to67\to37\to14\to98\to122\to124\to183$.
+
+$$12+2+30+23+84+24+2+59=236\text{ cilindros.}$$
+
+Mucho mejor, pero puede provocar **inanición**: si llegan peticiones cerca del cabezal sin parar, una lejana nunca se atiende.
+
+## SCAN (el ascensor)
+
+El cabezal recorre el disco en una dirección atendiendo lo que encuentra, llega al extremo y vuelve. Yendo primero hacia el cilindro 0: $53\to37\to14\to0\to65\to67\to98\to122\to124\to183$.
+
+$$53+183=236\text{ cilindros.}$$
+
+Evita la inanición: cada petición espera, como mucho, un recorrido completo. La variante **LOOK** no llega hasta el extremo, solo hasta la última petición: $(53-14)+(183-14)=208$.
+
+## Comparación
+
+| Algoritmo | Movimiento | Ventaja | Inconveniente |
+|---|---|---|---|
+| FCFS | 640 | justo, sencillo | mucho movimiento |
+| SSTF | 236 | poco movimiento | inanición |
+| SCAN | 236 | sin inanición | trato desigual en los extremos |
+| LOOK | 208 | sin viajes inútiles | similar a SCAN |
+
+## Hoy
+
+En los discos de estado sólido (SSD) no hay cabezal y este problema desaparece; sigue siendo materia de examen y de discos magnéticos.
+
+## Pruébalo
+
+La herramienta de [planificación de disco](/herramientas/planificacion-de-disco) dibuja el recorrido del cabezal y cuenta los cilindros con cada algoritmo.
