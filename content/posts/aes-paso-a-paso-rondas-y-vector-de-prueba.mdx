@@ -1,0 +1,48 @@
+---
+title: "AES paso a paso: las cuatro operaciones de cada ronda"
+kind: idea
+question: "¿Cómo cifra AES un bloque de 128 bits?"
+date: "2026-12-26"
+description: "Cómo cifra AES un bloque: matriz de estado, las cuatro operaciones de cada ronda (SubBytes, ShiftRows, MixColumns, AddRoundKey) y el vector de prueba oficial."
+tags: ["Criptografía", "Cifrado simétrico", "AES"]
+keywords: ["AES", "Rijndael", "SubBytes", "ShiftRows", "MixColumns", "AddRoundKey", "cifrado por bloques", "FIPS-197"]
+---
+
+**AES** es el cifrado simétrico más usado del mundo: está en el HTTPS, en las redes Wi-Fi y en los discos cifrados. Parece misterioso, pero sus rondas son cuatro operaciones sencillas.
+
+## Parámetros
+
+- **Bloque:** 128 bits, organizados como una matriz $4\times4$ de bytes (el **estado**).
+- **Clave:** 128, 192 o 256 bits.
+- **Rondas:** 10, 12 o 14, respectivamente.
+
+## Las cuatro operaciones
+
+1. **SubBytes.** Cada byte se sustituye por otro mediante la **caja S**, que es la única parte no lineal. Por ejemplo, $S(\texttt{00})=\texttt{63}$ y $S(\texttt{53})=\texttt{ED}$. Se construye con el inverso en el cuerpo $\mathbb F_{2^8}$ y una transformación afín.
+2. **ShiftRows.** La fila $i$ del estado se desplaza $i$ posiciones a la izquierda (la fila 0 no se mueve).
+3. **MixColumns.** Cada columna se multiplica por una matriz fija en $\mathbb F_{2^8}$, mezclando sus cuatro bytes. Se **omite en la última ronda**.
+4. **AddRoundKey.** Se suma (XOR) el estado con la subclave de la ronda, derivada de la clave principal.
+
+Antes de la primera ronda se hace un AddRoundKey inicial.
+
+## Por qué funciona
+
+- **Confusión:** la caja S hace que la relación entre clave y texto cifrado sea complicada.
+- **Difusión:** ShiftRows y MixColumns hacen que un cambio de un bit se propague a todo el bloque en pocas rondas.
+- Descifrar aplica las operaciones inversas **en orden contrario**.
+
+## Vector de prueba oficial (FIPS-197)
+
+Con la clave $\texttt{000102030405060708090a0b0c0d0e0f}$ y el texto claro $\texttt{00112233445566778899aabbccddeeff}$, el texto cifrado es
+
+$$\texttt{69c4e0d86a7b0430d8cdb78070b4c55a}.$$
+
+Cualquier implementación de AES-128 debe reproducirlo; las herramientas de esta web lo comprueban contra OpenSSL.
+
+## Importante
+
+AES cifra **un bloque**. Para cifrar mensajes largos hay que elegir un **modo de operación** (CBC, CTR, GCM…): usar el modo ECB deja patrones visibles en los datos.
+
+## Pruébalo
+
+La herramienta de [AES paso a paso](/herramientas/aes-paso-a-paso) enseña el estado tras cada operación de cada ronda y el calendario de claves; para los modos, mira [ECB, CBC y CTR](/herramientas/modos-de-operacion-ecb-cbc-ctr).
