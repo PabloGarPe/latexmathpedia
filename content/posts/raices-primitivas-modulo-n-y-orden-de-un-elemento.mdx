@@ -1,0 +1,46 @@
+---
+title: "Orden y raíces primitivas módulo n, con ejemplos"
+kind: idea
+question: "¿Qué es una raíz primitiva módulo n?"
+date: "2026-12-26"
+description: "Qué son el orden de un elemento y una raíz primitiva módulo n, cómo calcularlos y cuántas hay, con ejemplos en módulo 7 y 11 y su uso en Diffie-Hellman."
+tags: ["Teoría de números", "Criptografía", "Álgebra"]
+keywords: ["raíz primitiva", "orden de un elemento", "generador", "grupo multiplicativo", "φ de Euler", "Diffie-Hellman", "logaritmo discreto", "módulo primo"]
+---
+
+Las potencias de un número módulo $n$ acaban repitiéndose. El **orden** y las **raíces primitivas** miden cómo.
+
+## Orden de un elemento
+
+Si $\gcd(a,n)=1$, el **orden** de $a$ módulo $n$ es el menor $k\ge1$ con $a^k\equiv1\pmod n$. Siempre divide a $\varphi(n)$ (teorema de Euler-Lagrange).
+
+Módulo $7$, con $\varphi(7)=6$:
+
+- las potencias de $2$ son $2,4,1$: orden **3**;
+- las potencias de $3$ son $3,2,6,4,5,1$: orden **6**.
+
+## Raíz primitiva
+
+Una **raíz primitiva** módulo $n$ es un elemento de orden $\varphi(n)$: sus potencias recorren **todas** las unidades. Módulo 7, $3$ lo es, y también $5$; $2$ no.
+
+Cuántas hay: si existen, son exactamente $\varphi(\varphi(n))$. Módulo 7, $\varphi(6)=2$: justo las dos de arriba.
+
+## Ejemplo con módulo 11
+
+Las potencias de 2 módulo 11 son
+
+$$2,4,8,5,10,9,7,3,6,1,$$
+
+con orden $10=\varphi(11)$, de modo que 2 es raíz primitiva y genera todo $\{1,\dots,10\}$.
+
+## Cuándo existen
+
+Hay raíces primitivas módulo $n$ **solo** si $n$ es $1,2,4$, una potencia de primo impar $p^k$, o $2p^k$. Módulo $8$ no hay ninguna: los elementos $1,3,5,7$ tienen todos orden 1 o 2, y para ser primitiva haría falta orden 4.
+
+## Para qué sirven
+
+El **intercambio de claves de Diffie-Hellman** usa un primo $p$ y una raíz primitiva $g$. Cada uno elige un secreto $a$ o $b$, publica $g^a$ o $g^b$, y ambos calculan $g^{ab}$. Que $g$ sea primitiva garantiza que las potencias cubran todo el grupo, y que invertir $g^a$ (el **logaritmo discreto**) sea difícil para un primo grande.
+
+## Pruébalo
+
+La herramienta de [orden y raíces primitivas módulo n](/herramientas/orden-y-raices-primitivas-modulo-n) calcula el orden de cada unidad, lista las raíces primitivas y los subgrupos.

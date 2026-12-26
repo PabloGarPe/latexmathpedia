@@ -1,0 +1,41 @@
+---
+title: "Cifrados clásicos: César y Vigenère con ejemplos"
+kind: idea
+question: "¿Cómo funcionan los cifrados César y Vigenère?"
+date: "2026-12-26"
+description: "Cómo cifran y descifran el César y el Vigenère, con un ejemplo de cada uno, y por qué el segundo resistió siglos hasta que Kasiski descubrió cómo romperlo."
+tags: ["Criptografía", "Cifrados clásicos", "Álgebra"]
+keywords: ["cifrado César", "cifrado Vigenère", "sustitución", "criptoanálisis", "Kasiski", "clave", "aritmética modular", "alfabeto"]
+---
+
+Los cifrados clásicos son el mejor modo de entender la criptografía: caben en una hoja y rompen la intuición de que "secreto" significa "complicado".
+
+## César: un desplazamiento
+
+Con las letras numeradas $A=0,\dots,Z=25$, cifrar con la clave $k$ es $c=(m+k)\bmod26$. Con $k=3$, $\text{HOLA}\mapsto\text{KROD}$. Descifrar es restar $k$.
+
+Solo hay **25 claves útiles**: se rompe probándolas todas, o mirando qué letra es más frecuente (en español, la E).
+
+## Vigenère: varios desplazamientos
+
+Se usa una **palabra clave** y cada letra del texto se desplaza según la letra que le toca de la clave, repetida. Con clave $\text{LEMON}$ ($L=11,E=4,M=12,O=14,N=13$):
+
+| Texto | A | T | T | A | C | K | A | T | D | A | W | N |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Clave | L | E | M | O | N | L | E | M | O | N | L | E |
+| Cifrado | L | X | F | O | P | V | E | F | R | N | H | R |
+
+Así $\text{ATTACKATDAWN}\mapsto\text{LXFOPVEFRNHR}$. Las dos A del texto dan L y O: la **frecuencia de letras queda disimulada**, y por eso se llamó "el cifrado indescifrable" durante tres siglos.
+
+## Cómo se rompe
+
+Si la clave tiene longitud $L$, las letras en posiciones $\equiv i\pmod L$ están cifradas con **el mismo** César. El método de **Kasiski** busca fragmentos repetidos en el criptograma: la distancia entre repeticiones es múltiplo de $L$. El **índice de coincidencia** confirma la longitud, y después se rompe cada columna con análisis de frecuencias.
+
+## La lección
+
+- La seguridad de un cifrado no debe depender de que el método sea secreto, sino solo de la clave (**principio de Kerckhoffs**).
+- Reutilizar una clave corta sobre textos largos filtra información. Solo una clave **tan larga como el mensaje** y aleatoria es perfecta: es la libreta de un solo uso.
+
+## Pruébalo
+
+La herramienta de [cifrados clásicos](/herramientas/cifrados-clasicos) cifra, descifra y ataca el Vigenère con Kasiski y el índice de coincidencia.

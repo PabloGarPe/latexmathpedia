@@ -1,0 +1,47 @@
+---
+title: "Cuaterniones de Hamilton: un anillo donde ab ≠ ba"
+kind: idea
+question: "¿Qué son los cuaterniones?"
+date: "2026-12-26"
+description: "Los cuaterniones de Hamilton extienden los complejos con tres unidades i, j, k. Reglas de multiplicación, un producto resuelto y por qué no conmutan."
+tags: ["Álgebra", "Anillos", "Geometría"]
+keywords: ["cuaterniones", "Hamilton", "anillo de división", "no conmutativo", "rotaciones en 3D", "norma", "conjugado", "ijk"]
+---
+
+Los complejos añaden una unidad imaginaria $i$ a los reales. Hamilton buscó durante años una versión tridimensional y en 1843 descubrió que hacía falta pasar a **cuatro** dimensiones: los **cuaterniones**.
+
+## Las reglas
+
+Un cuaternión es $q=a+bi+cj+dk$ con $a,b,c,d\in\mathbb R$, y las unidades cumplen
+
+$$i^2=j^2=k^2=ijk=-1.$$
+
+De ahí salen $ij=k$, $jk=i$, $ki=j$ y los productos **al revés** cambian de signo: $ji=-k$, $kj=-i$, $ik=-j$.
+
+## La multiplicación no conmuta
+
+$$ij=k\quad\text{pero}\quad ji=-k.$$
+
+Es un **anillo de división no conmutativo**: todo elemento no nulo tiene inverso, pero $ab\ne ba$ en general. Es el primer ejemplo que se estudia donde "los números" dejan de conmutar.
+
+## Un producto resuelto
+
+$$(1+i)(1+j)=1+j+i+ij=1+i+j+k.$$
+
+En el orden contrario, $(1+j)(1+i)=1+i+j+ji=1+i+j-k$. No coinciden.
+
+## Conjugado, norma e inverso
+
+El **conjugado** de $q=a+bi+cj+dk$ es $\bar q=a-bi-cj-dk$, y
+
+$$q\bar q=a^2+b^2+c^2+d^2=N(q).$$
+
+La norma es **multiplicativa**, $N(pq)=N(p)N(q)$, y el inverso es $q^{-1}=\bar q/N(q)$. Para $q=1+i$, $N=2$ y $q^{-1}=\tfrac12(1-i)$.
+
+## Para qué sirven
+
+Los cuaterniones **unitarios** ($N=1$) describen **rotaciones en el espacio** sin los problemas del bloqueo de ejes (gimbal lock) de los ángulos de Euler. Por eso se usan en gráficos 3D, robótica y navegación espacial. Además, el teorema de Lagrange (todo entero es suma de cuatro cuadrados) se demuestra con ellos.
+
+## Pruébalo
+
+La herramienta de [cuaterniones de Hamilton](/herramientas/cuaterniones-de-hamilton) multiplica, conjuga e invierte con fracciones exactas, y comprueba que $N(pq)=N(p)N(q)$.
