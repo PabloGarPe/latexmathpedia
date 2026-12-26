@@ -1,0 +1,51 @@
+---
+title: "Test chi-cuadrado de independencia: un ejemplo 2×2"
+kind: idea
+question: "¿Cómo compruebo si dos variables son independientes?"
+date: "2026-12-26"
+description: "Cómo hacer un test chi-cuadrado de independencia: tabla de contingencia, frecuencias esperadas, estadístico, grados de libertad y decisión, con un ejemplo."
+tags: ["Estadística", "Inferencia", "Contrastes"]
+keywords: ["chi-cuadrado", "test de independencia", "tabla de contingencia", "frecuencias esperadas", "grados de libertad", "p-valor", "variables categóricas", "asociación"]
+---
+
+¿Depende la respuesta de una encuesta del grupo de edad? ¿Está relacionado fumar con una enfermedad? El **test chi-cuadrado de independencia** decide si dos variables categóricas están asociadas.
+
+## Los datos
+
+Se cuenta cuántos individuos caen en cada combinación. Un ejemplo 2×2 con 100 personas:
+
+| | Responde sí | Responde no | Total |
+|---|---|---|---|
+| Grupo A | 30 | 20 | 50 |
+| Grupo B | 20 | 30 | 50 |
+| Total | 50 | 50 | 100 |
+
+$H_0$: las variables son independientes. $H_1$: están asociadas.
+
+## Frecuencias esperadas
+
+Si fueran independientes, cada casilla valdría
+
+$$E_{ij}=\frac{(\text{total fila})\cdot(\text{total columna})}{N}.$$
+
+Aquí todas valen $50\cdot50/100=25$.
+
+## El estadístico
+
+$$\chi^2=\sum\frac{(O_{ij}-E_{ij})^2}{E_{ij}}=4\cdot\frac{(30-25)^2}{25}=4.$$
+
+Los **grados de libertad** son $(\text{filas}-1)(\text{columnas}-1)=1$.
+
+## Decidir
+
+El valor crítico de $\chi^2_1$ con $\alpha=0{,}05$ es $3{,}841$. Como $4>3{,}841$, **se rechaza** $H_0$. El p-valor es $P(\chi^2_1>4)=0{,}0455$: hay evidencia, aunque moderada, de asociación entre grupo y respuesta.
+
+## Condiciones y advertencias
+
+- Las frecuencias esperadas deberían ser **al menos 5** en casi todas las casillas; si no, conviene agrupar categorías o usar el test exacto de Fisher.
+- Rechazar la independencia dice que hay **asociación**, no causalidad.
+- El tamaño de la muestra importa: con $N$ enorme cualquier diferencia diminuta sale "significativa".
+
+## Compruébalo
+
+La herramienta de [contraste de independencia](/herramientas/contraste-independencia) calcula esperadas, estadístico, grados de libertad y p-valor para tablas de cualquier tamaño.

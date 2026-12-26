@@ -1,0 +1,41 @@
+---
+title: "Sistemas lineales: Gauss y el teorema de Rouché-Frobenius"
+kind: idea
+question: "¿Cómo sé si un sistema lineal tiene solución?"
+date: "2026-12-26"
+description: "Resuelve sistemas lineales por eliminación gaussiana y clasifícalos con el teorema de Rouché-Frobenius: compatible determinado, indeterminado o incompatible."
+tags: ["Álgebra lineal", "Sistemas", "Matrices"]
+keywords: ["sistemas de ecuaciones lineales", "eliminación de Gauss", "Rouché-Frobenius", "rango", "compatible determinado", "incompatible", "matriz ampliada", "escalonada"]
+---
+
+Antes de resolver un sistema lineal conviene saber **si tiene solución y cuántas**. El teorema de Rouché-Frobenius lo decide con dos rangos; la eliminación de Gauss encuentra la solución.
+
+## Clasificar con rangos
+
+Para $Ax=b$ con $n$ incógnitas, se comparan $\operatorname{rg}A$ y el rango de la ampliada $\operatorname{rg}(A\mid b)$:
+
+| Situación | Tipo |
+|---|---|
+| $\operatorname{rg}A<\operatorname{rg}(A\mid b)$ | incompatible (sin solución) |
+| $\operatorname{rg}A=\operatorname{rg}(A\mid b)=n$ | compatible determinado (una solución) |
+| $\operatorname{rg}A=\operatorname{rg}(A\mid b)<n$ | compatible indeterminado ($n-\operatorname{rg}A$ parámetros libres) |
+
+Por ejemplo, $x+y=1$ junto con $2x+2y=3$ es incompatible (rangos 1 y 2), y con $2x+2y=2$ es indeterminado (rango 1 < 2 incógnitas, un parámetro libre).
+
+## Eliminación de Gauss
+
+Se resuelve $x+y+z=6$, $2x-y+z=3$, $x+2y-z=2$ con operaciones entre filas de la ampliada:
+
+$$\left(\begin{array}{ccc|c}1&1&1&6\\2&-1&1&3\\1&2&-1&2\end{array}\right)\xrightarrow{F_2-2F_1,\ F_3-F_1}\left(\begin{array}{ccc|c}1&1&1&6\\0&-3&-1&-9\\0&1&-2&-4\end{array}\right).$$
+
+Con $F_3+\tfrac13F_2$ queda $-\tfrac73z=-7$, luego $z=3$. Sustituyendo hacia atrás, $-3y-3=-9$ da $y=2$ y $x=6-2-3=1$. El rango es 3 con 3 incógnitas: **compatible determinado**, solución $(1,2,3)$.
+
+## Errores típicos
+
+- Olvidar que un cero en el pivote exige **intercambiar filas**.
+- Dar por buena una fila $0=0$ sin contar bien los parámetros libres.
+- Una fila $0=c$ con $c\ne0$ significa siempre **incompatible**.
+
+## Compruébalo
+
+La herramienta de [sistemas de ecuaciones](/herramientas/sistemas-de-ecuaciones) muestra cada operación entre filas con fracciones exactas y clasifica el sistema; para el rango y la inversa, usa la de [determinante, inversa y rango](/herramientas/determinante-inversa-rango).

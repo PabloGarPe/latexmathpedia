@@ -1,0 +1,45 @@
+---
+title: "Contraste de hipótesis para una proporción, paso a paso"
+kind: idea
+question: "¿Cómo hago un contraste de hipótesis con proporciones?"
+date: "2026-12-26"
+description: "Cómo plantear y resolver un contraste de hipótesis para una proporción: hipótesis, estadístico z, región crítica y p-valor, con un ejemplo numérico completo."
+tags: ["Estadística", "Inferencia", "Contrastes"]
+keywords: ["contraste de hipótesis", "proporción", "estadístico z", "p-valor", "región crítica", "hipótesis nula", "nivel de significación", "test bilateral"]
+---
+
+Una moneda sale cara 58 veces en 100 lanzamientos. ¿Es una prueba de que está trucada? Un **contraste de hipótesis** convierte la intuición en una decisión con riesgo controlado.
+
+## Paso 1: hipótesis
+
+$$H_0:\ p=0{,}5\qquad\text{frente a}\qquad H_1:\ p\ne0{,}5.$$
+
+$H_0$ es la afirmación de "no hay efecto"; solo se rechaza si los datos la hacen muy poco creíble.
+
+## Paso 2: estadístico
+
+Con $\hat p=0{,}58$ y suponiendo $H_0$, el error estándar usa el valor hipotético $p_0$:
+
+$$z=\frac{\hat p-p_0}{\sqrt{p_0(1-p_0)/n}}=\frac{0{,}58-0{,}5}{\sqrt{0{,}25/100}}=\frac{0{,}08}{0{,}05}=1{,}6.$$
+
+## Paso 3: decidir
+
+Con nivel de significación $\alpha=0{,}05$ y test bilateral, la región crítica es $|z|>1{,}96$. Como $1{,}6<1{,}96$, **no se rechaza** $H_0$.
+
+Con el **p-valor** se dice lo mismo: es la probabilidad de un resultado al menos tan extremo si $H_0$ fuera cierta,
+
+$$p=2\,P(Z>1{,}6)=2\cdot0{,}0548=0{,}1096>0{,}05.$$
+
+## Cómo interpretarlo
+
+"No rechazar" no es "demostrar que es justa": con 100 lanzamientos un 58 % es compatible con una moneda honesta. Para detectar un sesgo así de pequeño haría falta una muestra mayor.
+
+## Errores típicos
+
+- Usar $\hat p$ en el error estándar del contraste: en el contraste se usa $p_0$ (en un intervalo de confianza, $\hat p$).
+- Escoger un test unilateral **después** de ver los datos.
+- Decir que el p-valor es la probabilidad de que $H_0$ sea cierta: no lo es.
+
+## Pruébalo
+
+La herramienta de [contraste de hipótesis para una proporción](/herramientas/contraste-hipotesis-proporcion) da el estadístico, la región crítica sombreada y el p-valor, para test bilateral y unilaterales.
