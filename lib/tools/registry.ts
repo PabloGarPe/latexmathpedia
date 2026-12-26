@@ -43,6 +43,7 @@ import { pdaContent } from "./content/pda.ts"
 import { dfaEquivalenceContent } from "./content/dfa-equivalence.ts"
 import { ardenContent } from "./content/arden.ts"
 import { complexContent } from "./content/complex.ts"
+import { equationContent } from "./content/equation.ts"
 import { integersContent } from "./content/integers.ts"
 import { ll1Content } from "./content/ll1.ts"
 import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
@@ -490,6 +491,7 @@ export const TOOL_SLUGS = [
   "calculadora-grafica-de-funciones",
   "calculadora-de-derivadas-con-pasos",
   "calculadora-de-numeros-complejos",
+  "resolver-ecuaciones-polinomicas-con-raices-exactas",
   "factorizacion-en-primos-divisores-mcd-y-mcm",
   "operaciones-con-matrices-suma-producto-potencia",
   "generador-de-tablas-latex",
@@ -3453,6 +3455,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["factores primos", "descomposición en primos", "divisores de un número", "mcd y mcm", "función phi de Euler", "número de divisores", "máximo común divisor", "mínimo común múltiplo"],
     updated: "2026-12-26",
     sections: integersContent,
+  },
+  {
+    slug: "resolver-ecuaciones-polinomicas-con-raices-exactas",
+    title: "Resolver ecuaciones polinómicas: raíces exactas, complejas y multiplicidades",
+    description:
+      "Resuelve ecuaciones polinómicas de cualquier grado: raíces racionales exactas, fórmula cuadrática con radicales simplificados y raíces complejas.",
+    summary: "Raíces exactas y complejas de una ecuación polinómica, con la fórmula de segundo grado y las multiplicidades.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["ecuación de segundo grado", "discriminante", "regla de ruffini", "raíces de un polinomio", "teorema de las raíces racionales", "ecuación cúbica", "raíces complejas", "multiplicidad de una raíz"],
+    updated: "2026-12-26",
+    sections: equationContent,
   },
   {
     slug: "calculadora-de-numeros-complejos",
