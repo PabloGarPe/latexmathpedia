@@ -1,0 +1,57 @@
+---
+title: "Código de Hamming (7,4): corregir un error con el síndrome"
+kind: idea
+question: "¿Cómo corrige un error el código de Hamming?"
+date: "2026-12-26"
+description: "Cómo funciona el código de Hamming (7,4): bits de paridad, matriz de control y síndrome que señala la posición del error, con un ejemplo completo."
+tags: ["Códigos", "Teoría de la información", "Álgebra"]
+keywords: ["código de Hamming", "síndrome", "matriz de control", "bits de paridad", "corrección de errores", "distancia mínima", "código lineal", "(7,4)"]
+---
+
+Un solo bit cambiado en un mensaje puede estropearlo todo. El **código de Hamming (7,4)** añade 3 bits de paridad a 4 de datos y permite **corregir** cualquier error de un único bit.
+
+## La matriz de control
+
+Las columnas de $H$ son los números del 1 al 7 escritos en binario:
+
+$$H=\begin{pmatrix}0&0&0&1&1&1&1\\0&1&1&0&0&1&1\\1&0&1&0&1&0&1\end{pmatrix}.$$
+
+Una palabra $c$ es del código si $Hc^T=0$. Cada fila es una **comprobación de paridad** sobre un grupo de posiciones.
+
+## Codificar
+
+Los bits de paridad ocupan las posiciones **1, 2 y 4** (potencias de 2); los datos, las posiciones 3, 5, 6 y 7. Para los datos $1011$:
+
+- $p_1$ (posiciones 1, 3, 5, 7): $d_3\oplus d_5\oplus d_7=1\oplus0\oplus1=0$.
+- $p_2$ (posiciones 2, 3, 6, 7): $1\oplus1\oplus1=1$.
+- $p_4$ (posiciones 4, 5, 6, 7): $0\oplus1\oplus1=0$.
+
+La palabra enviada es $0110011$.
+
+## Corregir
+
+Si en el canal se cambia el bit de la posición 5, llega $0110111$. El **síndrome** es $s=Hr^T$:
+
+- fila 3 (posiciones 1, 3, 5, 7): $0\oplus1\oplus1\oplus1=1$;
+- fila 2 (posiciones 2, 3, 6, 7): $1\oplus1\oplus1\oplus1=0$;
+- fila 1 (posiciones 4–7): $0\oplus1\oplus1\oplus1=1$.
+
+El síndrome $101$ es el número **5** en binario: justo la posición errónea. Basta cambiar ese bit.
+
+La razón: si hubo un error en la posición $j$, el síndrome es la columna $j$ de $H$, y esa columna es $j$ en binario.
+
+## Parámetros
+
+| Propiedad | Valor |
+|---|---|
+| Longitud $n$ / dimensión $k$ | 7 / 4 |
+| Distancia mínima | 3 |
+| Corrige | 1 error |
+| Detecta | 2 errores (sin poder corregirlos) |
+| Tasa $k/n$ | $4/7\approx0{,}57$ |
+
+Con dos errores el síndrome apunta a una posición equivocada y "corrige" mal; para detectar 2 sin confusión se añade un bit de paridad global (Hamming extendido).
+
+## Pruébalo
+
+La herramienta de [códigos lineales](/herramientas/codigos-lineales-matriz-generatriz-y-control) calcula la matriz generatriz, la de control, la distancia mínima y el síndrome de cualquier código; para una tabla completa de errores, mira la de [descodificación por síndrome](/herramientas/descodificacion-por-sindrome-y-lider).

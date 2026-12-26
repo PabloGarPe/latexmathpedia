@@ -1,0 +1,59 @@
+---
+title: "Búsqueda binaria: por qué bastan 20 comparaciones en un millón"
+kind: idea
+question: "¿Cuántas comparaciones hace la búsqueda binaria?"
+date: "2026-12-26"
+description: "La búsqueda binaria encuentra un dato en una lista ordenada con ⌊log₂ n⌋ + 1 comparaciones como máximo: 10 para mil elementos y 20 para un millón."
+tags: ["Algoritmos", "Programación", "Complejidad"]
+keywords: ["búsqueda binaria", "búsqueda lineal", "complejidad logarítmica", "lista ordenada", "O(log n)", "algoritmo de búsqueda", "comparaciones", "dividir y vencer"]
+---
+
+Buscar un nombre en una lista de un millón de elementos ordenados no exige mirar un millón. Con la **búsqueda binaria**, 20 comparaciones bastan.
+
+## Cómo funciona
+
+1. Se mira el elemento **central** de la lista.
+2. Si es el buscado, se acaba. Si el buscado es menor, se descarta la mitad derecha; si es mayor, la izquierda.
+3. Se repite con la mitad que queda, hasta encontrarlo o quedarse sin elementos.
+
+Exige que la lista esté **ordenada**. Cada comparación descarta la mitad de los candidatos.
+
+## Cuántas comparaciones
+
+Tras $k$ comparaciones quedan, como mucho, $n/2^k$ candidatos. Se acaba cuando es menos de 1, así que en el peor caso hacen falta
+
+$$\lfloor\log_2 n\rfloor+1\ \text{comparaciones.}$$
+
+| $n$ | Lineal (peor caso) | Binaria (peor caso) |
+|---|---|---|
+| 1 000 | 1 000 | 10 |
+| 1 000 000 | 1 000 000 | 20 |
+| 1 000 000 000 | 1 000 000 000 | 30 |
+
+Cada vez que se multiplica el tamaño por **mil**, la búsqueda binaria solo añade unas **10** comparaciones. Es un coste $O(\log n)$ frente al $O(n)$ de la búsqueda lineal.
+
+## Un ejemplo
+
+Buscar $23$ en $[2,5,8,12,16,23,38,56,72,91]$ (posiciones 0 a 9, con el central redondeado hacia abajo):
+
+| Paso | Posiciones | Central | Comparación |
+|---|---|---|---|
+| 1 | 0–9 | 16 (posición 4) | $23>16$, se queda la derecha |
+| 2 | 5–9 | 56 (posición 7) | $23<56$, se queda la izquierda |
+| 3 | 5–6 | 23 (posición 5) | encontrado |
+
+Tres comparaciones frente a seis de la búsqueda lineal.
+
+## Errores comunes
+
+- **Calcular el centro mal.** En lenguajes con enteros acotados, $(i+j)/2$ puede desbordar; es más seguro $i+(j-i)/2$.
+- **Bucles infinitos** por no mover bien los extremos.
+- Usarla en una lista **no ordenada**: da respuestas erróneas sin avisar.
+
+## Cuándo no merece la pena
+
+Para pocos elementos (unas decenas) la lineal es igual de rápida, y ordenar una lista solo para buscar una vez cuesta más que recorrerla. La binaria brilla cuando se busca **muchas veces** sobre datos ordenados.
+
+## Pruébalo
+
+La herramienta de [búsqueda lineal y binaria](/herramientas/busqueda-lineal-y-binaria) enseña cada comparación y cuenta cuántas hace.

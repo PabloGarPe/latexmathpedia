@@ -1,0 +1,45 @@
+---
+title: "Euler explícito frente a implícito: por qué explota un sistema stiff"
+kind: idea
+question: "¿Por qué el método de Euler se vuelve inestable?"
+date: "2026-12-26"
+description: "Con y′=−50y, Euler explícito diverge si el paso es 0,1 y Euler implícito no. Qué es la rigidez (stiffness) y cómo se relaciona con la región de estabilidad."
+tags: ["Análisis numérico", "Ecuaciones diferenciales", "Estabilidad"]
+keywords: ["sistema stiff", "Euler implícito", "Euler explícito", "estabilidad", "región de estabilidad", "rigidez", "paso de integración", "A-estabilidad"]
+---
+
+Resolvamos $y'=-50y$ con $y(0)=1$. La solución exacta, $y=e^{-50x}$, decae a cero casi al instante. ¿Qué hace Euler con paso $h=0{,}1$?
+
+## Euler explícito
+
+$$y_{n+1}=y_n+h\,(-50\,y_n)=(1-50h)\,y_n=(1-5)\,y_n=-4\,y_n.$$
+
+Sucesión: $1,\ -4,\ 16,\ -64,\dots$ Crece **en valor absoluto** y alterna de signo, cuando la solución real tiende a $0$. El método es inestable con ese paso.
+
+## Euler implícito
+
+Aquí la pendiente se evalúa en el punto **nuevo**: $y_{n+1}=y_n+h\,f(x_{n+1},y_{n+1})$. Para este problema se despeja:
+
+$$y_{n+1}=\frac{y_n}{1+50h}=\frac{y_n}{6}.$$
+
+Sucesión: $1,\ 0{,}167,\ 0{,}028,\ 0{,}0046,\dots$ Decrece como debe, **para cualquier $h$**. (El valor exacto tras un paso es $e^{-5}=0{,}0067$: no es muy preciso con $h$ tan grande, pero es estable.)
+
+## La condición de estabilidad
+
+Para $y'=\lambda y$ con $\lambda<0$, Euler explícito multiplica por $1+h\lambda$ en cada paso y decae solo si $|1+h\lambda|<1$, es decir,
+
+$$h<\frac{2}{|\lambda|}.$$
+
+Con $\lambda=-50$ hace falta $h<0{,}04$. Euler implícito multiplica por $\frac1{1-h\lambda}$, que es menor que 1 para todo $h>0$: es **A-estable**.
+
+## Qué es un sistema stiff
+
+Un sistema es **rígido** cuando mezcla escalas de tiempo muy distintas: una componente decae enseguida ($\lambda=-1000$) mientras otra evoluciona despacio. Un método explícito debe usar un paso minúsculo por culpa de la rápida, aunque ya casi no cuente. Un método implícito deja elegir el paso por **precisión**, no por estabilidad.
+
+## El precio
+
+Cada paso implícito exige resolver una ecuación (aquí lineal; en general no lineal, con punto fijo o Newton). Merece la pena cuando el sistema es rígido.
+
+## Experimenta
+
+Prueba la herramienta de [Euler implícito](/herramientas/euler-implicito-punto-fijo) y la de [sistemas stiff y estabilidad](/herramientas/sistemas-stiff-y-estabilidad), que dibuja la región de estabilidad y calcula el paso máximo.
