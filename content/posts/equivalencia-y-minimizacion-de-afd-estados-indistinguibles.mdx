@@ -1,0 +1,44 @@
+---
+title: "Equivalencia y minimización de AFD: estados indistinguibles"
+kind: idea
+question: "¿Cómo sé si dos autómatas aceptan lo mismo?"
+date: "2026-12-26"
+description: "Cómo minimizar un AFD uniendo estados indistinguibles y por qué dos autómatas son equivalentes si tienen el mismo mínimo. Con un ejemplo de tres a dos estados."
+tags: ["Autómatas", "Lenguajes formales", "Algoritmos"]
+keywords: ["minimización de AFD", "estados equivalentes", "estados indistinguibles", "equivalencia de autómatas", "partición", "autómata mínimo", "Myhill-Nerode", "Hopcroft"]
+---
+
+Dos autómatas pueden **verse** completamente distintos y aceptar el mismo lenguaje. Para comprobarlo (y para simplificar) se **minimiza**: se unen los estados que no se pueden distinguir.
+
+## Estados indistinguibles
+
+Dos estados $p,q$ son **distinguibles** si existe una palabra $w$ tal que, partiendo de $p$ se acaba en un estado final y desde $q$ no (o al revés). Si no existe esa $w$, son **indistinguibles** y se pueden fundir en uno.
+
+## Algoritmo por particiones
+
+1. Se parte de dos bloques: **finales** y **no finales**.
+2. Se **refina**: dos estados siguen juntos solo si, para cada símbolo, sus destinos están en el **mismo bloque**.
+3. Se repite hasta que la partición no cambia. Cada bloque es un estado del autómata mínimo.
+
+## Ejemplo
+
+AFD sobre $\{0,1\}$ con estados $q_0,q_1,q_2$, final $q_2$, y transiciones: con $0$ cualquier estado va a $q_1$; con $1$ cualquier estado va a $q_2$. Acepta las palabras que **terminan en 1**.
+
+- Partición inicial: $\{q_0,q_1\}$ y $\{q_2\}$.
+- Con $0$: $q_0\to q_1$ y $q_1\to q_1$, ambos en el primer bloque. Con $1$: ambos van a $q_2$, en el segundo bloque.
+
+$q_0$ y $q_1$ nunca se separan: son equivalentes. El autómata mínimo tiene **2 estados**: "último símbolo no es 1" y "último símbolo es 1".
+
+## Equivalencia de dos autómatas
+
+Dos AFD aceptan el **mismo lenguaje** si y solo si sus autómatas mínimos son **iguales salvo el nombre de los estados**. Alternativa: construir el producto y ver que ningún estado alcanzable acepta en uno y rechaza en el otro.
+
+## Qué garantiza
+
+- El AFD mínimo de un lenguaje regular es **único** salvo renombrar estados.
+- Su número de estados es el número de clases del **teorema de Myhill-Nerode**: es una medida de la complejidad del lenguaje.
+- Hay que **eliminar antes los estados inalcanzables**.
+
+## Pruébalo
+
+La herramienta de [equivalencia de AFD](/herramientas/equivalencia-de-afd) minimiza, compara dos autómatas y da una palabra que los distingue cuando no son equivalentes.

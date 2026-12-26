@@ -1,0 +1,52 @@
+---
+title: "Suma e intersección de subespacios y la fórmula de Grassmann"
+kind: idea
+question: "¿Cómo calculo la suma y la intersección de subespacios?"
+date: "2026-12-26"
+description: "Calcula la suma y la intersección de dos subespacios vectoriales y comprueba la fórmula de Grassmann con un ejemplo en R³ resuelto con bases."
+tags: ["Álgebra lineal", "Espacios vectoriales", "Subespacios"]
+keywords: ["suma de subespacios", "intersección de subespacios", "fórmula de Grassmann", "dimensión", "base", "suma directa", "subespacio vectorial", "ecuaciones implícitas"]
+---
+
+Dados dos subespacios $U$ y $W$ de un mismo espacio, hay dos formas naturales de combinarlos: su **suma** y su **intersección**. La fórmula de Grassmann las enlaza.
+
+## Definiciones
+
+- **Intersección** $U\cap W$: los vectores que están en **ambos**. Es siempre un subespacio.
+- **Suma** $U+W$: todos los $u+w$ con $u\in U$ y $w\in W$. Es el **menor** subespacio que contiene a los dos. La unión $U\cup W$ **no** suele ser un subespacio.
+
+## Fórmula de Grassmann
+
+$$\dim(U+W)=\dim U+\dim W-\dim(U\cap W).$$
+
+## Ejemplo en $\mathbb R^3$
+
+$U=\langle(1,0,0),(0,1,0)\rangle$ (el plano $z=0$) y $W=\langle(0,1,0),(0,0,1)\rangle$ (el plano $x=0$).
+
+**Suma.** Se juntan los generadores y se descartan los dependientes:
+
+$$U+W=\langle(1,0,0),(0,1,0),(0,0,1)\rangle=\mathbb R^3,\qquad\dim=3.$$
+
+**Intersección.** Con las ecuaciones: $z=0$ y $x=0$, de modo que quedan $(0,y,0)$:
+
+$$U\cap W=\langle(0,1,0)\rangle,\qquad\dim=1.$$
+
+**Grassmann:** $\dim U+\dim W-\dim(U\cap W)=2+2-1=3$ ✓.
+
+## Cómo se calcula en general
+
+- **Suma:** base de $U\cup W$ extrayendo vectores independientes (escalonando la matriz con los generadores).
+- **Intersección:** con las **ecuaciones implícitas** de cada uno, se resuelve el sistema conjunto. O bien se plantea $\sum\alpha_iu_i=\sum\beta_jw_j$ y se resuelve.
+
+## Suma directa
+
+$U+W$ es **directa** ($U\oplus W$) cuando $U\cap W=\{0\}$: entonces cada vector de la suma se escribe de **forma única** como $u+w$. Si, además, $U\oplus W$ es todo el espacio, son **complementarios**. En el ejemplo la suma no es directa porque $(0,1,0)$ está en los dos.
+
+## Errores típicos
+
+- Pensar que $\dim(U+W)=\dim U+\dim W$ (solo si la suma es directa).
+- Dar como intersección la lista de generadores comunes: pueden compartir vectores sin compartir generadores.
+
+## Pruébalo
+
+La herramienta de [subespacios: suma e intersección](/herramientas/subespacios-suma-e-interseccion) calcula bases, ecuaciones implícitas y comprueba Grassmann con fracciones exactas.

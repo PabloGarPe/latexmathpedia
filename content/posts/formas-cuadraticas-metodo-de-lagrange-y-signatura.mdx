@@ -1,0 +1,56 @@
+---
+title: "Formas cuadráticas: diagonalizar con Lagrange y hallar la signatura"
+kind: idea
+question: "¿Cómo clasifico una forma cuadrática?"
+date: "2026-12-26"
+description: "Clasifica una forma cuadrática completando cuadrados (método de Lagrange): signatura, definida positiva o indefinida, con un ejemplo en dos variables."
+tags: ["Álgebra lineal", "Formas cuadráticas", "Matrices"]
+keywords: ["forma cuadrática", "método de Lagrange", "completar cuadrados", "signatura", "definida positiva", "indefinida", "ley de inercia de Sylvester", "matriz simétrica"]
+---
+
+Una **forma cuadrática** es un polinomio homogéneo de grado 2, como $q(x,y)=x^2+4xy+3y^2$. Clasificarla es saber si es siempre positiva, siempre negativa o toma ambos signos, y se hace **completando cuadrados**.
+
+## Idea del método de Lagrange
+
+Se agrupan los términos con una variable y se completa un cuadrado, repitiendo con las variables que quedan hasta que solo haya cuadrados puros.
+
+## Ejemplo
+
+$$q(x,y)=x^2+4xy+3y^2.$$
+
+Completamos el cuadrado de $x$: $x^2+4xy=(x+2y)^2-4y^2$, y
+
+$$q=(x+2y)^2-4y^2+3y^2=(x+2y)^2-y^2.$$
+
+Con el cambio $u=x+2y$, $v=y$ queda la forma diagonal $q=u^2-v^2$.
+
+## Signatura
+
+La forma diagonal tiene **un** coeficiente positivo y **uno** negativo. Su **signatura** es $(1,1)$. Por la **ley de inercia de Sylvester**, el número de signos positivos, negativos y nulos **no depende** de cómo se diagonalice.
+
+## Clasificación
+
+| Signatura | Tipo |
+|---|---|
+| todos positivos | definida positiva |
+| todos negativos | definida negativa |
+| positivos y negativos | **indefinida** |
+| ceros con el resto positivos | semidefinida positiva |
+
+Aquí es **indefinida**: $q(1,0)=1>0$ pero $q(-2,1)=4-8+3=-1<0$.
+
+## Comprobación con la matriz
+
+La matriz simétrica asociada es $A=\begin{pmatrix}1&2\\2&3\end{pmatrix}$, con $\det A=3-4=-1<0$. Un determinante negativo en $2\times2$ implica autovalores de **signos distintos**: indefinida ✓. (Los autovalores son $2\pm\sqrt5$: $4{,}24$ y $-0{,}24$.)
+
+## Criterio de Sylvester
+
+Para saber si es definida positiva sin diagonalizar: todos los **menores principales** deben ser positivos ($1>0$ y $\det A>0$). En el ejemplo falla el segundo.
+
+## Si falta un cuadrado
+
+Cuando no hay términos $x_i^2$ pero sí productos cruzados ($q=2xy$), se hace el cambio $x=u+v$, $y=u-v$ para crear cuadrados, y se sigue.
+
+## Pruébalo
+
+La herramienta de [formas bilineales y método de Lagrange](/herramientas/formas-bilineales-metodo-de-lagrange) diagonaliza paso a paso con la matriz de paso y da la signatura.
