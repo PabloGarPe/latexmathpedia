@@ -1,0 +1,43 @@
+---
+title: "Código de Golay: el código perfecto que corrige tres errores"
+kind: idea
+question: "¿Existe un código que corrija 3 errores sin desperdiciar nada?"
+date: "2026-12-26"
+description: "El código binario de Golay (23,12,7) es perfecto: sus bolas de radio 3 llenan todo el espacio, con 2048 palabras cada una. Se verifica con su generador."
+tags: ["Códigos correctores", "Teoría de la información", "Álgebra"]
+keywords: ["código de Golay", "código perfecto", "distancia mínima", "cota de Hamming", "corrección de errores", "código cíclico", "polinomio generador", "bolas de Hamming"]
+---
+
+Un código es **perfecto** cuando las bolas de Hamming alrededor de sus palabras **cubren el espacio sin solaparse ni dejar huecos**. Hay muy pocos, y uno de los más bellos es el de **Golay**.
+
+## Parámetros
+
+El código binario de Golay $\mathcal G_{23}$ es un código **cíclico** $(23,12,7)$: palabras de 23 bits, $2^{12}=4096$ palabras, distancia mínima $7$. Corrige $\lfloor(7-1)/2\rfloor=3$ errores.
+
+## Por qué es perfecto: la cota de Hamming
+
+La bola de radio 3 alrededor de una palabra contiene
+
+$$\binom{23}0+\binom{23}1+\binom{23}2+\binom{23}3=1+23+253+1771=2048=2^{11}$$
+
+palabras. Como $4096\cdot2048=2^{12}\cdot2^{11}=2^{23}$, las bolas llenan **exactamente** todo $\mathbb F_2^{23}$: toda palabra recibida está a distancia $\le3$ de **una única** palabra del código. Decodificar nunca falla ni queda sin decidir, siempre que haya a lo sumo 3 errores.
+
+## El generador
+
+Es cíclico porque su polinomio generador divide a $x^{23}-1$:
+
+$$g(x)=x^{11}+x^{10}+x^6+x^5+x^4+x^2+1.$$
+
+Comprobado: el resto de dividir $x^{23}+1$ entre $g(x)$ es $0$ sobre $\mathbb F_2$, y calculando las 4095 palabras no nulas, el peso mínimo es $7$.
+
+## El código extendido
+
+Añadiendo un bit de paridad se obtiene el **Golay extendido** $(24,12,8)$. Es autodual y fue usado en las sondas Voyager para transmitir imágenes de Júpiter y Saturno.
+
+## Perfectos conocidos
+
+Además del Golay, los únicos códigos perfectos son los de **Hamming**, los de repetición impar y algunos triviales: es un resultado clásico (Tietäväinen y van Lint). El Golay está además relacionado con el grupo de Mathieu $M_{24}$ y con la red de Leech.
+
+## Pruébalo
+
+La herramienta de [códigos de Golay](/herramientas/codigos-de-golay) codifica, introduce hasta 3 errores y los corrige con el algoritmo de dos síndromes.

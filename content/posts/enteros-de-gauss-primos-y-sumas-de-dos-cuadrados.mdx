@@ -1,0 +1,41 @@
+---
+title: "Enteros de Gauss: primos y sumas de dos cuadrados"
+kind: idea
+question: "¿Qué primos son suma de dos cuadrados?"
+date: "2026-12-26"
+description: "En los enteros de Gauss ℤ[i] los primos 5, 13 y 17 se descomponen, y 3, 7 y 11 no. Esa regla (p ≡ 1 mod 4) explica qué primos son suma de dos cuadrados."
+tags: ["Álgebra", "Teoría de números", "Teoría de anillos"]
+keywords: ["enteros de Gauss", "Z[i]", "norma", "primos gaussianos", "suma de dos cuadrados", "teorema de Fermat", "unidades", "dominio euclídeo"]
+---
+
+Los **enteros de Gauss** son los números $a+bi$ con $a,b\in\mathbb Z$. Forman el anillo $\mathbb Z[i]$ y dan una prueba elegante de qué enteros son suma de dos cuadrados.
+
+## Norma y unidades
+
+La **norma** $N(a+bi)=a^2+b^2$ es multiplicativa. Las **unidades** son los elementos de norma 1: $\pm1,\pm i$.
+
+## Es euclídeo
+
+Se puede dividir con resto: dados $\alpha,\beta\neq0$, existen $q,r$ con $\alpha=q\beta+r$ y $N(r)<N(\beta)$ (se redondea el cociente $\alpha/\beta$ al entero gaussiano más cercano). Por tanto, hay **mcd** por Euclides y **factorización única**.
+
+## Primos de $\mathbb Z$ dentro de $\mathbb Z[i]$
+
+- $p\equiv1\pmod4$: **se descompone** en dos conjugados. $5=(2+i)(2-i)$, $13=(3+2i)(3-2i)$, $17=(4+i)(4-i)$.
+- $p\equiv3\pmod4$: **sigue siendo primo**. $3,7,11,19,\dots$
+- $2=-i(1+i)^2$: **ramifica**.
+
+## El teorema de Fermat de los dos cuadrados
+
+Si $p=(a+bi)(a-bi)$, tomando normas, $p=a^2+b^2$. Por tanto:
+
+$$p\text{ es suma de dos cuadrados}\iff p=2\ \text{ o }\ p\equiv1\pmod4.$$
+
+Comprobación con los primos hasta 19: son suma de dos cuadrados exactamente $2,5,13,17$ ($2=1+1$, $5=4+1$, $13=9+4$, $17=16+1$).
+
+## Para cualquier entero
+
+$n$ es suma de dos cuadrados si y solo si, en su factorización, cada primo $\equiv3\pmod4$ aparece con **exponente par**. Por ejemplo, $45=3^2\cdot5=36+9$ ✓, mientras que $21=3\cdot7$ no lo es.
+
+## Pruébalo
+
+La herramienta de [anillos ℤ[√n] y enteros gaussianos](/herramientas/anillos-zsqrtn-enteros-gaussianos) calcula normas, unidades, divisiones con resto y mcd en $\mathbb Z[i]$ y otros anillos cuadráticos.

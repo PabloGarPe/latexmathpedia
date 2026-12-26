@@ -1,0 +1,45 @@
+---
+title: "Anillo de grupo: ℤ[C₂], divisores de cero y unidades"
+kind: idea
+question: "¿Qué es un anillo de grupo?"
+date: "2026-12-26"
+description: "El anillo de grupo A[G] combina un anillo y un grupo. En ℤ[C₂] se ve que (1+g)(1−g)=0, hay divisores de cero y las únicas unidades son ±1 y ±g."
+tags: ["Álgebra", "Teoría de anillos", "Teoría de grupos"]
+keywords: ["anillo de grupo", "grupo cíclico", "divisor de cero", "unidades", "elemento nilpotente", "representaciones", "convolución", "Z[C2]"]
+---
+
+Dado un anillo $A$ y un grupo $G$, el **anillo de grupo** $A[G]$ está formado por las sumas formales $\sum_{g\in G}a_g\,g$ con coeficientes en $A$. La suma es coeficiente a coeficiente y el producto extiende el del grupo (una **convolución**).
+
+## El ejemplo más pequeño: $\mathbb Z[C_2]$
+
+Con $C_2=\{1,g\}$ y $g^2=1$, los elementos son $a+bg$, y el producto es
+
+$$(a+bg)(c+dg)=(ac+bd)+(ad+bc)\,g.$$
+
+## Divisores de cero
+
+$$(1+g)(1-g)=1-g^2=0.$$
+
+Ni $1+g$ ni $1-g$ son cero, pero su producto sí: $\mathbb Z[C_2]$ **no es un dominio**. Además, $(1+g)^2=2(1+g)$: el elemento $e=\tfrac12(1+g)$ sería idempotente si existiera $\tfrac12$; sobre $\mathbb Q$ aparece y descompone el anillo en dos factores.
+
+## Estructura
+
+La aplicación $a+bg\mapsto(a+b,\ a-b)$ es un homomorfismo inyectivo a $\mathbb Z\times\mathbb Z$, cuya imagen son los pares con **la misma paridad**. Sobre $\mathbb Q$, $\mathbb Q[C_2]\cong\mathbb Q\times\mathbb Q$, un caso de $\mathbb Q[C_n]\cong\mathbb Q[x]/(x^n-1)$.
+
+## Unidades
+
+$a+bg$ es unidad si su imagen $(a+b,a-b)$ son unidades de $\mathbb Z$, es decir $a+b=\pm1$ y $a-b=\pm1$. Las soluciones son
+
+$$\pm1,\ \pm g:$$
+
+4 unidades. Es el grupo $C_2\times C_2$.
+
+## Para qué sirven
+
+- **Representaciones de grupos:** una representación de $G$ es un módulo sobre $K[G]$.
+- **Teoría de códigos:** los códigos cíclicos son ideales de $\mathbb F_q[C_n]$.
+- **Topología:** invariantes de grupos fundamentales.
+
+## Pruébalo
+
+La herramienta del [anillo de grupo A[G]](/herramientas/anillo-grupo) multiplica elementos, busca inversos y divisores de cero para $G$ cíclico, diédrico o $Q_8$.
