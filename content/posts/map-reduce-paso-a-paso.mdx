@@ -1,0 +1,47 @@
+---
+title: "Map/Reduce paso a paso: WordCount, shuffle y combinadores"
+date: "2026-12-26"
+description: "Cómo funciona el patrón Map/Reduce con un WordCount resuelto: fase map, shuffle y reduce, para qué sirve un combinador y cuándo no se puede usar."
+tags: ["Bases de datos", "NoSQL", "Big Data", "Map/Reduce"]
+keywords: ["MapReduce", "WordCount", "shuffle", "combinador", "Hadoop", "índice invertido", "procesamiento distribuido", "RI"]
+subject: "Repositorios de la Información"
+---
+
+Map/Reduce es un patrón para procesar **grandes volúmenes de datos repartidos en muchos nodos**. Se programan solo dos funciones, `map` y `reduce`; el sistema se encarga de repartir el trabajo y recoger los resultados.
+
+## Las tres fases
+
+1. **Map.** Cada nodo procesa sus registros por separado y emite pares **(clave, valor)**.
+2. **Shuffle.** El sistema agrupa todos los pares por clave y reparte las claves entre los reductores; las claves iguales llegan siempre al **mismo** reductor.
+3. **Reduce.** Cada reductor combina los valores de cada clave en un resultado.
+
+## Ejemplo: WordCount
+
+Entrada, dos mapeadores:
+
+- M1 recibe «el gato y el perro».
+- M2 recibe «el perro corre».
+
+**Map** emite una pareja por palabra:
+
+- M1: (el,1) (gato,1) (y,1) (el,1) (perro,1)
+- M2: (el,1) (perro,1) (corre,1)
+
+**Shuffle** agrupa por clave: el: [1,1,1] · gato: [1] · y: [1] · perro: [1,1] · corre: [1].
+
+**Reduce** suma: el = 3, gato = 1, y = 1, perro = 2, corre = 1.
+
+## El combinador
+
+Mover pares por la red es lo más caro. Un **combinador** aplica un reduce local en cada mapeador **antes** del shuffle: M1 enviaría (el,2) en vez de dos pares (el,1). En el ejemplo se pasa de 8 pares a 7, y con textos reales el ahorro es enorme.
+
+Solo es válido si la operación es **asociativa y conmutativa**: sirve para la suma, el máximo o el mínimo, pero **no para la media**. La media de medias no es la media global: hay que enviar (suma, cuenta) y dividir al final.
+
+## Otros trabajos con el mismo patrón
+
+- **Suma, máximo o media por clave** (ventas por tienda, temperatura por ciudad): la clave es la tienda o la ciudad.
+- **Índice invertido**: el map emite (palabra, documento) y el reduce recoge, para cada palabra, la lista de documentos donde aparece. Es la base de los buscadores.
+
+## Pruébalo
+
+[Map/Reduce paso a paso](/herramientas/map-reduce-wordcount-paso-a-paso) te deja escribir tus registros, elegir el número de mapeadores y reductores y activar el combinador para ver cuántos pares se ahorran. Si te interesa el otro gran tema de las bases distribuidas, lee [quórums y consistencia](/blog/quorums-consistencia-replicas).

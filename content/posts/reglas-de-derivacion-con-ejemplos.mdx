@@ -1,0 +1,50 @@
+---
+title: "Reglas de derivación con ejemplos: producto, cociente, cadena y derivación logarítmica"
+date: "2026-12-26"
+description: "Repaso de las reglas de derivación con un ejemplo resuelto de cada una, los errores más típicos y cómo derivar de orden n o respecto a una variable."
+tags: ["Cálculo", "Derivadas", "Análisis"]
+keywords: ["derivada", "regla de la cadena", "regla del producto", "regla del cociente", "derivación logarítmica", "derivada parcial", "derivada n-ésima"]
+---
+
+Derivar es mecánico si se identifica **qué regla toca en cada nivel** de la expresión. La clave es recorrerla de fuera hacia dentro: primero la operación más externa, luego lo que queda dentro.
+
+## Las reglas
+
+| Regla | Fórmula |
+|---|---|
+| Suma | $(u \pm w)' = u' \pm w'$ |
+| Producto | $(uw)' = u'w + uw'$ |
+| Cociente | $\left(\dfrac{u}{w}\right)' = \dfrac{u'w - uw'}{w^2}$ |
+| Potencia | $(u^k)' = k\,u^{k-1}u'$ |
+| Cadena | $(f\circ u)' = f'(u)\,u'$ |
+| Exponencial | $(a^u)' = a^u \ln a\; u'$ |
+| Logarítmica | $(\ln u)' = u'/u$ |
+
+Si base y exponente dependen de $x$ (como en $x^x$) se usa **derivación logarítmica**: $(u^w)' = u^w\left(w'\ln u + w\,u'/u\right)$.
+
+## Tres ejemplos
+
+**1. Producto y cadena.** $f(x) = x^2 \sin 3x$. Con $u = x^2$ y $w = \sin 3x$:
+
+$$f'(x) = 2x\sin 3x + x^2\cdot 3\cos 3x .$$
+
+**2. Cociente.** $f(x) = \dfrac{x^3 - 1}{x^2 + 1}$:
+
+$$f'(x) = \frac{3x^2(x^2+1) - (x^3-1)\,2x}{(x^2+1)^2} = \frac{x^4 + 3x^2 + 2x}{(x^2+1)^2}.$$
+
+**3. Base y exponente variables.** $f(x) = x^x$: se obtiene $f'(x) = x^x(\ln x + 1)$, porque $w = x$, $w' = 1$ y $u'/u = 1/x$.
+
+## Errores típicos
+
+- Olvidar el factor $u'$ de la **cadena**: la derivada de $\sin 3x$ es $3\cos 3x$, no $\cos 3x$.
+- Derivar un producto como $u'w'$: no es así, hay dos términos.
+- Usar la regla de la potencia en $2^x$: $(2^x)' = 2^x\ln 2$, no $x\,2^{x-1}$.
+- En el cociente, cambiar el **orden** del numerador: es $u'w - uw'$, no al revés.
+
+## Derivadas de orden $n$ y parciales
+
+La derivada de orden $n$ se obtiene derivando $n$ veces; conviene simplificar tras cada paso. Para $x^5$: $5x^4$, $20x^3$, $60x^2$, de modo que $f'''(2) = 240$. En funciones de varias variables, la **derivada parcial** respecto a una variable trata las demás como constantes: $\partial_y (x^2y^3) = 3x^2y^2$.
+
+## Compruébalo
+
+La [calculadora de derivadas con pasos](/herramientas/calculadora-de-derivadas-con-pasos) indica qué regla se aplica en cada nodo y simplifica el resultado, y la [calculadora gráfica](/herramientas/calculadora-grafica-de-funciones) superpone $f'$ a $f$: donde la derivada corta el eje hay un máximo o un mínimo.
