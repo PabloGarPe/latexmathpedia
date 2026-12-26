@@ -1,0 +1,51 @@
+---
+title: "De un AFD a una expresión regular: ecuaciones y regla de Arden"
+kind: idea
+question: "¿Cómo paso un autómata a una expresión regular?"
+date: "2026-12-26"
+description: "Cómo obtener la expresión regular de un autómata finito con la regla de Arden, con el AFD de las palabras con un número par de aes resuelto paso a paso."
+tags: ["Autómatas", "Lenguajes formales", "Expresiones regulares"]
+keywords: ["AFD a expresión regular", "regla de Arden", "sistema de ecuaciones", "lenguaje regular", "eliminación de estados", "número par de aes", "estado inicial", "estado final"]
+---
+
+Todo lenguaje regular se describe a la vez con un **autómata** y con una **expresión regular**. Pasar de la expresión al autómata es mecánico; el camino de vuelta se hace resolviendo ecuaciones.
+
+## El método
+
+Se asigna una variable $X_q$ a cada estado: el lenguaje de las palabras que **aceptaría el autómata empezando en $q$**. Cada transición $q\xrightarrow{a}p$ da un sumando $a\,X_p$, y los estados finales suman además $\varepsilon$:
+
+$$X_q=\sum_{q\xrightarrow{a}p}a\,X_p\ \ (+\ \varepsilon\text{ si }q\text{ es final}).$$
+
+Se resuelve el sistema con la **regla de Arden**: si $X=RX+S$, entonces
+
+$$X=R^*S.$$
+
+(con $\varepsilon\notin R$). La respuesta es $X_{q_0}$, la del estado inicial.
+
+## Ejemplo: número par de aes
+
+AFD con dos estados sobre $\{a,b\}$: $E$ (par de aes, inicial y final) y $O$ (impar). En $E$, $b$ se queda y $a$ va a $O$; en $O$, $a$ vuelve a $E$ y $b$ se queda.
+
+$$X_E=b\,X_E+a\,X_O+\varepsilon,\qquad X_O=a\,X_E+b\,X_O.$$
+
+**Despejar $X_O$** (Arden con $R=b$, $S=aX_E$): $X_O=b^*a\,X_E$.
+
+**Sustituir** en la primera:
+
+$$X_E=bX_E+a\,b^*a\,X_E+\varepsilon=(b+ab^*a)X_E+\varepsilon.$$
+
+**Arden otra vez** con $R=b+ab^*a$ y $S=\varepsilon$:
+
+$$X_E=(b+ab^*a)^*.$$
+
+Se lee: cada bloque es una $b$, o una pareja de $a$ con cualquier número de $b$ en medio. Comprobado con todas las palabras de hasta 8 letras: acepta justo las que tienen un número par de aes.
+
+## Dónde se atasca
+
+- La regla de Arden **exige** $\varepsilon\notin R$; si aparece, hay que reordenar.
+- Las expresiones crecen deprisa con muchos estados. Se simplifican con identidades como $(\varepsilon+R)^*=R^*$ o $R\varepsilon=R$.
+- El mismo resultado se consigue **eliminando estados** uno a uno y etiquetando las flechas con expresiones, que es lo que muchos prefieren a mano.
+
+## Pruébalo
+
+La herramienta de [AFD a expresión regular](/herramientas/afd-a-expresion-regular) lo hace por eliminación de estados, y la de la [regla de Arden](/herramientas/regla-de-arden-ecuaciones-de-un-automata) muestra el sistema de ecuaciones y su resolución.

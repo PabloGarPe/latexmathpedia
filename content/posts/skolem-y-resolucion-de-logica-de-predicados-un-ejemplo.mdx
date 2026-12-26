@@ -1,0 +1,54 @@
+---
+title: "Skolem y resolución en lógica de predicados: un ejemplo"
+kind: idea
+question: "¿Cómo demuestro algo con resolución en predicados?"
+date: "2026-12-26"
+description: "Cómo demostrar con resolución en lógica de predicados: forma clausal, skolemización, unificación y refutación, con un ejemplo de silogismo completo."
+tags: ["Lógica", "Computabilidad", "Demostración automática"]
+keywords: ["resolución", "skolemización", "unificación", "lógica de predicados", "forma clausal", "refutación", "cláusula vacía", "demostración automática"]
+---
+
+La **resolución** es un método mecánico para demostrar teoremas: en lugar de buscar una demostración, se supone la **negación** de lo que se quiere probar y se intenta llegar a una contradicción.
+
+## Receta
+
+1. Pasar las fórmulas a **forma clausal**: sin $\to$ ni $\leftrightarrow$, negaciones pegadas a los átomos y sin cuantificadores.
+2. **Skolemizar**: eliminar cada $\exists$ sustituyendo su variable por una constante (o función de las variables universales previas).
+3. Añadir la negación de la conclusión.
+4. **Resolver** pares de cláusulas con literales complementarios, **unificando** variables, hasta obtener la cláusula vacía $\square$.
+
+## Skolem
+
+- $\exists x\,P(x)$ se convierte en $P(a)$, con $a$ una constante nueva.
+- $\forall x\,\exists y\,P(x,y)$ se convierte en $\forall x\,P(x,f(x))$: el $y$ depende de $x$, por lo que es una **función** y no una constante.
+
+Las fórmulas resultantes **no son equivalentes** a las originales, pero conservan la satisfacibilidad: es lo que hace falta.
+
+## Ejemplo: Sócrates
+
+Premisas: "todos los hombres son mortales", $\forall x\,(H(x)\to M(x))$, y "Sócrates es hombre", $H(s)$. Se quiere probar $M(s)$.
+
+**Cláusulas:**
+
+1. $\neg H(x)\lor M(x)$
+2. $H(s)$
+3. $\neg M(s)$ (negación de la conclusión)
+
+**Resolución:**
+
+- De 1 y 3, unificando $x\mapsto s$: $\neg H(s)$.
+- De ese resultado y 2: $\square$.
+
+Se llega a la **cláusula vacía**: la suposición $\neg M(s)$ es contradictoria y $M(s)$ se deduce.
+
+## Unificación
+
+Dos literales se resuelven si se pueden hacer **idénticos** con una sustitución. Se busca la más general: $P(x,f(y))$ y $P(a,z)$ se unifican con $\{x/a,\ z/f(y)\}$. Si una variable debería valer un término que **la contiene** ($x$ y $f(x)$), no hay unificación (comprobación de ocurrencia).
+
+## Límites
+
+La lógica de predicados es **semidecidible**: si hay demostración, la resolución la encuentra, pero si no la hay, puede **no terminar nunca**. Por eso la herramienta pone un tope de cláusulas y dice "sin decidir" en lugar de "no".
+
+## Pruébalo
+
+La herramienta de [Skolem y resolución general](/herramientas/skolem-y-resolucion-general) skolemiza, unifica y busca la refutación, mostrando cada resolvente.

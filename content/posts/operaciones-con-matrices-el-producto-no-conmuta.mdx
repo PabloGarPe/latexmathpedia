@@ -1,0 +1,57 @@
+---
+title: "Operaciones con matrices: suma, producto y potencias"
+kind: idea
+question: "¿Cómo se multiplican dos matrices?"
+date: "2026-12-26"
+description: "Cómo sumar, multiplicar y elevar matrices, y por qué AB ≠ BA, con un ejemplo 2×2 resuelto. Condiciones de tamaño y errores típicos al multiplicar."
+tags: ["Álgebra lineal", "Matrices", "Operaciones"]
+keywords: ["producto de matrices", "suma de matrices", "potencia de una matriz", "no conmutatividad", "dimensiones", "matriz identidad", "filas por columnas", "matriz inversa"]
+---
+
+Las matrices se suman y se multiplican, pero **no se comportan como los números**: en particular, el orden del producto importa.
+
+## Suma
+
+Solo se pueden sumar matrices **del mismo tamaño**, entrada a entrada:
+
+$$\begin{pmatrix}1&2\\3&4\end{pmatrix}+\begin{pmatrix}0&1\\1&0\end{pmatrix}=\begin{pmatrix}1&3\\4&4\end{pmatrix}.$$
+
+## Producto: filas por columnas
+
+$AB$ existe cuando $A$ es $m\times n$ y $B$ es $n\times p$ (**las columnas de $A$ igualan las filas de $B$**), y es $m\times p$. La entrada $(i,j)$ es el producto de la fila $i$ de $A$ por la columna $j$ de $B$:
+
+$$(AB)_{ij}=\sum_{k}a_{ik}\,b_{kj}.$$
+
+## El producto no conmuta
+
+Con $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ y $B=\begin{pmatrix}0&1\\1&0\end{pmatrix}$:
+
+$$AB=\begin{pmatrix}2&1\\4&3\end{pmatrix},\qquad BA=\begin{pmatrix}3&4\\1&2\end{pmatrix}.$$
+
+$AB\ne BA$. Multiplicar por la derecha por $B$ **intercambia las columnas** de $A$; por la izquierda, las **filas**. Además, $AB$ puede existir sin que exista $BA$ (si $B$ no es cuadrada).
+
+## Potencias
+
+Para una matriz cuadrada, $A^n=A\cdots A$:
+
+$$A^2=\begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}1&2\\3&4\end{pmatrix}=\begin{pmatrix}7&10\\15&22\end{pmatrix}.$$
+
+Consecuencias de no conmutar: $(A+B)^2\ne A^2+2AB+B^2$ en general, sino $A^2+AB+BA+B^2$.
+
+## Lo que sí se cumple
+
+- **Asociatividad:** $(AB)C=A(BC)$.
+- **Distributividad:** $A(B+C)=AB+AC$.
+- **Identidad:** $AI=IA=A$.
+- **Transpuesta:** $(AB)^T=B^TA^T$ (¡se invierte el orden!).
+- **Inversa:** $(AB)^{-1}=B^{-1}A^{-1}$ si ambas existen.
+
+## Errores típicos
+
+- Multiplicar entrada a entrada (eso es el producto de Hadamard, no el producto matricial).
+- Concluir de $AB=0$ que $A=0$ o $B=0$: falso en matrices.
+- Olvidar comprobar el tamaño antes de multiplicar.
+
+## Pruébalo
+
+La herramienta de [operaciones con matrices](/herramientas/operaciones-con-matrices-suma-producto-potencia) evalúa expresiones como `A*B - B*A` con fracciones exactas y avisa si las dimensiones no encajan.
