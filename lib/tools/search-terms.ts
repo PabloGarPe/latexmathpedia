@@ -186,6 +186,7 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "quorums-y-consistencia-en-bases-de-datos-replicadas": ["cuántas réplicas hay que leer", "r más w mayor que n", "probabilidad de leer datos desactualizados", "tolerancia a fallos de la replicación"],
   "map-reduce-wordcount-paso-a-paso": ["contar palabras de un texto en paralelo", "emitir pares clave valor", "agrupar por clave y reducir", "hadoop de ejemplo"],
   "calculadora-grafica-de-funciones": ["dibujar una función", "puntos de corte con el eje", "donde se cortan dos curvas", "representar y igual a x al cuadrado"],
+  "calculadora-de-numeros-complejos": ["pasar a forma polar", "raíz cuadrada de un número negativo", "i al cuadrado", "módulo de un complejo", "complex numbers", "calcular raíces de un complejo", "unidad imaginaria"],
   "calculadora-de-derivadas-con-pasos": ["derivar paso a paso", "derivada de x por seno de x", "derivada de segundo orden", "derivar respecto a y"],
   "operaciones-con-matrices-suma-producto-potencia": ["multiplicar dos matrices", "calcular a al cuadrado de una matriz", "traspuesta por matriz", "por qué no se pueden multiplicar"],
   "generador-de-tablas-latex": ["pasar una tabla de excel a latex", "hacer una tabla en latex", "celdas combinadas en latex", "tabla para el tfg"],

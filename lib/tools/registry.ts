@@ -42,6 +42,7 @@ import { turingContent } from "./content/turing.ts"
 import { pdaContent } from "./content/pda.ts"
 import { dfaEquivalenceContent } from "./content/dfa-equivalence.ts"
 import { ardenContent } from "./content/arden.ts"
+import { complexContent } from "./content/complex.ts"
 import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
 import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
 import { minimizationContent } from "./content/minimization.ts"
@@ -485,6 +486,7 @@ export const TOOL_SLUGS = [
   "map-reduce-wordcount-paso-a-paso",
   "calculadora-grafica-de-funciones",
   "calculadora-de-derivadas-con-pasos",
+  "calculadora-de-numeros-complejos",
   "operaciones-con-matrices-suma-producto-potencia",
   "generador-de-tablas-latex",
   "matrices-y-sistemas-a-latex",
@@ -3421,6 +3423,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["graficar funciones", "gráfica", "raíces", "máximos y mínimos", "intersección de funciones", "derivada", "plotter", "función", "desmos"],
     updated: "2026-12-22",
     sections: graphCalculatorContent,
+  },
+  {
+    slug: "calculadora-de-numeros-complejos",
+    title: "Calculadora de números complejos: forma polar, De Moivre y raíces",
+    description:
+      "Opera con números complejos en forma binómica y polar: producto, cociente, potencias con De Moivre y raíces n-ésimas, con el plano de Argand dibujado.",
+    summary: "Operaciones, forma polar, potencias y raíces de números complejos con su plano de Argand.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["números complejos", "forma polar", "forma binómica", "módulo y argumento", "fórmula de De Moivre", "raíces n-ésimas", "plano de Argand", "conjugado"],
+    updated: "2026-12-26",
+    sections: complexContent,
   },
   {
     slug: "calculadora-de-derivadas-con-pasos",
