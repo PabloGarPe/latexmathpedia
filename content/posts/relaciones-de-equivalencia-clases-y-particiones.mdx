@@ -1,0 +1,43 @@
+---
+title: "Relaciones de equivalencia: clases y particiones"
+kind: idea
+question: "¿Qué es una relación de equivalencia?"
+date: "2026-12-26"
+description: "Qué es una relación de equivalencia, cómo comprobar reflexiva, simétrica y transitiva, y por qué define una partición en clases. Con ejemplos resueltos."
+tags: ["Matemáticas discretas", "Álgebra", "Relaciones"]
+keywords: ["relación de equivalencia", "clases de equivalencia", "partición", "reflexiva", "simétrica", "transitiva", "conjunto cociente", "congruencia"]
+---
+
+Una relación $R$ sobre un conjunto $A$ dice qué pares $(a,b)$ están "relacionados". Cuando además se comporta como una igualdad generalizada se llama **de equivalencia**.
+
+## Las tres propiedades
+
+- **Reflexiva:** $a\,R\,a$ para todo $a$.
+- **Simétrica:** si $a\,R\,b$, entonces $b\,R\,a$.
+- **Transitiva:** si $a\,R\,b$ y $b\,R\,c$, entonces $a\,R\,c$.
+
+Para ver que algo **no** lo es, basta un contraejemplo. "$a\le b$" es reflexiva y transitiva pero no simétrica. "Se llevan menos de 10 años" es reflexiva y simétrica pero no transitiva (5 y 12, 12 y 20, pero 5 y 20 no).
+
+## Clases y partición
+
+La **clase** de $a$ es $[a]=\{b : a\,R\,b\}$. El teorema fundamental dice que las clases **dividen** $A$ en trozos disjuntos que lo cubren: una **partición**. Y al revés, toda partición define una relación de equivalencia (estar en el mismo trozo). El conjunto de clases se llama **conjunto cociente** $A/R$.
+
+## Ejemplo: congruencia módulo 3
+
+En $\mathbb Z$, $a\sim b$ si $3\mid a-b$. Es de equivalencia y tiene exactamente tres clases:
+
+$$[0]=\{\dots,-3,0,3,6,\dots\},\quad[1]=\{\dots,-2,1,4,\dots\},\quad[2]=\{\dots,-1,2,5,\dots\}.$$
+
+## Cuántas hay
+
+Sobre un conjunto de $n$ elementos, el número de relaciones de equivalencia es el **número de Bell** $B_n$: $1,2,5,15,52,\dots$ Para $A=\{1,2,3\}$ hay 5, una por cada partición:
+
+$$\{1,2,3\},\ \{1\}\{2,3\},\ \{2\}\{1,3\},\ \{3\}\{1,2\},\ \{1\}\{2\}\{3\}.$$
+
+## Cerrar una relación
+
+Si una relación no lo es, se puede completar: el **cierre de equivalencia** es la menor relación de equivalencia que la contiene (cierre reflexivo, simétrico y luego transitivo, en ese orden).
+
+## Compruébalo
+
+La herramienta de [relaciones de equivalencia](/herramientas/relaciones-de-equivalencia) analiza una matriz booleana, calcula las clases y el cierre.

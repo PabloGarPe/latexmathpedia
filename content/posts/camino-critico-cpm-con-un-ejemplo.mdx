@@ -1,0 +1,57 @@
+---
+title: "Camino crítico (CPM): duración del proyecto y holguras"
+kind: idea
+question: "¿Cómo se calcula el camino crítico de un proyecto?"
+date: "2026-12-26"
+description: "Calcula el camino crítico de un proyecto con CPM: tiempos más tempranos y tardíos, holguras y actividades críticas, con un ejemplo de cuatro actividades."
+tags: ["Investigación operativa", "Grafos", "Planificación"]
+keywords: ["camino crítico", "CPM", "PERT", "holgura", "actividades críticas", "duración del proyecto", "tiempo más temprano", "planificación de proyectos"]
+---
+
+En un proyecto, ¿cuánto tiempo mínimo se tarda y qué actividades **no pueden retrasarse** sin retrasar el final? Lo responde el método del **camino crítico** (CPM).
+
+## El ejemplo
+
+| Actividad | Duración | Precede |
+|---|---|---|
+| A | 3 | (ninguna) |
+| B | 2 | A |
+| C | 4 | A |
+| D | 2 | B y C |
+
+## Duración del proyecto
+
+Hay dos caminos de A a D:
+
+- $A\to B\to D$: $3+2+2=7$.
+- $A\to C\to D$: $3+4+2=9$.
+
+El proyecto dura **9** (el camino más largo) y el camino crítico es $A\to C\to D$.
+
+## Tiempos tempranos y tardíos
+
+- **Inicio más temprano** (hacia delante): $IT(A)=0$; $IT(B)=IT(C)=3$; $IT(D)=\max(3+2,\,3+4)=7$.
+- **Fin más tardío** (hacia atrás desde 9): $FT(D)=9$; $FT(C)=9-2=7$; $FT(B)=9-2=7$; $FT(A)=\min(7-2,\,7-4)=3$.
+
+## Holguras
+
+La **holgura** de una actividad es cuánto puede retrasarse sin alargar el proyecto: $H=FT-IT-\text{duración}$.
+
+| Actividad | $IT$ | $FT$ | Duración | Holgura |
+|---|---|---|---|---|
+| A | 0 | 3 | 3 | 0 |
+| B | 3 | 7 | 2 | 2 |
+| C | 3 | 7 | 4 | 0 |
+| D | 7 | 9 | 2 | 0 |
+
+Las actividades con **holgura 0** (A, C, D) son las críticas. B puede retrasarse hasta 2 unidades sin consecuencia.
+
+## Consejos
+
+- Acortar una actividad **no crítica** no acorta el proyecto.
+- Al acortar las críticas, otro camino puede pasar a ser crítico (aquí, al bajar C a 2, ambos caminos suman 7).
+- PERT añade incertidumbre: usa tres estimaciones (optimista, probable, pesimista) para cada duración.
+
+## Pruébalo
+
+La herramienta de [camino crítico CPM/PERT](/herramientas/camino-critico-cpm-pert) calcula tiempos, holguras y el camino crítico de cualquier red de actividades.
