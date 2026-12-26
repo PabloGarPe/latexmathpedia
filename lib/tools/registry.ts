@@ -46,6 +46,7 @@ import { complexContent } from "./content/complex.ts"
 import { equationContent } from "./content/equation.ts"
 import { integersContent } from "./content/integers.ts"
 import { limitsContent } from "./content/limits.ts"
+import { partialFractionsContent } from "./content/partial-fractions.ts"
 import { lrContent } from "./content/lr.ts"
 import { ll1Content } from "./content/ll1.ts"
 import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
@@ -493,6 +494,7 @@ export const TOOL_SLUGS = [
   "calculadora-grafica-de-funciones",
   "calculadora-de-derivadas-con-pasos",
   "calculadora-de-numeros-complejos",
+  "descomposicion-en-fracciones-simples-e-integral",
   "analisis-lr0-y-slr-colecciones-y-tablas",
   "calculadora-de-limites-con-indeterminaciones-y-lhopital",
   "resolver-ecuaciones-polinomicas-con-raices-exactas",
@@ -3498,6 +3500,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["analizador ascendente", "elementos LR(0)", "tabla ACCIÓN", "conflicto desplazamiento reducción", "gramática aumentada", "SLR(1)", "ir_a"],
     updated: "2026-12-26",
     sections: lrContent,
+  },
+  {
+    slug: "descomposicion-en-fracciones-simples-e-integral",
+    title: "Descomposición en fracciones simples e integral de una fracción racional",
+    description:
+      "Descompón una fracción racional en fracciones simples con coeficientes exactos y calcula su integral: raíces múltiples, factor cuadrático y división previa.",
+    summary: "Fracciones simples exactas de P(x)/Q(x) y la integral resultante, con raíces múltiples y un factor cuadrático.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["fracciones parciales", "integral de una función racional", "descomposición en fracciones simples", "integración de fracciones", "raíces múltiples", "factor cuadrático irreducible"],
+    updated: "2026-12-26",
+    sections: partialFractionsContent,
   },
   {
     slug: "calculadora-de-numeros-complejos",

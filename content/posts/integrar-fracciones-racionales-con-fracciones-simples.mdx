@@ -1,0 +1,53 @@
+---
+title: "Integrar fracciones racionales con fracciones simples"
+kind: idea
+question: "¿Cómo integro un cociente de polinomios?"
+date: "2026-12-26"
+description: "Cómo integrar P(x)/Q(x): dividir, factorizar el denominador, plantear las fracciones simples, hallar los coeficientes y usar las primitivas inmediatas."
+tags: ["Cálculo", "Integrales", "Polinomios"]
+keywords: ["fracciones simples", "fracciones parciales", "integral racional", "descomposición", "raíces múltiples", "factor cuadrático", "arco tangente", "logaritmo"]
+---
+
+Para integrar $\dfrac{P(x)}{Q(x)}$ no hay un truco: hay un **algoritmo** que siempre funciona, y consiste en convertir la fracción en una suma de otras cuya primitiva es inmediata.
+
+## Paso 1: dividir si hace falta
+
+Si $\operatorname{gr}P\ge\operatorname{gr}Q$, se divide: $\dfrac PQ=C(x)+\dfrac{R(x)}{Q(x)}$ con $\operatorname{gr}R<\operatorname{gr}Q$. El cociente $C$ se integra término a término.
+
+## Paso 2: factorizar el denominador
+
+Con las raíces de $Q$ (el teorema de las raíces racionales ayuda) se escribe $Q$ como producto de factores $(x-r)^m$ y cuadráticos irreducibles.
+
+## Paso 3: plantear las fracciones simples
+
+| Factor de $Q$ | Términos |
+|---|---|
+| $(x-r)$ | $\dfrac{A}{x-r}$ |
+| $(x-r)^m$ | $\dfrac{A_1}{x-r}+\dots+\dfrac{A_m}{(x-r)^m}$ |
+| $q(x)$ cuadrático irreducible | $\dfrac{Bx+C}{q(x)}$ |
+
+## Paso 4: hallar los coeficientes
+
+Se multiplica por $Q$ y se **sustituyen las raíces** o se igualan coeficientes. Ejemplo:
+
+$$\frac{x^2+3x+5}{x(x-1)(x+1)}=\frac Ax+\frac B{x-1}+\frac C{x+1}.$$
+
+Con $x=0$: $5=A\cdot(-1)(1)$, así que $A=-5$. Con $x=1$: $9=B\cdot1\cdot2$ y $B=\tfrac92$. Con $x=-1$: $3=C\cdot(-1)(-2)$ y $C=\tfrac32$.
+
+## Paso 5: integrar
+
+$$\int\frac{A}{x-r}dx=A\ln|x-r|,\qquad\int\frac{A}{(x-r)^k}dx=-\frac{A}{(k-1)(x-r)^{k-1}}.$$
+
+Para el cuadrático se separa $Bx+C$ en la parte que es la derivada de $q$ (que da un logaritmo) y una constante, y $\int\frac{dx}{x^2+1}=\arctan x$. Así,
+
+$$\int\frac{dx}{x(x^2+1)}=\ln|x|-\tfrac12\ln(x^2+1)+C.$$
+
+## Cuidado con
+
+- Una raíz **doble** necesita dos términos, no uno.
+- El número de incógnitas es siempre el grado de $Q$: si no coincide, falta algo.
+- Si el cuadrático tiene raíces reales, factorízalo: no es irreducible.
+
+## Comprueba tus coeficientes
+
+La herramienta de [fracciones simples e integral](/herramientas/descomposicion-en-fracciones-simples-e-integral) da los coeficientes exactos y la primitiva. Si el denominador se te resiste, la de [ecuaciones polinómicas](/herramientas/resolver-ecuaciones-polinomicas-con-raices-exactas) encuentra sus raíces.
