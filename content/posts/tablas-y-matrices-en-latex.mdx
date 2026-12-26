@@ -1,0 +1,70 @@
+---
+title: "Tablas, matrices y sistemas de ecuaciones en LaTeX sin sufrir"
+date: "2026-12-26"
+description: "Cómo escribir tablas con booktabs, matrices con pmatrix y bmatrix y sistemas con cases en LaTeX, y cómo pasar datos de Excel a código listo para pegar."
+tags: ["LaTeX", "Escritura", "Herramientas"]
+keywords: ["tabla latex", "booktabs", "pmatrix", "bmatrix", "cases", "matriz ampliada", "multicolumn", "excel a latex", "TFG"]
+---
+
+Tablas y matrices son lo que más tiempo roba al escribir apuntes o un TFG en LaTeX. Estas son las recetas que conviene tener a mano.
+
+## Tablas con `booktabs`
+
+El entorno `tabular` básico funciona, pero con líneas verticales y `\hline` queda pesado. El paquete **booktabs** da un aspecto profesional:
+
+```latex
+\usepackage{booktabs}
+\begin{tabular}{lcc}
+  \toprule
+  \textbf{Asignatura} & \textbf{Créditos} & \textbf{Nota} \\
+  \midrule
+  Álgebra  & 6 & 8,5 \\
+  Análisis & 6 & 7,0 \\
+  \bottomrule
+\end{tabular}
+```
+
+Cada letra de `{lcc}` es una columna: `l` izquierda, `c` centro, `r` derecha. Reglas prácticas: **sin líneas verticales**, tres reglas horizontales (`\toprule`, `\midrule`, `\bottomrule`) y números alineados a la derecha o al centro.
+
+Dos trampas habituales:
+
+- Los caracteres `& % $ # _ { } ~ ^` están reservados: hay que escapar `\&`, `\%`, `\_`…
+- Para unir columnas se usa `\multicolumn{3}{c}{Título}`.
+
+## Matrices
+
+Con **amsmath** hay un entorno por cada tipo de delimitador:
+
+| Entorno | Delimitador |
+|---|---|
+| `pmatrix` | paréntesis |
+| `bmatrix` | corchetes |
+| `vmatrix` | barras (determinante) |
+
+```latex
+\begin{pmatrix}
+  1 & 2 \\
+  3 & 4
+\end{pmatrix}
+```
+
+Para una **matriz ampliada** se usa `array` con una barra en la especificación de columnas: `\left(\begin{array}{cc|c} 2 & 3 & 5 \\ 1 & -1 & 1 \end{array}\right)`.
+
+## Sistemas de ecuaciones
+
+El entorno `cases` pone la llave:
+
+```latex
+\begin{cases}
+  2x + 3y = 5 \\
+  x - y = 1
+\end{cases}
+```
+
+Si quieres alinear por el signo igual, usa `aligned` con `&=` dentro de `\left\{ ... \right.`.
+
+## Hazlo sin escribirlo a mano
+
+- [Generador de tablas LaTeX](/herramientas/generador-de-tablas-latex): pega los datos desde Excel o un CSV, elige `booktabs` o `tabular` y copia el código, con escape automático y vista previa.
+- [Matrices y sistemas a LaTeX](/herramientas/matrices-y-sistemas-a-latex): escribe la matriz o las ecuaciones «a lo bruto» y obtén `pmatrix`, matriz ampliada o `cases`.
+- Si prefieres ver la fórmula mientras la escribes, usa el [editor de LaTeX](/herramientas/editor-latex).
