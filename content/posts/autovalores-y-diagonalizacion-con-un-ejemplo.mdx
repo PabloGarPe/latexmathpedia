@@ -1,0 +1,46 @@
+---
+title: "Autovalores y diagonalización: calcular A^n sin multiplicar"
+kind: idea
+question: "¿Cómo calculo la potencia de una matriz?"
+date: "2026-12-26"
+description: "Calcula autovalores y autovectores con el polinomio característico, diagonaliza una matriz y úsala para obtener A^n sin multiplicar, con un ejemplo 2×2."
+tags: ["Álgebra lineal", "Matrices", "Diagonalización"]
+keywords: ["autovalores", "autovectores", "diagonalización", "polinomio característico", "potencia de una matriz", "traza", "determinante", "valores propios"]
+---
+
+Un **autovector** de $A$ es un vector $v\ne0$ que la matriz solo estira: $Av=\lambda v$. El número $\lambda$ es su **autovalor**. Conocerlos permite entender la matriz y elevarla a cualquier potencia.
+
+## Paso 1: autovalores
+
+Son las raíces del **polinomio característico** $\det(A-\lambda I)=0$. Para $A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$:
+
+$$\det(A-\lambda I)=(2-\lambda)^2-1=\lambda^2-4\lambda+3=(\lambda-1)(\lambda-3).$$
+
+Los autovalores son $1$ y $3$. Dos comprobaciones: su suma es la **traza** ($1+3=4=2+2$) y su producto el **determinante** ($1\cdot3=3=4-1$).
+
+## Paso 2: autovectores
+
+Para cada $\lambda$ se resuelve $(A-\lambda I)v=0$:
+
+- $\lambda=3$: $\begin{pmatrix}-1&1\\1&-1\end{pmatrix}v=0$, de modo que $v=(1,1)$.
+- $\lambda=1$: $\begin{pmatrix}1&1\\1&1\end{pmatrix}v=0$, así que $v=(1,-1)$.
+
+## Paso 3: diagonalizar
+
+Con los autovectores como columnas, $P=\begin{pmatrix}1&1\\1&-1\end{pmatrix}$, y $D=\operatorname{diag}(3,1)$, se cumple $A=PDP^{-1}$. Es posible porque hay **tantos autovectores independientes como el tamaño** de la matriz.
+
+## Para qué sirve: potencias
+
+$A^n=PD^nP^{-1}$ y $D^n$ solo eleva los números de la diagonal. Aquí
+
+$$A^5=\frac12\begin{pmatrix}3^5+1&3^5-1\\3^5-1&3^5+1\end{pmatrix}=\begin{pmatrix}122&121\\121&122\end{pmatrix}.$$
+
+Cinco productos de matrices se reducen a una fórmula, válida para cualquier $n$.
+
+## Cuándo no se puede
+
+Una matriz no es diagonalizable si le faltan autovectores: por ejemplo $\begin{pmatrix}1&1\\0&1\end{pmatrix}$ tiene el autovalor $1$ doble pero un solo autovector independiente. Las matrices **simétricas reales** siempre son diagonalizables, con autovectores ortogonales.
+
+## Compruébalo
+
+La herramienta de [autovalores y autovectores](/herramientas/autovalores-autovectores) calcula los valores propios con sus multiplicidades, los autovectores y la matriz $P$ de diagonalización con fracciones exactas.
