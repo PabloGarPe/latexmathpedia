@@ -1,0 +1,47 @@
+---
+title: "Ideales de ℤ: suma, intersección y producto con mcd y mcm"
+kind: idea
+question: "¿Cómo se operan los ideales de los enteros?"
+date: "2026-12-26"
+description: "Todo ideal de ℤ es principal. Suma, intersección, producto y cociente de ideales con mcd y mcm: (12)+(18)=(6), (12)∩(18)=(36) y (12)(18)=(216)."
+tags: ["Álgebra", "Teoría de anillos", "Ideales"]
+keywords: ["ideal", "ideal principal", "suma de ideales", "intersección de ideales", "producto de ideales", "máximo común divisor", "mínimo común múltiplo", "dominio de ideales principales"]
+---
+
+Un **ideal** de un anillo es un subconjunto cerrado por suma y absorbente por producto. En $\mathbb Z$ pasa algo muy cómodo: **todo ideal es principal**, es decir, de la forma $(n)=n\mathbb Z$, los múltiplos de $n$.
+
+## Operaciones
+
+Para $(a)$ y $(b)$:
+
+| Operación | Resultado |
+|---|---|
+| Suma $(a)+(b)$ | $(\gcd(a,b))$ |
+| Intersección $(a)\cap(b)$ | $(\operatorname{lcm}(a,b))$ |
+| Producto $(a)(b)$ | $(ab)$ |
+| Cociente $(a):(b)$ | $\left(\dfrac{a}{\gcd(a,b)}\right)$ |
+| Radical $\sqrt{(a)}$ | $(\operatorname{rad}a)$ |
+
+## Ejemplo con $(12)$ y $(18)$
+
+Como $\gcd(12,18)=6$ y $\operatorname{lcm}(12,18)=36$:
+
+- $(12)+(18)=(6)$: toda combinación $12x+18y$ es múltiplo de 6, y por Bézout $6=12\cdot(-1)+18\cdot1$ está en la suma.
+- $(12)\cap(18)=(36)$: lo que es múltiplo de ambos.
+- $(12)(18)=(216)$, que es **más pequeño** que la intersección: el producto está contenido en la intersección, y solo coinciden si $\gcd=1$.
+- $(12):(18)=(12/6)=(2)$: los $x$ con $18x\in(12)$ son los pares.
+- $\sqrt{(12)}=(6)$, porque $\operatorname{rad}(12)=2\cdot3$.
+
+## Tipos de ideales
+
+- $(p)$ con $p$ primo es **primo** y **maximal**: $\mathbb Z/p$ es un cuerpo.
+- $(n)$ con $n$ compuesto no es primo: $\mathbb Z/n$ tiene divisores de cero.
+- $(0)$ es primo pero no maximal.
+
+## Comaximales
+
+Dos ideales son **comaximales** si su suma es todo el anillo: $(a)+(b)=(1)$, es decir, $\gcd(a,b)=1$. En ese caso, $(a)\cap(b)=(a)(b)$ y vale el **teorema chino del resto**: $\mathbb Z/ab\cong\mathbb Z/a\times\mathbb Z/b$.
+
+## Pruébalo
+
+La herramienta de [ideales de ℤ y K[x]](/herramientas/ideales-de-z-y-kx) calcula suma, intersección, producto, cociente y radical, e indica si el ideal es primo o maximal.
