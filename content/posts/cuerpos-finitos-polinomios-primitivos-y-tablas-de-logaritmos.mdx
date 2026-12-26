@@ -1,0 +1,52 @@
+---
+title: "Cuerpos finitos: polinomios primitivos y tablas de logaritmos"
+kind: idea
+question: "¿Cómo se construye un cuerpo finito de 8 elementos?"
+date: "2026-12-26"
+description: "Construye el cuerpo finito de 8 elementos como F2[x]/(x³+x+1): tabla de potencias, logaritmos y por qué el polinomio debe ser irreducible."
+tags: ["Álgebra", "Cuerpos finitos", "Criptografía"]
+keywords: ["cuerpo finito", "campo de Galois", "polinomio primitivo", "polinomio irreducible", "elemento primitivo", "tabla de logaritmos", "GF(8)", "aritmética modular"]
+---
+
+Los cuerpos finitos están detrás de AES, de los códigos Reed-Solomon y de la criptografía de curvas elípticas. Se construyen siempre igual.
+
+## Construcción de $\mathbb F_{2^3}$
+
+Se parte de $\mathbb F_2[x]$ y se toma el cociente por un polinomio **irreducible** de grado 3, por ejemplo $p(x)=x^3+x+1$. Los elementos son los polinomios de grado $\le2$ con coeficientes 0 o 1: $2^3=8$ elementos. Se suma coeficiente a coeficiente (XOR) y se multiplica **reduciendo con $x^3=x+1$**.
+
+## Polinomio primitivo
+
+Sea $\alpha$ la clase de $x$. Sus potencias:
+
+| $k$ | $\alpha^k$ |
+|---|---|
+| 0 | $1$ |
+| 1 | $\alpha$ |
+| 2 | $\alpha^2$ |
+| 3 | $\alpha+1$ |
+| 4 | $\alpha^2+\alpha$ |
+| 5 | $\alpha^2+\alpha+1$ |
+| 6 | $\alpha^2+1$ |
+| 7 | $1$ |
+
+Recorre **los 7 elementos no nulos** antes de repetir: $\alpha$ es un **elemento primitivo** y $p$ es un **polinomio primitivo**. Con ello, $\mathbb F_8^*$ es cíclico de orden 7.
+
+## Logaritmos
+
+Al ser $\alpha$ primitivo, todo elemento no nulo es $\alpha^k$, y el exponente es su **logaritmo**. Multiplicar se reduce a **sumar logaritmos módulo 7**:
+
+$$(\alpha^2+\alpha)\cdot(\alpha^2+1)=\alpha^4\cdot\alpha^6=\alpha^{10}=\alpha^3=\alpha+1.$$
+
+Así se implementan los cuerpos finitos en software: con dos tablas (potencias y logaritmos).
+
+## Por qué irreducible
+
+Si el polinomio se factorizara, el cociente tendría **divisores de cero** y no sería cuerpo. Por ejemplo, $x^3+1=(x+1)(x^2+x+1)$ no sirve. Un polinomio irreducible puede no ser primitivo, pero en grado 3 los dos irreducibles lo son.
+
+## Tamaño
+
+Existe un cuerpo de $q$ elementos si y solo si $q=p^n$ con $p$ primo, y es **único** salvo isomorfismo. No hay un cuerpo de 6 elementos.
+
+## Pruébalo
+
+La herramienta de [cuerpos finitos y polinomios primitivos](/herramientas/cuerpos-finitos-polinomios-primitivos) busca irreducibles y primitivos y genera las tablas de potencias y logaritmos.

@@ -1,0 +1,50 @@
+---
+title: "Comparar dos medias: test de Welch o varianza combinada"
+kind: idea
+question: "¿Cómo comparo las medias de dos grupos?"
+date: "2026-12-26"
+description: "Compara las medias de dos muestras independientes con el test t de Welch: error típico, estadístico y grados de libertad, con un ejemplo de 12 y 15 datos."
+tags: ["Estadística", "Inferencia", "Contrastes"]
+keywords: ["comparación de dos medias", "test de Welch", "varianza combinada", "t de Student", "muestras independientes", "grados de libertad", "error típico", "contraste de hipótesis"]
+---
+
+¿Rinde mejor un método de estudio que otro? ¿Un fármaco reduce más la presión que el placebo? Comparar **dos medias** es de lo más habitual en estadística.
+
+## Dos variantes
+
+- **Varianza combinada:** supone que ambas poblaciones tienen la **misma** varianza y la estima juntando las muestras.
+- **Welch:** no lo supone. Es la opción segura por defecto.
+
+## Test de Welch
+
+$$t=\frac{\bar x_1-\bar x_2}{\sqrt{\dfrac{s_1^2}{n_1}+\dfrac{s_2^2}{n_2}}}.$$
+
+$$\nu=\frac{\left(\frac{s_1^2}{n_1}+\frac{s_2^2}{n_2}\right)^2}{\frac{(s_1^2/n_1)^2}{n_1-1}+\frac{(s_2^2/n_2)^2}{n_2-1}}.$$
+
+Los grados de libertad $\nu$ no son enteros en general (fórmula de Welch-Satterthwaite).
+
+## Ejemplo
+
+Grupo 1: $n_1=12$, $\bar x_1=10$, $s_1=2$. Grupo 2: $n_2=15$, $\bar x_2=8$, $s_2=3$.
+
+- Error típico: $\sqrt{4/12+9/15}=\sqrt{0{,}9333}=0{,}966$.
+- Estadístico: $t=2/0{,}966=2{,}07$.
+- Grados de libertad: $\nu\approx24{,}3$.
+
+Con 24 grados de libertad, el valor crítico bilateral al 5 % es $2{,}064$. Como $2{,}07>2{,}064$, se **rechaza** $H_0:\mu_1=\mu_2$ por muy poco: el p-valor ronda $0{,}049$.
+
+## Intervalo de confianza
+
+El IC al 95 % de la diferencia es $2\pm2{,}064\cdot0{,}966=(0{,}006;\ 3{,}99)$. Que **casi toque el 0** concuerda con un p-valor pegado a $0{,}05$.
+
+## Cuándo usar cada una
+
+Si los tamaños son parecidos y las varianzas también, dan casi lo mismo. Si no, la varianza combinada puede falsear el nivel. Contrastar antes la igualdad de varianzas con un test F es poco recomendable; mejor usar Welch directamente.
+
+## Otras situaciones
+
+Si las muestras están **emparejadas** (antes y después en los mismos sujetos) no se aplica esto, sino un t de una muestra sobre las diferencias.
+
+## Calcúlalo
+
+La herramienta de [comparación de dos medias](/herramientas/comparacion-dos-medias) ofrece Welch, varianza combinada y z, con el intervalo y el p-valor.

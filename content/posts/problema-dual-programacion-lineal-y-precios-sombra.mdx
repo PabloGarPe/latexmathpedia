@@ -1,0 +1,47 @@
+---
+title: "El problema dual en programación lineal y los precios sombra"
+kind: idea
+question: "¿Qué es el problema dual de un programa lineal?"
+date: "2026-12-26"
+description: "Cada programa lineal tiene un dual. Cómo construirlo, por qué ambos tienen el mismo óptimo y qué son los precios sombra, con un ejemplo de óptimo 36."
+tags: ["Optimización", "Programación lineal", "Dualidad"]
+keywords: ["problema dual", "dualidad fuerte", "precio sombra", "programación lineal", "variables duales", "holgura complementaria", "recursos", "óptimo"]
+---
+
+A todo programa lineal (el **primal**) le acompaña otro, el **dual**, que mira el mismo problema desde el lado de los **recursos**.
+
+## Ejemplo primal
+
+$$\max\ 3x+5y\quad\text{s.a.}\quad x\le4,\ \ 2y\le12,\ \ 3x+2y\le18,\ \ x,y\ge0.$$
+
+El óptimo está en $(x,y)=(2,6)$ con valor $3\cdot2+5\cdot6=36$.
+
+## Construir el dual
+
+Cada **restricción** del primal da una **variable** del dual, y cada variable del primal, una restricción:
+
+$$\min\ 4a+12b+18c\quad\text{s.a.}\quad a+3c\ge3,\ \ 2b+2c\ge5,\ \ a,b,c\ge0.$$
+
+El dual se resuelve con $a=0$, $b=1{,}5$, $c=1$: valor $12\cdot1{,}5+18=36$. **Es el mismo óptimo.**
+
+## Teorema de dualidad fuerte
+
+Si uno tiene solución óptima, el otro también y los valores **coinciden**. Antes, la dualidad débil: cualquier solución factible del dual da una **cota superior** del primal.
+
+## Precios sombra
+
+Las variables duales óptimas dicen **cuánto vale una unidad más de cada recurso**:
+
+- $a=0$: la primera restricción ($x\le4$) **no está activa** en el óptimo ($x=2$), así que ampliarla no sirve de nada.
+- $b=1{,}5$: una unidad más en la segunda restricción (de 12 a 13) aumenta el óptimo en $1{,}5$.
+- $c=1$: lo mismo para la tercera, en $1$.
+
+Es la base del análisis de sensibilidad: **cuánto pagarías por más recurso**.
+
+## Holgura complementaria
+
+Una variable dual vale 0 si su restricción no está saturada, y viceversa. Aquí $x=2<4$ obliga a $a=0$. Es la condición que permite verificar un óptimo.
+
+## Pruébalo
+
+La herramienta del [problema dual](/herramientas/problema-dual) construye el dual de tu programa y compara los óptimos.

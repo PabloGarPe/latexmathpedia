@@ -1,0 +1,57 @@
+---
+title: "Normas de vectores y radio espectral de una matriz"
+kind: idea
+question: "¿Qué miden las normas 1, 2 e infinito?"
+date: "2026-12-26"
+description: "Calcula las normas 1, 2 e infinito de un vector y de una matriz y el radio espectral, con un ejemplo 2×2 de autovalores 4,24 y −0,24."
+tags: ["Análisis numérico", "Álgebra lineal", "Matrices"]
+keywords: ["norma de un vector", "norma de una matriz", "radio espectral", "norma infinito", "norma 1", "norma euclídea", "autovalores", "condicionamiento"]
+---
+
+Para medir el tamaño de un vector o una matriz hace falta una **norma**. Hay varias y cada una responde a una pregunta distinta.
+
+## Normas de un vector
+
+Para $x=(3,-4,12)$:
+
+- $\lVert x\rVert_1=\sum|x_i|=19$.
+- $\lVert x\rVert_2=\sqrt{9+16+144}=13$.
+- $\lVert x\rVert_\infty=\max|x_i|=12$.
+
+Siempre $\lVert x\rVert_\infty\le\lVert x\rVert_2\le\lVert x\rVert_1$.
+
+## Normas de una matriz
+
+Inducidas por las del vector, con $A=\begin{pmatrix}1&2\\2&3\end{pmatrix}$:
+
+- $\lVert A\rVert_1$ = **máxima suma por columnas** $=\max(3,5)=5$.
+- $\lVert A\rVert_\infty$ = **máxima suma por filas** $=\max(3,5)=5$.
+- $\lVert A\rVert_2=\sqrt{\rho(A^TA)}$, el mayor valor singular. Al ser $A$ simétrica es $|\lambda|_{\max}=2+\sqrt5=4{,}236$.
+
+## Radio espectral
+
+$$\rho(A)=\max|\lambda_i|.$$
+
+Los autovalores de $A$ son $2\pm\sqrt5=4{,}236$ y $-0{,}236$, luego $\rho(A)=4{,}236$.
+
+## La relación clave
+
+Para **cualquier** norma inducida:
+
+$$\rho(A)\le\lVert A\rVert.$$
+
+Aquí $4{,}236\le5$ ✓. Y $\rho(A)=\lim\lVert A^k\rVert^{1/k}$.
+
+## Para qué sirve
+
+- **Convergencia de métodos iterativos** (Jacobi, Gauss-Seidel): convergen si $\rho(B)<1$, y basta $\lVert B\rVert<1$ en alguna norma.
+- **Condicionamiento:** $\kappa(A)=\lVert A\rVert\lVert A^{-1}\rVert$ mide cuánto amplifica un sistema los errores.
+- **Series de matrices:** $\sum A^k$ converge si $\rho(A)<1$.
+
+## Errores típicos
+
+Confundir radio espectral con norma: una matriz puede tener $\rho$ pequeño y norma grande (matrices no normales).
+
+## Pruébalo
+
+La herramienta de [normas vectoriales y radio espectral](/herramientas/normas-vectoriales-radio-espectral) calcula todas las normas y compara con $\rho$.

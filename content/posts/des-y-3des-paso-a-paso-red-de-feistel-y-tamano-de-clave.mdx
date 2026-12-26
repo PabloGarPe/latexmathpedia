@@ -1,0 +1,48 @@
+---
+title: "DES y 3DES: red de Feistel y por qué quedó pequeño"
+kind: idea
+question: "¿Cómo funciona el cifrado DES?"
+date: "2026-12-26"
+description: "DES cifra bloques de 64 bits con una red de Feistel de 16 rondas y clave de 56 bits. Cómo funciona, por qué se rompe por fuerza bruta y qué arregla 3DES."
+tags: ["Criptografía", "Cifrado simétrico", "DES"]
+keywords: ["DES", "3DES", "red de Feistel", "clave de 56 bits", "fuerza bruta", "cajas S", "cifrado por bloques", "triple DES"]
+---
+
+**DES** fue el estándar de cifrado de EE. UU. desde 1977. Hoy es obsoleto, pero su estructura, la **red de Feistel**, sigue siendo la plantilla de muchos cifrados.
+
+## Parámetros
+
+- Bloque de **64 bits**.
+- Clave de **56 bits** efectivos (64 con paridad).
+- **16 rondas**.
+
+## Red de Feistel
+
+El bloque se parte en dos mitades $L_i$ y $R_i$. En cada ronda:
+
+$$L_{i+1}=R_i,\qquad R_{i+1}=L_i\oplus f(R_i,K_i).$$
+
+La gran ventaja es que **$f$ no necesita ser invertible**: descifrar es aplicar las mismas rondas con las subclaves en orden inverso.
+
+## La función $f$
+
+1. **Expansión** de 32 a 48 bits.
+2. XOR con la subclave de 48 bits.
+3. Ocho **cajas S** de 6 a 4 bits: la parte no lineal, la que da seguridad.
+4. **Permutación** de los 32 bits.
+
+## Por qué murió
+
+Con $2^{56}=72\,057\,594\,037\,927\,936$ claves, la **fuerza bruta** se hizo práctica: en 1998 una máquina dedicada rompió DES en unos días, y hoy es cuestión de horas.
+
+## 3DES
+
+Aplicar DES tres veces con claves $K_1,K_2,K_3$ (cifrar–descifrar–cifrar) da un bloque más seguro. Pero no se obtienen $2^{168}$ claves: el ataque **meet-in-the-middle** reduce el esfuerzo a unos $2^{112}$. Y DES doble ya solo vale $2^{57}$ operaciones, por eso se saltó directamente a tres.
+
+## Otras debilidades
+
+El bloque de 64 bits es corto: tras unos $2^{32}$ bloques cifrados con la misma clave aparecen colisiones (ataque Sweet32). **AES** lo sustituyó por tener bloque de 128 bits y claves de 128 a 256.
+
+## Pruébalo
+
+La herramienta de [DES y 3DES paso a paso](/herramientas/des-y-3des-paso-a-paso) muestra cada ronda de Feistel, las subclaves y el efecto avalancha.
