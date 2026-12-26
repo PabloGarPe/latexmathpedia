@@ -222,6 +222,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "calculadora-grafica-de-funciones": dynamic(() => import("@/components/tools/tools/graph-calculator-tool").then((m) => m.GraphCalculatorTool), { loading }),
   "factorizacion-en-primos-divisores-mcd-y-mcm": dynamic(() => import("@/components/tools/tools/integers-tool").then((m) => m.IntegersTool), { loading }),
   "resolver-ecuaciones-polinomicas-con-raices-exactas": dynamic(() => import("@/components/tools/tools/equation-tool").then((m) => m.EquationTool), { loading }),
+  "calculadora-de-limites-con-indeterminaciones-y-lhopital": dynamic(() => import("@/components/tools/tools/limits-tool").then((m) => m.LimitsTool), { loading }),
   "calculadora-de-numeros-complejos": dynamic(() => import("@/components/tools/tools/complex-tool").then((m) => m.ComplexTool), { loading }),
   "calculadora-de-derivadas-con-pasos": dynamic(() => import("@/components/tools/tools/derivative-steps-tool").then((m) => m.DerivativeStepsTool), { loading }),
   "operaciones-con-matrices-suma-producto-potencia": dynamic(() => import("@/components/tools/tools/matrix-operations-tool").then((m) => m.MatrixOperationsTool), { loading }),

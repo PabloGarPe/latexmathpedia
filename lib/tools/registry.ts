@@ -45,6 +45,7 @@ import { ardenContent } from "./content/arden.ts"
 import { complexContent } from "./content/complex.ts"
 import { equationContent } from "./content/equation.ts"
 import { integersContent } from "./content/integers.ts"
+import { limitsContent } from "./content/limits.ts"
 import { ll1Content } from "./content/ll1.ts"
 import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
 import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
@@ -491,6 +492,7 @@ export const TOOL_SLUGS = [
   "calculadora-grafica-de-funciones",
   "calculadora-de-derivadas-con-pasos",
   "calculadora-de-numeros-complejos",
+  "calculadora-de-limites-con-indeterminaciones-y-lhopital",
   "resolver-ecuaciones-polinomicas-con-raices-exactas",
   "factorizacion-en-primos-divisores-mcd-y-mcm",
   "operaciones-con-matrices-suma-producto-potencia",
@@ -3468,6 +3470,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["ecuación de segundo grado", "discriminante", "regla de ruffini", "raíces de un polinomio", "teorema de las raíces racionales", "ecuación cúbica", "raíces complejas", "multiplicidad de una raíz"],
     updated: "2026-12-26",
     sections: equationContent,
+  },
+  {
+    slug: "calculadora-de-limites-con-indeterminaciones-y-lhopital",
+    title: "Calculadora de límites: indeterminaciones y regla de L'Hôpital",
+    description:
+      "Calcula límites de una variable cuando x tiende a un punto o a infinito, con límites laterales, indeterminaciones y pasos de la regla de L'Hôpital.",
+    summary: "Límites laterales y en el infinito, indeterminación reconocida y regla de L'Hôpital paso a paso.",
+    category: "utilidades",
+    group: "utilidades:cal",
+    subjectIds: [],
+    keywords: ["límite de una función", "límites laterales", "límites en el infinito", "indeterminación", "regla de L'Hôpital", "límites notables", "forma indeterminada"],
+    updated: "2026-12-26",
+    sections: limitsContent,
   },
   {
     slug: "calculadora-de-numeros-complejos",
