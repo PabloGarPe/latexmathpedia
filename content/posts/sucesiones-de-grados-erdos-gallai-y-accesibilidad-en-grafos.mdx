@@ -1,0 +1,43 @@
+---
+title: "Sucesiones de grados: ¿existe un grafo con esos grados?"
+kind: idea
+question: "¿Cómo sé si una lista de números es la de grados de un grafo?"
+date: "2026-12-26"
+description: "El teorema de Erdős–Gallai decide si una lista de grados es gráfica. (3,3,2,2,2) lo es, pero (4,4,4,1,1) y (3,3,3,1) no, aunque su suma sea par."
+tags: ["Grafos", "Matemática discreta", "Teoría de grafos"]
+keywords: ["sucesión de grados", "Erdős–Gallai", "grafo simple", "lema del apretón de manos", "secuencia gráfica", "grado de un vértice", "Havel-Hakimi", "accesibilidad"]
+---
+
+Si te dan una lista de números, ¿puede ser la de **grados** de un grafo simple (sin lazos ni aristas repetidas)? Es una pregunta típica y tiene respuesta exacta.
+
+## Condición necesaria: el lema del apretón de manos
+
+$$\sum_v\deg v=2E.$$
+
+La suma debe ser **par**. Pero no basta.
+
+## Teorema de Erdős–Gallai
+
+Una sucesión $d_1\ge d_2\ge\dots\ge d_n$ de enteros no negativos con suma par es **gráfica** si y solo si, para todo $k=1,\dots,n$:
+
+$$\sum_{i=1}^kd_i\ \le\ k(k-1)+\sum_{i=k+1}^n\min(d_i,k).$$
+
+La idea: los $k$ vértices de mayor grado reparten sus aristas entre ellos mismos (a lo sumo $k(k-1)$ extremos) y hacia los demás.
+
+## Tres ejemplos
+
+- $(3,3,2,2,2)$: suma 12, par. Se cumple la desigualdad para todo $k$: **es gráfica** (es un 5-ciclo con una cuerda).
+- $(4,4,4,1,1)$: suma 14, par, pero con $k=3$: $12\le6+2=8$ es **falso**. Tres vértices de grado 4 en un grafo de 5 necesitarían conectar con todos, y los dos de grado 1 no admiten tanto.
+- $(3,3,3,1)$: suma 10, par, pero con $k=3$: $9\le6+1=7$ falso. **No** es gráfica.
+
+## Algoritmo de Havel-Hakimi
+
+Una alternativa constructiva: quita el mayor grado $d_1$, resta 1 a los $d_1$ siguientes mayores y repite. La sucesión es gráfica si y solo si la resultante lo es. Además **construye** el grafo.
+
+## Accesibilidad
+
+Una vez dado el grafo, el **grado** y los caminos están ligados: hay **accesibilidad** de $u$ a $v$ si existe un camino. En un grafo no dirigido, ser accesible es una relación de equivalencia, cuyas clases son las componentes conexas. Un grafo con $n$ vértices y grado mínimo $\ge\frac{n-1}2$ es siempre conexo.
+
+## Pruébalo
+
+La herramienta de [grafos: grados y accesibilidad](/herramientas/grafos-grados-accesibilidad) comprueba si una sucesión es gráfica y calcula la accesibilidad y las componentes de un grafo.
