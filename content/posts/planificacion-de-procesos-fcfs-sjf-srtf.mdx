@@ -1,0 +1,54 @@
+---
+title: "Planificación de procesos: FCFS, SJF y SRTF con diagrama de Gantt"
+date: "2026-12-26"
+description: "Compara FCFS, SJF y SRTF con un mismo ejemplo: diagrama de Gantt, tiempos de espera y de retorno, y por qué el más corto primero minimiza la espera media."
+tags: ["Sistemas operativos", "Planificación", "CPU"]
+keywords: ["planificación de procesos", "FCFS", "SJF", "SRTF", "round robin", "tiempo de espera", "tiempo de retorno", "diagrama de Gantt"]
+---
+
+El planificador decide qué proceso usa la CPU. Para compararlos se miden dos tiempos por proceso:
+
+- **Retorno** = fin − llegada.
+- **Espera** = retorno − ráfaga (tiempo en cola de listos).
+
+## Ejemplo
+
+| Proceso | Llegada | Ráfaga |
+|---|---|---|
+| P1 | 0 | 5 |
+| P2 | 1 | 3 |
+| P3 | 2 | 1 |
+
+### FCFS (primero en llegar, primero en servirse)
+
+Gantt: P1 `[0–5]`, P2 `[5–8]`, P3 `[8–9]`.
+Esperas: $0,\ 4,\ 6$ → media $\mathbf{3{,}33}$. El corto P3 sufre el **efecto convoy** por esperar tras procesos largos.
+
+### SJF (el más corto primero, sin expulsión)
+
+En $t=5$ están listos P2 (3) y P3 (1): entra P3. Gantt: P1 `[0–5]`, P3 `[5–6]`, P2 `[6–9]`.
+Esperas: P1 $=0$, P3 $=5-2=3$, P2 $=6-1=5$ → media $\mathbf{2{,}67}$.
+
+### SRTF (SJF con expulsión)
+
+En cada llegada se compara con el tiempo **restante**:
+
+- $t=1$: llega P2 (3) y a P1 le quedan 4 → P2 expulsa a P1.
+- $t=2$: llega P3 (1) y a P2 le quedan 2 → P3 pasa primero.
+
+Gantt: P1 `[0–1]`, P2 `[1–2]`, P3 `[2–3]`, P2 `[3–4]`, P1 `[4–9]`.
+Esperas: P1 $=9-5=4$, P2 $=4-1-3=0$, P3 $=3-2-1=0$ → media $\mathbf{1{,}33}$.
+
+## Qué enseña el ejemplo
+
+| Algoritmo | Espera media |
+|---|---|
+| FCFS | 3,33 |
+| SJF | 2,67 |
+| SRTF | 1,33 |
+
+SJF y SRTF son **óptimos** en espera media, pero exigen conocer la duración de la ráfaga (en la práctica se estima) y pueden causar **inanición** a los procesos largos. **Round Robin** da un turno fijo (quantum) a cada uno: es justo, pero su rendimiento depende del quantum; si es enorme se parece a FCFS, y si es diminuto se pierde tiempo en cambios de contexto.
+
+## Pruébalo
+
+Con [planificación de procesos](/herramientas/planificacion-de-procesos) puedes introducir tus procesos, elegir algoritmo y ver el diagrama de Gantt con las métricas calculadas.

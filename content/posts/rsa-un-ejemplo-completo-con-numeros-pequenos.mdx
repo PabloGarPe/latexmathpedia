@@ -1,0 +1,49 @@
+---
+title: "RSA con números pequeños: claves, cifrado y descifrado paso a paso"
+date: "2026-12-26"
+description: "Un ejemplo completo de RSA con p=61 y q=53: cálculo de n, φ, e y d, cifrado y descifrado de un mensaje, y por qué romperlo equivale a factorizar n."
+tags: ["Criptografía", "Clave pública", "Teoría de números"]
+keywords: ["RSA", "clave pública", "clave privada", "Euler", "inverso modular", "factorización", "criptografía asimétrica", "firma digital"]
+---
+
+RSA es el ejemplo clásico de **criptografía de clave pública**: cualquiera cifra con la clave pública, pero solo quien conoce la privada descifra. Su seguridad descansa en que multiplicar dos primos es fácil y factorizar el producto, no.
+
+## Generación de claves
+
+1. Se eligen dos primos: $p=61$, $q=53$.
+2. Se calcula $n=pq=3233$.
+3. Se calcula $\varphi(n)=(p-1)(q-1)=60\cdot 52=3120$.
+4. Se elige $e$ con $\gcd(e,\varphi(n))=1$: $e=17$.
+5. Se halla $d=e^{-1} \bmod \varphi(n)$ con Euclides extendido: $d=2753$, porque $17\cdot 2753=46801=15\cdot 3120+1$.
+
+**Clave pública:** $(n,e)=(3233,17)$. **Clave privada:** $d=2753$.
+
+## Cifrar y descifrar
+
+Con el mensaje $m=65$ (menor que $n$):
+
+$$c = m^e \bmod n = 65^{17} \bmod 3233 = 2790.$$
+
+Para descifrar:
+
+$$m = c^d \bmod n = 2790^{2753} \bmod 3233 = 65.$$
+
+Funciona porque $ed\equiv 1 \pmod{\varphi(n)}$ y el **teorema de Euler** da $m^{ed}\equiv m \pmod n$ cuando $\gcd(m,n)=1$.
+
+## Por qué es seguro (y cuándo no)
+
+Un atacante conoce $n$ y $e$. Para obtener $d$ necesita $\varphi(n)$, y calcularlo equivale a **factorizar** $n$. Con $n=3233$ se hace al instante, pero con 2048 bits es inviable hoy.
+
+Fallos típicos al usarlo mal:
+
+- **Primos cercanos**: se factoriza $n$ con el método de Fermat.
+- **Mensajes cortos sin relleno**: se prueban todos los mensajes posibles. Por eso se usa relleno como OAEP o PKCS#1.
+- **Mismo mensaje con $e$ pequeño** enviado a varios destinatarios.
+
+## Firma digital
+
+Si se cifra con la clave *privada*, cualquiera puede verificar con la pública: esa es la base de la **firma digital**. En la práctica se firma el *hash* del mensaje, no el mensaje entero.
+
+## Pruébalo
+
+[RSA: claves, cifrado y descifrado](/herramientas/rsa-claves-cifrado-y-descifrado) genera claves con tus primos y muestra cada paso, y la [firma digital RSA](/herramientas/firma-digital-rsa) cubre la parte de firmar y verificar. Es material didáctico: no lo uses para proteger datos reales.

@@ -1,0 +1,61 @@
+---
+title: "CRC y código de Hamming: detectar y corregir errores en la transmisión"
+date: "2026-12-26"
+description: "Cómo calcular un CRC por división módulo 2 y cómo corregir un bit con el código de Hamming (7,4), con un ejemplo resuelto de cada uno y su comprobación."
+tags: ["Redes", "Computadores", "Códigos"]
+keywords: ["CRC", "código de Hamming", "detección de errores", "corrección de errores", "síndrome", "bit de paridad", "polinomio generador", "Ethernet"]
+---
+
+Un canal real cambia bits. Hay dos estrategias: **detectar** el error y pedir retransmisión (CRC), o añadir redundancia suficiente para **corregirlo** sin preguntar (Hamming).
+
+## CRC: división módulo 2
+
+Se elige un polinomio generador de grado $r$. Se añaden $r$ ceros al mensaje, se divide módulo 2 (la resta es un XOR) y el **resto** se pega al final.
+
+Mensaje `1101`, generador `1011` ($x^3+x+1$, $r=3$). Se parte de `1101000`:
+
+```text
+1101000
+1011      XOR
+-------
+0110000
+ 1011     XOR
+-------
+0011100
+  1011    XOR
+-------
+0001010
+   1011   XOR
+-------
+0000001   resto = 001
+```
+
+Se transmite `1101001`. El receptor divide lo recibido entre el generador: si el resto es $0$ acepta; en caso contrario, hay error. Aquí `1101001` da resto $0$.
+
+El CRC detecta todos los errores en ráfaga de longitud $\le r$, pero **no corrige** nada.
+
+## Hamming (7,4): corregir un bit
+
+Se numeran las posiciones del 1 al 7. Las posiciones que son potencias de 2 (1, 2 y 4) son bits de paridad; las demás (3, 5, 6, 7) llevan los datos. Cada paridad $p_i$ cubre las posiciones cuyo número binario tiene el bit $i$ activo:
+
+- $p_1$: posiciones 1, 3, 5, 7
+- $p_2$: posiciones 2, 3, 6, 7
+- $p_4$: posiciones 4, 5, 6, 7
+
+Datos `1011` en las posiciones 3, 5, 6, 7 (valores 1, 0, 1, 1). Con paridad par:
+
+- $p_1$ = 0, porque 3, 5, 7 suman $1+0+1=2$.
+- $p_2$ = 1, porque 3, 6, 7 suman $1+1+1=3$.
+- $p_4$ = 0, porque 5, 6, 7 suman $0+1+1=2$.
+
+Palabra: `0110011`.
+
+**Corrección.** Supón que llega `0110111` (falló la posición 5). Se recalcula cada paridad: $p_1$ falla (1), $p_2$ cumple (0) y $p_4$ falla (1). El **síndrome** $(s_4 s_2 s_1)=101_2=5$ señala la posición errónea: se invierte el bit 5 y se recupera la palabra original.
+
+## Distancia mínima
+
+Hamming tiene distancia mínima 3: detecta hasta 2 errores y corrige 1. Con distancia $d$, se detectan $d-1$ errores y se corrigen $\lfloor (d-1)/2\rfloor$.
+
+## Pruébalo
+
+[Detección y corrección de errores](/herramientas/deteccion-y-correccion-de-errores) calcula paridad, suma de comprobación, CRC (incluido el CRC-32 de Ethernet) y Hamming con tus datos. Si te interesa la teoría general, mira [distancia de Hamming y códigos bloque](/herramientas/distancia-de-hamming-codigos-bloque-isbn).
