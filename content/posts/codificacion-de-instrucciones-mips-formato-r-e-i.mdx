@@ -1,0 +1,55 @@
+---
+title: "Codificación de instrucciones MIPS: formatos R e I a mano"
+kind: idea
+question: "¿Cómo se codifica una instrucción MIPS en binario?"
+date: "2026-12-26"
+description: "Cómo pasar una instrucción MIPS a su palabra de 32 bits: campos del formato R y del formato I, con add $t0,$t1,$t2 y lw $t0,4($s0) codificadas paso a paso."
+tags: ["Arquitectura de computadores", "MIPS", "Ensamblador"]
+keywords: ["MIPS", "codificación de instrucciones", "formato R", "formato I", "ensamblador", "registros", "código máquina", "opcode"]
+---
+
+Cada instrucción MIPS ocupa exactamente **32 bits**. Ensamblar a mano es solo cuestión de colocar números en sus campos.
+
+## Formato R (aritméticas entre registros)
+
+| Campo | opcode | rs | rt | rd | shamt | funct |
+|---|---|---|---|---|---|---|
+| Bits | 6 | 5 | 5 | 5 | 5 | 6 |
+
+`add rd, rs, rt` tiene opcode $0$ y `funct` $=32=100000_2$.
+
+**Ejemplo:** `add $t0, $t1, $t2`. Los registros: `$t0` = 8, `$t1` = 9, `$t2` = 10.
+
+$$\underbrace{000000}_{op}\ \underbrace{01001}_{rs=9}\ \underbrace{01010}_{rt=10}\ \underbrace{01000}_{rd=8}\ \underbrace{00000}_{shamt}\ \underbrace{100000}_{funct}$$
+
+En hexadecimal: `0x012A4020`.
+
+## Formato I (inmediatos y memoria)
+
+| Campo | opcode | rs | rt | inmediato |
+|---|---|---|---|---|
+| Bits | 6 | 5 | 5 | 16 |
+
+**Ejemplo:** `lw $t0, 4($s0)` carga en `$t0` la palabra de la dirección `$s0` + 4. El opcode de `lw` es $35$ y `$s0` = 16:
+
+$$100011\ \ 10000\ \ 01000\ \ 0000000000000100\ \Rightarrow\ \texttt{0x8E080004}.$$
+
+Aquí $rt$ es el **destino** (en el formato R el destino era $rd$): es un fallo muy habitual.
+
+## Desplazamientos negativos
+
+El inmediato es de 16 bits **con signo** (complemento a dos). `sw $t0, -8($s0)`, con opcode $43$, da el inmediato $\texttt{FFF8}$ y la palabra `0xAE08FFF8`.
+
+## Formato J (saltos)
+
+opcode (6 bits) y una dirección de 26 bits; sirve para `j` y `jal`.
+
+## Para recordar
+
+- Los registros son **números de 5 bits**: `$t0`–`$t7` son 8–15 y `$s0`–`$s7`, 16–23.
+- Los saltos condicionales (`beq`, `bne`) usan el formato I con un desplazamiento **relativo al PC+4, en palabras**.
+- Decodificar es el proceso inverso: el opcode dice el formato, y los campos, los operandos.
+
+## Pruébalo
+
+La herramienta de [codificación de instrucciones MIPS64](/herramientas/codificacion-de-instrucciones-mips64) ensambla y desensambla y muestra el desglose por campos de cada palabra.

@@ -1,0 +1,49 @@
+---
+title: "Coherencia de caché: el protocolo MESI paso a paso"
+kind: idea
+question: "¿Cómo mantienen los procesadores las cachés coherentes?"
+date: "2026-12-26"
+description: "Cómo el protocolo MESI mantiene coherentes las cachés de varios procesadores, con los cuatro estados y una secuencia de lecturas y escrituras de dos núcleos."
+tags: ["Arquitectura de computadores", "Cachés", "Multiprocesadores"]
+keywords: ["protocolo MESI", "coherencia de caché", "estados Modified Exclusive Shared Invalid", "snooping", "multinúcleo", "invalidación", "escritura", "memoria compartida"]
+---
+
+Si dos procesadores guardan una copia del mismo dato en su caché y uno lo modifica, el otro tendría un valor **obsoleto**. Un **protocolo de coherencia** lo evita; el más usado es **MESI**.
+
+## Los cuatro estados
+
+Cada línea de caché está en uno de estos estados:
+
+| Estado | Significa |
+|---|---|
+| **M**odified | solo yo la tengo y está **modificada** respecto a memoria |
+| **E**xclusive | solo yo la tengo y es **igual** a memoria |
+| **S**hared | puede haber copias en otras cachés, todas iguales |
+| **I**nvalid | el contenido no vale |
+
+## Cómo se entera cada caché
+
+Cada caché **espía** (*snoop*) el bus y reacciona cuando otro procesador lee o escribe una dirección que ella tiene.
+
+## Una secuencia con dos procesadores
+
+Se parte de que ninguna caché tiene $X$.
+
+1. **P0 lee $X$.** Fallo; nadie más la tiene: P0 → **E**.
+2. **P1 lee $X$.** P0 detecta la lectura y pasa **E → S**; P1 la obtiene en **S**.
+3. **P1 escribe $X$.** Envía una **invalidación**; P0 pasa **S → I** y P1 pasa **S → M**.
+4. **P0 lee $X$.** Fallo; P1 tiene la copia modificada, la **suministra** (y se escribe en memoria) y pasa **M → S**. P0 queda en **S**.
+5. **P0 escribe $X$.** Invalida a P1 (**S → I**) y P0 pasa **S → M**.
+
+## Por qué existe el estado E
+
+Sin él (protocolo MSI), escribir sobre un dato que **nadie más tiene** costaría una invalidación en el bus. Con E, la escritura pasa **E → M** en silencio, sin tráfico: es la optimización más importante de MESI.
+
+## Dos problemas relacionados
+
+- **Falso compartir:** dos variables distintas en la **misma línea** hacen que dos núcleos se invaliden mutuamente aunque no compartan datos. Se evita con relleno (padding) o alineando a línea de caché.
+- **Coste de escalar:** el espionaje por bus no escala a muchos núcleos; se usan **directorios**.
+
+## Pruébalo
+
+La herramienta de [coherencia de caché MESI](/herramientas/coherencia-de-cache-mesi) simula secuencias de lecturas y escrituras en varios procesadores y muestra el estado de cada línea.
