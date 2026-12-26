@@ -1,0 +1,38 @@
+---
+title: "Códigos cíclicos: polinomio generador y distancia mínima"
+kind: idea
+question: "¿Qué es un código cíclico y cómo se construye?"
+date: "2026-12-26"
+description: "Construye un código cíclico binario de longitud 7 con el generador x³+x+1: 16 palabras, dimensión 4 y distancia mínima 3, que resulta ser el código de Hamming."
+tags: ["Códigos correctores", "Álgebra", "Teoría de la información"]
+keywords: ["código cíclico", "polinomio generador", "distancia mínima", "código de Hamming", "factorización de x^n-1", "cuerpo finito", "corrección de errores", "palabras código"]
+---
+
+Un **código cíclico** es un código lineal en el que, si desplazas cíclicamente una palabra, sigues obteniendo una palabra del código. Esa estructura permite describirlo con **un solo polinomio**.
+
+## Construcción
+
+Las palabras de longitud $n$ se ven como polinomios de grado menor que $n$. Un código cíclico es el conjunto de **múltiplos** de un polinomio generador $g(x)$ que **divide a $x^n-1$**. Si $\deg g=n-k$, la dimensión es $k$.
+
+## Ejemplo: $n=7$ sobre $\mathbb F_2$
+
+La factorización de $x^7-1$ es
+
+$$x^7-1=(x+1)(x^3+x+1)(x^3+x^2+1).$$
+
+Con $g(x)=x^3+x+1$ ($n-k=3$, luego $k=4$) el código tiene $2^4=16$ palabras: todos los múltiplos $m(x)\,g(x)$ con $\deg m<4$. Por ejemplo, $m=1$ da $g$, es decir, `1011000`.
+
+Calculando las 16 palabras, el peso mínimo de una no nula es **3**: la distancia mínima es $d=3$. Corrige $\lfloor(d-1)/2\rfloor=1$ error. Es el **código de Hamming (7,4)**.
+
+## Codificar y detectar
+
+- **Codificar:** multiplicar $m(x)\,g(x)$ (o, en forma sistemática, añadir el resto de $x^{n-k}m(x)$ dividido por $g$).
+- **Detectar:** una palabra recibida $r(x)$ es válida si y solo si $g(x)$ divide a $r(x)$; el resto es el **síndrome**.
+
+## Por qué se usan
+
+La división de polinomios se implementa con **registros de desplazamiento** muy baratos, y por eso los cíclicos están en CRC, discos, QR y comunicaciones. Los **BCH** y **Reed-Solomon** son cíclicos con una distancia mínima diseñada.
+
+## Pruébalo
+
+La herramienta de [códigos cíclicos y polinomio generador](/herramientas/codigos-ciclicos-polinomio-generador) factoriza $x^n-1$, lista los códigos posibles y calcula su distancia mínima.

@@ -1,0 +1,55 @@
+---
+title: "Datos agrupados en intervalos: media, moda y mediana"
+kind: idea
+question: "¿Cómo calculo la media de datos agrupados?"
+date: "2026-12-26"
+description: "Calcula media, varianza, moda y mediana de datos agrupados en intervalos usando marcas de clase e interpolación, con una tabla de frecuencias resuelta."
+tags: ["Estadística descriptiva", "Estadística", "Frecuencias"]
+keywords: ["datos agrupados", "marca de clase", "tabla de frecuencias", "intervalos", "media", "mediana por interpolación", "moda", "amplitud"]
+---
+
+Cuando hay muchos datos se resumen en **intervalos**. Se pierde detalle, pero se pueden estimar los estadísticos con tres ideas.
+
+## Tabla de ejemplo
+
+| Intervalo | Marca $x_i$ | Frecuencia $n_i$ | Acumulada |
+|---|---|---|---|
+| $[0,10)$ | 5 | 4 | 4 |
+| $[10,20)$ | 15 | 10 | 14 |
+| $[20,30)$ | 25 | 6 | 20 |
+
+Total $N=20$. La **marca de clase** es el punto medio, que representa a todo el intervalo.
+
+## Media
+
+$$\bar x=\frac{\sum n_ix_i}{N}=\frac{4\cdot5+10\cdot15+6\cdot25}{20}=\frac{320}{20}=16.$$
+
+Es una **estimación**: supone que los datos de cada intervalo están en su centro.
+
+## Mediana por interpolación
+
+Se busca el intervalo donde la acumulada llega a $N/2=10$: es $[10,20)$. Se interpola:
+
+$$\text{Me}=L+\frac{N/2-F_{ant}}{n_i}\,c=10+\frac{10-4}{10}\cdot10=16.$$
+
+con $L$ el límite inferior, $F_{ant}$ la acumulada anterior y $c$ la amplitud.
+
+## Moda
+
+El intervalo modal es el de **mayor frecuencia por unidad de amplitud**, aquí $[10,20)$. La moda se afina con las frecuencias vecinas:
+
+$$\text{Mo}=L+\frac{d_1}{d_1+d_2}\,c=10+\frac{6}{6+4}\cdot10=16,$$
+
+con $d_1=10-4$ y $d_2=10-6$.
+
+## Varianza
+
+$\sigma^2=\frac{\sum n_ix_i^2}{N}-\bar x^2=\frac{4\cdot25+10\cdot225+6\cdot625}{20}-256=305-256=49$, así que $\sigma=7$.
+
+## Cuidado
+
+Con **amplitudes distintas**, la moda se calcula con las **alturas** $n_i/c_i$, no con las frecuencias. Y la varianza de datos agrupados suele quedar algo sobreestimada; la corrección de Sheppard resta $c^2/12$.
+
+## Pruébalo
+
+La herramienta de [datos agrupados en intervalos](/herramientas/datos-agrupados-en-intervalos) construye la tabla y calcula todos los estadísticos, incluidos los cuartiles.

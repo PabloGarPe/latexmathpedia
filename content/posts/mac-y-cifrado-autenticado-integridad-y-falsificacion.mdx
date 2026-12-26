@@ -1,0 +1,44 @@
+---
+title: "MAC y cifrado autenticado: garantizar la integridad"
+kind: idea
+question: "¿Cómo sé que un mensaje cifrado no ha sido modificado?"
+date: "2026-12-26"
+description: "Cifrar no basta: un MAC añade una etiqueta que detecta modificaciones. Qué es, por qué fallan los MAC ingenuos y cómo funciona el cifrado autenticado."
+tags: ["Criptografía", "Seguridad", "Integridad"]
+keywords: ["MAC", "código de autenticación de mensaje", "HMAC", "cifrado autenticado", "integridad", "falsificación", "AES-GCM", "etiqueta"]
+---
+
+Cifrar un mensaje lo hace ilegible, pero **no impide que alguien lo altere**. Para detectar modificaciones se necesita un **código de autenticación de mensaje (MAC)**.
+
+## Qué es un MAC
+
+Una función $\text{MAC}_k(m)$ que, con una clave secreta $k$, produce una **etiqueta** corta. El receptor, que conoce $k$, recalcula la etiqueta y la compara. Si el mensaje o la etiqueta cambian, no coinciden. Sin $k$, nadie puede fabricar una etiqueta válida.
+
+## Un MAC ingenuo falla
+
+La idea tentadora es $H(k\,\|\,m)$ con una función hash tipo Merkle-Damgård (MD5, SHA-1, SHA-256). Es vulnerable a la **extensión de longitud**: conociendo $H(k\|m)$ se puede calcular $H(k\|m\|\text{relleno}\|m')$ **sin conocer $k$**. Por eso se usa **HMAC**:
+
+$$\text{HMAC}_k(m)=H\big((k\oplus\text{opad})\,\|\,H((k\oplus\text{ipad})\,\|\,m)\big).$$
+
+## CBC-MAC y sus trampas
+
+Cifrar con CBC y quedarse con el último bloque es seguro **solo para mensajes de longitud fija**. Con longitud variable, un atacante concatena mensajes y etiquetas conocidos para falsificar uno nuevo.
+
+## Cifrado autenticado
+
+Lo habitual hoy es hacer ambas cosas a la vez con un modo **AEAD** (*Authenticated Encryption with Associated Data*), como **AES-GCM** o **ChaCha20-Poly1305**: producen el texto cifrado y una etiqueta, y al descifrar **verifican primero** la etiqueta.
+
+## Orden de las operaciones
+
+- **Cifrar y luego autenticar** (*encrypt-then-MAC*) es la composición segura general.
+- Autenticar y luego cifrar, o cifrar y autenticar en paralelo, han provocado ataques reales (oráculo de relleno).
+
+## Reglas prácticas
+
+- Compara etiquetas en **tiempo constante**.
+- No reutilices el nonce con la misma clave en GCM.
+- Usa claves **distintas** para cifrar y para autenticar.
+
+## Pruébalo
+
+La herramienta de [MAC y cifrado autenticado](/herramientas/mac-y-cifrado-autenticado) muestra la falsificación de un CBC-MAC de longitud variable y la verificación de etiquetas.
