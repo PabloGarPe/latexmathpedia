@@ -1,0 +1,45 @@
+---
+title: "Asignación contigua de memoria: first fit, best fit y worst fit"
+kind: idea
+question: "¿Qué hueco de memoria elijo para cada proceso?"
+date: "2026-12-26"
+description: "Compara first fit, best fit y worst fit con huecos de 100, 500, 200, 300 y 600 KB y cuatro procesos: solo best fit coloca los cuatro. Cifras comprobadas."
+tags: ["Sistemas operativos", "Memoria", "Algoritmos"]
+keywords: ["first fit", "best fit", "worst fit", "asignación contigua", "fragmentación", "huecos de memoria", "particiones", "gestión de memoria"]
+---
+
+Cuando la memoria se asigna en bloques contiguos, hay que decidir **en qué hueco libre** colocar cada proceso. Tres políticas clásicas dan resultados distintos.
+
+## Las tres estrategias
+
+- **First fit:** el primer hueco donde cabe.
+- **Best fit:** el **menor** hueco donde cabe (deja el sobrante más pequeño).
+- **Worst fit:** el **mayor** hueco (deja el sobrante más grande, por si sirve para otro).
+
+## Ejemplo clásico
+
+Huecos libres en orden: $100,\ 500,\ 200,\ 300,\ 600$ KB. Llegan procesos de $212,\ 417,\ 112$ y $426$ KB.
+
+| Proceso | First fit | Best fit | Worst fit |
+|---|---|---|---|
+| 212 | hueco de 500 | hueco de 300 | hueco de 600 |
+| 417 | hueco de 600 | hueco de 500 | hueco de 500 |
+| 112 | sobrante de 288 | hueco de 200 | sobrante de 388 |
+| 426 | **no cabe** | hueco de 600 | **no cabe** |
+
+Con **first fit** y **worst fit**, el proceso de $426$ KB **espera**: el mayor hueco libre ha quedado reducido a 183 o 276 KB. Con **best fit** caben los cuatro.
+
+## Por qué ocurre
+
+Best fit conserva los huecos grandes para procesos grandes. Pero deja **migajas** minúsculas, inútiles, y exige buscar en toda la lista (salvo que esté ordenada). Worst fit parece razonable, pero en la práctica destroza los huecos grandes.
+
+## Fragmentación
+
+- **Externa:** hay memoria libre suficiente pero **no contigua**. Se mitiga **compactando**.
+- **Interna:** se reserva más de lo pedido (en particiones fijas o con páginas).
+
+En simulaciones, first fit y best fit son similares y mejores que worst fit; first fit es más rápido.
+
+## Pruébalo
+
+La herramienta de [asignación contigua de memoria](/herramientas/asignacion-contigua-de-memoria) simula las tres políticas paso a paso y muestra los huecos y la fragmentación tras cada asignación.
