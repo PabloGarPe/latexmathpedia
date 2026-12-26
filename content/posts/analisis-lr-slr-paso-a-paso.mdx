@@ -1,0 +1,50 @@
+---
+title: "Análisis LR y SLR paso a paso: de los elementos a la tabla"
+kind: idea
+question: "¿Cómo se construye la tabla de un analizador SLR?"
+date: "2026-12-26"
+description: "Cómo construir un analizador ascendente SLR(1): elementos, clausura, ir_a, tablas ACCIÓN e IR_A, y por qué aparecen los conflictos, con un ejemplo completo."
+tags: ["Compiladores", "Gramáticas", "Autómatas"]
+keywords: ["análisis LR", "SLR(1)", "elementos LR(0)", "tabla ACCIÓN", "conflicto desplazamiento reducción", "gramática aumentada", "analizador ascendente", "SIGUIENTES"]
+---
+
+Un analizador **ascendente** lee la entrada de izquierda a derecha y construye el árbol desde las hojas, **reduciendo** trozos del texto a no terminales. Los LR deciden cuándo desplazar y cuándo reducir con una tabla que sale de un autómata.
+
+## Elementos y clausura
+
+Un **elemento LR(0)** es una producción con un punto que marca lo ya reconocido: $A\to\alpha\cdot\beta$. Para empezar se **aumenta** la gramática con $S'\to S$ y se parte de $S'\to\cdot S$.
+
+- **Clausura:** si el punto está delante de un no terminal $B$, se añaden todos los $B\to\cdot\gamma$.
+- **ir_a(I, X):** se avanza el punto sobre $X$ en los elementos que lo tienen delante y se cierra.
+
+Repitiendo desde el estado inicial se obtiene la **colección canónica**: cada conjunto distinto es un estado.
+
+## Ejemplo pequeño
+
+Para $S\to AA$, $A\to aA\mid b$ salen 7 estados. El inicial es
+
+$$I_0=\{S'\to\cdot S,\ S\to\cdot AA,\ A\to\cdot aA,\ A\to\cdot b\}.$$
+
+Desde $I_0$, con $a$ se va a $\{A\to a\cdot A,\ A\to\cdot aA,\ A\to\cdot b\}$, con $b$ a $\{A\to b\cdot\}$, con $A$ a $\{S\to A\cdot A,\dots\}$ y con $S$ a $\{S'\to S\cdot\}$.
+
+## De los estados a la tabla
+
+- **Desplazar** $d_N$: si $A\to\alpha\cdot a\beta$ está en el estado y $a$ es terminal, la celda $(I,a)$ lleva $d_N$, con $N$ el destino de $a$.
+- **Reducir** $r_K$: si $A\to\alpha\cdot$ está en el estado, se reduce con la producción $K$. En **LR(0)** se reduce con todos los terminales; en **SLR(1)**, solo con los de $\operatorname{SIGUIENTES}(A)$.
+- **Aceptar:** $S'\to S\cdot$ con el fin de entrada.
+- **IR_A:** las transiciones con no terminales.
+
+## Conflictos
+
+Si una celda tiene dos acciones hay un **conflicto**:
+
+| Conflicto | Qué ocurre |
+|---|---|
+| desplazamiento/reducción | ¿se lee otro símbolo o se agrupa lo que hay? |
+| reducción/reducción | dos producciones terminadas son candidatas |
+
+La gramática de expresiones $E\to E+T\mid T$, $T\to T*F\mid F$, $F\to(E)\mid i$ tiene 12 estados y es SLR(1) pero no LR(0). En cambio $E\to E+E\mid i$ es ambigua y tiene un conflicto con $+$ que la tabla no puede resolver.
+
+## Pruébalo
+
+Escribe tu gramática en la herramienta de [análisis LR(0) y SLR(1)](/herramientas/analisis-lr0-y-slr-colecciones-y-tablas): ve los estados, la tabla, los conflictos y la traza de una palabra. Si prefieres el análisis descendente, mira [LL(1): PRIMEROS, SIGUIENTES y tabla](/herramientas/analisis-ll1-primeros-siguientes-y-tabla).

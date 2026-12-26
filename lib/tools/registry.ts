@@ -46,6 +46,7 @@ import { complexContent } from "./content/complex.ts"
 import { equationContent } from "./content/equation.ts"
 import { integersContent } from "./content/integers.ts"
 import { limitsContent } from "./content/limits.ts"
+import { lrContent } from "./content/lr.ts"
 import { ll1Content } from "./content/ll1.ts"
 import { dfaToRegexContent } from "./content/dfa-to-regex.ts"
 import { regexToAutomatonContent } from "./content/regex-to-automaton.ts"
@@ -492,6 +493,7 @@ export const TOOL_SLUGS = [
   "calculadora-grafica-de-funciones",
   "calculadora-de-derivadas-con-pasos",
   "calculadora-de-numeros-complejos",
+  "analisis-lr0-y-slr-colecciones-y-tablas",
   "calculadora-de-limites-con-indeterminaciones-y-lhopital",
   "resolver-ecuaciones-polinomicas-con-raices-exactas",
   "factorizacion-en-primos-divisores-mcd-y-mcm",
@@ -3483,6 +3485,19 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["límite de una función", "límites laterales", "límites en el infinito", "indeterminación", "regla de L'Hôpital", "límites notables", "forma indeterminada"],
     updated: "2026-12-26",
     sections: limitsContent,
+  },
+  {
+    slug: "analisis-lr0-y-slr-colecciones-y-tablas",
+    title: "Análisis LR(0) y SLR(1): colección canónica y tablas",
+    description:
+      "Construye el analizador LR(0) o SLR(1) de una gramática: colección canónica de elementos, tablas ACCIÓN e IR_A, conflictos y análisis de una palabra.",
+    summary: "Estados, tablas ACCIÓN e IR_A y conflictos de desplazamiento/reducción de una gramática, con la traza del análisis.",
+    category: "computacion",
+    group: "computacion:aut",
+    subjectIds: AUTOMATA_SUBJECTS,
+    keywords: ["analizador ascendente", "elementos LR(0)", "tabla ACCIÓN", "conflicto desplazamiento reducción", "gramática aumentada", "SLR(1)", "ir_a"],
+    updated: "2026-12-26",
+    sections: lrContent,
   },
   {
     slug: "calculadora-de-numeros-complejos",
