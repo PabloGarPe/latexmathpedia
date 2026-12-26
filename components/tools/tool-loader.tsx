@@ -219,6 +219,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "quorums-y-consistencia-en-bases-de-datos-replicadas": dynamic(() => import("@/components/tools/tools/quorum-tool").then((m) => m.QuorumTool), { loading }),
   "map-reduce-wordcount-paso-a-paso": dynamic(() => import("@/components/tools/tools/mapreduce-tool").then((m) => m.MapReduceTool), { loading }),
   "calculadora-grafica-de-funciones": dynamic(() => import("@/components/tools/tools/graph-calculator-tool").then((m) => m.GraphCalculatorTool), { loading }),
+  "calculadora-de-numeros-complejos": dynamic(() => import("@/components/tools/tools/complex-tool").then((m) => m.ComplexTool), { loading }),
   "calculadora-de-derivadas-con-pasos": dynamic(() => import("@/components/tools/tools/derivative-steps-tool").then((m) => m.DerivativeStepsTool), { loading }),
   "operaciones-con-matrices-suma-producto-potencia": dynamic(() => import("@/components/tools/tools/matrix-operations-tool").then((m) => m.MatrixOperationsTool), { loading }),
   "generador-de-tablas-latex": dynamic(() => import("@/components/tools/tools/latex-table-tool").then((m) => m.LatexTableTool), { loading }),

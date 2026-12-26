@@ -1,0 +1,51 @@
+---
+title: "Números complejos: forma polar, De Moivre y raíces n-ésimas"
+kind: idea
+question: "¿Cómo se calculan las raíces de un complejo?"
+date: "2026-12-26"
+description: "Pasa un número complejo a forma polar, eleva a una potencia con De Moivre y calcula sus raíces n-ésimas, con un ejemplo resuelto y los errores más típicos."
+tags: ["Álgebra", "Números complejos", "Análisis"]
+keywords: ["números complejos", "forma polar", "fórmula de De Moivre", "raíces n-ésimas", "módulo y argumento", "plano de Argand", "raíces de la unidad"]
+---
+
+Un número complejo $z=a+bi$ es un punto del plano. Escribirlo con **módulo y ángulo** convierte las potencias y las raíces, que en forma binómica son un suplicio, en operaciones con números reales.
+
+## De binómica a polar
+
+$$r=|z|=\sqrt{a^2+b^2},\qquad \theta=\arg z,\qquad z=r(\cos\theta+i\sin\theta).$$
+
+Cuidado con el ángulo: $\arctan(b/a)$ solo da el cuadrante correcto si $a>0$. Si $a<0$ hay que sumar o restar $\pi$. Por ejemplo, $z=-1-i$ tiene $r=\sqrt2$ y $\theta=-3\pi/4$, no $\pi/4$.
+
+## Productos, cocientes y potencias
+
+En polar **los módulos se multiplican y los ángulos se suman**: $z_1z_2=r_1r_2\,\mathrm{cis}(\theta_1+\theta_2)$. Repitiendo esto $n$ veces sale la **fórmula de De Moivre**:
+
+$$z^n=r^n\bigl(\cos n\theta+i\sin n\theta\bigr).$$
+
+**Ejemplo.** $(1+i)^8$: aquí $r=\sqrt2$ y $\theta=\pi/4$, luego $r^8=16$ y $8\theta=2\pi$. El resultado es $16$. Hacerlo a mano con binómica supone ocho multiplicaciones.
+
+## Raíces n-ésimas
+
+Una raíz $n$-ésima de $z$ es un $w$ con $w^n=z$. Hay **exactamente $n$**, porque el ángulo de $z$ es el mismo si se suman vueltas completas:
+
+$$w_m=\sqrt[n]{r}\;\mathrm{cis}\,\frac{\theta+2\pi m}{n},\qquad m=0,1,\dots,n-1.$$
+
+**Ejemplo.** Raíces cúbicas de $z=-8$. Aquí $r=8$, $\theta=\pi$ y $\sqrt[3]{8}=2$, así que $w_m=2\,\mathrm{cis}\frac{\pi+2\pi m}{3}$:
+
+| $m$ | Ángulo | Raíz |
+|---|---|---|
+| 0 | $\pi/3$ | $1+\sqrt3\,i$ |
+| 1 | $\pi$ | $-2$ |
+| 2 | $5\pi/3$ | $1-\sqrt3\,i$ |
+
+Las tres están sobre una circunferencia de radio $2$, separadas $120^\circ$, y suman $0$. Eso ocurre siempre que $n\ge 2$: las raíces forman un polígono regular centrado en el origen.
+
+## Errores típicos
+
+- Dar solo una raíz. Si el enunciado pide «las raíces», son $n$.
+- Dejar el ángulo fuera de $(-\pi,\pi]$ sin decir que es otro valor del mismo argumento.
+- Confundir $\sqrt[n]{z}$ con el valor real de la raíz de $r$: la raíz del módulo es positiva, pero el resultado no es un real.
+
+## Pruébalo
+
+La [calculadora de números complejos](/herramientas/calculadora-de-numeros-complejos) pasa a forma polar, opera con dos complejos, calcula $z^n$ y dibuja las raíces en el plano de Argand.
