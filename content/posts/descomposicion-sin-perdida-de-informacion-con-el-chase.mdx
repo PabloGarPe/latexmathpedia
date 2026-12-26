@@ -1,0 +1,46 @@
+---
+title: "Descomposición sin pérdida: el test del tableau (chase)"
+kind: idea
+question: "¿Cómo sé si una descomposición pierde información?"
+date: "2026-12-26"
+description: "Descomponer una tabla puede perder información al reunirla. El test del tableau (chase) lo decide con dependencias funcionales; ejemplo con R(A,B,C) y A→B."
+tags: ["Bases de datos", "Normalización", "Dependencias funcionales"]
+keywords: ["descomposición sin pérdida", "chase", "tableau", "dependencias funcionales", "reunión natural", "normalización", "relación", "claves"]
+---
+
+Al normalizar, una tabla se parte en otras más pequeñas. Si al volver a **reunirlas** (join natural) aparecen filas que no estaban, la descomposición **pierde información**. Hay un test mecánico: el **chase**.
+
+## La condición rápida (dos tablas)
+
+$R$ se descompone sin pérdida en $R_1,R_2$ si y solo si
+
+$$R_1\cap R_2\to R_1\setminus R_2\quad\text{o}\quad R_1\cap R_2\to R_2\setminus R_1$$
+
+se deduce de las dependencias dadas: lo común debe ser **clave** de una de las dos partes.
+
+## Ejemplo
+
+$R(A,B,C)$ con $F=\{A\to B\}$.
+
+- **Descomposición $\{AB,\ AC\}$.** Común: $A$. Como $A\to B$, es clave de $AB$: **sin pérdida**.
+- **Descomposición $\{AB,\ BC\}$.** Común: $B$. Pero $B$ no determina ni $A$ ni $C$: **con pérdida**. Si hay filas $(1,x,c_1)$ y $(2,x,c_2)$, al reunir por $B$ surgen $(1,x,c_2)$ y $(2,x,c_1)$, filas falsas.
+
+## El tableau para cualquier número de partes
+
+1. Se monta una tabla con una fila por cada parte $R_i$ y una columna por cada atributo. En la fila $i$, los atributos de $R_i$ llevan un símbolo **distinguido** $a_j$ y el resto, símbolos **no distinguidos** $b_{ij}$.
+2. Se **aplica el chase**: por cada dependencia $X\to Y$, si dos filas coinciden en $X$, se igualan sus valores en $Y$ (prefiriendo el distinguido).
+3. Se repite hasta que no haya cambios.
+
+**Resultado:** si alguna fila queda **toda con símbolos distinguidos**, la descomposición es sin pérdida. Si no, tiene pérdida.
+
+## En el ejemplo $\{AB,AC\}$
+
+Filas iniciales: $(a_A,a_B,b_1)$ y $(a_A,b_2,a_C)$. Las dos coinciden en $A$ y $A\to B$ obliga a igualar $B$: la segunda fila pasa a $(a_A,a_B,a_C)$, toda distinguida ✓.
+
+## Qué no garantiza
+
+Sin pérdida **no** implica que se conserven las dependencias: son dos propiedades distintas. Una buena descomposición (BCNF/3FN) busca ambas, aunque BCNF no siempre las logra.
+
+## Pruébalo
+
+La herramienta de [descomposición sin pérdida (chase)](/herramientas/descomposicion-sin-perdida-chase) monta el tableau y muestra cada paso de igualación.

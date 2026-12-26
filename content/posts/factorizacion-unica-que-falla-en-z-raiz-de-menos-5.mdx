@@ -1,0 +1,47 @@
+---
+title: "Factorización única: por qué falla en ℤ[√−5]"
+kind: idea
+question: "¿Siempre se factoriza de forma única en primos?"
+date: "2026-12-26"
+description: "En ℤ[√−5] el número 6 se factoriza como 2·3 y como (1+√−5)(1−√−5). Se comprueba con normas que todos los factores son irreducibles y no hay factorización única."
+tags: ["Álgebra", "Teoría de anillos", "Teoría de números"]
+keywords: ["factorización única", "irreducible", "primo", "dominio de factorización única", "norma", "Z[√-5]", "anillo de enteros", "Kummer"]
+---
+
+En $\mathbb Z$, todo entero se factoriza de forma **única** en primos (teorema fundamental de la aritmética). Parece una ley universal, pero **depende del anillo**.
+
+## El anillo $\mathbb Z[\sqrt{-5}]$
+
+Sus elementos son $a+b\sqrt{-5}$ con $a,b\in\mathbb Z$. La **norma** $N(a+b\sqrt{-5})=a^2+5b^2$ es multiplicativa y siempre un entero no negativo, lo que permite estudiar divisibilidad con números ordinarios.
+
+## Dos factorizaciones de 6
+
+$$6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5}).$$
+
+La segunda se comprueba: $1-(-5)=6$ ✓.
+
+## Todos los factores son irreducibles
+
+Las normas valen $N(2)=4$, $N(3)=9$ y $N(1\pm\sqrt{-5})=6$. Si uno de ellos se descompusiera en dos factores **no unidad**, las normas de estos serían divisores propios de su norma mayores que 1:
+
+- Norma 4: habría un elemento de norma 2. Pero $a^2+5b^2=2$ no tiene soluciones enteras.
+- Norma 9: habría uno de norma 3, y $a^2+5b^2=3$ tampoco.
+- Norma 6: haría falta uno de norma 2 o 3, imposible por lo mismo.
+
+Las únicas unidades son $\pm1$ (norma 1). Así, los cuatro factores son **irreducibles** y **no asociados** entre sí: la factorización **no es única**.
+
+## Irreducible no es lo mismo que primo
+
+En un DFU ambos conceptos coinciden. Aquí $2$ es irreducible pero **no primo**: divide al producto $(1+\sqrt{-5})(1-\sqrt{-5})=6$ sin dividir a ninguno de los factores.
+
+## Qué se hace entonces
+
+Dedekind y Kummer salvaron la situación pasando de elementos a **ideales**: en estos anillos, todo ideal se factoriza de forma única en ideales primos. Es el origen de la teoría algebraica de números.
+
+## Cuándo hay factorización única
+
+Para $\mathbb Z[\sqrt{n}]$ con $n<0$, solo funciona con $n=-1$ (enteros de Gauss) y $n=-2$. Con $n\le-3$ falla ya con el número 2.
+
+## Pruébalo
+
+La herramienta de [irreducibles, primos y factorización única](/herramientas/irreducibles-primos-y-factorizacion-unica) lista todas las factorizaciones de un elemento y señala cuándo hay más de una.
