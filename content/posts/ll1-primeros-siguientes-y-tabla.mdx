@@ -1,0 +1,53 @@
+---
+title: "Análisis LL(1): cómo calcular PRIMEROS, SIGUIENTES y la tabla del analizador"
+kind: idea
+question: "¿Cómo se calcula la tabla LL(1) de una gramática?"
+date: "2026-12-26"
+description: "Calcula PRIMEROS, SIGUIENTES y la tabla del analizador LL(1) con un ejemplo resuelto, y aprende a quitar la recursión por la izquierda y los factores comunes."
+tags: ["Lenguajes formales", "Gramáticas", "Compiladores"]
+keywords: ["LL(1)", "primeros y siguientes", "first y follow", "tabla de análisis", "recursión por la izquierda", "factorización por la izquierda", "analizador predictivo", "gramática libre de contexto"]
+---
+
+Un **analizador LL(1)** lee la entrada de izquierda a derecha, construye la derivación por la izquierda y decide qué producción usar mirando **un solo símbolo** de la entrada. Para que eso funcione hay que preparar la gramática y construir una tabla.
+
+## 1. Los conjuntos PRIMEROS
+
+$\mathrm{PRIM}(\alpha)$ es el conjunto de terminales con los que puede empezar una cadena derivada de $\alpha$; contiene $\varepsilon$ si $\alpha$ puede desaparecer. Reglas:
+
+- Si $a$ es terminal, $\mathrm{PRIM}(a)=\{a\}$.
+- Si $A\to X_1X_2\cdots X_k$, se añade $\mathrm{PRIM}(X_1)\setminus\{\varepsilon\}$ a $\mathrm{PRIM}(A)$; si $X_1$ es anulable, también $\mathrm{PRIM}(X_2)$, y así sucesivamente.
+
+## 2. Los conjuntos SIGUIENTES
+
+$\mathrm{SIG}(A)$ son los terminales que pueden venir justo después de $A$. Se parte de $\mathdollar \in\mathrm{SIG}(S)$ y, para cada $B\to\alpha A\beta$:
+
+- $\mathrm{PRIM}(\beta)\setminus\{\varepsilon\}\subseteq\mathrm{SIG}(A)$.
+- Si $\beta$ es vacío o anulable, $\mathrm{SIG}(B)\subseteq\mathrm{SIG}(A)$.
+
+## 3. La tabla
+
+La producción $A\to\alpha$ se escribe en la celda $(A,a)$ para cada $a\in\mathrm{PRIM}(\alpha)$ y, si $\alpha$ es anulable, para cada $a\in\mathrm{SIG}(A)$. Si **alguna celda recibe dos producciones**, la gramática no es LL(1).
+
+## Ejemplo: expresiones aritméticas
+
+$$E\to TE',\quad E'\to +TE'\mid\varepsilon,\quad T\to FT',\quad T'\to *FT'\mid\varepsilon,\quad F\to(E)\mid i$$
+
+| | PRIMEROS | SIGUIENTES |
+|---|---|---|
+| $E$, $T$, $F$ | $\{(,\ i\}$ | $E$: $\{),\mathdollar \}$ · $T$: $\{+,),\mathdollar \}$ · $F$: $\{*,+,),\mathdollar \}$ |
+| $E'$ | $\{+,\varepsilon\}$ | $\{),\mathdollar \}$ |
+| $T'$ | $\{*,\varepsilon\}$ | $\{+,),\mathdollar \}$ |
+
+La producción $E'\to\varepsilon$ es anulable, así que va en $(E',))$ y en $(E',\mathdollar )$. Ninguna celda tiene dos producciones, de modo que la gramática es LL(1). Con la entrada `i+i*i`, la pila arranca como `E $`, se expande a `T E' $`, luego a `F T' E' $`, y así hasta emparejar todos los símbolos.
+
+## Por qué una gramática no es LL(1)
+
+**Recursión por la izquierda.** $E\to E+T\mid T$ haría que el analizador se expandiera sin consumir nada. Se transforma $A\to A\alpha\mid\beta$ en $A\to\beta A'$ y $A'\to\alpha A'\mid\varepsilon$.
+
+**Prefijo común.** $S\to aB\mid aC$ choca en $(S,a)$. Se factoriza: $S\to aS'$ y $S'\to B\mid C$.
+
+**Ambigüedad.** El «else» ambiguo, $A\to eS\mid\varepsilon$, pone $e$ en dos producciones de la misma fila. No se arregla con una transformación, sino decidiendo que cada `else` se une al `if` más cercano.
+
+## Pruébalo
+
+La herramienta de [análisis LL(1)](/herramientas/analisis-ll1-primeros-siguientes-y-tabla) calcula los conjuntos, muestra la tabla con los conflictos marcados y analiza la palabra que escribas paso a paso. Si trabajas con las gramáticas antes de analizarlas, mira la [simplificación y forma de Chomsky](/herramientas/simplificacion-gramaticas-chomsky).
