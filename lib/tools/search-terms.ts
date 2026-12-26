@@ -136,6 +136,7 @@ export const TOOL_SEARCH_TERMS: Record<ToolSlug, string[]> = {
   "simulador-automatas-finitos": ["comprobar si un autómata acepta una palabra", "pasar de afnd a afd", "determinizar un autómata", "máquina de estados", "tabla de transiciones", "finite automaton", "state machine"],
   "minimizacion-afd": ["minimizar un autómata", "reducir estados", "dfa minimization"],
   "expresion-regular-a-automata": ["regex", "regexp", "pasar una expresión regular a autómata", "regular expression"],
+  "regla-de-arden-ecuaciones-de-un-automata": ["arden", "resolver el sistema de ecuaciones de un autómata", "sistema de ecuaciones de lenguajes"],
   "afd-a-expresion-regular": ["regex", "sacar la expresión regular de un autómata", "regular expression"],
   "equivalencia-de-afd": ["comprobar si dos autómatas son iguales", "dfa equivalence"],
   "automata-de-pila": ["paréntesis equilibrados", "lenguaje independiente del contexto", "pushdown automaton"],

@@ -127,6 +127,7 @@ const TOOL_COMPONENTS: Record<ToolSlug, ComponentType<ToolProps>> = {
   "simulador-automatas-finitos": dynamic(() => import("@/components/tools/tools/automata-tool").then((m) => m.AutomataTool), { loading }),
   "minimizacion-afd": dynamic(() => import("@/components/tools/tools/minimization-tool").then((m) => m.MinimizationTool), { loading }),
   "expresion-regular-a-automata": dynamic(() => import("@/components/tools/tools/regex-to-automaton-tool").then((m) => m.RegexToAutomatonTool), { loading }),
+  "regla-de-arden-ecuaciones-de-un-automata": dynamic(() => import("@/components/tools/tools/arden-tool").then((m) => m.ArdenTool), { loading }),
   "afd-a-expresion-regular": dynamic(() => import("@/components/tools/tools/dfa-to-regex-tool").then((m) => m.DfaToRegexTool), { loading }),
   "equivalencia-de-afd": dynamic(() => import("@/components/tools/tools/dfa-equivalence-tool").then((m) => m.DfaEquivalenceTool), { loading }),
   "automata-de-pila": dynamic(() => import("@/components/tools/tools/pda-tool").then((m) => m.PdaTool), { loading }),
