@@ -1,0 +1,51 @@
+---
+title: "Card sorting: agrupar tarjetas con una matriz de similitud"
+kind: idea
+question: "¿Cómo organizo los contenidos de una web con ayuda de los usuarios?"
+date: "2026-12-26"
+description: "El card sorting abierto pide a usuarios agrupar tarjetas. Se calcula la similitud y se agrupa con enlace medio: A y B 0,75, A y C 0,5 y B y C 0,25."
+tags: ["Interacción persona-máquina", "Diseño de interfaces", "Usabilidad"]
+keywords: ["card sorting", "matriz de similitud", "agrupamiento jerárquico", "arquitectura de la información", "enlace medio", "dendrograma", "usabilidad", "navegación"]
+---
+
+¿Cómo agrupar las secciones de una web para que la gente las encuentre? En vez de decidirlo por intuición, se pide a **usuarios reales** que agrupen tarjetas, una por contenido. Es el **card sorting** (clasificación de tarjetas).
+
+## Abierto y cerrado
+
+- **Abierto:** cada participante crea y nombra sus grupos. Sirve para **descubrir** la estructura.
+- **Cerrado:** las categorías ya existen y se pide ubicar las tarjetas. Sirve para **validar**.
+
+## La matriz de similitud
+
+La similitud entre dos tarjetas es la **fracción de participantes que las agrupan juntas**.
+
+**Ejemplo.** Cuatro participantes y tres tarjetas $A,B,C$:
+
+| Participante | Grupos |
+|---|---|
+| P1 | $\{A,B\},\{C\}$ |
+| P2 | $\{A,B,C\}$ |
+| P3 | $\{A,C\},\{B\}$ |
+| P4 | $\{A,B\},\{C\}$ |
+
+Similitudes: $A$–$B$ juntas en P1, P2 y P4: $3/4=0{,}75$. $A$–$C$ en P2 y P3: $0{,}5$. $B$–$C$ solo en P2: $0{,}25$.
+
+## Agrupamiento jerárquico de enlace medio
+
+1. Se unen las dos tarjetas **más similares**: $A$ y $B$ (0,75).
+2. La similitud entre el grupo $\{A,B\}$ y $C$ es la **media** de las similitudes entre sus miembros: $\frac{0{,}5+0{,}25}{2}=0{,}375$.
+3. Se repite hasta tener un solo grupo. El resultado es un **dendrograma**: cortarlo a una altura da los grupos finales.
+
+Aquí, $A$ y $B$ van en la misma sección, y $C$ aparte a menos que se corte muy bajo.
+
+## Cuántos participantes
+
+Para card sorting abierto, de **15 a 30** participantes dan resultados estables; con 4 como en el ejemplo, solo se ilustra el método.
+
+## Limitaciones
+
+Los usuarios agrupan por su modelo mental, que puede ser distinto de las **tareas** reales; conviene complementar con pruebas de árbol (*tree testing*) sobre la estructura propuesta.
+
+## Pruébalo
+
+La herramienta de [card sorting y agrupamiento](/herramientas/card-sorting-agrupamiento) calcula la matriz de similitud y el dendrograma con los agrupamientos de tus participantes.
