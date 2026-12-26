@@ -1,0 +1,56 @@
+---
+title: "Recorridos de árboles binarios: preorden, inorden y postorden"
+kind: idea
+question: "¿Cómo recorro un árbol binario?"
+date: "2026-12-26"
+description: "Cómo recorrer un árbol binario en preorden, inorden, postorden y por niveles, con un ejemplo de seis nodos y para qué sirve cada recorrido."
+tags: ["Estructuras de datos", "Árboles", "Algoritmos"]
+keywords: ["recorrido de árboles", "preorden", "inorden", "postorden", "recorrido por niveles", "árbol binario", "recursividad", "pila y cola"]
+---
+
+Recorrer un árbol es visitar todos sus nodos en un orden bien definido. La diferencia entre los recorridos está en **cuándo se visita la raíz** respecto a sus hijos.
+
+## El ejemplo
+
+Un árbol binario con raíz $A$; $A$ tiene hijo izquierdo $B$ y derecho $C$; $B$ tiene hijos $D$ (izquierdo) y $E$ (derecho); $C$ tiene solo el hijo izquierdo $F$.
+
+```
+        A
+       / \
+      B   C
+     / \ /
+    D  E F
+```
+
+## Los tres recorridos en profundidad
+
+Se definen de forma recursiva sobre (raíz, subárbol izquierdo, subárbol derecho):
+
+| Recorrido | Orden | Resultado |
+|---|---|---|
+| **Preorden** | raíz, izquierdo, derecho | A B D E C F |
+| **Inorden** | izquierdo, raíz, derecho | D B E A F C |
+| **Postorden** | izquierdo, derecho, raíz | D E B F C A |
+
+## Por niveles (en anchura)
+
+Se visitan los nodos de arriba abajo y de izquierda a derecha, con una **cola**: $A\ B\ C\ D\ E\ F$.
+
+## Para qué sirve cada uno
+
+- **Preorden:** copiar o serializar un árbol (la raíz va antes que sus hijos y se puede reconstruir).
+- **Inorden:** en un **árbol binario de búsqueda** da los elementos **ordenados**.
+- **Postorden:** borrar un árbol (se liberan los hijos antes que el padre) o evaluar una expresión aritmética (operandos antes que el operador).
+- **Por niveles:** distancia mínima desde la raíz, impresión por capas.
+
+## Reconstruir un árbol
+
+Un solo recorrido no determina el árbol, pero **preorden + inorden** (o postorden + inorden) sí. Con preorden $A\,B\,D\,E\,C\,F$ e inorden $D\,B\,E\,A\,F\,C$: la raíz es $A$ (primero del preorden); en el inorden, lo que queda a su izquierda ($D,B,E$) es el subárbol izquierdo y a su derecha ($F,C$) el derecho. Se repite de forma recursiva.
+
+## Coste
+
+Todos visitan cada nodo una vez: $O(n)$ en tiempo. La recursión usa memoria proporcional a la **altura** del árbol (hasta $O(n)$ si es una lista degenerada).
+
+## Pruébalo
+
+La herramienta de [recorridos de árboles](/herramientas/recorridos-de-arboles) enseña el recorrido paso a paso con la pila o la cola que se usa en cada caso.

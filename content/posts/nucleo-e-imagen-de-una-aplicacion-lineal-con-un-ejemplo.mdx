@@ -1,0 +1,53 @@
+---
+title: "Núcleo e imagen de una aplicación lineal: un ejemplo completo"
+kind: idea
+question: "¿Cómo calculo el núcleo y la imagen de una aplicación lineal?"
+date: "2026-12-26"
+description: "Calcula el núcleo y la imagen de una aplicación lineal desde su matriz, con el teorema de la dimensión (rango más nulidad) y un ejemplo resuelto de R³ en R²."
+tags: ["Álgebra lineal", "Aplicaciones lineales", "Espacios vectoriales"]
+keywords: ["aplicación lineal", "núcleo", "imagen", "rango", "nulidad", "teorema de la dimensión", "matriz asociada", "inyectividad"]
+---
+
+Una aplicación lineal $f:V\to W$ tiene dos subespacios asociados que lo dicen casi todo sobre ella: el **núcleo** (lo que se aplasta a cero) y la **imagen** (lo que se alcanza).
+
+## Definiciones
+
+- **Núcleo:** $\ker f=\{v\in V: f(v)=0\}$, subespacio de $V$.
+- **Imagen:** $\operatorname{Im}f=\{f(v): v\in V\}$, subespacio de $W$.
+
+## Ejemplo
+
+$f:\mathbb R^3\to\mathbb R^2$, $f(x,y,z)=(x+y,\ y+z)$. Su matriz es
+
+$$A=\begin{pmatrix}1&1&0\\0&1&1\end{pmatrix}.$$
+
+**Núcleo.** Se resuelve $Ax=0$: $x+y=0$ y $y+z=0$, de modo que $x=-y$, $z=-y$. Todas las soluciones son $y\,(-1,1,-1)$:
+
+$$\ker f=\langle(1,-1,1)\rangle,\qquad\dim\ker f=1.$$
+
+**Imagen.** Está generada por las **columnas** de $A$: $(1,0),(1,1),(0,1)$. Las dos primeras ya son independientes, así que $\operatorname{Im}f=\mathbb R^2$ y $\dim\operatorname{Im}f=2$ (el **rango**).
+
+## Teorema de la dimensión
+
+$$\dim V=\dim\ker f+\dim\operatorname{Im}f.$$
+
+Aquí: $3=1+2$ ✓. Sirve de comprobación y para deducir una dimensión conocida la otra.
+
+## Qué dicen sobre $f$
+
+| Propiedad | Condición |
+|---|---|
+| Inyectiva | $\ker f=\{0\}$ |
+| Sobreyectiva | $\operatorname{Im}f=W$ |
+| Biyectiva (isomorfismo) | ambas |
+
+El ejemplo es **sobreyectiva** pero no inyectiva: de $\mathbb R^3$ a $\mathbb R^2$ nunca puede ser inyectiva, porque algo se pierde.
+
+## Errores típicos
+
+- Confundir **columnas** (generan la imagen) con **filas** (generan el espacio fila, del mismo rango pero distinto subespacio).
+- Dar el núcleo como un conjunto de números en vez de un **subespacio** con su base.
+
+## Pruébalo
+
+La herramienta de [aplicación lineal: núcleo e imagen](/herramientas/aplicacion-lineal-nucleo-e-imagen) calcula bases del núcleo y de la imagen, y comprueba el teorema de la dimensión.
