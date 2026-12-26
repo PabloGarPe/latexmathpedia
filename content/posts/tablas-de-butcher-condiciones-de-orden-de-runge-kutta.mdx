@@ -1,0 +1,57 @@
+---
+title: "Tablas de Butcher y condiciones de orden de Runge-Kutta"
+kind: idea
+question: "¿Cómo se describe y se comprueba un método Runge-Kutta?"
+date: "2026-12-26"
+description: "La tabla de Butcher resume un Runge-Kutta. Condiciones de orden hasta 4: se verifican para el RK4 clásico con b=(1/6,1/3,1/3,1/6), obteniendo 1, 1/2, 1/3 y 1/4."
+tags: ["Análisis numérico", "Ecuaciones diferenciales", "Runge-Kutta"]
+keywords: ["tabla de Butcher", "Runge-Kutta", "condiciones de orden", "orden de un método", "RK4", "método explícito", "coeficientes", "pesos"]
+---
+
+Un método de Runge-Kutta de $s$ etapas se resume en tres listas: la matriz $A$, los pesos $b$ y los nodos $c$. Se escriben en una **tabla de Butcher**:
+
+$$\begin{array}{c|c}c&A\\\hline&b^T\end{array}$$
+
+Con la relación $c_i=\sum_j a_{ij}$ y la fórmula
+
+$$y_{n+1}=y_n+h\sum_{i=1}^sb_i\,k_i.$$
+
+## RK4 clásico
+
+$$c=(0,\tfrac12,\tfrac12,1),\qquad b=(\tfrac16,\tfrac13,\tfrac13,\tfrac16),$$
+
+con $a_{21}=a_{32}=\tfrac12$, $a_{43}=1$ y el resto 0 (**explícito**: $A$ es triangular inferior estricta).
+
+## Condiciones de orden
+
+Para alcanzar un orden dado hay que cumplir ecuaciones sobre los coeficientes. Las primeras:
+
+| Orden | Condición |
+|---|---|
+| 1 | $\sum b_i=1$ |
+| 2 | $\sum b_ic_i=\tfrac12$ |
+| 3 | $\sum b_ic_i^2=\tfrac13$ y $\sum b_ia_{ij}c_j=\tfrac16$ |
+| 4 | $\sum b_ic_i^3=\tfrac14$, y otras tres que combinan $A$ |
+
+## Comprobación con RK4
+
+Con los valores de arriba:
+
+- $\sum b_i=\tfrac16+\tfrac13+\tfrac13+\tfrac16=1$ ✓
+- $\sum b_ic_i=\tfrac13\cdot\tfrac12+\tfrac13\cdot\tfrac12+\tfrac16=\tfrac12$ ✓
+- $\sum b_ic_i^2=\tfrac13$ ✓
+- $\sum b_ic_i^3=\tfrac14$ ✓
+
+Calculados numéricamente: $1,\ 0{,}5,\ 0{,}3333,\ 0{,}25$. Con las demás condiciones, RK4 es de **orden 4**.
+
+## Cuántas etapas hacen falta
+
+Para métodos explícitos, las etapas mínimas para cada orden son: 1 para orden 1, 2 para orden 2, 3 para orden 3, 4 para orden 4 y **6 para orden 5**. Por eso RK4 es tan popular: es el último orden en que el número de etapas coincide con el orden.
+
+## Explícitos e implícitos
+
+Si $A$ tiene entradas por encima de la diagonal, el método es **implícito** y exige resolver sistemas en cada paso, pero permite estabilidad mucho mejor ($A$-estabilidad), clave para ecuaciones rígidas.
+
+## Pruébalo
+
+La herramienta de [tablas de Butcher](/herramientas/tabla-de-butcher) comprueba las condiciones de orden, la función de estabilidad $R(z)$ y la $A$-estabilidad de cualquier tabla.

@@ -1,0 +1,52 @@
+---
+title: "Euler con paso variable: estimar el error y adaptar h"
+kind: idea
+question: "¿Cómo elige un método numérico el tamaño del paso?"
+date: "2026-12-26"
+description: "Un método con paso variable estima su error comparando un paso h con dos de h/2. Ejemplo con Euler en y′=y: error estimado 0,0625 y extrapolación a 1,625."
+tags: ["Análisis numérico", "Ecuaciones diferenciales", "Métodos numéricos"]
+keywords: ["paso variable", "estimación del error", "extrapolación de Richardson", "método de Euler", "paso adaptativo", "error local", "duplicación de paso", "tolerancia"]
+---
+
+Un paso fijo $h$ es un desperdicio: pequeño donde la solución es suave y grande donde cambia deprisa sería lo ideal. Los métodos **adaptativos** estiman el error sobre la marcha y ajustan $h$.
+
+## Estimación por duplicación de paso
+
+Se avanza un tramo de dos maneras:
+
+- un paso de tamaño $h$, resultado $y_h$;
+- **dos** pasos de tamaño $h/2$, resultado $y_{h/2}$.
+
+Como Euler es de orden 1, el error del primero es aproximadamente el **doble** del del segundo, y la diferencia da una estimación:
+
+$$\text{error}(y_{h/2})\approx y_{h/2}-y_h.$$
+
+## Ejemplo: $y'=y$, $y(0)=1$, paso $h=0{,}5$
+
+- Un paso: $y_h=1+0{,}5=1{,}5$.
+- Dos pasos de $0{,}25$: $y_{1/2}=1{,}25$ y luego $1{,}25\cdot1{,}25=1{,}5625$.
+
+Error estimado: $1{,}5625-1{,}5=0{,}0625$. El **error real** es $e^{0{,}5}-1{,}5625=1{,}6487-1{,}5625=0{,}0862$: el orden de magnitud es el correcto.
+
+## Extrapolación de Richardson
+
+Si el error es proporcional a $h$, se puede **corregir** el resultado:
+
+$$y\approx2y_{h/2}-y_h=2\cdot1{,}5625-1{,}5=1{,}625,$$
+
+con error $0{,}0237$: **mucho menor**, sin evaluar nada más.
+
+## Adaptar el paso
+
+Con una tolerancia $\varepsilon$:
+
+1. Si el error estimado supera $\varepsilon$, **rechaza el paso** y repite con menos $h$.
+2. Si es mucho menor, el siguiente paso puede ser **mayor**. Para un método de orden $p$, $h_{\text{nuevo}}=h\cdot(\varepsilon/\text{error})^{1/(p+1)}$ (con un factor de seguridad de 0,8–0,9).
+
+## En la práctica
+
+Los métodos modernos (Dormand-Prince, Runge-Kutta-Fehlberg) obtienen la estimación del error con **dos fórmulas encajadas**, evitando el coste extra de repetir el paso.
+
+## Pruébalo
+
+La herramienta de [Euler con paso variable](/herramientas/euler-de-paso-variable) muestra el error local, el global y cómo cambia $h$ en cada paso.

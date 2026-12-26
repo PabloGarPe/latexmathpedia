@@ -1,0 +1,39 @@
+---
+title: "Polinomios sobre ℚ y sobre ℤ/p: raíces y factorización"
+kind: idea
+question: "¿Por qué un polinomio se factoriza distinto según el cuerpo?"
+date: "2026-12-26"
+description: "El polinomio x²+1 es irreducible sobre ℚ pero se factoriza módulo 5 como (x−2)(x−3). Cómo buscar raíces y decidir la irreducibilidad según el cuerpo."
+tags: ["Álgebra", "Polinomios", "Cuerpos finitos"]
+keywords: ["polinomio irreducible", "factorización de polinomios", "raíces módulo p", "criterio de Eisenstein", "teorema de las raíces racionales", "cuerpo base", "Z/p", "reducción módulo p"]
+---
+
+Que un polinomio sea **irreducible** depende del cuerpo donde se mire. Es el mismo polinomio, pero con distintas herramientas.
+
+## Sobre $\mathbb Q$
+
+- **Raíces racionales:** una raíz $p/q$ de un polinomio con coeficientes enteros cumple que $p$ divide al término independiente y $q$ al coeficiente principal.
+- **Criterio de Eisenstein:** si un primo $p$ divide a todos los coeficientes salvo el principal, no divide al principal y $p^2$ no divide al término independiente, entonces es **irreducible**. Ejemplo: $x^4+2x+2$ con $p=2$.
+- Para grado 2 o 3, **irreducible equivale a no tener raíz**. Con grado 4 o más puede factorizarse en dos cuadráticos sin raíces.
+
+## Sobre $\mathbb Z/p$
+
+Como el cuerpo es finito, se pueden **probar todos los elementos**. Para $x^2+1$ en $\mathbb Z/5$: $0^2+1=1,\ 1+1=2,\ 4+1=0,\ 9+1=0,\ 16+1=2$. Hay raíces en $x=2$ y $x=3$, así que
+
+$$x^2+1=(x-2)(x-3)\quad\text{en }\mathbb Z/5.$$
+
+Sin embargo, sobre $\mathbb Q$ (y sobre $\mathbb R$) **no tiene raíces**: es irreducible. Y módulo 3 también es irreducible, pues $x^2+1$ vale $1,2,2$ en $0,1,2$.
+
+## Reducir módulo $p$ como herramienta
+
+Si un polinomio mónico con coeficientes enteros es **irreducible módulo algún primo** $p$ (conservando el grado), entonces es irreducible sobre $\mathbb Q$. La implicación inversa falla: $x^4+1$ es irreducible sobre $\mathbb Q$ y, sin embargo, se factoriza módulo **todo** primo.
+
+## Resumen práctico
+
+1. Busca raíces (racionales o módulo $p$).
+2. Prueba Eisenstein, quizá tras un cambio $x\to x+c$.
+3. Reduce módulo $p$ para obtener cotas sobre los posibles factores.
+
+## Pruébalo
+
+La herramienta de [polinomios sobre ℚ y ℤ/p](/herramientas/polinomios-sobre-q-y-zp) opera, factoriza y decide la irreducibilidad con cada uno de estos criterios.
