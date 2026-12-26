@@ -1,0 +1,47 @@
+---
+title: "Claves candidatas y dependencias funcionales con el cierre"
+kind: idea
+question: "¿Cómo encuentro las claves de una relación?"
+date: "2026-12-26"
+description: "Cómo hallar las claves candidatas con el cierre de atributos: en R(A,B,C,D) con A→B, B→C y C→A las claves son AD, BD y CD. Método y comprobación."
+tags: ["Bases de datos", "Normalización", "Dependencias funcionales"]
+keywords: ["clave candidata", "cierre de atributos", "dependencias funcionales", "superclave", "atributos primos", "normalización", "relación", "determinante"]
+---
+
+Una **clave candidata** es un conjunto **mínimo** de atributos que determina a todos los demás. Encontrarlas es el primer paso de cualquier normalización.
+
+## Cierre de atributos
+
+El **cierre** $X^+$ es el conjunto de todos los atributos que se deducen de $X$ aplicando las dependencias hasta que no aparezcan más. $X$ es **superclave** si $X^+$ es toda la relación; es **clave** si además es mínimo.
+
+## Ejemplo
+
+$R(A,B,C,D)$ con $F=\{A\to B,\ B\to C,\ C\to A\}$.
+
+- $A^+=\{A,B,C\}$: no incluye $D$.
+- $\{A,D\}^+=\{A,B,C,D\}$ ✓.
+
+El atributo $D$ **no aparece a la derecha** de ninguna dependencia: nadie lo determina, así que **toda clave debe contenerlo**. Y como $A,B,C$ se determinan entre sí en ciclo, basta añadir uno:
+
+$$\text{claves: }AD,\ BD,\ CD.$$
+
+Ninguna es subconjunto de otra, y ningún atributo suelto ($D$ solo) vale.
+
+## Atajo de método
+
+1. Los atributos que **no están a la derecha** de ninguna dependencia deben estar en toda clave.
+2. Los que solo aparecen a la **derecha** nunca hacen falta.
+3. Se prueban combinaciones del resto por tamaño creciente, comprobando el cierre.
+
+## Para qué sirven
+
+- **Atributos primos** son los que pertenecen a alguna clave: aquí $A,B,C,D$ lo son todos.
+- Una dependencia $X\to Y$ viola la **BCNF** si $X$ no es superclave. En el ejemplo todo determinante ($A,B,C$) **no** es superclave, así que no está en BCNF; en 3FN sí está, porque los lados derechos son atributos primos.
+
+## Desde una tabla con datos
+
+Si lo que tienes es una **tabla con filas**, los datos solo pueden **refutar** dependencias, no probarlas: ver la herramienta siguiente.
+
+## Pruébalo
+
+La herramienta de [claves y dependencias de una tabla](/herramientas/claves-y-dependencias-de-una-tabla) busca las dependencias y claves que **no contradicen** una instancia pegada; para razonar con el cierre sobre un esquema, está la de [normalización](/herramientas/normalizacion-dependencias-funcionales).

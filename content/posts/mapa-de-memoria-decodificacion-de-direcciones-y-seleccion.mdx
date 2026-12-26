@@ -1,0 +1,43 @@
+---
+title: "Mapa de memoria: decodificar direcciones y generar la selección"
+kind: idea
+question: "¿Cómo se reparten las direcciones entre memoria y dispositivos?"
+date: "2026-12-26"
+description: "Diseña el mapa de memoria de un procesador de 16 bits: alineación de bloques, bits de selección y direcciones de una ROM, una RAM y un periférico."
+tags: ["Arquitectura de computadores", "Memoria", "Electrónica digital"]
+keywords: ["mapa de memoria", "decodificación de direcciones", "selección de chip", "alineación", "bus de direcciones", "ROM", "RAM", "periféricos"]
+---
+
+Un procesador solo ve **direcciones**. El **mapa de memoria** dice qué rango pertenece a la ROM, cuál a la RAM y cuál a cada dispositivo, y un **decodificador** activa el chip adecuado según los bits altos de la dirección.
+
+## Regla de oro: alineación
+
+Un bloque de tamaño $2^k$ debe empezar en una dirección **múltiplo de $2^k$**. Así, sus $k$ bits bajos recorren el bloque y los **altos** quedan **fijos**: esos son los bits de selección.
+
+## Ejemplo con bus de 16 bits (64 KB)
+
+| Dispositivo | Tamaño | Rango | Bits de selección |
+|---|---|---|---|
+| ROM | 16 KB | `0000`–`3FFF` | $A_{15}=0,\ A_{14}=0$ |
+| Periférico | 4 KB | `4000`–`4FFF` | $A_{15..12}=0100$ |
+| RAM | 32 KB | `8000`–`FFFF` | $A_{15}=1$ |
+
+Comprobación del fin de la ROM: $\texttt{0000}+16\cdot1024-1=\texttt{3FFF}$ ✓. La RAM de 32 KB empieza en `8000`, un múltiplo de $2^{15}$, y llega a `FFFF`.
+
+## Función de activación
+
+Si $\overline{CS}$ es activo en bajo, para la ROM:
+
+$$CS_{ROM}=A_{15}+A_{14}\ \ (\text{se activa cuando ambos valen }0).$$
+
+Cuantos **menos bits** se miran, **más grande** el bloque: la RAM solo necesita $A_{15}$, por ser la mitad del espacio.
+
+## Qué puede ir mal
+
+- **Solapes:** si dos dispositivos responden a la misma dirección, hay conflicto en el bus.
+- **Huecos:** direcciones sin dispositivo, que dan lecturas basura o error.
+- **Decodificación parcial:** si no se miran todos los bits altos, un mismo dispositivo aparece repetido (*mirroring*) en varios lugares.
+
+## Pruébalo
+
+La herramienta de [mapa de memoria](/herramientas/mapa-de-memoria) coloca los bloques con alineación, calcula los bits de selección y detecta solapes y huecos.

@@ -1,0 +1,51 @@
+---
+title: "Cohesión de una clase: LCOM y cuándo dividirla"
+kind: idea
+question: "¿Cómo mido si una clase hace demasiadas cosas?"
+date: "2026-12-26"
+description: "La cohesión mide si los métodos de una clase usan los mismos atributos. Se calcula LCOM1, LCOM4 y LCOM* de Henderson-Sellers con un ejemplo de cuatro métodos."
+tags: ["Ingeniería del software", "Diseño", "Métricas"]
+keywords: ["cohesión", "LCOM", "LCOM4", "responsabilidad única", "métricas de diseño", "atributos de una clase", "componentes conexas", "refactorización"]
+---
+
+Una clase **cohesiva** tiene métodos que trabajan sobre los **mismos datos**. Si sus métodos se reparten en grupos que no se tocan, probablemente son **dos clases** disfrazadas de una.
+
+## LCOM4
+
+Se construye un grafo con los métodos como nodos y una arista entre dos métodos si **comparten algún atributo** (o uno llama al otro). $\text{LCOM4}$ es el número de **componentes conexas**.
+
+- $\text{LCOM4}=1$: clase cohesiva.
+- $\text{LCOM4}\ge2$: la clase se puede **dividir** en tantas partes.
+
+## Ejemplo
+
+Una clase con cuatro métodos y dos atributos:
+
+- $m_1,m_2$ usan el atributo $a$.
+- $m_3,m_4$ usan el atributo $b$.
+
+Los métodos forman **dos** grupos desconectados: $\text{LCOM4}=2$. Es una señal clara de que debería haber dos clases, una con $a$ y otra con $b$.
+
+## LCOM1
+
+Cuenta pares de métodos: los que **no** comparten atributos menos los que sí (mínimo 0). Hay $\binom42=6$ pares; comparten atributos $(m_1,m_2)$ y $(m_3,m_4)$: 2 pares. Los que no, 4:
+
+$$\text{LCOM1}=4-2=2.$$
+
+## LCOM* de Henderson-Sellers
+
+Con $m$ métodos, y $\mu(a)$ el número de métodos que usan el atributo $a$:
+
+$$\text{LCOM}^*=\frac{\overline{\mu(a)}-m}{1-m}\in[0,1].$$
+
+Aquí cada atributo lo usan 2 métodos: $\frac{2-4}{1-4}=\frac23\approx0{,}67$. Cercano a 0 es cohesivo; cercano a 1, falta de cohesión.
+
+## Matices
+
+- Los *getters* y *setters* suelen dar resultados engañosos; muchas herramientas los excluyen.
+- Una clase puede ser poco cohesiva a propósito (una fachada).
+- Es la versión medible del **principio de responsabilidad única**.
+
+## Pruébalo
+
+La herramienta de [cohesión de una clase: LCOM](/herramientas/cohesion-de-una-clase-lcom) calcula LCOM1, LCOM4 y LCOM* y muestra los grupos de métodos.
